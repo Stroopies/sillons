@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17121c">
 <title>Sillons — découverte musicale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +28,10 @@ button{cursor:pointer}
 <body>
 
 <style>
-header{padding:28px max(5vw,16px) 0;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between}
+header{padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 0;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between}
+.tabbar{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0}
+.tabs{width:max-content;max-width:100%}
+.sm{display:none}.cnt{font-weight:500;opacity:.75}
 header h1{font-size:clamp(34px,5vw,50px);font-weight:800}
 header h1 span{color:var(--acc)}
 header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
@@ -38,23 +42,23 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
 .spbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
 .spbtn i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .spbtn.on i{background:var(--sp)}
-@media(max-width:600px){.hright,.tabs{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:22px}.tabs button{padding:10px 6px;font-size:14px;white-space:nowrap;border-radius:18px}.spbtn{width:100%;justify-content:center}}
+
 </style>
 <header>
   <div>
     <h1>Sillons<span>.</span></h1>
     <p>Fouille les classements : les tubes d'un pays à une époque, ou ce qui tourne là-bas aujourd'hui.</p>
   </div>
-  <div class="hright">
-    <nav class="tabs" role="tablist">
-      <button role="tab" id="t-archives" aria-selected="true">Archives</button>
-      <button role="tab" id="t-now" aria-selected="false">En ce moment</button>
-      <button role="tab" id="t-foryou" aria-selected="false">Pour toi</button>
-      <button role="tab" id="t-favs" aria-selected="false">Mes notes <span id="favCount"></span></button>
-    </nav>
-    <button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button>
-  </div>
+  <button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button>
 </header>
+<div class="tabbar">
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-archives" aria-selected="true">Archives</button>
+    <button role="tab" id="t-now" aria-selected="false"><span class="lg">En ce moment</span><span class="sm">Tops</span></button>
+    <button role="tab" id="t-foryou" aria-selected="false">Pour toi</button>
+    <button role="tab" id="t-favs" aria-selected="false"><span class="lg">Mes notes</span><span class="sm">Notes</span> <span id="favCount" class="cnt"></span></button>
+  </nav>
+</div>
 
 <style>
 .controls{max-width:1240px;margin:22px auto 0;padding:0 max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:end}
@@ -158,7 +162,10 @@ input[type=number]{width:96px}
 <p class="empty" id="empty" hidden></p>
 
 <style>
-.player{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px max(5vw,16px)}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:'disc txt mode play next' 'disc bar mode play next';column-gap:14px;row-gap:6px;align-items:center;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.player .disc{grid-area:disc}.ptxt{grid-area:txt;align-self:end}.player .bar{grid-area:bar;align-self:start;margin:0}.player .mode{grid-area:mode}#pToggle{grid-area:play}#pNext{grid-area:next}
+.mone{display:none;grid-area:one;border:1px solid rgba(128,128,128,.45);background:none;color:inherit;border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600}
+.player.spm .mone{background:var(--sp);border-color:var(--sp);color:#0b1f12}
 .player .disc{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 12%,#120d16 13% 100%);overflow:hidden}
 .player .disc img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .player.on .disc{animation:spin 4s linear infinite}
@@ -175,19 +182,19 @@ input[type=number]{width:96px}
 .mode button{border:0;background:none;color:inherit;border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;opacity:.7}
 .mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 .mode button:disabled{opacity:.3;cursor:default}
-@media(max-width:600px){.player{grid-template-columns:auto minmax(0,1fr);row-gap:8px}.player .acts{grid-column:1/-1;justify-content:space-between}}
+
 </style>
 <div class="player" id="player">
   <div class="disc" id="pDisc"></div>
-  <div><b id="pTitle">Rien en lecture</b><small id="pSub">Clique sur ▶ pour écouter — la suite de la liste s'enchaîne toute seule.</small><div class="bar"><i id="pBar"></i></div></div>
-  <div class="acts">
-    <div class="mode" role="group" aria-label="Où écouter">
-      <button id="mPrev" aria-pressed="true">Extraits 30 s</button>
-      <button id="mSp" aria-pressed="false" disabled title="Connecte Spotify d'abord">Spotify</button>
-    </div>
-    <button class="ib play" id="pToggle" aria-label="Lecture / pause"></button>
-    <button class="ib" id="pNext" aria-label="Morceau suivant"></button>
+  <div class="ptxt"><b id="pTitle">Rien en lecture</b><small id="pSub">Clique sur ▶ pour écouter — la suite de la liste s'enchaîne toute seule.</small></div>
+  <div class="bar"><i id="pBar"></i></div>
+  <div class="mode" role="group" aria-label="Où écouter">
+    <button id="mPrev" aria-pressed="true">Extraits 30 s</button>
+    <button id="mSp" aria-pressed="false" disabled title="Connecte Spotify d'abord">Spotify</button>
   </div>
+  <button class="mone" id="mOne" aria-label="Changer : extraits 30 s ou Spotify">30 s</button>
+  <button class="ib play" id="pToggle" aria-label="Lecture / pause"></button>
+  <button class="ib" id="pNext" aria-label="Morceau suivant"></button>
 </div>
 <audio id="audio" preload="none"></audio>
 
@@ -205,6 +212,49 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
 .dlg .row2 .field{flex:1 1 260px}
 .dlg .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .dlg .ok{color:var(--sp);font-weight:600}
+/* ===== téléphone ===== */
+@media(max-width:600px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header{padding:calc(14px + env(safe-area-inset-top)) 16px 0;align-items:center;flex-wrap:nowrap}
+  header h1{font-size:30px}
+  header p{display:none}
+  .spbtn{padding:6px 12px;min-height:36px;font-size:13px;gap:6px;white-space:nowrap}
+  .tabbar{position:sticky;top:0;z-index:12;background:var(--bg);padding:10px 16px 8px;box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+  .tabs button{padding:6px 2px;min-height:38px;font-size:13px;white-space:nowrap}
+  .lg{display:none}.sm{display:inline}.cnt{font-size:11px}
+  .controls{margin-top:10px;padding:0 16px;gap:8px}
+  .controls .field{flex:1 1 calc(50% - 4px)}
+  .controls .field:has(#decades){flex-basis:100%}
+  .controls select,.controls input[type=number],.controls input[type=search]{width:100%;min-height:40px;padding:8px 10px}
+  .field label{font-size:12px}
+  .decades{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .decades::-webkit-scrollbar{display:none}
+  .decades .chip{flex:none}
+  .chip,.go{min-height:38px;padding:6px 12px;font-size:14px}
+  #aGo{align-self:end;flex:1 1 calc(50% - 4px)}
+  .status{padding:0 16px;margin-top:8px;font-size:13px;line-height:1.4}
+  .hidebar{margin-top:6px;gap:6px}
+  .hidelbl{font-size:12px;width:100%}
+  .hiders button{min-height:34px;padding:0 11px 0 9px;font-size:13px;gap:5px}
+  .list{padding:0 12px;gap:6px;margin-top:6px}
+  .row{grid-template-columns:20px 60px minmax(0,1fr);grid-template-areas:'num cov meta' 'num cov acts';gap:4px 10px;padding:8px 10px 8px 6px;border-radius:12px;align-items:start}
+  .row .num{grid-area:num;align-self:center;font-size:14px;text-align:center}
+  .row .sleeve{grid-area:cov;width:60px;height:60px;align-self:center}
+  .row .meta{grid-area:meta;line-height:1.3}
+  .meta b{font-size:15px}.meta small{font-size:13px}.meta .tags{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .acts{grid-area:acts;gap:6px;align-items:center}
+  .row .acts .rate{margin-right:auto;padding:1px}
+  .rate button{width:34px;height:32px}.rate svg{width:16px;height:16px}
+  .row .ib{width:36px;height:36px}.row .ib svg{width:16px;height:16px}
+  .player{grid-template-columns:44px minmax(0,1fr) auto 44px 40px;grid-template-areas:'disc txt one play next' 'bar bar bar bar bar';column-gap:10px;row-gap:8px;padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
+  .player .disc{width:44px;height:44px}
+  .ptxt{align-self:center}.player b{font-size:14px}.player small{font-size:12px}
+  .player .mode{display:none}.mone{display:block}
+  .player .ib{width:44px;height:44px}#pNext{width:40px;height:40px}
+  .toast{bottom:calc(110px + env(safe-area-inset-bottom))}
+  dialog{width:calc(100vw - 20px);max-height:85vh}.dlg{padding:18px}.dlg h2{font-size:24px}
+}
 </style>
 <div class="toast" id="toast" hidden></div>
 <dialog id="ghDlg">
@@ -422,7 +472,7 @@ let nowReq=0;
 async function loadNow(){
   const id=$('nCountry').value,name=$('nCountry').selectedOptions[0]?.textContent||'';store.set('now',id);
   const req=++nowReq,today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const done=list=>{if(req!==nowReq)return;state.now=list;status('n',`Top du jour ${name} sur Deezer (${today}) — c'est le seul classement par pays que Deezer publie, il est recalculé chaque jour.`);render()};
+  const done=list=>{if(req!==nowReq)return;state.now=list;status('n',`Top du jour ${name} · Deezer · ${today}`);render()};
   let c=chartCache.get(id);
   if(!c){try{c=JSON.parse(sessionStorage.getItem('chart.'+id))}catch{}}
   if(c&&c.day===dayKey()){chartCache.set(id,c);done(c.list);return}
@@ -751,7 +801,7 @@ function setMode(m){
   if(m==='spotify'&&!spOn())return;
   state.mode=m;store.set('mode',m);
   $('mPrev').setAttribute('aria-pressed',m==='preview');$('mSp').setAttribute('aria-pressed',m==='spotify');
-  $('player').classList.toggle('spm',m==='spotify');
+  $('player').classList.toggle('spm',m==='spotify');$('mOne').textContent=m==='spotify'?'Spotify':'30 s';
   if(m==='spotify'){audio.pause();$('pTitle').textContent='Lecture sur Spotify';$('pSub').textContent='Clique sur ▶ : le morceau et les 9 suivants partent sur ton appli Spotify.';$('pBar').style.width='0';spPoll()}
   else{state.spNow=null;$('player').classList.remove('on');$('pToggle').innerHTML=audio.paused?ICON.play:ICON.pause;$('pTitle').textContent=state.cur?.title||'Rien en lecture';$('pSub').textContent=state.cur?state.cur.artists.join(', '):'Clique sur ▶ pour écouter un extrait de 30 s.'}
   render();
@@ -779,6 +829,7 @@ $('pToggle').addEventListener('click',async()=>{
   audio.paused?audio.play().catch(()=>{}):audio.pause()});
 $('pNext').addEventListener('click',async()=>{if(state.mode==='spotify'){try{await spApi('/me/player/next',{method:'POST'});setTimeout(spPoll,600)}catch(e){spErr(e)}}else nextPreview()});
 $('mPrev').addEventListener('click',()=>setMode('preview'));
+$('mOne').addEventListener('click',()=>{if(state.mode==='spotify')setMode('preview');else if(spOn())setMode('spotify');else{spUi();$('spDlg').showModal()}});
 $('mSp').addEventListener('click',()=>setMode('spotify'));
 
 // ================= Interactions =================
