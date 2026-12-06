@@ -323,13 +323,14 @@ const fromDz=t=>({dz:t.id,title:t.title,artists:[t.artist?.name||''],cover:t.alb
 // 2) artistes du pays en activité sur la période (Wikidata), puis leurs titres sortis pendant la période (Deezer)
 const D=y=>`"${y}-01-01T00:00:00Z"^^xsd:dateTime`;
 const where=(c,light)=>c?`{ ?artist wdt:P27 wd:${c} } UNION { ?artist wdt:P495 wd:${c} }`+(light?'':` UNION { ?artist wdt:P740/wdt:P17 wd:${c} }`):'';
-const songsQuery=(c,f,t)=>`SELECT ?song ?songLabel ?artist ?artistLabel ?year ?links WHERE {
+const songsQuery=(c,f,t)=>`SELECT ?song ?songLabel ?artist ?artistLabel ?year ?links ?sc WHERE {
   { SELECT ?song ?artist (MIN(YEAR(?d)) AS ?year) (MAX(?l) AS ?links) WHERE {
     ${where(c,true)}
     ?song wdt:P175 ?artist; wdt:P31 ?t; wdt:P577 ?d; wikibase:sitelinks ?l.
     VALUES ?t { wd:Q134556 wd:Q7366 wd:Q105543609 }
     FILTER(?d >= ${D(f)} && ?d < ${D(t+1)})
   } GROUP BY ?song ?artist ORDER BY DESC(?links) LIMIT 220 }
+  OPTIONAL { ?song wdt:P495 ?sc }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". }
 } ORDER BY DESC(?links)`;
 const artistsQuery=(c,f,t)=>`SELECT ?artist ?artistLabel ?links ?dz ?sp WHERE {
@@ -372,11 +373,13 @@ function wdq(q,key,onWait){
 const norm=s=>{const t=String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();const c=t.replace(/\((feat|ft|with|con)[^)]*\)|\[[^\]]*\]|\s-\s.*$|\s(feat|ft)\.?\s.*$/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();return c||t.replace(/[^\p{L}\p{N}]+/gu,' ').trim()};
 const isQ=s=>/^Q\d+$/.test(s||'');
 const ARTISTS_STEP=40;
-// Pays principal d'un artiste qui a plusieurs pays (ex. Dalida : née en Égypte, carrière française).
-// Points par pays candidat (nationalités, pays d'origine du groupe, lieu de formation) :
+// Artistes à plusieurs pays (ex. Dalida : nationalités égyptienne et française).
+// On ne force pas un pays : chaque chanson va dans le pays de l'œuvre (P495 dans Wikidata).
+// Si une chanson n'y est pas renseignée, on prend le pays principal de l'artiste, calculé par points :
 //  +3 × part de ses œuvres rattachées à ce pays, +2 pays d'origine ou de formation du groupe,
 //  +1 nationalité acquise le plus tard (la nationalité de naissance seule ne suffit pas).
 const primCache=new Map();
+const titleKey=t=>norm(String(t||'').replace(/\s*[\(\[][^\)\]]*[\)\]]/g,''));
 async function primaryCountries(ids){
   const todo=[...new Set(ids)].filter(id=>!primCache.has(id));
   for(let i=0;i<todo.length;i+=120){
@@ -395,20 +398,42 @@ async function primaryCountries(ids){
       if(!o.cand.has(c))o.cand.set(c,0);
       if(b.kind.value==='cit')o.cit.push({c,t:b.start?Date.parse(b.start.value):null});
       else o.cand.set(c,o.cand.get(c)+2);}
+    const mixed=[];
     for(const id of chunk){
       const o=by.get(id);if(!o||!o.cand.size){primCache.set(id,null);continue}
-      if(o.cand.size===1){primCache.set(id,new Set(o.cand.keys()));continue}
+      if(o.cand.size===1){primCache.set(id,{cand:new Set(o.cand.keys()),prim:new Set(o.cand.keys()),titles:null});continue}
       const tot=[...o.cand.keys()].reduce((n,c)=>n+(o.works.get(c)||0),0);
       if(tot)for(const c of o.cand.keys())o.cand.set(c,o.cand.get(c)+3*(o.works.get(c)||0)/tot);
       const dated=o.cit.filter(x=>x.t!=null).sort((x,y)=>y.t-x.t);
       if(dated.length>=2&&dated[0].t>dated[dated.length-1].t)o.cand.set(dated[0].c,o.cand.get(dated[0].c)+1);
       const best=Math.max(...o.cand.values());
-      primCache.set(id,new Set([...o.cand].filter(([,v])=>v>=best-0.01).map(([c])=>c)));
+      primCache.set(id,{cand:new Set(o.cand.keys()),prim:new Set([...o.cand].filter(([,v])=>v>=best-0.01).map(([c])=>c)),titles:new Map()});
+      if(tot)mixed.push(id);
+    }
+    // pour les artistes ambigus : le pays de chacune de leurs œuvres, par titre
+    for(let j=0;j<mixed.length;j+=60){
+      const part=mixed.slice(j,j+60);
+      const q2=`SELECT ?a ?t ?l ?c WHERE {
+        VALUES ?a { ${part.map(x=>'wd:'+x).join(' ')} }
+        ?w wdt:P175 ?a; wdt:P495 ?c.
+        OPTIONAL { ?w wdt:P1476 ?t }
+        OPTIONAL { ?w rdfs:label ?l. FILTER(LANG(?l) IN ("fr","en","mul","it","es","pt","de","ar")) }
+      }`;
+      let r2;try{r2=await wdq(q2,'pw:'+part.join(','))}catch{continue}
+      for(const b of r2){const a=b.a.value.split('/').pop(),c=b.c.value.split('/').pop(),T=primCache.get(a)?.titles;if(!T)continue;
+        for(const t of [b.t?.value,b.l?.value]){const k=titleKey(t);if(!k)continue;if(!T.has(k))T.set(k,new Set());T.get(k).add(c)}}
     }
   }
   return primCache;
 }
-const isPrimary=(id,c)=>{const p=primCache.get(id);return !p||p.has(c)}; // pas d'info : on garde
+const isMixed=id=>(primCache.get(id)?.cand.size||0)>1;
+// un morceau de cet artiste va-t-il dans le pays c ?
+function trackInCountry(id,title,c,songCountries){
+  const p=primCache.get(id);if(!p)return true;if(p.cand.size<=1)return p.cand.has(c);
+  if(songCountries&&songCountries.size)return songCountries.has(c);
+  const known=p.titles?.get(titleKey(title));if(known)return known.has(c);
+  return p.prim.has(c);
+}
 async function loadArchives(){
   const c=$('aCountry').value,from=+$('yFrom').value,to=+$('yTo').value;
   if(!from||!to||from>to){status('a','Choisis une période valide (année de début ≤ année de fin).',true);return}
@@ -425,7 +450,7 @@ async function loadArchives(){
     const seen=new Set();
     for(const b of arts.value){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(seen.has(id)||isQ(name))continue;seen.add(id);
       state.arch.artists.push({wd:id,name,dz:b.dz?.value||'',sp:b.sp?.value||'',links:+b.links.value})}
-    if(c){wait('Vérification du pays principal de chaque artiste…');await primaryCountries(state.arch.artists.map(a=>a.wd));if(gen!==state.gen)return;state.arch.artists=state.arch.artists.filter(a=>isPrimary(a.wd,c))}
+    if(c){wait('Vérification du pays principal de chaque artiste…');await primaryCountries(state.arch.artists.map(a=>a.wd));if(gen!==state.gen)return;state.arch.artists=state.arch.artists.filter(a=>{const p=primCache.get(a.wd);return !p||p.cand.has(c)})}
     moreArtists();
   }
   if(from<2015||arts.status==='rejected'||!state.arch.artists.length){
@@ -436,11 +461,11 @@ async function loadArchives(){
   if(songs.status==='fulfilled'){
     const m=new Map();
     for(const b of songs.value){const id=b.song.value.split('/').pop(),t=b.songLabel?.value||'';if(isQ(t))continue;
-      const a=b.artistLabel?.value||'',aid=b.artist?.value.split('/').pop();const o=m.get(id)||{wd:id,title:t,artists:[],aids:[],year:+b.year.value,links:+b.links.value};
+      const a=b.artistLabel?.value||'',aid=b.artist?.value.split('/').pop();const o=m.get(id)||{wd:id,title:t,artists:[],aids:[],sc:new Set(),year:+b.year.value,links:+b.links.value};if(b.sc)o.sc.add(b.sc.value.split('/').pop());
       if(a&&!isQ(a)&&!o.artists.includes(a)){o.artists.push(a);if(aid)o.aids.push(aid)}o.year=Math.min(o.year,+b.year.value);m.set(id,o)}
     let rows=[...m.values()].filter(o=>o.artists.length);
-    if(c){await primaryCountries(rows.flatMap(o=>o.aids));if(gen!==state.gen)return;rows=rows.filter(o=>!o.aids.length||o.aids.some(id=>isPrimary(id,c)))}
-    rows=rows.sort((x,y)=>y.links-x.links).slice(0,100).map(({aids,...r})=>r);
+    if(c){await primaryCountries(rows.flatMap(o=>o.aids));if(gen!==state.gen)return;rows=rows.filter(o=>!o.aids.length||o.aids.some(id=>trackInCountry(id,o.title,c,o.sc)))}
+    rows=rows.sort((x,y)=>y.links-x.links).slice(0,100).map(({aids,sc,...r})=>r);
     for(const r of rows){const it={...r,key:'wd'+r.wd};if(!state.archives.some(x=>(norm(x.title)+'|'+norm(x.artists[0]))===(norm(it.title)+'|'+norm(it.artists[0]))))state.archives.push(it)}
     enrich(state.archives,gen);
   }
@@ -467,6 +492,7 @@ async function artistTracks(a,gen){
   const year=new Map((albums.data||[]).map(al=>[al.id,+(al.release_date||'').slice(0,4)]));
     for(const t of top.data||[]){
     const y=year.get(t.album?.id);if(!y||y<from||y>to)continue;
+    if(state.arch.c&&!trackInCountry(a.wd,t.title,state.arch.c))continue;
     const it={...fromDz(t),key:'dz'+t.id,year:y,artistWd:a.wd,spArtist:String(t.artist?.id)===String(id)?a.sp:''};
     addTrack(it);
   }
