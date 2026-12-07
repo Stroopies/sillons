@@ -876,18 +876,19 @@ const artStatus=(m,err)=>{const el=$('artStatus');el.textContent=m;el.classList.
 const picHtml=(src,cls='')=>src&&/^https:/.test(src)?`<img src="${esc(src)}" alt="" loading="lazy">`:'<span class="ph"></span>';
 function artInit(){
   ART.started=true;
-  $('artCountry').innerHTML=COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
+  $('artCountry').innerHTML='<option value="WORLD">🌍 Monde</option>'+COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
   $('artCountry').value=store.get('artC','')||store.get('arch',{}).c||'Q142';if(!$('artCountry').value)$('artCountry').value='Q142';
   $('artSort').value=store.get('artSort','pop');if(!$('artSort').value)$('artSort').value='pop';
   $('artPeriod').value=store.get('artPeriod','91');if(!$('artPeriod').value)$('artPeriod').value='91';
   ART.mode=store.get('artMode','top')==='fol'?'fol':'top';artShow();
   loadArtList();if(ART.mode==='fol'){renderArtGrid(true);artListStatus();loadReleases()}
 }
-function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
+function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=artLab($('artCountry').value);const n=ART.shownList.length;
   artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
 const ART_TTL=3*864e5;
-function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList3.'+c)||'null');if(v&&Date.now()-v.t<ART_TTL&&v.L?.length)return v}catch(e){}return null}
-function artCachePut(c,L){const v=JSON.stringify({t:Date.now(),L:L.filter(a=>a.id).map(({wd,name,links,id,fans,pic,pop})=>({wd,name,links,id,fans,pic,pop}))});
+const artLab=c=>c==='WORLD'?'Monde':COUNTRIES.find(x=>x[0]===c)?.[1]||'';
+function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList3.'+c)||'null');if(v&&Date.now()-v.t<(c==='WORLD'?7*864e5:ART_TTL)&&v.L?.length)return v}catch(e){}return null}
+function artCachePut(c,L){const v=JSON.stringify({t:Date.now(),L:L.filter(a=>a.id).map(({wd,name,links,id,fans,pic,pop,cc})=>({wd,name,links,id,fans,pic,pop,cc}))});
   for(let i=0;i<2;i++){try{localStorage.setItem('sillons.artList3.'+c,v);return}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2.')).slice(0,600).forEach(k=>localStorage.removeItem(k))}}}
 function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
   const d=new Date(t),same=new Date().toDateString()===d.toDateString();
@@ -895,11 +896,12 @@ function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
   $('artRefresh').onclick=()=>loadArtList(true)}
 async function loadArtList(fresh){
   const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
+  if(c==='WORLD')return loadWorldList(fresh,g);
   const hit=!fresh&&artCacheGet(c);
-  if(hit){ART.list=hit.L;ART.checked=ART.total=hit.L.length;artCacheNote(hit.t);if(ART.view==='list'&&!ART.search){renderArtGrid();artListStatus()}return}
+  if(hit){ART.list=artWithWorld(c,hit.L);ART.checked=ART.total=hit.L.length;artCacheNote(hit.t);if(ART.view==='list'&&!ART.search){renderArtGrid();artListStatus()}return}
   artCacheNote(0);
   if(ART.view==='list'&&!ART.search)renderArtGrid();
-  const lab=COUNTRIES.find(x=>x[0]===c)?.[1]||'';
+  const lab=artLab(c);
   if(!ART.search&&ART.view==='list'&&ART.mode!=='fol')artStatus(`Recherche des artistes (${lab})…`);
   const wait=m=>{if(g===ART.gen&&!ART.search&&ART.view==='list'&&ART.mode!=='fol')artStatus(m)};
   const q=async(rec,yg)=>{const k=yg?'artY':rec?'artR':'art';try{return await wdq(artQuery(c,false,rec,yg),k+':'+c,wait)}catch(e){try{return await wdq(artQuery(c,true,rec,yg),k+'2:'+c,wait)}catch(e2){return e2}}};
@@ -931,8 +933,59 @@ async function loadArtList(fresh){
     const extra=[];for(const b of rows){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||knownWd.has(id))continue;knownWd.add(id);extra.push({wd:id,name,links:+b.links.value,dz:b.dz.value,chart:false})}
     ART.total+=extra.length;artListStatus();await primaryCountries(extra.map(a=>a.wd));if(g!==ART.gen)return;
     const jobs2=[];for(const a of extra){const p=primCache.get(a.wd);if(!p||!p.prim.has(c)){ART.checked++;continue}ART.list.push(a);jobs2.push(artDz(a,g))}
-    await Promise.all(jobs2);if(g!==ART.gen)return;renderArtGrid(true);artListStatus()}
+    await Promise.all(jobs2);if(g!==ART.gen)return}
+  for(const a of ART.list)a.cc=[c];ART.list=artWithWorld(c,ART.list);renderArtGrid(true);artListStatus();
   artCachePut(c,ART.list);artCacheNote(Date.now());
+}
+// Les données du top Monde servent aux tops pays (artiste dont c'est le pays principal), et inversement.
+function artWithWorld(c,L){const w=artCacheGet('WORLD');if(!w)return L;
+  const seen=new Set(L.map(a=>String(a.id))),seenW=new Set(L.map(a=>a.wd).filter(Boolean)),out=L.slice();
+  for(const a of w.L)if(a.cc?.includes(c)&&!seen.has(String(a.id))&&!seenW.has(a.wd)){out.push({...a});seen.add(String(a.id))}
+  return out}
+const MUSIC_OCC='wd:Q177220 wd:Q639669 wd:Q2252262 wd:Q488205 wd:Q36834 wd:Q130857 wd:Q183945 wd:Q855091 wd:Q486748 wd:Q753110 wd:Q1415090 wd:Q1259917';
+const MUSIC_GRP='wd:Q215380 wd:Q5741069 wd:Q9212979 wd:Q2088357 wd:Q641066 wd:Q56816954';
+const worldQuery=(young)=>`SELECT ?artist ?artistLabel ?links ?dz WHERE {
+  ?artist wdt:P2722 ?dz; wdt:P1902 ?sp; wikibase:sitelinks ?links.
+  FILTER(?links >= ${young?12:35})
+  { ?artist wdt:P106 ?o. VALUES ?o { ${MUSIC_OCC} } } UNION { ?artist wdt:P31 ?t. VALUES ?t { ${MUSIC_GRP} } }
+  ${young?`{ ?artist wdt:P569 ?b. FILTER(?b >= ${D(1980)}) } UNION { ?artist wdt:P571 ?b. FILTER(?b >= ${D(1995)}) }`:''}
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". }
+} ORDER BY DESC(?links) LIMIT ${young?1200:1500}`;
+// Top Monde : tops pays déjà chargés (sans nouvelle requête) + artistes les plus présents sur Wikipédia
+// + artistes de tous les tops Deezer + artistes similaires des plus écoutés. Long la première fois.
+async function loadWorldList(fresh,g){
+  const hit=!fresh&&artCacheGet('WORLD');
+  if(hit){ART.list=hit.L;ART.checked=ART.total=hit.L.length;artCacheNote(hit.t);if(ART.view==='list'&&!ART.search){renderArtGrid();artListStatus()}return}
+  artCacheNote(0);if(ART.view==='list'&&!ART.search)renderArtGrid();
+  const say=m=>{if(g===ART.gen&&!ART.search&&ART.view==='list'&&ART.mode!=='fol')artStatus(m)};
+  say('Top Monde : recherche des artistes (ça peut prendre une dizaine de minutes la première fois)…');
+  const byWd=new Map(),byId=new Map();
+  const put=a=>{const k=a.wd||'dz'+a.id;const o=byWd.get(k);if(o){o.cc=[...new Set([...(o.cc||[]),...(a.cc||[])])];return}byWd.set(k,a);if(a.id)byId.set(String(a.id),a)};
+  // 1. tops pays déjà en mémoire : rien à recharger
+  for(const[c]of COUNTRIES){const h=artCacheGet(c);if(h)for(const a of h.L)put({...a,cc:a.cc||[c]})}
+  // 2. Wikidata + 3. tous les tops Deezer
+  const wq=async y=>{try{return await wdq(worldQuery(y),y?'wldY':'wld',say)}catch(e){return[]}};
+  const chartsAll=async()=>{try{await state.chartsP}catch(e){}const pls=(state.chartPls||[]).filter(p=>/^Top /.test(p.title)&&!/\d{4}/.test(p.title)).slice(0,80);const ids=new Set();
+    await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[])if(t.artist?.id)ids.add(String(t.artist.id))}).catch(()=>{})));
+    const L=[...ids].sort(),out=[];for(let i=0;i<L.length;i+=150){const part=L.slice(i,i+150);try{out.push(...await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length))}catch(e){}}return out};
+  const [r1,r2,r3]=await Promise.all([wq(false),wq(true),chartsAll()]);if(g!==ART.gen)return;
+  const fresh1=[];
+  for(const b of [...r3,...r1,...r2]){const wd=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||byWd.has(wd))continue;const a={wd,name,links:+b.links.value,dz:b.dz.value};byWd.set(wd,a);fresh1.push(a)}
+  ART.list=[...byWd.values()];ART.checked=ART.list.filter(a=>a.id).length;ART.total=ART.list.length;renderArtGrid();artListStatus();
+  await Promise.all(fresh1.map(a=>artDz(a,g)));if(g!==ART.gen)return;renderArtGrid();artListStatus();
+  // 4. artistes similaires des 150 plus écoutés
+  {const known=new Set(ART.list.map(a=>String(a.id||a.dz)));const seeds=ART.list.filter(a=>a.id).sort((x,y)=>(y.pop||0)-(x.pop||0)).slice(0,150),rel=new Set();
+    await Promise.all(seeds.map(a=>dz(`/artist/${a.id}/related?limit=40`,{prio:.6}).then(d=>{for(const x of d.data||[])if(!known.has(String(x.id))&&(x.nb_fan||0)>=300000)rel.add(String(x.id))}).catch(()=>{})));
+    if(g!==ART.gen)return;const ids=[...rel].sort(),rows=[];
+    for(let i=0;i<ids.length;i+=150){const part=ids.slice(i,i+150);try{rows.push(...await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length))}catch(e){}}
+    const extra=[];for(const b of rows){const wd=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||byWd.has(wd))continue;const a={wd,name,links:+b.links.value,dz:b.dz.value};byWd.set(wd,a);extra.push(a);ART.list.push(a)}
+    ART.total+=extra.length;artListStatus();await Promise.all(extra.map(a=>artDz(a,g)));if(g!==ART.gen)return;renderArtGrid(true);artListStatus()}
+  // 5. pays principal de chacun (sert ensuite aux tops pays)
+  const need=ART.list.filter(a=>a.wd&&!a.cc&&a.id);say(`Top Monde : pays des artistes (${need.length})…`);
+  const codes=new Set(COUNTRIES.map(x=>x[0]));
+  for(let i=0;i<need.length;i+=120){const part=need.slice(i,i+120);await primaryCountries(part.map(a=>a.wd));if(g!==ART.gen)return;
+    for(const a of part){const p=primCache.get(a.wd);a.cc=p?[...p.prim].filter(x=>codes.has(x)):[]}}
+  artCachePut('WORLD',ART.list);artCacheNote(Date.now());artListStatus();
 }
 async function artDz(a,g){
   try{
@@ -1041,7 +1094,7 @@ function renderArtGrid(force){
   ART.shownList=L;
   // en recherche : place de l'artiste dans le top du pays choisi, s'il y est
   const rk=new Map();if(ART.search)artTopRanked().forEach((a,i)=>rk.set(String(a.id),{i:i+1,a}));
-  const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';
+  const lab=artLab($('artCountry').value);
   $('artGrid').innerHTML=L.map((a,i)=>{const r=ART.search?rk.get(String(a.id)):{i:i+1,a},pop=r?.a.pop;
     return `<li><button class="acard" data-i="${i}"${ART.search&&r?` title="${r.i}e du top ${esc(lab)}"`:''}>${r?`<span class="rk">${r.i}</span>`:''}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${fans(a.fans)}${pop!=null?` · pop. ${Math.round(pop/1e4)}`:''}</small>${ART.search?`<small class="rkc${r?'':' out'}">${r?`${r.i}<sup>e</sup> du top ${esc(lab)}`:'hors top '+esc(lab)}</small>`:''}</button></li>`}).join('');
 }
