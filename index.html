@@ -363,8 +363,8 @@ const DZ_TTL=7*864e5,dzSlim=(path,d)=>{const L=d?.data;if(!Array.isArray(L))retu
   if(/\/albums/.test(path))return{data:L.map(a=>({id:a.id,release_date:a.release_date,title:a.title,cover_medium:a.cover_medium,record_type:a.record_type,nb_tracks:a.nb_tracks}))};
   return{data:L.map(t=>({id:t.id,nb_fan:t.nb_fan,title:t.title,title_short:t.title_short,duration:t.duration,rank:t.rank,preview:t.preview,link:t.link,isrc:t.isrc,name:t.name,
     picture_medium:t.picture_medium,artist:t.artist&&{id:t.artist.id,name:t.artist.name},contributors:t.contributors?.map(c=>({id:c.id,name:c.name})),album:t.album&&{id:t.album.id,title:t.album.title,cover_medium:t.album.cover_medium}}))}};
-function dzStoreGet(path){if(!/^\/(artist|search)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz2.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
-function dzStorePut(path,d){if(!/^\/(artist|search)/.test(path))return;const k='sillons.dz2.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
+function dzStoreGet(path){if(!/^\/(artist|search|album\/\d+\/tracks)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz2.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
+function dzStorePut(path,d){if(!/^\/(artist|search|album\/\d+\/tracks)/.test(path))return;const k='sillons.dz2.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
   try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('sillons.dz2.')).slice(0,400).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e2){}}}
 function dz(path,opt={}){
   if(dzCache.has(path))return Promise.resolve(dzCache.get(path));
@@ -917,7 +917,7 @@ async function openArtist(a){
   if(!ART.started)artInit();
   const g=++ART.pg;
   if(ART.view!=='artist'&&!history.state?.art)history.pushState({art:1},'');
-  ART.view='artist';ART.cur={...a};ART.tracks=[];ART.top=[];ART.topN=20;ART.albums=[];ART.album=null;shown=PAGE;
+  ART.view='artist';ART.scan='';ART.cur={...a};ART.tracks=[];ART.top=[];ART.topN=20;ART.albums=[];ART.album=null;shown=PAGE;
   artShow();artHead(true);$('albList').innerHTML='';$('albKinds').innerHTML='';$('artTracksTitle').textContent='Chargement…';$('artDeep').hidden=true;$('artTopBack').hidden=true;
   window.scrollTo({top:0});render();
   try{
@@ -930,7 +930,7 @@ async function openArtist(a){
     const yr=new Map((alb.data||[]).map(x=>[x.id,+(x.release_date||'').slice(0,4)||0]));
     ART.top=(top.data||[]).map(t=>{const it={...fromDz(t),key:'dz'+t.id,year:yr.get(t.album?.id)||undefined};const cs=(t.contributors||[]).map(c=>c.name).filter(Boolean);if(cs.length>1)it.artists=[...new Set([it.artists[0],...cs])];return it});
     ART.kind=ART.albums.some(x=>x.type==='album')?'album':'all';
-    artHead();drawAlbums();artTop();
+    artHead();drawAlbums();artTop();artAllTracks(g);
   }catch(e){if(g===ART.pg){$('artTracksTitle').textContent='Impossible de charger cet artiste : '+e.message}}
 }
 function artHead(loading){const a=ART.cur;
@@ -942,9 +942,23 @@ function drawAlbums(){
   const L=ART.albums.filter(al=>kindOk(al,ART.kind));
   $('albList').innerHTML=L.length?L.map(al=>`<button class="alb" data-id="${al.id}" aria-pressed="${ART.album?.id===al.id}">${picHtml(al.cover)}<b title="${esc(al.title)}">${esc(al.title)}</b><small>${[al.year||'',{album:'album',single:'single',ep:'EP',compile:'compilation'}[al.type]||al.type].filter(Boolean).join(' · ')}</small></button>`).join(''):'<p style="color:var(--mute);margin:0">Aucune sortie.</p>';
 }
+// Le « top » de Deezer oublie parfois des titres majeurs (ex. « Bécane » de Yamê) :
+// on parcourt toutes les sorties de l'artiste et on reclasse tous ses titres par écoutes (rank Deezer).
+async function artAllTracks(g){
+  const L=ART.albums.slice(0,150),map=new Map(),k=t=>t.isrc||'d'+(t.dz||t.id);
+  for(const it of ART.top)map.set(k(it),it);
+  let done=0,upT=null;
+  const upd=()=>{upT=null;if(g!==ART.pg)return;ART.top=[...map.values()].sort((a,b)=>(b.rank||0)-(a.rank||0));ART.scan=done<L.length?`analyse des sorties ${done}/${L.length}…`:'';if(!ART.album)artTop()};
+  await Promise.all(L.map(al=>dz(`/album/${al.id}/tracks?limit=100`,{prio:0}).then(d=>{if(g!==ART.pg)return;
+    for(const t of d.data||[]){const key=k(t),ex=map.get(key);if(ex&&(ex.rank||0)>=(t.rank||0))continue;
+      const it={...fromDz(t),key:'dz'+t.id,cover:al.cover,year:al.year||undefined};if(ex&&ex.artists.length>1)it.artists=ex.artists;map.set(key,it)}
+  }).catch(()=>{}).finally(()=>{done++;if(!upT)upT=setTimeout(upd,500)})));
+  if(upT)clearTimeout(upT);upd();
+}
 function artTop(){
   ART.album=null;ART.tracks=ART.top.slice(0,ART.topN);shown=PAGE;
   $('artTracksTitle').textContent=ART.top.length?`Titres les plus écoutés${ART.topN<ART.top.length?` (top ${ART.topN})`:` (${ART.top.length})`}`:'Aucun titre trouvé sur Deezer.';
+  if(ART.scan)$('artTracksTitle').textContent+=' · '+ART.scan;
   $('artDeep').hidden=ART.topN>=ART.top.length;$('artDeep').textContent=`Deep dive : voir les ${ART.top.length} titres`;$('artTopBack').hidden=true;
   for(const b of $('albList').children)b.setAttribute?.('aria-pressed','false');render();
 }
