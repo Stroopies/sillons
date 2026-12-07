@@ -87,7 +87,7 @@ input[type=number]{width:96px}
 .ahead img,.ahead .ph{width:120px;height:120px}
 .ahead h2{font-family:Fraunces,serif;font-size:32px;margin:0;line-height:1.1}
 .ahead small a{color:inherit}
-.albums{max-width:1240px;margin:8px auto 0;padding:0 max(5vw,16px) 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity}
+.albums{max-width:1240px;margin:8px auto 0;padding:0 max(5vw,16px) 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:max(5vw,16px)}
 .alb{flex:0 0 132px;scroll-snap-align:start;background:none;border:1px solid transparent;border-radius:12px;padding:6px;text-align:left;color:inherit;font:inherit}
 .alb[aria-pressed=true]{border-color:var(--acc);background:var(--panel)}
 .alb img,.alb .ph{width:120px;height:120px;border-radius:8px;object-fit:cover;display:block;background:var(--line)}
@@ -857,7 +857,7 @@ async function artDz(a,g){
     if(a.dz)info=await dz('/artist/'+a.dz,{prio:.5});
     else{const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(a.name)}`,{prio:.5});const same=(d.data||[]).filter(x=>norm(x.name)===norm(a.name));
       if(same.length===1&&(same[0].nb_fan||0)<=40000*Math.max(1,a.links))info=same[0]} // homonyme probable sinon
-    if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||''}
+    if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||`${DZ}/artist/${info.id}/image?size=medium`}
   }catch(e){}
   if(g!==ART.gen)return;ART.checked++;artGridSoon();
 }
@@ -873,7 +873,7 @@ async function artSearch(){
   if(!q){if(ART.search){ART.search=null;renderArtGrid();artListStatus()}return}
   const g=++ART.sg;if(ART.view!=='list')artBack();artStatus(`Recherche de « ${q} »…`);
   try{const d=await dz(`/search/artist?limit=30&q=${encodeURIComponent(q)}`,{prio:0});if(g!==ART.sg)return;
-    ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||''}));
+    ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||`${DZ}/artist/${x.id}/image?size=medium`}));
     artStatus(ART.search.length?`${ART.search.length} artiste(s) pour « ${q} ». Efface la recherche pour revenir au top du pays.`:`Aucun artiste trouvé pour « ${q} ».`);renderArtGrid();
   }catch(e){if(g===ART.sg)artStatus('Recherche impossible : '+e.message,true)}
 }
@@ -891,7 +891,7 @@ async function openArtist(a){
     const [info,top,alb]=await Promise.all([dz('/artist/'+id,{prio:0}),dz(`/artist/${id}/top?limit=100`,{prio:0}),dz(`/artist/${id}/albums?limit=100&index=0`,{prio:0})]);
     if(g!==ART.pg)return;
     ART.cur={...a,id,name:info.name||a.name,pic:info.picture_big||info.picture_medium||a.pic,fans:info.nb_fan,nbAlb:info.nb_album,link:info.link};
-    ART.albums=(alb.data||[]).map(x=>({id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date||'',year:+(x.release_date||'').slice(0,4)||0,n:x.nb_tracks})).sort((x,y)=>y.date.localeCompare(x.date));
+    ART.albums=(alb.data||[]).map(x=>({id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date||'',year:+(x.release_date||'').slice(0,4)||0,n:x.nb_tracks})).sort((x,y)=>y.date.localeCompare(x.date)).filter((x,i,L)=>L.findIndex(o=>norm(o.title)===norm(x.title)&&o.year===x.year&&o.type===x.type)===i);
     const yr=new Map(ART.albums.map(x=>[x.id,x.year]));
     ART.top=(top.data||[]).map(t=>{const it={...fromDz(t),key:'dz'+t.id,year:yr.get(t.album?.id)||undefined};const cs=(t.contributors||[]).map(c=>c.name).filter(Boolean);if(cs.length>1)it.artists=[...new Set([it.artists[0],...cs])];return it});
     ART.kind=ART.albums.some(x=>x.type==='album')?'album':'all';
@@ -1088,7 +1088,7 @@ function rowHtml(it,i){
   return `<li class="row${playing?' playing':''}${rate?' rated-'+rate:''}" data-k="${esc(it.key)}">
     <span class="num">${state.tab==='now'?(it.pos||i+1):i+1}</span>
     ${it.cover&&/^https:/.test(it.cover)?`<img class="sleeve" src="${esc(it.cover)}" alt="" loading="lazy">`:'<span class="sleeve"></span>'}
-    <div class="meta"><b title="${esc(it.title)}">${esc(it.title)}</b><small>${it.artists.map((a,j)=>`<button class="alink" data-a="artist" data-i="${j}">${esc(a)}</button>`).join(', ')}</small><span class="tags">${tags}</span></div>
+    <div class="meta"><b title="${esc(it.title)}">${esc(it.title)}</b><small>${it.artists.slice(0,3).map((a,j)=>`<button class="alink" data-a="artist" data-i="${j}">${esc(a)}</button>`).join(', ')}${it.artists.length>3?` et ${it.artists.length-3} autres`:''}</small><span class="tags">${tags}</span></div>
     <div class="acts"><div class="rate" role="group" aria-label="Ma note">${[['like','J\'aime'],['meh','Mitigé'],['dislike','Je n\'aime pas']].map(([r,l])=>`<button data-a="rate" data-r="${r}" aria-pressed="${rate===r}" aria-label="${l}" title="${l}">${ICON[r]}</button>`).join('')}</div>
     ${spOn()?`<button class="ib" data-a="more" aria-label="Plus d'actions Spotify" aria-expanded="${state.menuKey===it.key}">${ICON.more}</button>`:''}
     <button class="ib play${spm?' sp':''}" data-a="play" aria-label="${spm?'Écouter sur Spotify':'Écouter l\'extrait'}" ${spm||it.preview?'':'disabled'}>${active?ICON.pause:ICON.play}</button></div>
