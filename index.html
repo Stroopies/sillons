@@ -852,7 +852,7 @@ function artInit(){
   loadArtList();
 }
 function artListStatus(){if(ART.search||ART.view!=='list')return;const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
-  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
+  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
 async function loadArtList(){
   const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
   if(ART.view==='list'&&!ART.search)renderArtGrid();
@@ -883,9 +883,11 @@ async function artDz(a,g){
     else{const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(a.name)}`,{prio:.5});const same=(d.data||[]).filter(x=>norm(x.name)===norm(a.name));
       if(same.length===1&&(same[0].nb_fan||0)<=40000*Math.max(1,a.links))info=same[0]} // homonyme probable sinon
     if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||`${DZ}/artist/${info.id}/image?size=medium`;
-      // popularité actuelle : moyenne du « rank » Deezer (écoutes récentes) de ses 3 meilleurs titres en tant qu'artiste principal
-      const top=await dz(`/artist/${info.id}/top?limit=50`,{prio:.5}).catch(()=>null);
-      const r=(top?.data||[]).filter(t=>String(t.artist?.id)===String(info.id)).map(t=>t.rank||0).sort((x,y)=>y-x).slice(0,3);
+      // popularité actuelle : moyenne du « rank » Deezer (écoutes récentes) de ses 10 meilleurs titres
+      // (10 plutôt que 3 : sinon toutes les stars plafonnent à 100 et on ne les départage plus)
+      const top=await dz(`/artist/${info.id}/top?limit=10`,{prio:.5}).catch(()=>null);
+      const L=top?.data||[],own=L.filter(t=>String(t.artist?.id)===String(info.id));
+      const r=(own.length>=3?own:L).map(t=>t.rank||0).sort((x,y)=>y-x).slice(0,10);
       a.pop=r.length?r.reduce((s,x)=>s+x,0)/r.length:0}
   }catch(e){}
   if(g!==ART.gen)return;ART.checked++;artGridSoon();
