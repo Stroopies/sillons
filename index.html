@@ -422,20 +422,23 @@ async function primaryCountries(ids){
       UNION { ?a wdt:P495 ?c. BIND("orig" AS ?kind) }
       UNION { ?a wdt:P740/wdt:P17 ?c. BIND("form" AS ?kind) }
       UNION { ?a wdt:P19/wdt:P17 ?c. BIND("birth" AS ?kind) }
+      UNION { ?a wdt:P551/wdt:P17 ?c. BIND("res" AS ?kind) }
+      UNION { ?a wdt:P1412 ?lg; wdt:P27 ?c. ?c wdt:P37 ?lg. BIND("lang" AS ?kind) }
       UNION { ?w wdt:P175 ?a; wdt:P495 ?c. BIND("work" AS ?kind) }
     } GROUP BY ?a ?kind ?c ?start`;
-    let rows;try{rows=await wdq(q,'p2:'+chunk.join(','))}catch{continue}
+    let rows;try{rows=await wdq(q,'p3:'+chunk.join(','))}catch{continue}
     const by=new Map();
-    // poids : pays d'origine (P495) 3 · nationalité 2 · lieu de formation 1 · lieu de naissance +1 (seulement pour départager)
-    for(const b of rows){const a=b.a.value.split('/').pop(),c=b.c.value.split('/').pop();if(!by.has(a))by.set(a,{cand:new Map(),works:new Map(),cit:[],birth:new Set(),seen:new Set()});const o=by.get(a);
+    // poids : pays d'origine (P495) 3 · nationalité 2 · lieu de formation 1
+    // pour départager une double nationalité : langue de l'artiste = langue officielle du pays +1.5 · lieu de résidence +1 · lieu de naissance +0.5
+    for(const b of rows){const a=b.a.value.split('/').pop(),c=b.c.value.split('/').pop();if(!by.has(a))by.set(a,{cand:new Map(),works:new Map(),cit:[],birth:new Set(),res:new Set(),lang:new Set(),seen:new Set()});const o=by.get(a);
       const k=b.kind.value;
       if(k==='work'){o.works.set(c,(o.works.get(c)||0)+ +b.n.value);continue}
-      if(k==='birth'){o.birth.add(c);continue}
+      if(k==='birth'||k==='res'||k==='lang'){o[k].add(c);continue}
       if(!o.cand.has(c))o.cand.set(c,0);
       const once=k+c;if(o.seen.has(once)&&k!=='cit')continue;o.seen.add(once);
       if(k==='cit'){if(!o.cit.some(x=>x.c===c))o.cand.set(c,o.cand.get(c)+2);o.cit.push({c,t:b.start?Date.parse(b.start.value):null})}
       else o.cand.set(c,o.cand.get(c)+(k==='orig'?3:1));}
-    for(const o of by.values())for(const c of o.birth)if(o.cand.has(c))o.cand.set(c,o.cand.get(c)+1);
+    for(const o of by.values())for(const [k,w] of [['lang',1.5],['res',1],['birth',.5]])for(const c of o[k])if(o.cand.has(c))o.cand.set(c,o.cand.get(c)+w);
     const mixed=[];
     for(const id of chunk){
       const o=by.get(id);if(!o||!o.cand.size){primCache.set(id,null);continue}
