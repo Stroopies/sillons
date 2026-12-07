@@ -132,7 +132,7 @@ input[type=number]{width:96px}
     <div class="field" id="artCountryF"><label for="artCountry">Top artistes du pays</label><select id="artCountry"></select></div>
     <div class="field" id="artPeriodF" hidden><label for="artPeriod">Sorties depuis</label><select id="artPeriod"><option value="30">1 mois</option><option value="91">3 mois</option><option value="183">6 mois</option><option value="365">1 an</option><option value="like">mon dernier like</option></select></div>
     <div class="field" id="artFolArtistF" hidden><label for="artFolArtist">Artiste</label><select id="artFolArtist"><option value="">Tous</option></select></div>
-    <div class="field" id="artSortF"><label for="artSort">Trier par</label><select id="artSort"><option value="pop">Popularité actuelle (écoutes Deezer)</option><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option><option value="charts">Présence dans les tops de chaque pays</option></select></div>
+    <div class="field" id="artSortF"><label for="artSort">Trier par</label><select id="artSort"><option value="pop">Popularité actuelle (écoutes Deezer)</option><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option><option value="charts">Tops de chaque pays + fans (monde)</option></select></div>
     <div class="field grow"><label for="artQ">Chercher un artiste</label><input type="search" id="artQ" placeholder="nom de l'artiste, puis Entrée" enterkeyhint="search"></div>
   </div>
   <div class="status" id="artStatus"></div>
@@ -892,7 +892,7 @@ function artInit(){
   loadArtList();if(ART.mode==='fol'){renderArtGrid(true);artListStatus();loadReleases()}
 }
 function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=artLab($('artCountry').value);const n=ART.shownList.length;
-  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+(ART.phase?` · ${ART.phase}`:'')+($('artSort').value==='charts'?`. Classement par présence dans les tops Deezer de ${CHP.n||'~100'} pays (chaque pays compte pareil, mieux placé = plus de points) : reflète les succès actuels dans le monde, pas le seul public français.`:'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.'))}
+  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+(ART.phase?` · ${ART.phase}`:'')+($('artSort').value==='charts'?`. Classement moitié par présence dans les tops Deezer de ${CHP.n||'~100'} pays (chaque pays compte pareil, mieux placé = plus de points), moitié par nombre de fans : les succès actuels dans le monde comptent, sans que la saison (chansons de Noël…) bouleverse tout.`:'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.'))}
 const ART_TTL=3*864e5;
 const artLab=c=>c==='WORLD'?'Monde':COUNTRIES.find(x=>x[0]===c)?.[1]||'';
 function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList4.'+c)||'null');if(v&&Date.now()-v.t<(c==='WORLD'?7*864e5:ART_TTL)&&v.L?.length)return v}catch(e){}return null}
@@ -1125,7 +1125,11 @@ function artTopRanked(){let L=artApplyOv($('artCountry').value,ART.list).filter(
   // seuil : au moins 3 % des fans moyens des artistes du pays (on écarte les tout petits comptes)
   const mean=L.reduce((s,a)=>s+(a.fans||0),0)/Math.max(1,L.length);ART.min=Math.round(mean*.03);L=L.filter(a=>(a.fans||0)>=ART.min);
   const k=$('artSort').value;
-  if(k==='charts'){const P=CHP.map||new Map(),g=a=>P.get(String(a.id));return L.sort((x,y)=>(g(y)?.s||0)-(g(x)?.s||0)||(g(y)?.n||0)-(g(x)?.n||0)||(y.fans||0)-(x.fans||0))}
+  if(k==='charts'){const P=CHP.map||new Map(),g=a=>P.get(String(a.id));
+    // moitié présence dans les tops (racine : écrase un peu les tubes du moment, ex. chansons de Noël), moitié fans (échelle log : stable dans le temps)
+    let mS=0,mF=0;for(const a of L){mS=Math.max(mS,g(a)?.s||0);mF=Math.max(mF,a.fans||0)}
+    const lf=Math.log10(1+mF)||1,sc=a=>.5*(mS?Math.sqrt((g(a)?.s||0)/mS):0)+.5*Math.log10(1+(a.fans||0))/lf;
+    for(const a of L)a._cs=sc(a);return L.sort((x,y)=>y._cs-x._cs)}
   return L.sort(k==='links'?(x,y)=>y.links-x.links||(y.fans||0)-(x.fans||0):k==='fans'?(x,y)=>(y.fans||0)-(x.fans||0)||y.links-x.links:(x,y)=>(y.pop||0)-(x.pop||0)||(y.fans||0)-(x.fans||0))}
 // ---- Last.fm : auditeurs uniques dans le monde (artist.getInfo), gardés 7 jours ----
 const lst=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+' M auditeurs':n>=1e3?Math.round(n/1e3)+' k auditeurs':n+' auditeurs';
@@ -1163,7 +1167,7 @@ function chartPresence(){if(CHP.p)return CHP.p;
     CHP.map=map;if($('artSort').value==='charts')artListStatus();return map})();
   return CHP.p}
 function chpTxt(a){const o=CHP.map?.get(String(a.id));if(!CHP.map)return fans(a.fans);if(!o)return 'dans aucun top · '+fans(a.fans);
-  return `top de ${o.n} pays`+(o.n<=3?` (${o.c.join(', ')})`:'')}
+  return `top de ${o.n} pays`+(o.n<=3?` (${o.c.join(', ')})`:'')+' · '+fans(a.fans)}
 let agT=null;function artGridSoon(){if(agT)return;agT=setTimeout(()=>{agT=null;renderArtGrid();artListStatus()},400)}
 function renderArtGrid(force){
   if(state.tab!=='artists'||ART.view!=='list')return;
