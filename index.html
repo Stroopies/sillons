@@ -283,7 +283,7 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
       </ol>
     </div>
     <div class="row2">
-      <div class="field"><label for="spCid">Client ID</label><input type="text" id="spCid" placeholder="ex. 1a2b3c4d5e6f…" autocomplete="off" spellcheck="false"></div>
+      <div class="field" id="spCidRow"><label for="spCid">Client ID</label><input type="text" id="spCid" placeholder="ex. 1a2b3c4d5e6f…" autocomplete="off" spellcheck="false"></div>
       <button class="go green" id="spLogin">Se connecter à Spotify</button>
     </div>
     <p id="spState" style="margin:0"></p>
@@ -620,10 +620,13 @@ const onServer=location.origin==='http://127.0.0.1:8888';
 const canSpotify=onServer||location.protocol==='https:';
 const SP_REDIRECT=onServer?'http://127.0.0.1:8888/':location.origin+location.pathname.replace(/index\.html$/,'');
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const sp={cid:store.get('spCid',''),tok:store.get('spTok',null),map:store.get('spMap3',{})};
+// Client ID de l'appli Spotify « Sillons » : il n'est pas secret (il apparaît dans l'adresse de connexion).
+// Une fois renseigné ici, n'importe quel appareil se connecte en un clic, comme les applis du commerce.
+const SP_CID_DEFAULT='';
+const sp={cid:store.get('spCid','')||SP_CID_DEFAULT,tok:store.get('spTok',null),map:store.get('spMap3',{})};
 const spOn=()=>!!(sp.tok&&sp.tok.refresh);
 async function spLogin(){
-  const cid=$('spCid').value.trim();
+  const cid=$('spCid').value.trim()||sp.cid;
   if(!canSpotify){spMsg('Ouvre l\'appli en ligne, ou lance-la avec « Lancer Sillons.bat » (adresse http://127.0.0.1:8888/).',true);return}
   if(!/^[0-9a-f]{32}$/i.test(cid)){spMsg('Ce Client ID ne ressemble pas à celui de Spotify (32 caractères, chiffres et lettres a à f).',true);return}
   sp.cid=cid;store.set('spCid',cid);
@@ -666,7 +669,7 @@ function spMsg(m,err){const el=$('spState');el.textContent=m;el.className=err?''
 function spUi(){
   const on=spOn();$('spOpen').classList.toggle('on',on);$('spLabel').textContent=on?'Spotify connecté':'Connecter Spotify';
   $('mSp').disabled=!on;$('mSp').title=on?'Écouter en entier sur ton appli Spotify':'Connecte Spotify d\'abord';
-  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;$('spSetup').hidden=on;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
+  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;$('spSetup').hidden=on||!!sp.cid;$('spCidRow').hidden=!!sp.cid;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
   $('spWarnOrigin').hidden=canSpotify;$('spSyncRow').hidden=!on;$('autoLikeWrap').hidden=!on;syncLabel();
   if(on)spMsg('Connecté. La lecture se fait sur l\'appli Spotify ouverte (PC ou téléphone).');else $('spState').textContent='';
 }
@@ -1041,7 +1044,7 @@ $('ghSave').addEventListener('click',async()=>{
 });
 // réglages Spotify
 $('spRedir').textContent=SP_REDIRECT;$('spCid').value=sp.cid;
-$('spOpen').addEventListener('click',()=>{spUi();$('spDlg').showModal()});
+$('spOpen').addEventListener('click',()=>{if(!spOn()&&sp.cid&&canSpotify){spLogin();return}spUi();$('spDlg').showModal()});
 $('spClose').addEventListener('click',()=>$('spDlg').close());
 $('spLogin').addEventListener('click',spLogin);
 $('spLogout').addEventListener('click',()=>{spLogout();spMsg('Déconnecté.')});
