@@ -893,8 +893,9 @@ async function artDz(a,g){
   if(g!==ART.gen)return;ART.checked++;artGridSoon();
 }
 let agT=null;function artGridSoon(){if(agT)return;agT=setTimeout(()=>{agT=null;renderArtGrid();artListStatus()},400)}
-function renderArtGrid(){
+function renderArtGrid(force){
   if(state.tab!=='artists'||ART.view!=='list')return;
+  if(ART.search&&!force&&ART.shownList===ART.search)return; // résultats de recherche affichés : le chargement du top en fond ne les redessine pas
   let L;if(ART.search)L=ART.search;else{L=ART.list.filter(a=>a.id);
     // seuil : au moins 3 % des fans moyens des artistes du pays (on écarte les tout petits comptes)
     const mean=L.reduce((s,a)=>s+(a.fans||0),0)/Math.max(1,L.length);ART.min=Math.round(mean*.03);L=L.filter(a=>(a.fans||0)>=ART.min);
