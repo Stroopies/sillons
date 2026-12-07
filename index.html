@@ -82,7 +82,7 @@ input[type=number]{width:96px}
 .acard img,.acard .ph,.ahead img,.ahead .ph{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
 .acard b{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .acard small,.ahead small{color:var(--mute);font-size:13px}
-.acard .rkc{font-size:12px;color:var(--acc);font-weight:600}.acard .rkc sup{font-size:.7em}
+.acard .rkc{font-size:12px;color:var(--acc);font-weight:600}.acard .rkc sup{font-size:.7em}.acard .rkc.out{color:var(--mute);font-weight:400}
 .acard .rk{position:absolute;top:8px;left:10px;font-family:Fraunces,serif;font-weight:800;color:var(--mute)}
 .ahead{max-width:1240px;margin:16px auto 0;padding:0 max(5vw,16px);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .ahead img,.ahead .ph{width:120px;height:120px}
@@ -1043,7 +1043,7 @@ function renderArtGrid(force){
   const rk=new Map();if(ART.search)artTopRanked().forEach((a,i)=>rk.set(String(a.id),{i:i+1,a}));
   const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';
   $('artGrid').innerHTML=L.map((a,i)=>{const r=ART.search?rk.get(String(a.id)):{i:i+1,a},pop=r?.a.pop;
-    return `<li><button class="acard" data-i="${i}"${ART.search&&r?` title="${r.i}e du top ${esc(lab)}"`:''}>${r?`<span class="rk">${r.i}</span>`:''}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${fans(a.fans)}${pop!=null?` · pop. ${Math.round(pop/1e4)}`:''}</small>${ART.search?`<small class="rkc">${r?`${r.i}<sup>e</sup> du top ${esc(lab)}`:'hors top '+esc(lab)}</small>`:''}</button></li>`}).join('');
+    return `<li><button class="acard" data-i="${i}"${ART.search&&r?` title="${r.i}e du top ${esc(lab)}"`:''}>${r?`<span class="rk">${r.i}</span>`:''}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${fans(a.fans)}${pop!=null?` · pop. ${Math.round(pop/1e4)}`:''}</small>${ART.search?`<small class="rkc${r?'':' out'}">${r?`${r.i}<sup>e</sup> du top ${esc(lab)}`:'hors top '+esc(lab)}</small>`:''}</button></li>`}).join('');
 }
 async function artSearch(){
   const q=$('artQ').value.trim();
