@@ -892,7 +892,7 @@ async function openArtist(a){
     if(g!==ART.pg)return;
     ART.cur={...a,id,name:info.name||a.name,pic:info.picture_big||info.picture_medium||a.pic,fans:info.nb_fan,nbAlb:info.nb_album,link:info.link};
     ART.albums=(alb.data||[]).map(x=>({id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date||'',year:+(x.release_date||'').slice(0,4)||0,n:x.nb_tracks})).sort((x,y)=>y.date.localeCompare(x.date)).filter((x,i,L)=>L.findIndex(o=>norm(o.title)===norm(x.title)&&o.year===x.year&&o.type===x.type)===i);
-    const yr=new Map(ART.albums.map(x=>[x.id,x.year]));
+    const yr=new Map((alb.data||[]).map(x=>[x.id,+(x.release_date||'').slice(0,4)||0]));
     ART.top=(top.data||[]).map(t=>{const it={...fromDz(t),key:'dz'+t.id,year:yr.get(t.album?.id)||undefined};const cs=(t.contributors||[]).map(c=>c.name).filter(Boolean);if(cs.length>1)it.artists=[...new Set([it.artists[0],...cs])];return it});
     ART.kind=ART.albums.some(x=>x.type==='album')?'album':'all';
     artHead();drawAlbums();artTop();
