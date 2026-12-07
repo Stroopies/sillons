@@ -885,9 +885,9 @@ function artInit(){
 function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
   artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
 const ART_TTL=3*864e5;
-function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList2.'+c)||'null');if(v&&Date.now()-v.t<ART_TTL&&v.L?.length)return v}catch(e){}return null}
+function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList3.'+c)||'null');if(v&&Date.now()-v.t<ART_TTL&&v.L?.length)return v}catch(e){}return null}
 function artCachePut(c,L){const v=JSON.stringify({t:Date.now(),L:L.filter(a=>a.id).map(({wd,name,links,id,fans,pic,pop})=>({wd,name,links,id,fans,pic,pop}))});
-  for(let i=0;i<2;i++){try{localStorage.setItem('sillons.artList2.'+c,v);return}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2.')).slice(0,600).forEach(k=>localStorage.removeItem(k))}}}
+  for(let i=0;i<2;i++){try{localStorage.setItem('sillons.artList3.'+c,v);return}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2.')).slice(0,600).forEach(k=>localStorage.removeItem(k))}}}
 function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
   const d=new Date(t),same=new Date().toDateString()===d.toDateString();
   el.innerHTML=`Liste gardée en mémoire (${same?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}). <button type="button" id="artRefresh">Actualiser</button>`;el.hidden=ART.view!=='list'||!!ART.search||ART.mode==='fol';
@@ -917,6 +917,20 @@ async function loadArtList(fresh){
       ART.list.push(a);jobs.push(artDz(a,g))}
   }
   await Promise.all(jobs);if(g!==ART.gen)return;renderArtGrid();artListStatus();
+  // 2e passe : les artistes « similaires » (Deezer) des plus écoutés du pays.
+  // Wikidata classe par nombre de pages Wikipédia : un artiste récent très écouté mais peu couvert
+  // (ex. Yamê : 2 pages, ~600 Français nés après 1970 le devancent) n'entrait pas dans les requêtes.
+  {const known=new Set(ART.list.map(a=>String(a.id||a.dz)).filter(Boolean)),knownWd=new Set(m.keys());
+    const seeds=ART.list.filter(a=>a.id).sort((x,y)=>(y.pop||0)-(x.pop||0)).slice(0,80),rel=new Map();
+    await Promise.all(seeds.map(a=>dz(`/artist/${a.id}/related?limit=40`,{prio:.6}).then(d=>{for(const x of d.data||[])if(!known.has(String(x.id))&&(x.nb_fan||0)>=30000)rel.set(String(x.id),x)}).catch(()=>{})));
+    if(g!==ART.gen)return;
+    const ids=[...rel.keys()].sort(),rows=[];
+    for(let i=0;i<ids.length;i+=150){const part=ids.slice(i,i+150);try{rows.push(...await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length))}catch(e){}}
+    if(g!==ART.gen)return;
+    const extra=[];for(const b of rows){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||knownWd.has(id))continue;knownWd.add(id);extra.push({wd:id,name,links:+b.links.value,dz:b.dz.value,chart:false})}
+    ART.total+=extra.length;artListStatus();await primaryCountries(extra.map(a=>a.wd));if(g!==ART.gen)return;
+    const jobs2=[];for(const a of extra){const p=primCache.get(a.wd);if(!p||!p.prim.has(c)){ART.checked++;continue}ART.list.push(a);jobs2.push(artDz(a,g))}
+    await Promise.all(jobs2);if(g!==ART.gen)return;renderArtGrid();artListStatus()}
   artCachePut(c,ART.list);artCacheNote(Date.now());
 }
 async function artDz(a,g){
