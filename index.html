@@ -119,6 +119,7 @@ input[type=number]{width:96px}
     <div class="field grow"><label for="artQ">Chercher un artiste</label><input type="search" id="artQ" placeholder="nom de l'artiste, puis Entrée" enterkeyhint="search"></div>
   </div>
   <div class="status" id="artStatus"></div>
+  <p class="artcache" id="artCache" hidden></p>
   <ol class="agrid" id="artGrid"></ol>
   <div id="artPage" hidden>
     <div class="ahead" id="artHead"></div>
@@ -179,6 +180,7 @@ input[type=number]{width:96px}
 .tick{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
 .tick input{width:20px;height:20px;accent-color:var(--acc)}
 .hidebar{margin-top:6px;gap:8px 12px;align-items:center}
+.artcache{max-width:1240px;margin:-4px auto 8px;padding:0 max(5vw,16px);font-size:13px;color:var(--mute)}.artcache button{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .hidelbl{font-size:14px;color:var(--mute);font-weight:500}
 .hiders{display:flex;flex-wrap:wrap;gap:6px}
 .hiders button{--c:var(--mute);--on:#fff;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:transparent;color:color-mix(in srgb,var(--ink) 88%,transparent);font-size:14px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
@@ -857,8 +859,19 @@ function artInit(){
 }
 function artListStatus(){if(ART.search||ART.view!=='list')return;const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
   artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
-async function loadArtList(){
+const ART_TTL=3*864e5;
+function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList.'+c)||'null');if(v&&Date.now()-v.t<ART_TTL&&v.L?.length)return v}catch(e){}return null}
+function artCachePut(c,L){const v=JSON.stringify({t:Date.now(),L:L.filter(a=>a.id).map(({wd,name,links,id,fans,pic,pop})=>({wd,name,links,id,fans,pic,pop}))});
+  for(let i=0;i<2;i++){try{localStorage.setItem('sillons.artList.'+c,v);return}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2.')).slice(0,600).forEach(k=>localStorage.removeItem(k))}}}
+function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
+  const d=new Date(t),same=new Date().toDateString()===d.toDateString();
+  el.innerHTML=`Liste gardée en mémoire (${same?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}). <button type="button" id="artRefresh">Actualiser</button>`;el.hidden=ART.view!=='list'||!!ART.search;
+  $('artRefresh').onclick=()=>loadArtList(true)}
+async function loadArtList(fresh){
   const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
+  const hit=!fresh&&artCacheGet(c);
+  if(hit){ART.list=hit.L;ART.checked=ART.total=hit.L.length;artCacheNote(hit.t);if(ART.view==='list'&&!ART.search){renderArtGrid();artListStatus()}return}
+  artCacheNote(0);
   if(ART.view==='list'&&!ART.search)renderArtGrid();
   const lab=COUNTRIES.find(x=>x[0]===c)?.[1]||'';
   if(!ART.search&&ART.view==='list')artStatus(`Recherche des artistes (${lab})…`);
@@ -879,6 +892,7 @@ async function loadArtList(){
       ART.list.push(a);jobs.push(artDz(a,g))}
   }
   await Promise.all(jobs);if(g!==ART.gen)return;renderArtGrid();artListStatus();
+  artCachePut(c,ART.list);artCacheNote(Date.now());
 }
 async function artDz(a,g){
   try{
@@ -910,14 +924,14 @@ function renderArtGrid(force){
 }
 async function artSearch(){
   const q=$('artQ').value.trim();
-  if(!q){if(ART.search){ART.search=null;renderArtGrid();artListStatus()}return}
+  if(!q){if(ART.search){ART.search=null;renderArtGrid();artListStatus();if($('artCache').innerHTML)$('artCache').hidden=false}return}
   const g=++ART.sg;if(ART.view!=='list')artBack();artStatus(`Recherche de « ${q} »…`);
   try{const d=await dz(`/search/artist?limit=30&q=${encodeURIComponent(q)}`,{prio:0});if(g!==ART.sg)return;
-    ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||`${DZ}/artist/${x.id}/image?size=medium`}));
+    $('artCache').hidden=true;ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||`${DZ}/artist/${x.id}/image?size=medium`}));
     artStatus(ART.search.length?`${ART.search.length} artiste(s) pour « ${q} ». Efface la recherche pour revenir au top du pays.`:`Aucun artiste trouvé pour « ${q} ».`);renderArtGrid();
   }catch(e){if(g===ART.sg)artStatus('Recherche impossible : '+e.message,true)}
 }
-function artShow(){const page=ART.view==='artist';$('artGrid').hidden=page;$('artPage').hidden=!page;if(page)$('artStatus').textContent=''}
+function artShow(){const page=ART.view==='artist';$('artGrid').hidden=page;$('artPage').hidden=!page;if($('artCache').innerHTML)$('artCache').hidden=page||!!ART.search;if(page)$('artStatus').textContent=''}
 async function openArtist(a){
   if(!ART.started)artInit();
   const g=++ART.pg;
@@ -1004,7 +1018,7 @@ function visible(){
   if(state.tab==='archives'){const q=$('aFilter').value.toLowerCase(),s=$('aSort').value;const l=state.archives.filter(x=>match(x,q)&&keep(x));
     if(s==='rank')l.sort((a,b)=>(b.rank||0)-(a.rank||0));else if(s==='year')l.sort((a,b)=>(a.year||0)-(b.year||0)||(b.rank||0)-(a.rank||0));else l.sort((a,b)=>(b.links||0)-(a.links||0)||(b.rank||0)-(a.rank||0));
     return l}
-  if(state.tab==='artists')return ART.view==='artist'?ART.tracks.filter(keep):[];
+  if(state.tab==='artists')return ART.view==='artist'?ART.tracks:[]; // page artiste : tous les titres, même déjà notés (sinon ses tubes notés disparaissent du top)
   if(state.tab==='now'){const q=$('nFilter').value.toLowerCase();return state.now.filter(x=>match(x,q)&&keep(x))}
   if(state.tab==='foryou'){const q=$('fyFilter').value.toLowerCase();return state.foryou.filter(x=>match(x,q)&&keep(x))}
   const q=$('fFilter').value.toLowerCase(),fr=$('fRate').value,fs=$('fSrc').value;return Object.values(state.rates).filter(x=>(fr==='all'||x.r===fr)&&(fs==='all'||(fs==='spotify')===(x.src==='spotify'))&&match(x,q)).sort((a,b)=>b.at-a.at).slice(0,500);
@@ -1162,7 +1176,7 @@ function render(){
   if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)||state.tab==='artists'?'':'Aucun titre ne correspond.'}else em.hidden=true;
   const all=Object.values(state.rates),cnt=r=>all.filter(x=>x.r===r).length;
   if(state.tab==='favs')status('f',`${all.length} morceau(x) noté(s) : ${cnt('like')} j'aime (dont ${all.filter(x=>x.src==='spotify').length} likes Spotify), ${cnt('meh')} mitigé(s), ${cnt('dislike')} je n'aime pas. `+({github:syncOk?`Synchronisées avec GitHub (${gh.repo}) : tu les retrouves sur tous tes appareils.`:`Synchro GitHub en échec : ${syncErr||'en attente'}.`,file:syncOk?'Enregistrées dans notes.json, dans ton dossier Sillons (sur ce PC seulement).':'Pas encore enregistrées dans notes.json.',local:'Gardées dans ce navigateur seulement : active la synchro pour les retrouver sur tes autres appareils.'}[storeMode()]));
-  $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs'||(state.tab==='artists'&&ART.view!=='artist');
+  $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs'||state.tab==='artists';
 }
 function showMore(){shown+=PAGE;render()}
 $('moreRows').addEventListener('click',showMore);
