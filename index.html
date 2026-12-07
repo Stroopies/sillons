@@ -567,7 +567,9 @@ function enrich(list,gen){
       .then(d=>(d.data||[]).find(ok)||dz(`/search?limit=5&q=${encodeURIComponent(a+' '+t)}`,o).then(d2=>(d2.data||[]).find(ok)))
       .then(tr=>{if(gen!==state.gen)return;
         if(!tr){if(DEBUG)it.why+=' · aucune correspondance Deezer fiable';scheduleRender();return}
-        if(state.archives.some(x=>x!==it&&x.dz===tr.id)){state.archives=state.archives.filter(x=>x!==it);scheduleRender();return}
+        const twin=state.archives.find(x=>x!==it&&x.dz===tr.id);
+        if(twin){Object.assign(twin,{wd:it.wd,links:it.links,year:Math.min(twin.year||9999,it.year||9999)});state.archives=state.archives.filter(x=>x!==it);scheduleRender();return}
+        archSeen.add('d'+tr.id);archSeen.add('t'+norm(tr.title)+'|'+norm(tr.artist?.name||''));
         if(DEBUG)it.why+=` · DEEZER→ ${tr.artist?.name} – ${tr.title} rank ${tr.rank}`;Object.assign(it,{dz:tr.id,cover:tr.album?.cover_medium||'',preview:tr.preview||'',link:tr.link||'',rank:tr.rank||0,isrc:tr.isrc||''});scheduleRender()})
       .catch(()=>{});
   }
