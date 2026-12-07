@@ -622,7 +622,7 @@ const SP_REDIRECT=onServer?'http://127.0.0.1:8888/':location.origin+location.pat
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 // Client ID de l'appli Spotify « Sillons » : il n'est pas secret (il apparaît dans l'adresse de connexion).
 // Une fois renseigné ici, n'importe quel appareil se connecte en un clic, comme les applis du commerce.
-const SP_CID_DEFAULT='';
+const SP_CID_DEFAULT='f39828c48f0e40f58ef7233e6df8d266';
 const sp={cid:store.get('spCid','')||SP_CID_DEFAULT,tok:store.get('spTok',null),map:store.get('spMap3',{})};
 const spOn=()=>!!(sp.tok&&sp.tok.refresh);
 async function spLogin(){
