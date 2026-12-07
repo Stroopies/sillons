@@ -115,7 +115,7 @@ input[type=number]{width:96px}
 <section id="p-artists" hidden>
   <div class="controls" id="artBar">
     <div class="field"><label for="artCountry">Top artistes du pays</label><select id="artCountry"></select></div>
-    <div class="field"><label for="artSort">Trier par</label><select id="artSort"><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option></select></div>
+    <div class="field"><label for="artSort">Trier par</label><select id="artSort"><option value="pop">Popularité actuelle (écoutes Deezer)</option><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option></select></div>
     <div class="field grow"><label for="artQ">Chercher un artiste</label><input type="search" id="artQ" placeholder="nom de l'artiste, puis Entrée" enterkeyhint="search"></div>
   </div>
   <div class="status" id="artStatus"></div>
@@ -625,6 +625,7 @@ async function loadCharts(){
   try{
     let url='/user/637006841/playlists?limit=200',all=[];
     for(let i=0;i<3&&url;i++){const d=await dz(url);all=all.concat(d.data||[]);url=d.next?d.next.replace(DZ,'').replace(/&?(output|callback)=[^&]*/g,''):null}
+    state.chartPls=all;
     const bad=/\d{4}|Femmes|Hommes|Rap|Hits|Songs|Artists|Tracks|Favorite|Viral|Podcast|Worldwide|Global|World/i;
     const opts=all.filter(p=>/^Top [A-Z]/.test(p.title)&&!bad.test(p.title)&&FR[p.title.slice(4)]).map(p=>({id:p.id,name:FR[p.title.slice(4)]})).filter((o,i,arr)=>arr.findIndex(x=>x.name===o.name)===i).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
     $('nCountry').innerHTML=`<option value="${WORLD}">Monde</option>`+opts.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
@@ -813,13 +814,33 @@ setInterval(spPoll,5000);
 document.addEventListener('visibilitychange',spPoll);
 // ================= Artistes : top par pays, recherche, page artiste =================
 const ART={started:false,view:'list',gen:0,sg:0,pg:0,ag:0,list:[],search:null,shownList:[],checked:0,total:0,tracks:[],top:[],topN:20,albums:[],kind:'album',album:null,cur:null};
-const artQuery=(c,light)=>`SELECT ?artist ?artistLabel ?links ?dz WHERE {
+// candidats : les artistes les plus présents sur Wikipédia (toutes époques), ceux apparus depuis 2008 (sinon les
+// rappeurs et artistes récents, peu présents sur Wikipédia, passent sous la barre), et ceux des tops Deezer du pays
+const artQuery=(c,light,recent)=>`SELECT ?artist ?artistLabel ?links ?dz WHERE {
   ?artist wdt:P1902 ?sp.
   ${where(c,light)}
+  ${recent?`?artist wdt:P2031 ?s. FILTER(?s >= ${D(2008)})`:''}
   OPTIONAL { ?artist wdt:P2722 ?dz }
   ?artist wikibase:sitelinks ?links.
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". }
-} ORDER BY DESC(?links) LIMIT 250`;
+} ORDER BY DESC(?links) LIMIT ${recent?300:300}`;
+const dzWdQuery=ids=>`SELECT ?artist ?artistLabel ?links ?dz WHERE {
+  VALUES ?dz { ${ids.map(x=>'"'+x+'"').join(' ')} }
+  ?artist wdt:P2722 ?dz; wikibase:sitelinks ?links.
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". }
+}`;
+// artistes des tops Deezer du pays (Top France, Top France Rap…), retrouvés dans Wikidata par leur identifiant Deezer
+async function chartArtists(label){
+  try{await state.chartsP}catch(e){}
+  const eng=Object.keys(FR).filter(k=>FR[k]===label);if(!eng.length||!state.chartPls)return[];
+  const pls=state.chartPls.filter(p=>eng.some(e=>p.title===`Top ${e}`||p.title.startsWith(`Top ${e} `))&&!/\d{4}/.test(p.title)).slice(0,6);
+  const ids=new Set();
+  await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[]){if(t.artist?.id)ids.add(String(t.artist.id));for(const x of t.contributors||[])ids.add(String(x.id))}}).catch(()=>{})));
+  const L=[...ids];if(!L.length)return[];
+  const out=[];
+  for(let i=0;i<L.length;i+=150){const part=L.slice(i,i+150).sort();try{out.push(...await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length))}catch(e){}}
+  return out;
+}
 const fans=n=>n==null?'':n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+' M fans':n>=1e3?Math.round(n/1e3)+' k fans':n+' fans';
 const artStatus=(m,err)=>{const el=$('artStatus');el.textContent=m;el.classList.toggle('err',!!err)};
 const picHtml=(src,cls='')=>src&&/^https:/.test(src)?`<img src="${esc(src)}" alt="" loading="lazy">`:'<span class="ph"></span>';
@@ -827,26 +848,30 @@ function artInit(){
   ART.started=true;
   $('artCountry').innerHTML=COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
   $('artCountry').value=store.get('artC','')||store.get('arch',{}).c||'Q142';if(!$('artCountry').value)$('artCountry').value='Q142';
-  $('artSort').value=store.get('artSort','fans');
+  $('artSort').value=store.get('artSort','pop');if(!$('artSort').value)$('artSort').value='pop';
   loadArtList();
 }
-function artListStatus(){if(ART.search||ART.view!=='list')return;const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.list.filter(a=>a.id).length;
-  artStatus(`${n} artistes — ${lab}`+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. Touche un artiste pour voir ses titres les plus écoutés et ses albums.')}
+function artListStatus(){if(ART.search||ART.view!=='list')return;const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
+  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
 async function loadArtList(){
   const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
   if(ART.view==='list'&&!ART.search)renderArtGrid();
   const lab=COUNTRIES.find(x=>x[0]===c)?.[1]||'';
   if(!ART.search&&ART.view==='list')artStatus(`Recherche des artistes (${lab})…`);
   const wait=m=>{if(g===ART.gen&&!ART.search&&ART.view==='list')artStatus(m)};
-  let v;try{v=await wdq(artQuery(c),'art:'+c,wait)}catch(e){try{v=await wdq(artQuery(c,true),'art2:'+c,wait)}catch(e2){if(g===ART.gen)artStatus(e2.message,true);return}}
+  const q=async(rec)=>{try{return await wdq(artQuery(c,false,rec),(rec?'artR:':'art:')+c,wait)}catch(e){try{return await wdq(artQuery(c,true,rec),(rec?'artR2:':'art2:')+c,wait)}catch(e2){return e2}}};
+  const [v1,v2,v3]=await Promise.all([q(false),q(true),chartArtists(lab)]);
   if(g!==ART.gen)return;
+  if(v1 instanceof Error&&v2 instanceof Error){artStatus(v1.message,true);return}
   const m=new Map();
-  for(const b of v){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name))continue;const o=m.get(id)||{wd:id,name,links:+b.links.value,dz:''};if(b.dz&&!o.dz)o.dz=b.dz.value;m.set(id,o)}
+  const add=(rows,src)=>{if(!Array.isArray(rows))return;for(const b of rows){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name))continue;const o=m.get(id)||{wd:id,name,links:+b.links.value,dz:'',chart:false};if(b.dz&&!o.dz)o.dz=b.dz.value;if(src==='chart'&&!m.has(id))o.chart=true;m.set(id,o)}};
+  add(v3,'chart');add(v1);add(v2); // les artistes des tops d'abord : ce sont les plus écoutés aujourd'hui
+  for(const o of m.values())if(o.chart&&(v1||[]).concat(v2||[]).some?.(b=>b.artist?.value.endsWith('/'+o.wd)))o.chart=false; // aussi trouvé par pays : pas besoin de vérification stricte
   const cand=[...m.values()];ART.total=cand.length;artListStatus();
   const jobs=[];
   for(let i=0;i<cand.length;i+=50){ // pays principal vérifié par paquets : les premiers artistes s'affichent vite
     const part=cand.slice(i,i+50);await primaryCountries(part.map(a=>a.wd));if(g!==ART.gen)return;
-    for(const a of part){const p=primCache.get(a.wd);if(p&&!p.prim.has(c)){ART.checked++;continue}
+    for(const a of part){const p=primCache.get(a.wd);if(p?!p.prim.has(c):a.chart){ART.checked++;continue}
       ART.list.push(a);jobs.push(artDz(a,g))}
   }
   await Promise.all(jobs);if(g!==ART.gen)return;renderArtGrid();artListStatus();
@@ -857,16 +882,24 @@ async function artDz(a,g){
     if(a.dz)info=await dz('/artist/'+a.dz,{prio:.5});
     else{const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(a.name)}`,{prio:.5});const same=(d.data||[]).filter(x=>norm(x.name)===norm(a.name));
       if(same.length===1&&(same[0].nb_fan||0)<=40000*Math.max(1,a.links))info=same[0]} // homonyme probable sinon
-    if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||`${DZ}/artist/${info.id}/image?size=medium`}
+    if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||`${DZ}/artist/${info.id}/image?size=medium`;
+      // popularité actuelle : moyenne du « rank » Deezer (écoutes récentes) de ses 3 meilleurs titres en tant qu'artiste principal
+      const top=await dz(`/artist/${info.id}/top?limit=50`,{prio:.5}).catch(()=>null);
+      const r=(top?.data||[]).filter(t=>String(t.artist?.id)===String(info.id)).map(t=>t.rank||0).sort((x,y)=>y-x).slice(0,3);
+      a.pop=r.length?r.reduce((s,x)=>s+x,0)/r.length:0}
   }catch(e){}
   if(g!==ART.gen)return;ART.checked++;artGridSoon();
 }
 let agT=null;function artGridSoon(){if(agT)return;agT=setTimeout(()=>{agT=null;renderArtGrid();artListStatus()},400)}
 function renderArtGrid(){
   if(state.tab!=='artists'||ART.view!=='list')return;
-  let L;if(ART.search)L=ART.search;else{L=ART.list.filter(a=>a.id);const k=$('artSort').value;L=[...L].sort(k==='links'?(x,y)=>y.links-x.links||(y.fans||0)-(x.fans||0):(x,y)=>(y.fans||0)-(x.fans||0)||y.links-x.links)}
+  let L;if(ART.search)L=ART.search;else{L=ART.list.filter(a=>a.id);
+    // seuil : au moins 3 % des fans moyens des artistes du pays (on écarte les tout petits comptes)
+    const mean=L.reduce((s,a)=>s+(a.fans||0),0)/Math.max(1,L.length);ART.min=Math.round(mean*.03);L=L.filter(a=>(a.fans||0)>=ART.min);
+    const k=$('artSort').value;
+    L=[...L].sort(k==='links'?(x,y)=>y.links-x.links||(y.fans||0)-(x.fans||0):k==='fans'?(x,y)=>(y.fans||0)-(x.fans||0)||y.links-x.links:(x,y)=>(y.pop||0)-(x.pop||0)||(y.fans||0)-(x.fans||0))}
   ART.shownList=L;
-  $('artGrid').innerHTML=L.map((a,i)=>`<li><button class="acard" data-i="${i}">${ART.search?'':`<span class="rk">${i+1}</span>`}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${fans(a.fans)}</small></button></li>`).join('');
+  $('artGrid').innerHTML=L.map((a,i)=>`<li><button class="acard" data-i="${i}">${ART.search?'':`<span class="rk">${i+1}</span>`}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${fans(a.fans)}${a.pop!=null&&!ART.search?` · pop. ${Math.round(a.pop/1e4)}`:''}</small></button></li>`).join('');
 }
 async function artSearch(){
   const q=$('artQ').value.trim();
@@ -1240,7 +1273,7 @@ spUi();
 loadNotes();
 spCallback().then(()=>{spUi();if(store.get('mode','preview')==='spotify'&&spOn()&&state.mode!=='spotify')setMode('spotify');if(spOn()&&Date.now()-likes.at>12*3600e3)spSyncLikes(true)});
 loadArchives();
-loadCharts().then(()=>{if(state.tab==='now')loadNow()}).catch(()=>{});
+state.chartsP=loadCharts();state.chartsP.then(()=>{if(state.tab==='now')loadNow()}).catch(()=>{});
 setTab(store.get('tab','archives'));
 }
 </script>
