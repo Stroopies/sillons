@@ -40,6 +40,8 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
 .tabs button{border:0;background:none;padding:10px 18px;border-radius:999px;min-height:44px;font-weight:600;color:var(--mute)}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .spbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
+.spwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+#spOwnTop{font-size:13px;color:var(--mute)}
 .spbtn i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .spbtn.on i{background:var(--sp)}
 
@@ -49,7 +51,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
     <h1>Sillons<span>.</span></h1>
     <p>Fouille les classements : les tubes d'un pays à une époque, ou ce qui tourne là-bas aujourd'hui.</p>
   </div>
-  <button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button>
+  <div class="spwrap"><button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button><a href="#" id="spOwnTop">Mon propre Client ID</a></div>
 </header>
 <div class="tabbar">
   <nav class="tabs" role="tablist">
@@ -680,7 +682,7 @@ function spMsg(m,err){const el=$('spState');el.textContent=m;el.className=err?''
 function spUi(){
   const on=spOn();$('spOpen').classList.toggle('on',on);$('spLabel').textContent=on?'Spotify connecté':'Connecter Spotify';
   $('mSp').disabled=!on;$('mSp').title=on?'Écouter en entier sur ton appli Spotify':'Connecte Spotify d\'abord';
-  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;const form=!on&&(spCustom||!spIsDefault());$('spSetup').hidden=!form;$('spCidRow').hidden=!form;$('spOwn').hidden=on||form;$('spShared').hidden=on||!form;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
+  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;const form=!on&&(spCustom||!spIsDefault());$('spSetup').hidden=!form;$('spCidRow').hidden=!form;$('spOwn').hidden=on||form;$('spOwnTop').hidden=on;$('spShared').hidden=on||!form;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
   $('spWarnOrigin').hidden=canSpotify;$('spSyncRow').hidden=!on;$('autoLikeWrap').hidden=!on;syncLabel();
   if(on)spMsg('Connecté. La lecture se fait sur l\'appli Spotify ouverte (PC ou téléphone).');else $('spState').textContent='';
 }
@@ -1058,6 +1060,7 @@ $('ghSave').addEventListener('click',async()=>{
 // réglages Spotify
 $('spRedir').textContent=SP_REDIRECT;$('spCid').value=spIsDefault()?'':sp.cid;
 $('spOpen').addEventListener('click',()=>{spUi();if(!spOn()&&canSpotify&&!spCustom){spLogin();return}$('spDlg').showModal()});
+$('spOwnTop').addEventListener('click',e=>{e.preventDefault();spCustom=true;spUi();$('spState').textContent='';$('spDlg').showModal();$('spCid').focus()});
 $('spOwn').addEventListener('click',e=>{e.preventDefault();spCustom=true;spUi();$('spState').textContent='';$('spCid').focus()});
 $('spShared').addEventListener('click',e=>{e.preventDefault();spCustom=false;sp.cid=SP_CID_DEFAULT;store.set('spCid','');$('spCid').value='';spUi();spMsg('Client ID partagé de Sillons rétabli.')});
 $('spClose').addEventListener('click',()=>$('spDlg').close());
