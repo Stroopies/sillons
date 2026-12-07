@@ -946,13 +946,16 @@ function drawAlbums(){
 // Le « top » de Deezer oublie parfois des titres majeurs (ex. « Bécane » de Yamê) :
 // on parcourt toutes les sorties de l'artiste et on reclasse tous ses titres par écoutes (rank Deezer).
 async function artAllTracks(g){
-  const L=ART.albums.slice(0,150),map=new Map(),k=t=>t.isrc||'d'+(t.dz||t.id);
-  for(const it of ART.top)map.set(k(it),it);
+  // un même titre peut arriver par le top (avec ses invités) et par l'album : on le reconnaît par son id Deezer ou son ISRC
+  const L=ART.albums.slice(0,150),map=new Map(),alias=new Map();
+  const k=t=>{const id='d'+(t.dz||t.id),is=t.isrc?'i'+t.isrc:null;return alias.get(id)||(is&&alias.get(is))||id};
+  const put=(t,it)=>{const key=k(t);map.set(key,it);alias.set('d'+(t.dz||t.id),key);if(t.isrc)alias.set('i'+t.isrc,key)};
+  for(const it of ART.top)put(it,it);
   let done=0,upT=null;
   const upd=()=>{upT=null;if(g!==ART.pg)return;ART.top=[...map.values()].sort((a,b)=>(b.rank||0)-(a.rank||0));ART.scan=done<L.length?`analyse des sorties ${done}/${L.length}…`:'';if(!ART.album)artTop()};
   await Promise.all(L.map(al=>dz(`/album/${al.id}/tracks?limit=100`,{prio:0}).then(d=>{if(g!==ART.pg)return;
-    for(const t of d.data||[]){const key=k(t),ex=map.get(key);if(ex&&(ex.rank||0)>=(t.rank||0))continue;
-      const it={...fromDz(t),key:'dz'+t.id,cover:al.cover,year:al.year||undefined};if(ex&&ex.artists.length>1)it.artists=ex.artists;map.set(key,it)}
+    for(const t of d.data||[]){const ex=map.get(k(t));if(ex&&(ex.rank||0)>=(t.rank||0)){if(!ex.year&&al.year)ex.year=al.year;put(t,ex);continue}
+      const it={...fromDz(t),key:'dz'+t.id,cover:al.cover,year:al.year||undefined};if(ex&&ex.artists.length>1)it.artists=ex.artists;put(t,it)}
   }).catch(()=>{}).finally(()=>{done++;if(!upT)upT=setTimeout(upd,500)})));
   if(upT)clearTimeout(upT);upd();
 }
