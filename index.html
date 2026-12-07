@@ -344,6 +344,8 @@ function pump(){
   }
   if(waiting.length&&!pumpT)pumpT=setTimeout(()=>{pumpT=null;pump()},120);
 }
+const DEBUG=new URLSearchParams(location.search).has('debug');
+const pcs=id=>{const p=primCache.get(id);return p?`cand ${[...p.cand].join('/')} prim ${[...p.prim].join('/')}`:'pays ?'};
 const fromDz=t=>({dz:t.id,title:t.title,artists:[t.artist?.name||''],cover:t.album?.cover_medium||'',preview:t.preview||'',link:t.link||'',rank:t.rank||0,isrc:t.isrc||''});
 
 // ================= Archives : Wikidata + Deezer =================
@@ -483,7 +485,7 @@ async function loadArchives(){
       if(a&&!isQ(a)&&!o.artists.includes(a)){o.artists.push(a);if(aid)o.aids.push(aid)}o.year=Math.min(o.year,+b.year.value);m.set(id,o)}
     let rows=[...m.values()].filter(o=>o.artists.length).sort((x,y)=>y.links-x.links).slice(0,160);
     if(c){await primaryCountries(rows.flatMap(o=>o.aids));if(gen!==state.gen)return;rows=rows.filter(o=>!o.aids.length||o.aids.some(id=>trackInCountry(id,o.title,c,o.sc)))}
-    for(const {aids,sc,...r} of rows.slice(0,100))addTrack({...r,key:'wd'+r.wd});
+    for(const {aids,sc,...r} of rows.slice(0,100))addTrack({...r,key:'wd'+r.wd,why:DEBUG?`TITRE-WD ${r.wd} · artistes ${aids.join(',')} · ${aids.map(pcs).join(' | ')} · titre-pays ${[...sc].join('/')}`:undefined});
     enrich(state.archives,gen);scheduleRender();
   })();
   // Branche 2 : les artistes, explorés sur Deezer par paquets
@@ -523,6 +525,7 @@ async function moreArtists(){
 async function artistTracks(a,gen){
   const {from,to}=state.arch;
   let id=a.dz;
+  const how=id?'dz:wikidata':'dz:recherche-nom';
   if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(a.name)}`,{gen,prio:1});const hit=(d.data||[]).find(x=>norm(x.name)===norm(a.name));if(!hit)return;id=hit.id}
   const [top,albums]=await Promise.all([dz(`/artist/${id}/top?limit=50`,{gen,prio:1}),dz(`/artist/${id}/albums?limit=100`,{gen,prio:1})]);
   if(gen!==state.gen)return;
@@ -532,6 +535,7 @@ async function artistTracks(a,gen){
     const y=year.get(t.album?.id);if(!y||y<from||y>to)continue;
     if(state.arch.c&&!trackInCountry(a.wd,t.title,state.arch.c))continue;
     const it={...fromDz(t),key:'dz'+t.id,year:y,artistWd:a.wd,spArtist:a.sp};
+    if(DEBUG)it.why=`ARTISTE ${a.name} ${a.wd} · ${how} ${id} · ${pcs(a.wd)} · rank ${t.rank}`;
     addTrack(it);
   }
   scheduleRender();
@@ -551,7 +555,7 @@ function enrich(list,gen){
       .then(d=>d.data?.[0]||dz(`/search?limit=1&q=${encodeURIComponent(a+' '+t)}`,o).then(d2=>d2.data?.[0]))
       .then(tr=>{if(!tr||gen!==state.gen)return;
         if(state.archives.some(x=>x!==it&&x.dz===tr.id)){state.archives=state.archives.filter(x=>x!==it);scheduleRender();return}
-        Object.assign(it,{dz:tr.id,cover:tr.album?.cover_medium||'',preview:tr.preview||'',link:tr.link||'',rank:tr.rank||0,isrc:tr.isrc||''});scheduleRender()})
+        if(DEBUG)it.why+=` · DEEZER→ ${tr.artist?.name} – ${tr.title} rank ${tr.rank}`;Object.assign(it,{dz:tr.id,cover:tr.album?.cover_medium||'',preview:tr.preview||'',link:tr.link||'',rank:tr.rank||0,isrc:tr.isrc||''});scheduleRender()})
       .catch(()=>{});
   }
 }
@@ -881,7 +885,7 @@ const isPlaying=it=>state.mode==='spotify'?!!(state.spNow&&it.spUri&&state.spNow
 function rowHtml(it,i){
   const rate=getRate(it)?.r||'',playing=isPlaying(it),spm=state.mode==='spotify';
   const active=playing&&(spm?state.spNow?.playing:!$('audio').paused);
-  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
+  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
   return `<li class="row${playing?' playing':''}${rate?' rated-'+rate:''}" data-k="${esc(it.key)}">
     <span class="num">${state.tab==='now'?(it.pos||i+1):i+1}</span>
     ${it.cover&&/^https:/.test(it.cover)?`<img class="sleeve" src="${esc(it.cover)}" alt="" loading="lazy">`:'<span class="sleeve"></span>'}
