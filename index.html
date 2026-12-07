@@ -313,9 +313,36 @@ const state={gen:0,arch:null,chartsReady:false,tab:'archives',archives:[],now:[]
 let cbN=0;
 function jsonp(url,timeout=12000){return new Promise((res,rej)=>{const name='dz_cb'+(++cbN);const s=document.createElement('script');const t=setTimeout(()=>{clean();rej(new Error('Deezer ne répond pas'))},timeout);function clean(){clearTimeout(t);delete window[name];s.remove()}window[name]=d=>{clean();d&&d.error?rej(new Error(d.error.message||'Erreur Deezer')):res(d)};s.onerror=()=>{clean();rej(new Error('Deezer inaccessible'))};s.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+name;document.head.appendChild(s)})}
 const DZ='https://api.deezer.com';
-let active=0;const waiting=[];
-function dz(path){return new Promise((res,rej)=>{waiting.push({path,res,rej});pump()})}
-function pump(){while(active<4&&waiting.length){const j=waiting.shift();active++;jsonp(DZ+j.path).then(j.res,j.rej).finally(()=>setTimeout(()=>{active--;pump()},450))}}
+// File d'attente Deezer : Deezer accepte 50 requêtes / 5 s. On vise ~9/s, 8 en parallèle.
+// - une recherche abandonnée (on a changé de pays ou d'époque) est retirée de la file ;
+// - priorité 0 passe avant 1, puis 2 ;
+// - les réponses sont gardées en mémoire pendant la session.
+let active=0,tokens=9,lastRefill=Date.now(),pumpT=null;const waiting=[],dzCache=new Map(),dzPending=new Map();
+const DZ_TTL=7*864e5,dzSlim=(path,d)=>{const L=d?.data;if(!Array.isArray(L))return d;
+  if(/\/albums/.test(path))return{data:L.map(a=>({id:a.id,release_date:a.release_date}))};
+  return{data:L.map(t=>({id:t.id,title:t.title,title_short:t.title_short,duration:t.duration,rank:t.rank,preview:t.preview,link:t.link,isrc:t.isrc,name:t.name,
+    artist:t.artist&&{id:t.artist.id,name:t.artist.name},contributors:t.contributors?.map(c=>({id:c.id,name:c.name})),album:t.album&&{id:t.album.id,title:t.album.title,cover_medium:t.album.cover_medium}}))}};
+function dzStoreGet(path){if(!/^\/(artist|search)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
+function dzStorePut(path,d){if(!/^\/(artist|search)/.test(path))return;const k='sillons.dz.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
+  try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('sillons.dz.')).slice(0,400).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e2){}}}
+function dz(path,opt={}){
+  if(dzCache.has(path))return Promise.resolve(dzCache.get(path));
+  {const st=dzStoreGet(path);if(st){dzCache.set(path,st);return Promise.resolve(st)}}
+  if(dzPending.has(path))return dzPending.get(path);
+  const p=new Promise((res,rej)=>{const j={path,res,rej,gen:opt.gen,prio:opt.prio??1};let i=waiting.length;while(i>0&&waiting[i-1].prio>j.prio)i--;waiting.splice(i,0,j);pump()});
+  dzPending.set(path,p);p.then(()=>dzPending.delete(path),()=>dzPending.delete(path));
+  return p;
+}
+function pump(){
+  const now=Date.now();tokens=Math.min(9,tokens+(now-lastRefill)/1000*9);lastRefill=now;
+  while(active<8&&waiting.length&&tokens>=1){
+    const j=waiting.shift();
+    if(j.gen!=null&&j.gen!==state.gen){j.rej(new Error('annulé'));continue}
+    tokens--;active++;
+    jsonp(DZ+j.path).then(d=>{if(dzCache.size>3000)dzCache.delete(dzCache.keys().next().value);if(!d?.error){dzCache.set(j.path,d);dzStorePut(j.path,d)}j.res(d)},j.rej).finally(()=>{active--;pump()});
+  }
+  if(waiting.length&&!pumpT)pumpT=setTimeout(()=>{pumpT=null;pump()},120);
+}
 const fromDz=t=>({dz:t.id,title:t.title,artists:[t.artist?.name||''],cover:t.album?.cover_medium||'',preview:t.preview||'',link:t.link||'',rank:t.rank||0,isrc:t.isrc||''});
 
 // ================= Archives : Wikidata + Deezer =================
@@ -343,7 +370,9 @@ const artistsQuery=(c,f,t)=>`SELECT ?artist ?artistLabel ?links ?dz ?sp WHERE {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". }
 } ORDER BY DESC(?links) LIMIT 150`;
 // Wikidata : une requête à la fois, nouvelle tentative si le service est saturé, résultats gardés 7 jours
-let wdChain=Promise.resolve();
+let wdActive=0;const wdWait=[];
+const wdSlot=()=>new Promise(r=>{if(wdActive<2){wdActive++;r()}else wdWait.push(r)});
+const wdFree=()=>{const n=wdWait.shift();if(n)n();else wdActive--};
 const WD_TTL=7*24*3600e3;
 function wdCacheGet(key){try{const c=JSON.parse(localStorage.getItem('sillons.wd.'+key));if(c&&Date.now()-c.t<WD_TTL)return c.d}catch{}return null}
 function wdCacheSet(key,d){
@@ -368,7 +397,7 @@ function wdq(q,key,onWait){
     }
     throw last;
   };
-  const p=wdChain.then(run,run);wdChain=p.catch(()=>{});return p;
+  return wdSlot().then(()=>run().finally(wdFree));
 }
 const norm=s=>{const t=String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();const c=t.replace(/\((feat|ft|with|con)[^)]*\)|\[[^\]]*\]|\s-\s.*$|\s(feat|ft)\.?\s.*$/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();return c||t.replace(/[^\p{L}\p{N}]+/gu,' ').trim()};
 const isQ=s=>/^Q\d+$/.test(s||'');
@@ -443,6 +472,7 @@ async function loadArchives(){
   status('a',`Recherche des artistes et des titres (${state.arch.label}, ${from}–${to})…`);
   const wait=m=>{if(gen===state.gen)status('a',m)};
   let arts,songs;
+  const songsP=from<2015?wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait).then(v=>({status:'fulfilled',value:v}),e=>({status:'rejected',reason:e})):null; // en parallèle
   try{arts={status:'fulfilled',value:await wdq(artistsQuery(c,from,to),`a:${c}:${from}:${to}`,wait)}}
   catch(e){try{arts={status:'fulfilled',value:await wdq(artistsQuery(c,from,to).replace(/ UNION \{ \?artist wdt:P740\/wdt:P17 wd:Q\d+ \}/,''),`a2:${c}:${from}:${to}`,wait)}}catch(e2){arts={status:'rejected',reason:e2}}}
   if(gen!==state.gen)return;
@@ -453,7 +483,8 @@ async function loadArchives(){
     if(c){wait('Vérification du pays principal de chaque artiste…');await primaryCountries(state.arch.artists.map(a=>a.wd));if(gen!==state.gen)return;state.arch.artists=state.arch.artists.filter(a=>{const p=primCache.get(a.wd);return !p||p.cand.has(c)})}
     moreArtists();
   }
-  if(from<2015||arts.status==='rejected'||!state.arch.artists.length){
+  if(songsP)songs=await songsP;
+  else if(arts.status==='rejected'||!state.arch.artists.length){
     try{songs={status:'fulfilled',value:await wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait)}}catch(e){songs={status:'rejected',reason:e}}
   }else songs={status:'skipped'};
   if(gen!==state.gen)return;
@@ -479,15 +510,15 @@ function archStatus(){
 async function moreArtists(){
   const A=state.arch,gen=state.gen;if(!A||A.busy)return;
   const batch=A.artists.slice(A.done,A.done+ARTISTS_STEP);A.busy=true;archStatus();
-  await Promise.all(batch.map(a=>artistTracks(a,gen).catch(()=>{})));
+  await Promise.all(batch.map(a=>artistTracks(a,gen).catch(()=>{}).finally(()=>{if(gen===state.gen){A.done++;scheduleRender()}})));
   if(gen!==state.gen)return;
-  A.done+=batch.length;A.busy=false;archStatus();render();
+  A.busy=false;archStatus();render();
 }
 async function artistTracks(a,gen){
   const {from,to}=state.arch;
   let id=a.dz;
-  if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(a.name)}`);const hit=(d.data||[]).find(x=>norm(x.name)===norm(a.name));if(!hit)return;id=hit.id}
-  const [top,albums]=await Promise.all([dz(`/artist/${id}/top?limit=50`),dz(`/artist/${id}/albums?limit=100`)]);
+  if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(a.name)}`,{gen,prio:1});const hit=(d.data||[]).find(x=>norm(x.name)===norm(a.name));if(!hit)return;id=hit.id}
+  const [top,albums]=await Promise.all([dz(`/artist/${id}/top?limit=50`,{gen,prio:1}),dz(`/artist/${id}/albums?limit=100`,{gen,prio:1})]);
   if(gen!==state.gen)return;
   const year=new Map((albums.data||[]).map(al=>[al.id,+(al.release_date||'').slice(0,4)]));
     for(const t of top.data||[]){
@@ -505,10 +536,11 @@ function addTrack(it){
 }
 let rT;function scheduleRender(){clearTimeout(rT);rT=setTimeout(()=>{if(state.tab==='archives'&&!state.menuKey)render();archStatus()},600)}
 function enrich(list,gen){
+  let n=0;
   for(const it of list){if(it.dz!==undefined)continue;it.dz=null;
-    const a=it.artists[0],t=it.title.replace(/\s*\(.*?\)\s*/g,' ').trim();
-    dz(`/search?limit=1&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`)
-      .then(d=>d.data?.[0]||dz(`/search?limit=1&q=${encodeURIComponent(a+' '+t)}`).then(d2=>d2.data?.[0]))
+    const a=it.artists[0],t=it.title.replace(/\s*\(.*?\)\s*/g,' ').trim(),o={gen,prio:n++<25?0:2};
+    dz(`/search?limit=1&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`,o)
+      .then(d=>d.data?.[0]||dz(`/search?limit=1&q=${encodeURIComponent(a+' '+t)}`,o).then(d2=>d2.data?.[0]))
       .then(tr=>{if(!tr||gen!==state.gen)return;
         if(state.archives.some(x=>x!==it&&x.dz===tr.id)){state.archives=state.archives.filter(x=>x!==it);scheduleRender();return}
         Object.assign(it,{dz:tr.id,cover:tr.album?.cover_medium||'',preview:tr.preview||'',link:tr.link||'',rank:tr.rank||0,isrc:tr.isrc||''});scheduleRender()})
