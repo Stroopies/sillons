@@ -528,9 +528,10 @@ async function artistTracks(a,gen){
   if(gen!==state.gen)return;
   const year=new Map((albums.data||[]).map(al=>[al.id,+(al.release_date||'').slice(0,4)]));
     for(const t of top.data||[]){
+    if(String(t.artist?.id)!==String(id))continue; // morceau d'un autre artiste où celui-ci n'est qu'invité : on ne le compte pas pour ce pays
     const y=year.get(t.album?.id);if(!y||y<from||y>to)continue;
     if(state.arch.c&&!trackInCountry(a.wd,t.title,state.arch.c))continue;
-    const it={...fromDz(t),key:'dz'+t.id,year:y,artistWd:a.wd,spArtist:String(t.artist?.id)===String(id)?a.sp:''};
+    const it={...fromDz(t),key:'dz'+t.id,year:y,artistWd:a.wd,spArtist:a.sp};
     addTrack(it);
   }
   scheduleRender();
