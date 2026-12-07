@@ -159,6 +159,7 @@ input[type=number]{width:96px}
   <div class="hiders" id="hideRates" role="group" aria-labelledby="hideLbl"></div>
 </div>
 <ol class="list" id="list"></ol>
+<div class="controls" style="justify-content:center;margin:6px 0 18px"><button class="chip" id="moreRows" hidden>Afficher plus</button></div>
 <p class="empty" id="empty" hidden></p>
 
 <style>
@@ -471,35 +472,33 @@ async function loadArchives(){
   if(state.tab==='archives'){$('list').innerHTML='';$('empty').hidden=true}
   status('a',`Recherche des artistes et des titres (${state.arch.label}, ${from}–${to})…`);
   const wait=m=>{if(gen===state.gen)status('a',m)};
-  let arts,songs;
-  const songsP=from<2015?wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait).then(v=>({status:'fulfilled',value:v}),e=>({status:'rejected',reason:e})):null; // en parallèle
-  try{arts={status:'fulfilled',value:await wdq(artistsQuery(c,from,to),`a:${c}:${from}:${to}`,wait)}}
-  catch(e){try{arts={status:'fulfilled',value:await wdq(artistsQuery(c,from,to).replace(/ UNION \{ \?artist wdt:P740\/wdt:P17 wd:Q\d+ \}/,''),`a2:${c}:${from}:${to}`,wait)}}catch(e2){arts={status:'rejected',reason:e2}}}
-  if(gen!==state.gen)return;
-  if(arts.status==='fulfilled'){
-    const seen=new Set();
-    for(const b of arts.value){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(seen.has(id)||isQ(name))continue;seen.add(id);
-      state.arch.artists.push({wd:id,name,dz:b.dz?.value||'',sp:b.sp?.value||'',links:+b.links.value})}
-    if(c){wait('Vérification du pays principal de chaque artiste…');await primaryCountries(state.arch.artists.map(a=>a.wd));if(gen!==state.gen)return;state.arch.artists=state.arch.artists.filter(a=>{const p=primCache.get(a.wd);return !p||p.cand.has(c)})}
-    moreArtists();
-  }
-  if(songsP)songs=await songsP;
-  else if(arts.status==='rejected'||!state.arch.artists.length){
-    try{songs={status:'fulfilled',value:await wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait)}}catch(e){songs={status:'rejected',reason:e}}
-  }else songs={status:'skipped'};
-  if(gen!==state.gen)return;
-  if(songs.status==='rejected'&&arts.status==='rejected'){status('a',songs.reason.message+(c?'':' — essaie en choisissant un pays')+'.',true);return}
-  if(songs.status==='fulfilled'){
+  archSeen=new Set();shown=PAGE;
+  // Branche 1 : les titres les plus connus sur Wikipédia — rapides, on les affiche dès qu'ils arrivent
+  const songsB=(async()=>{
+    let v;try{v=await wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait)}catch(e){return e}
+    if(gen!==state.gen)return;
     const m=new Map();
-    for(const b of songs.value){const id=b.song.value.split('/').pop(),t=b.songLabel?.value||'';if(isQ(t))continue;
+    for(const b of v){const id=b.song.value.split('/').pop(),t=b.songLabel?.value||'';if(isQ(t))continue;
       const a=b.artistLabel?.value||'',aid=b.artist?.value.split('/').pop();const o=m.get(id)||{wd:id,title:t,artists:[],aids:[],sc:new Set(),year:+b.year.value,links:+b.links.value};if(b.sc)o.sc.add(b.sc.value.split('/').pop());
       if(a&&!isQ(a)&&!o.artists.includes(a)){o.artists.push(a);if(aid)o.aids.push(aid)}o.year=Math.min(o.year,+b.year.value);m.set(id,o)}
-    let rows=[...m.values()].filter(o=>o.artists.length);
+    let rows=[...m.values()].filter(o=>o.artists.length).sort((x,y)=>y.links-x.links).slice(0,160);
     if(c){await primaryCountries(rows.flatMap(o=>o.aids));if(gen!==state.gen)return;rows=rows.filter(o=>!o.aids.length||o.aids.some(id=>trackInCountry(id,o.title,c,o.sc)))}
-    rows=rows.sort((x,y)=>y.links-x.links).slice(0,100).map(({aids,sc,...r})=>r);
-    for(const r of rows){const it={...r,key:'wd'+r.wd};if(!state.archives.some(x=>(norm(x.title)+'|'+norm(x.artists[0]))===(norm(it.title)+'|'+norm(it.artists[0]))))state.archives.push(it)}
-    enrich(state.archives,gen);
-  }
+    for(const {aids,sc,...r} of rows.slice(0,100))addTrack({...r,key:'wd'+r.wd});
+    enrich(state.archives,gen);scheduleRender();
+  })();
+  // Branche 2 : les artistes, explorés sur Deezer par paquets
+  const artsB=(async()=>{
+    let v;try{v=await wdq(artistsQuery(c,from,to),`a:${c}:${from}:${to}`,wait)}
+    catch(e){try{v=await wdq(artistsQuery(c,from,to).replace(/ UNION \{ \?artist wdt:P740\/wdt:P17 wd:Q\d+ \}/,''),`a2:${c}:${from}:${to}`,wait)}catch(e2){return e2}}
+    if(gen!==state.gen)return;
+    const seen=new Set();
+    for(const b of v){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(seen.has(id)||isQ(name))continue;seen.add(id);
+      state.arch.artists.push({wd:id,name,dz:b.dz?.value||'',sp:b.sp?.value||'',links:+b.links.value})}
+    moreArtists();
+  })();
+  const [e1,e2]=await Promise.all([songsB,artsB]);
+  if(gen!==state.gen)return;
+  if(e1 instanceof Error&&e2 instanceof Error){status('a',e1.message+(c?'':' — essaie en choisissant un pays')+'.',true);return}
   archStatus();render();
 }
 function archStatus(){
@@ -509,7 +508,13 @@ function archStatus(){
 }
 async function moreArtists(){
   const A=state.arch,gen=state.gen;if(!A||A.busy)return;
-  const batch=A.artists.slice(A.done,A.done+ARTISTS_STEP);A.busy=true;archStatus();
+  A.busy=true;archStatus();
+  let batch=A.artists.slice(A.done,A.done+(A.done?ARTISTS_STEP:15)); // petit premier paquet : premiers résultats plus vite
+  if(A.c){ // on ne garde que les artistes dont c'est le pays principal (vérifié pour ce paquet seulement)
+    await primaryCountries(batch.map(a=>a.wd));if(gen!==state.gen)return;
+    const out=new Set(batch.filter(a=>{const p=primCache.get(a.wd);return p&&!p.cand.has(A.c)}));
+    if(out.size){A.artists=A.artists.filter(a=>!out.has(a));batch=batch.filter(a=>!out.has(a))}
+  }
   await Promise.all(batch.map(a=>artistTracks(a,gen).catch(()=>{}).finally(()=>{if(gen===state.gen){A.done++;scheduleRender()}})));
   if(gen!==state.gen)return;
   A.busy=false;archStatus();render();
@@ -530,12 +535,13 @@ async function artistTracks(a,gen){
   }
   scheduleRender();
 }
+let archSeen=new Set();
 function addTrack(it){
-  const k=norm(it.title)+'|'+norm(it.artists[0]);
-  if(state.archives.some(x=>x.key===it.key||(x.dz&&x.dz===it.dz)||(norm(x.title)+'|'+norm(x.artists[0]))===k))return false;
+  const ks=[it.key,'t'+norm(it.title)+'|'+norm(it.artists[0])];if(it.dz)ks.push('d'+it.dz);
+  if(ks.some(k=>archSeen.has(k)))return false;ks.forEach(k=>archSeen.add(k));
   state.archives.push(it);return true;
 }
-let rT;function scheduleRender(){clearTimeout(rT);rT=setTimeout(()=>{if(state.tab==='archives'&&!state.menuKey)render();archStatus()},600)}
+let rT=null;function scheduleRender(){if(rT)return;const wait=Math.max(150,700-(Date.now()-lastRender));rT=setTimeout(()=>{rT=null;if(state.tab==='archives'&&!state.menuKey)render();archStatus()},wait)}
 function enrich(list,gen){
   let n=0;
   for(const it of list){if(it.dz!==undefined)continue;it.dz=null;
@@ -883,14 +889,20 @@ function rowHtml(it,i){
     ${spOn()?`<button class="ib" data-a="more" aria-label="Plus d'actions Spotify" aria-expanded="${state.menuKey===it.key}">${ICON.more}</button>`:''}
     <button class="ib play${spm?' sp':''}" data-a="play" aria-label="${spm?'Écouter sur Spotify':'Écouter l\'extrait'}" ${spm||it.preview?'':'disabled'}>${active?ICON.pause:ICON.play}</button></div>
     ${state.menuKey===it.key?`<div class="menu" role="menu"><button data-a="queue">Ajouter à la file d'attente Spotify</button><button data-a="plist">Ajouter à ma playlist « Sillons »</button><button data-a="open">Ouvrir dans Spotify</button></div>`:''}</li>`}
+const PAGE=100;let shown=PAGE,lastRender=0;
 function render(){
-  const l=visible();$('list').innerHTML=l.map(rowHtml).join('');
+  lastRender=Date.now();
+  const l=visible();$('list').innerHTML=l.slice(0,shown).map(rowHtml).join('');
+  const mr=$('moreRows');mr.hidden=l.length<=shown;mr.textContent=`Afficher plus (${l.length-shown} autres)`;
   const em=$('empty');
   if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)?'':'Aucun titre ne correspond.'}else em.hidden=true;
   const all=Object.values(state.rates),cnt=r=>all.filter(x=>x.r===r).length;
   if(state.tab==='favs')status('f',`${all.length} morceau(x) noté(s) : ${cnt('like')} j'aime (dont ${all.filter(x=>x.src==='spotify').length} likes Spotify), ${cnt('meh')} mitigé(s), ${cnt('dislike')} je n'aime pas. `+({github:syncOk?`Synchronisées avec GitHub (${gh.repo}) : tu les retrouves sur tous tes appareils.`:`Synchro GitHub en échec : ${syncErr||'en attente'}.`,file:syncOk?'Enregistrées dans notes.json, dans ton dossier Sillons (sur ce PC seulement).':'Pas encore enregistrées dans notes.json.',local:'Gardées dans ce navigateur seulement : active la synchro pour les retrouver sur tes autres appareils.'}[storeMode()]));
   $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs';
 }
+function showMore(){shown+=PAGE;render()}
+$('moreRows').addEventListener('click',showMore);
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('moreRows').hidden)showMore()},{rootMargin:'600px'}).observe($('moreRows'));
 const findItem=k=>state.archives.find(x=>x.key===k)||state.now.find(x=>x.key===k)||state.foryou.find(x=>x.key===k)||state.rates[k];
 
 // ================= Lecteur =================
@@ -948,21 +960,21 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
     else if(a==='open'){try{const u=await spUri(it);if(!u)return toast('Introuvable sur Spotify.',true);location.href=u}catch(err){spErr(err)}}}});
 document.addEventListener('click',e=>{if(state.menuKey&&!e.target.closest('.menu,[data-a=more]')){state.menuKey=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.menuKey){state.menuKey=null;render()}});
-function setTab(t){state.tab=t;state.menuKey=null;for(const n of['archives','now','foryou','favs']){$('t-'+n).setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
+function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['archives','now','foryou','favs']){$('t-'+n).setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
   if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();render()}
 $('t-archives').addEventListener('click',()=>setTab('archives'));$('t-now').addEventListener('click',()=>setTab('now'));$('t-favs').addEventListener('click',()=>setTab('favs'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));
 $('fyGo').addEventListener('click',buildForYou);$('spSync').addEventListener('click',()=>spSyncLikes(false));
 $('aCountry').innerHTML='<option value="">Tous les pays</option>'+COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
-$('decades').innerHTML=DECADES.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">${d===2020?'2020+':"'"+String(d).slice(2)}</button>`).join('');
-function markDecade(){const f=+$('yFrom').value,t=+$('yTo').value;for(const b of $('decades').children){const d=+b.dataset.d;b.setAttribute('aria-pressed',f===d&&(t===d+9||d===2020&&t>=2020))}}
-$('decades').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;$('yFrom').value=d;$('yTo').value=d===2020?new Date().getFullYear():d+9;markDecade();loadArchives()});
+$('decades').innerHTML='<button class="chip" data-d="all" aria-pressed="false">Toutes</button>'+DECADES.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">${d===2020?'2020+':"'"+String(d).slice(2)}</button>`).join('');
+function markDecade(){const f=+$('yFrom').value,t=+$('yTo').value;for(const b of $('decades').children){if(b.dataset.d==='all'){b.setAttribute('aria-pressed',f<=1950&&t>=new Date().getFullYear());continue}const d=+b.dataset.d;b.setAttribute('aria-pressed',f===d&&(t===d+9||d===2020&&t>=2020))}}
+$('decades').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const Y=new Date().getFullYear();if(b.dataset.d==='all'){$('yFrom').value=1950;$('yTo').value=Y}else{const d=+b.dataset.d;$('yFrom').value=d;$('yTo').value=d===2020?Y:d+9}markDecade();loadArchives()});
 $('yFrom').addEventListener('input',markDecade);$('yTo').addEventListener('input',markDecade);
 $('aGo').addEventListener('click',loadArchives);
 $('moreArt').addEventListener('click',moreArtists);
 $('aCountry').addEventListener('change',loadArchives);
 for(const id of['yFrom','yTo'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')loadArchives()});
 $('aSort').addEventListener('change',()=>{store.set('sort',$('aSort').value);render()});
-for(const id of['aFilter','nFilter','fFilter','fyFilter'])$(id).addEventListener('input',render);
+for(const id of['aFilter','nFilter','fFilter','fyFilter'])$(id).addEventListener('input',()=>{shown=PAGE;render()});
 $('fRate').addEventListener('change',render);$('fSrc').addEventListener('change',render);
 $('autoSp').checked=store.get('autoSp',false);$('autoSp').addEventListener('change',()=>store.set('autoSp',$('autoSp').checked));
 $('autoLike').checked=store.get('autoLike',true);$('autoLike').addEventListener('change',()=>store.set('autoLike',$('autoLike').checked));
