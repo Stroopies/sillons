@@ -321,11 +321,11 @@ const DZ='https://api.deezer.com';
 let active=0,tokens=9,lastRefill=Date.now(),pumpT=null;const waiting=[],dzCache=new Map(),dzPending=new Map();
 const DZ_TTL=7*864e5,dzSlim=(path,d)=>{const L=d?.data;if(!Array.isArray(L))return d;
   if(/\/albums/.test(path))return{data:L.map(a=>({id:a.id,release_date:a.release_date}))};
-  return{data:L.map(t=>({id:t.id,title:t.title,title_short:t.title_short,duration:t.duration,rank:t.rank,preview:t.preview,link:t.link,isrc:t.isrc,name:t.name,
+  return{data:L.map(t=>({id:t.id,nb_fan:t.nb_fan,title:t.title,title_short:t.title_short,duration:t.duration,rank:t.rank,preview:t.preview,link:t.link,isrc:t.isrc,name:t.name,
     artist:t.artist&&{id:t.artist.id,name:t.artist.name},contributors:t.contributors?.map(c=>({id:c.id,name:c.name})),album:t.album&&{id:t.album.id,title:t.album.title,cover_medium:t.album.cover_medium}}))}};
-function dzStoreGet(path){if(!/^\/(artist|search)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
-function dzStorePut(path,d){if(!/^\/(artist|search)/.test(path))return;const k='sillons.dz.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
-  try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('sillons.dz.')).slice(0,400).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e2){}}}
+function dzStoreGet(path){if(!/^\/(artist|search)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz2.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
+function dzStorePut(path,d){if(!/^\/(artist|search)/.test(path))return;const k='sillons.dz2.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
+  try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('sillons.dz2.')).slice(0,400).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e2){}}}
 function dz(path,opt={}){
   if(dzCache.has(path))return Promise.resolve(dzCache.get(path));
   {const st=dzStoreGet(path);if(st){dzCache.set(path,st);return Promise.resolve(st)}}
@@ -421,15 +421,21 @@ async function primaryCountries(ids){
       { ?a p:P27 ?s. ?s ps:P27 ?c. FILTER NOT EXISTS { ?s wikibase:rank wikibase:DeprecatedRank } OPTIONAL { ?s pq:P580 ?start } BIND("cit" AS ?kind) }
       UNION { ?a wdt:P495 ?c. BIND("orig" AS ?kind) }
       UNION { ?a wdt:P740/wdt:P17 ?c. BIND("form" AS ?kind) }
+      UNION { ?a wdt:P19/wdt:P17 ?c. BIND("birth" AS ?kind) }
       UNION { ?w wdt:P175 ?a; wdt:P495 ?c. BIND("work" AS ?kind) }
     } GROUP BY ?a ?kind ?c ?start`;
-    let rows;try{rows=await wdq(q,'p:'+chunk.join(','))}catch{continue}
+    let rows;try{rows=await wdq(q,'p2:'+chunk.join(','))}catch{continue}
     const by=new Map();
-    for(const b of rows){const a=b.a.value.split('/').pop(),c=b.c.value.split('/').pop();if(!by.has(a))by.set(a,{cand:new Map(),works:new Map(),cit:[]});const o=by.get(a);
-      if(b.kind.value==='work'){o.works.set(c,(o.works.get(c)||0)+ +b.n.value);continue}
+    // poids : pays d'origine (P495) 3 · nationalité 2 · lieu de formation 1 · lieu de naissance +1 (seulement pour départager)
+    for(const b of rows){const a=b.a.value.split('/').pop(),c=b.c.value.split('/').pop();if(!by.has(a))by.set(a,{cand:new Map(),works:new Map(),cit:[],birth:new Set(),seen:new Set()});const o=by.get(a);
+      const k=b.kind.value;
+      if(k==='work'){o.works.set(c,(o.works.get(c)||0)+ +b.n.value);continue}
+      if(k==='birth'){o.birth.add(c);continue}
       if(!o.cand.has(c))o.cand.set(c,0);
-      if(b.kind.value==='cit')o.cit.push({c,t:b.start?Date.parse(b.start.value):null});
-      else o.cand.set(c,o.cand.get(c)+2);}
+      const once=k+c;if(o.seen.has(once)&&k!=='cit')continue;o.seen.add(once);
+      if(k==='cit'){if(!o.cit.some(x=>x.c===c))o.cand.set(c,o.cand.get(c)+2);o.cit.push({c,t:b.start?Date.parse(b.start.value):null})}
+      else o.cand.set(c,o.cand.get(c)+(k==='orig'?3:1));}
+    for(const o of by.values())for(const c of o.birth)if(o.cand.has(c))o.cand.set(c,o.cand.get(c)+1);
     const mixed=[];
     for(const id of chunk){
       const o=by.get(id);if(!o||!o.cand.size){primCache.set(id,null);continue}
@@ -514,7 +520,7 @@ async function moreArtists(){
   let batch=A.artists.slice(A.done,A.done+(A.done?ARTISTS_STEP:15)); // petit premier paquet : premiers résultats plus vite
   if(A.c){ // on ne garde que les artistes dont c'est le pays principal (vérifié pour ce paquet seulement)
     await primaryCountries(batch.map(a=>a.wd));if(gen!==state.gen)return;
-    const out=new Set(batch.filter(a=>{const p=primCache.get(a.wd);return p&&!p.cand.has(A.c)}));
+    const out=new Set(batch.filter(a=>{const p=primCache.get(a.wd);if(!p)return false;if(p.prim.has(A.c))return false;return !(p.titles&&[...p.titles.values()].some(s=>s.has(A.c)))}));
     if(out.size){A.artists=A.artists.filter(a=>!out.has(a));batch=batch.filter(a=>!out.has(a))}
   }
   await Promise.all(batch.map(a=>artistTracks(a,gen).catch(()=>{}).finally(()=>{if(gen===state.gen){A.done++;scheduleRender()}})));
@@ -526,7 +532,9 @@ async function artistTracks(a,gen){
   const {from,to}=state.arch;
   let id=a.dz;
   const how=id?'dz:wikidata':'dz:recherche-nom';
-  if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(a.name)}`,{gen,prio:1});const hit=(d.data||[]).find(x=>norm(x.name)===norm(a.name));if(!hit)return;id=hit.id}
+  if(!id){const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(a.name)}`,{gen,prio:1});const same=(d.data||[]).filter(x=>norm(x.name)===norm(a.name));
+    // plusieurs artistes du même nom, ou un artiste Deezer bien plus connu que ne le laisse penser Wikipédia : sans doute un homonyme
+    if(same.length!==1)return;const hit=same[0];if((hit.nb_fan||0)>40000*Math.max(1,a.links))return;id=hit.id}
   const [top,albums]=await Promise.all([dz(`/artist/${id}/top?limit=50`,{gen,prio:1}),dz(`/artist/${id}/albums?limit=100`,{gen,prio:1})]);
   if(gen!==state.gen)return;
   const year=new Map((albums.data||[]).map(al=>[al.id,+(al.release_date||'').slice(0,4)]));
@@ -551,9 +559,14 @@ function enrich(list,gen){
   let n=0;
   for(const it of list){if(it.dz!==undefined)continue;it.dz=null;
     const a=it.artists[0],t=it.title.replace(/\s*\(.*?\)\s*/g,' ').trim(),o={gen,prio:n++<25?0:2};
-    dz(`/search?limit=1&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`,o)
-      .then(d=>d.data?.[0]||dz(`/search?limit=1&q=${encodeURIComponent(a+' '+t)}`,o).then(d2=>d2.data?.[0]))
-      .then(tr=>{if(!tr||gen!==state.gen)return;
+    const wt=titleKey(it.title),arts=it.artists.map(norm).filter(Boolean);
+    // une correspondance Deezer n'est retenue que si l'artiste principal ET le titre collent
+    const ok=tr=>{const na=norm(tr.artist?.name||''),nt=titleKey(tr.title);
+      return na&&nt&&wt&&arts.some(x=>x===na||x.includes(na)||na.includes(x))&&(nt===wt||nt.startsWith(wt)||wt.startsWith(nt))};
+    dz(`/search?limit=5&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`,o)
+      .then(d=>(d.data||[]).find(ok)||dz(`/search?limit=5&q=${encodeURIComponent(a+' '+t)}`,o).then(d2=>(d2.data||[]).find(ok)))
+      .then(tr=>{if(gen!==state.gen)return;
+        if(!tr){if(DEBUG)it.why+=' · aucune correspondance Deezer fiable';scheduleRender();return}
         if(state.archives.some(x=>x!==it&&x.dz===tr.id)){state.archives=state.archives.filter(x=>x!==it);scheduleRender();return}
         if(DEBUG)it.why+=` · DEEZER→ ${tr.artist?.name} – ${tr.title} rank ${tr.rank}`;Object.assign(it,{dz:tr.id,cover:tr.album?.cover_medium||'',preview:tr.preview||'',link:tr.link||'',rank:tr.rank||0,isrc:tr.isrc||''});scheduleRender()})
       .catch(()=>{});
