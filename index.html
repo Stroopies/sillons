@@ -461,8 +461,10 @@ function wdq(q,key,onWait){
     let last;
     for(let attempt=0;attempt<4;attempt++){
       let r;
-      try{r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q))}
-      catch(e){last=new Error('Impossible de joindre Wikidata (connexion ?)');await sleep(2000);continue}
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
+      try{r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:ac.signal})}
+      catch(e){clearTimeout(to);last=new Error(ac.signal.aborted?'Wikidata ne répond pas':'Impossible de joindre Wikidata (connexion ?)');if(ac.signal.aborted&&attempt>=1)break;onWait&&onWait('Wikidata est lent, nouvel essai…');await sleep(2000);continue}
+      clearTimeout(to);
       if(r.ok){const j=(await r.json()).results.bindings;wdCacheSet(key,j);return j}
       if(r.status===429){const w=Math.min(30,+(r.headers.get('Retry-After')||5)+attempt*3);onWait&&onWait(`Wikidata est très sollicité, nouvel essai dans ${w} s…`);await sleep(w*1000);last=new Error('Wikidata est saturé pour le moment');continue}
       if(r.status>=500){last=new Error('Wikidata a mis trop de temps à répondre');if(attempt>=1)break;onWait&&onWait('Wikidata est lent, nouvel essai…');await sleep(3000);continue}
@@ -890,7 +892,7 @@ function artInit(){
   loadArtList();if(ART.mode==='fol'){renderArtGrid(true);artListStatus();loadReleases()}
 }
 function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=artLab($('artCountry').value);const n=ART.shownList.length;
-  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+($('artSort').value==='charts'?`. Classement par présence dans les tops Deezer de ${CHP.n||'~100'} pays (chaque pays compte pareil, mieux placé = plus de points) : reflète les succès actuels dans le monde, pas le seul public français.`:'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.'))}
+  artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+(ART.phase?` · ${ART.phase}`:'')+($('artSort').value==='charts'?`. Classement par présence dans les tops Deezer de ${CHP.n||'~100'} pays (chaque pays compte pareil, mieux placé = plus de points) : reflète les succès actuels dans le monde, pas le seul public français.`:'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.'))}
 const ART_TTL=3*864e5;
 const artLab=c=>c==='WORLD'?'Monde':COUNTRIES.find(x=>x[0]===c)?.[1]||'';
 function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList4.'+c)||'null');if(v&&Date.now()-v.t<(c==='WORLD'?7*864e5:ART_TTL)&&v.L?.length)return v}catch(e){}return null}
@@ -901,7 +903,7 @@ function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
   el.innerHTML=`Liste gardée en mémoire (${same?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}). <button type="button" id="artRefresh">Actualiser</button>`;el.hidden=ART.view!=='list'||!!ART.search||ART.mode==='fol';
   $('artRefresh').onclick=()=>loadArtList(true)}
 async function loadArtList(fresh){
-  const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
+  const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;ART.phase='';
   if(c==='WORLD')return loadWorldList(fresh,g);
   const hit=!fresh&&artCacheGet(c);
   if(hit){ART.list=artWithWorld(c,hit.L);ART.checked=ART.total=hit.L.length;artCacheNote(hit.t);if(ART.view==='list'&&!ART.search){renderArtGrid();artListStatus()}lfmFill();return}
@@ -969,16 +971,36 @@ async function loadWorldList(fresh,g){
   const put=a=>{const k=a.wd||'dz'+a.id;const o=byWd.get(k);if(o){o.cc=[...new Set([...(o.cc||[]),...(a.cc||[])])];return}byWd.set(k,a);if(a.id)byId.set(String(a.id),a)};
   // 1. tops pays déjà en mémoire : rien à recharger
   for(const[c]of COUNTRIES){const h=artCacheGet(c);if(h)for(const a of h.L)put({...a,cc:a.cc||[c]})}
-  // 2. Wikidata + 3. tous les tops Deezer
-  const wq=async y=>{try{return await wdq(worldQuery(y),y?'wldY':'wld',say)}catch(e){return[]}};
-  const chartsAll=async()=>{try{await state.chartsP}catch(e){}const pls=(state.chartPls||[]).filter(p=>/^Top /.test(p.title)&&!/\d{4}/.test(p.title)).slice(0,80);const ids=new Set();
-    await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[])if(t.artist?.id)ids.add(String(t.artist.id))}).catch(()=>{})));
-    const L=[...ids].sort(),out=[];for(let i=0;i<L.length;i+=150){const part=L.slice(i,i+150);try{out.push(...await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length))}catch(e){}}return out};
-  const [r1,r2,r3]=await Promise.all([wq(false),wq(true),chartsAll()]);if(g!==ART.gen)return;
+  ART.list=[...byWd.values()];ART.checked=ART.list.filter(a=>a.id).length;ART.total=ART.list.length;
+  const phase=m=>{ART.phase=m;if(g!==ART.gen)return;if(ART.list.length)artListStatus();else say('Top Monde : '+m)};
+  const rebuild=()=>{ART.list=[...byWd.values()];ART.total=ART.list.length;ART.checked=Math.min(ART.checked,ART.total);renderArtGrid();artListStatus()};
+  if(ART.list.length)rebuild();
+  // 2. tous les tops Deezer d'abord (rapide) : les artistes s'affichent tout de suite
+  phase('lecture des tops de chaque pays…');
+  try{await state.chartsP}catch(e){}if(g!==ART.gen)return;
+  const pls=(state.chartPls||[]).filter(p=>/^Top /.test(p.title)&&!/\d{4}/.test(p.title)).slice(0,80);const chartIds=new Set();let plDone=0;
   const fresh1=[];
-  for(const b of [...r3,...r1,...r2]){const wd=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||byWd.has(wd))continue;const a={wd,name,links:+b.links.value,dz:b.dz.value};byWd.set(wd,a);fresh1.push(a)}
-  ART.list=[...byWd.values()];ART.checked=ART.list.filter(a=>a.id).length;ART.total=ART.list.length;renderArtGrid();artListStatus();
-  await Promise.all(fresh1.map(a=>artDz(a,g)));if(g!==ART.gen)return;renderArtGrid();artListStatus();
+  await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[]){const x=t.artist;if(!x?.id)continue;const id=String(x.id);chartIds.add(id);
+      if(byId.has(id)||byWd.has('dz'+id))continue;const a={name:x.name,dz:id,links:0};byWd.set('dz'+id,a);fresh1.push(a)}}).catch(()=>{}).finally(()=>{plDone++;if(plDone%10===0)phase(`tops lus : ${plDone}/${pls.length}…`)})));
+  if(g!==ART.gen)return;rebuild();
+  phase('vérification des artistes des tops…');
+  await Promise.all(fresh1.map(a=>artDz(a,g)));if(g!==ART.gen)return;
+  for(const a of fresh1)if(a.id)byId.set(String(a.id),a);rebuild();
+  // 3. Wikidata (pays, notoriété) — en complément, sans bloquer l'affichage
+  const attach=rows=>{const add=[];for(const b of rows){const wd=b.artist.value.split('/').pop(),name=b.artistLabel?.value,dzid=b.dz?.value;if(!name||isQ(name))continue;
+      const e=dzid&&(byWd.get('dz'+dzid));
+      if(e){byWd.delete('dz'+dzid);if(!byWd.has(wd)){e.wd=wd;e.links=+b.links.value;byWd.set(wd,e)}continue}
+      if(byWd.has(wd))continue;const a={wd,name,links:+b.links.value,dz:dzid};byWd.set(wd,a);add.push(a)}return add};
+  const ids=[...chartIds].sort();
+  for(let i=0;i<ids.length;i+=150){phase(`Wikidata : artistes des tops ${Math.min(i+150,ids.length)}/${ids.length}…`);const part=ids.slice(i,i+150);
+    try{attach(await wdq(dzWdQuery(part),'dzwd:'+part.join(',').slice(0,400)+part.length,m=>phase(m)))}catch(e){}if(g!==ART.gen)return}
+  rebuild();
+  phase('Wikidata : artistes les plus connus…');
+  const wq=async y=>{try{return await wdq(worldQuery(y),y?'wldY':'wld',m=>phase(m))}catch(e){return[]}};
+  const fresh2=attach([...await wq(false),...await wq(true)]);if(g!==ART.gen)return;rebuild();
+  phase('vérification des artistes connus…');
+  await Promise.all(fresh2.map(a=>artDz(a,g)));if(g!==ART.gen)return;renderArtGrid();
+  phase('artistes similaires…');
   // 4. artistes similaires des 150 plus écoutés
   {const known=new Set(ART.list.map(a=>String(a.id||a.dz)));const seeds=ART.list.filter(a=>a.id).sort((x,y)=>(y.pop||0)-(x.pop||0)).slice(0,150),rel=new Set();
     await Promise.all(seeds.map(a=>dz(`/artist/${a.id}/related?limit=40`,{prio:.6}).then(d=>{for(const x of d.data||[])if(!known.has(String(x.id))&&(x.nb_fan||0)>=300000)rel.add(String(x.id))}).catch(()=>{})));
@@ -987,11 +1009,11 @@ async function loadWorldList(fresh,g){
     const extra=[];for(const b of rows){const wd=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name)||byWd.has(wd))continue;const a={wd,name,links:+b.links.value,dz:b.dz.value};byWd.set(wd,a);extra.push(a);ART.list.push(a)}
     ART.total+=extra.length;artListStatus();await Promise.all(extra.map(a=>artDz(a,g)));if(g!==ART.gen)return;renderArtGrid(true);artListStatus()}
   // 5. pays principal de chacun (sert ensuite aux tops pays)
-  const need=ART.list.filter(a=>a.wd&&!a.cc&&a.id);say(`Top Monde : pays des artistes (${need.length})…`);
+  const need=ART.list.filter(a=>a.wd&&!a.cc&&a.id);phase(`pays des artistes (${need.length})…`);
   const codes=new Set(COUNTRIES.map(x=>x[0]));
   for(let i=0;i<need.length;i+=120){const part=need.slice(i,i+120);await primaryCountries(part.map(a=>a.wd));if(g!==ART.gen)return;
     for(const a of part){const p=primCache.get(a.wd);a.cc=p?[...p.prim].filter(x=>codes.has(x)):[]}}
-  artCachePut('WORLD',ART.list);artCacheNote(Date.now());artListStatus();lfmFill();
+  ART.phase='';artCachePut('WORLD',ART.list);artCacheNote(Date.now());artListStatus();lfmFill();
 }
 async function artDz(a,g){
   try{
