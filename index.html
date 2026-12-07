@@ -513,6 +513,7 @@ async function moreArtists(){
   await Promise.all(batch.map(a=>artistTracks(a,gen).catch(()=>{}).finally(()=>{if(gen===state.gen){A.done++;scheduleRender()}})));
   if(gen!==state.gen)return;
   A.busy=false;archStatus();render();
+  if(A.done<A.artists.length)moreArtists(); // on continue tout seul jusqu'au dernier artiste
 }
 async function artistTracks(a,gen){
   const {from,to}=state.arch;
