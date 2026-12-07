@@ -978,12 +978,13 @@ async function loadWorldList(fresh,g){
   // 2. tous les tops Deezer d'abord (rapide) : les artistes s'affichent tout de suite
   phase('lecture des tops de chaque pays…');
   try{await state.chartsP}catch(e){}if(g!==ART.gen)return;
-  const pls=(state.chartPls||[]).filter(p=>/^Top /.test(p.title)&&!/\d{4}/.test(p.title)).slice(0,80);const chartIds=new Set();let plDone=0;
+  const pls=(state.chartPls||[]).filter(p=>/^Top /.test(p.title)&&!/\d{4}/.test(p.title)).slice(0,80);const chartIds=new Set(),hits=new Map();let plDone=0;
   const fresh1=[];
-  await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[]){const x=t.artist;if(!x?.id)continue;const id=String(x.id);chartIds.add(id);
+  await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.5}).then(d=>{for(const t of d.data||[]){const x=t.artist;if(!x?.id)continue;const id=String(x.id);chartIds.add(id);hits.set(id,(hits.get(id)||0)+1);
       if(byId.has(id)||byWd.has('dz'+id))continue;const a={name:x.name,dz:id,links:0};byWd.set('dz'+id,a);fresh1.push(a)}}).catch(()=>{}).finally(()=>{plDone++;if(plDone%10===0)phase(`tops lus : ${plDone}/${pls.length}…`)})));
   if(g!==ART.gen)return;rebuild();
   phase('vérification des artistes des tops…');
+  fresh1.sort((x,y)=>(hits.get(y.dz)||0)-(hits.get(x.dz)||0)); // les plus présents dans les tops d'abord
   await Promise.all(fresh1.map(a=>artDz(a,g)));if(g!==ART.gen)return;
   for(const a of fresh1)if(a.id)byId.set(String(a.id),a);rebuild();
   // 3. Wikidata (pays, notoriété) — en complément, sans bloquer l'affichage
@@ -1024,7 +1025,7 @@ async function artDz(a,g){
     if(info&&info.id){a.id=info.id;a.fans=info.nb_fan||0;a.pic=info.picture_medium||`${DZ}/artist/${info.id}/image?size=medium`;
       // popularité actuelle : moyenne du « rank » Deezer (écoutes récentes) de ses 10 meilleurs titres
       // (10 plutôt que 3 : sinon toutes les stars plafonnent à 100 et on ne les départage plus)
-      const top=await dz(`/artist/${info.id}/top?limit=10`,{prio:.5}).catch(()=>null);
+      const top=await dz(`/artist/${info.id}/top?limit=10`,{prio:.45}).catch(()=>null);
       const L=top?.data||[],own=L.filter(t=>String(t.artist?.id)===String(info.id));
       const r=(own.length>=3?own:L).map(t=>t.rank||0).sort((x,y)=>y-x).slice(0,10);
       a.pop=r.length?r.reduce((s,x)=>s+x,0)/r.length:0}
