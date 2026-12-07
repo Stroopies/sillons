@@ -1610,13 +1610,16 @@ setTab(store.get('tab','archives'));
 .gsel{display:flex;gap:6px}.gsel select{flex:1}
 .globe-ov{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:gfade .25s ease}
 @keyframes gfade{from{opacity:0}}
-.globe-box{background:var(--panel);border:1px solid var(--line);border-radius:24px;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gpop .35s cubic-bezier(.2,.9,.3,1.2)}
+.globe-box{background:var(--panel);border:1px solid var(--line);border-radius:24px;width:min(960px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gpop .35s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes gpop{from{transform:scale(.85);opacity:0}}
 .globe-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .globe-top h2{font-size:24px}
 .globe-x{border:0;background:none;font-size:26px;width:44px;height:44px;border-radius:50%;color:var(--mute)}
 .globe-wrap{position:relative;display:flex;justify-content:center}
-.globe-wrap svg{width:min(560px,100%);height:auto;touch-action:none;cursor:grab;user-select:none}
+.globe-wrap svg{width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;border-radius:14px}
+.globe-wrap svg path{vector-effect:non-scaling-stroke}
+.globe-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.globe-zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:600;line-height:1}
 .globe-wrap svg:active{cursor:grabbing}
 .g-sea{fill:light-dark(#dfe9f2,#1d2433)}
 .g-land{fill:light-dark(#d9d0c4,#3a3142);stroke:var(--panel);stroke-width:.5}
@@ -1654,8 +1657,8 @@ function openGlobe(sel,title){
   const ov=document.createElement('div');ov.className='globe-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   ov.innerHTML=`<div class="globe-box"><div class="globe-top"><h2>${title}</h2><button class="globe-x" aria-label="Fermer">×</button></div>
     <div class="globe-chips" data-k="sp"></div>
-    <div class="globe-wrap"><p class="globe-hint">Chargement du globe…</p></div>
-    <p class="globe-hint">Fais tourner la planète en la faisant glisser, molette ou pincement pour zoomer. Les pays en couleur sont disponibles : touche-en un.</p>
+    <div class="globe-wrap"><p class="globe-hint">Chargement de la carte…</p></div>
+    <p class="globe-hint">Fais glisser pour te déplacer, molette, pincement ou boutons + / − pour zoomer. Les pays en couleur sont disponibles : touche-en un.</p>
     <div class="globe-chips" data-k="small"></div></div>`;
   document.body.appendChild(ov);
   const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
@@ -1669,38 +1672,40 @@ function openGlobe(sel,title){
     const drawn=new Set(feats.map(f=>ISO[+f.id]).filter(Boolean));
     const small=Object.entries(byA2).filter(([a])=>!drawn.has(a)).map(([,o])=>o).sort((x,y)=>x.textContent.localeCompare(y.textContent,'fr'));
     const sm=ov.querySelector('[data-k=small]');if(small.length){sm.innerHTML='<span class="lab">Trop petits pour la carte :</span>';small.forEach(o=>sm.appendChild(chip(o)))}
-    const W=560,R=270,wrap=ov.querySelector('.globe-wrap');wrap.innerHTML='';
-    const svg=d3.select(wrap).append('svg').attr('viewBox',`0 0 ${W} ${W}`).attr('aria-label','Globe des pays');
+    // carte à plat dessinée une seule fois : le déplacement et le zoom ne font que la décaler (fluide, pincement possible)
+    const W=960,H=500,wrap=ov.querySelector('.globe-wrap');wrap.innerHTML='';
+    const svg=d3.select(wrap).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('aria-label','Carte des pays');
     const tip=document.createElement('div');tip.className='globe-tip';tip.hidden=true;wrap.appendChild(tip);
-    const proj=d3.geoOrthographic().scale(R).translate([W/2,W/2]).clipAngle(90);
-    const path=d3.geoPath(proj);
+    const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'}),path=d3.geoPath(proj);
     const cur=sel.selectedOptions[0];const curA=cur&&a2Of(cur.textContent);
-    const curF=feats.find(f=>ISO[+f.id]===curA);
-    if(curF){const c=d3.geoCentroid(curF);proj.rotate([-c[0],-c[1]*.6])}else proj.rotate([-2,-30]);
-    svg.append('circle').attr('class','g-sea').attr('cx',W/2).attr('cy',W/2).attr('r',R);
-    const grat=svg.append('path').datum(d3.geoGraticule10()).attr('class','g-grat');
-    const land=svg.append('g').selectAll('path').data(feats).join('path')
+    const g=svg.append('g');
+    g.append('path').datum({type:'Sphere'}).attr('class','g-sea').attr('d',path);
+    g.append('path').datum(d3.geoGraticule10()).attr('class','g-grat').attr('d',path);
+    const land=g.append('g').selectAll('path').data(feats.filter(f=>f.id!=='010')).join('path').attr('d',path)
       .attr('class',f=>{const a=ISO[+f.id];return 'g-land'+(byA2[a]?' g-ok':'')+(a&&a===curA?' g-cur':'')});
-    const draw=()=>{land.attr('d',path);grat.attr('d',path);svg.select('circle').attr('r',proj.scale())};draw();
-    let moved=false,spin=!curF;
-    land.filter(f=>byA2[ISO[+f.id]]).on('pointermove',(e,f)=>{const r=wrap.getBoundingClientRect();tip.hidden=false;tip.textContent=byA2[ISO[+f.id]].textContent;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'})
+    const ok=land.filter(f=>byA2[ISO[+f.id]]);
+    ok.append('title').text(f=>byA2[ISO[+f.id]].textContent);
+    ok.on('pointermove',(e,f)=>{if(e.pointerType!=='mouse')return;const r=wrap.getBoundingClientRect();tip.hidden=false;tip.textContent=byA2[ISO[+f.id]].textContent;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'})
       .on('pointerleave',()=>tip.hidden=true)
-      .on('click',(e,f)=>{if(!moved)pick(byA2[ISO[+f.id]])});
-    // rotation à la souris / au doigt
-    let v0,r0;
-    svg.call(d3.drag().on('start',e=>{spin=false;moved=false;v0=[e.x,e.y];r0=proj.rotate()})
-      .on('drag',e=>{const k=75/proj.scale();if(Math.hypot(e.x-v0[0],e.y-v0[1])>4)moved=true;proj.rotate([r0[0]+(e.x-v0[0])*k,Math.max(-80,Math.min(80,r0[1]-(e.y-v0[1])*k))]);draw()}));
-    // zoom molette / pincement
-    svg.call(d3.zoom().scaleExtent([1,6]).filter(e=>e.type==='wheel'||(e.touches&&e.touches.length>1)).on('zoom',e=>{proj.scale(R*e.transform.k);draw()})).on('dblclick.zoom',null);
-    // la planète tourne doucement tant qu'on n'y touche pas
-    const t=d3.timer(()=>{if(!ov.isConnected){t.stop();return}if(!spin)return;const r=proj.rotate();proj.rotate([r[0]+.15,r[1]]);draw()});
+      .on('click',(e,f)=>pick(byA2[ISO[+f.id]]));
+    const zoom=d3.zoom().scaleExtent([1,10]).translateExtent([[0,0],[W,H]]).clickDistance(8)
+      .on('zoom',e=>{g.attr('transform',e.transform);tip.hidden=true});
+    svg.call(zoom).on('dblclick.zoom',null);
+    // zoom de départ sur le pays choisi
+    const curF=feats.find(f=>ISO[+f.id]===curA);
+    if(curF){const [[x0,y0],[x1,y1]]=path.bounds(curF),k=Math.max(1,Math.min(4,.35/Math.max((x1-x0)/W,(y1-y0)/H)));
+      svg.call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+    const zb=document.createElement('div');zb.className='globe-zoom';zb.innerHTML='<button type="button" aria-label="Zoomer">+</button><button type="button" aria-label="Dézoomer">−</button><button type="button" aria-label="Vue entière">⤢</button>';
+    wrap.appendChild(zb);const [zp,zm,zr]=zb.children;
+    zp.onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.7);zm.onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.7);
+    zr.onclick=()=>svg.transition().duration(300).call(zoom.transform,d3.zoomIdentity);
   }).catch(()=>{ov.querySelector('.globe-wrap').innerHTML='<p class="globe-hint">Impossible de charger le globe (connexion ?). Utilise la liste à la place.</p>'});
 }
 // bouton 🌍 à côté de chaque liste de pays
 for(const [id,title] of [['aCountry','Pays de l\'artiste'],['artCountry','Top artistes du pays'],['nCountry','Classement du pays']]){
   const sel=document.getElementById(id);if(!sel)continue;
   const box=document.createElement('div');box.className='gsel';sel.parentNode.insertBefore(box,sel);box.appendChild(sel);
-  const b=document.createElement('button');b.type='button';b.className='gbtn';b.innerHTML='🌍 <span>Carte</span>';b.title='Choisir sur le globe';
+  const b=document.createElement('button');b.type='button';b.className='gbtn';b.innerHTML='🌍 <span>Carte</span>';b.title='Choisir sur la carte';
   b.onclick=()=>openGlobe(sel,title);box.appendChild(b);
 }
 })();
