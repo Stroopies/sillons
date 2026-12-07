@@ -380,7 +380,11 @@ function pump(){
     const j=waiting.shift();
     if(j.gen!=null&&j.gen!==state.gen){j.rej(new Error('annulé'));continue}
     tokens--;active++;
-    jsonp(DZ+j.path).then(d=>{if(dzCache.size>3000)dzCache.delete(dzCache.keys().next().value);if(!d?.error){dzCache.set(j.path,d);dzStorePut(j.path,d)}j.res(d)},j.rej).finally(()=>{active--;pump()});
+    jsonp(DZ+j.path).then(d=>{if(dzCache.size>3000)dzCache.delete(dzCache.keys().next().value);if(!d?.error){dzCache.set(j.path,d);dzStorePut(j.path,d)}j.res(d)},e=>{
+      // quota Deezer dépassé (ex. appli ouverte sur deux appareils de la même connexion) ou réseau lent : on ralentit et on réessaie
+      j.tries=(j.tries||0)+1;
+      if(j.tries<=4&&!/no data|not found|introuvable/i.test(e.message)){if(/quota/i.test(e.message))tokens=Math.min(tokens,-6);setTimeout(()=>{waiting.unshift(j);pump()},800*j.tries)}
+      else j.rej(e)}).finally(()=>{active--;pump()});
   }
   if(waiting.length&&!pumpT)pumpT=setTimeout(()=>{pumpT=null;pump()},120);
 }
@@ -948,16 +952,18 @@ function drawAlbums(){
 async function artAllTracks(g){
   // un même titre peut arriver par le top (avec ses invités) et par l'album : on le reconnaît par son id Deezer ou son ISRC
   const L=ART.albums.slice(0,150),map=new Map(),alias=new Map();
-  const k=t=>{const id='d'+(t.dz||t.id),is=t.isrc?'i'+t.isrc:null;return alias.get(id)||(is&&alias.get(is))||id};
-  const put=(t,it)=>{const key=k(t);map.set(key,it);alias.set('d'+(t.dz||t.id),key);if(t.isrc)alias.set('i'+t.isrc,key)};
+  const tk=t=>'t'+norm(t.title)+'|'+norm(t.artist?.name||t.artists?.[0]||'');
+  const k=t=>{const id='d'+(t.dz||t.id),is=t.isrc?'i'+t.isrc:null;return alias.get(id)||(is&&alias.get(is))||alias.get(tk(t))||id};
+  const put=(t,it)=>{const key=k(t);map.set(key,it);alias.set('d'+(t.dz||t.id),key);if(t.isrc)alias.set('i'+t.isrc,key);alias.set(tk(t),key)};
   for(const it of ART.top)put(it,it);
-  let done=0,upT=null;
+  let done=0,failed=0,upT=null;
   const upd=()=>{upT=null;if(g!==ART.pg)return;ART.top=[...map.values()].sort((a,b)=>(b.rank||0)-(a.rank||0));ART.scan=done<L.length?`analyse des sorties ${done}/${L.length}…`:'';if(!ART.album)artTop()};
   await Promise.all(L.map(al=>dz(`/album/${al.id}/tracks?limit=100`,{prio:0}).then(d=>{if(g!==ART.pg)return;
     for(const t of d.data||[]){const ex=map.get(k(t));if(ex&&(ex.rank||0)>=(t.rank||0)){if(!ex.year&&al.year)ex.year=al.year;put(t,ex);continue}
       const it={...fromDz(t),key:'dz'+t.id,cover:al.cover,year:al.year||undefined};if(ex&&ex.artists.length>1)it.artists=ex.artists;put(t,it)}
-  }).catch(()=>{}).finally(()=>{done++;if(!upT)upT=setTimeout(upd,500)})));
+  }).catch(()=>{failed++}).finally(()=>{done++;if(!upT)upT=setTimeout(upd,500)})));
   if(upT)clearTimeout(upT);upd();
+  if(failed&&g===ART.pg&&!ART.album)$('artTracksTitle').textContent+=` · ${failed} sortie(s) illisible(s) sur Deezer, rouvre l'artiste pour réessayer`;
 }
 function artTop(){
   ART.album=null;ART.tracks=ART.top.slice(0,ART.topN);shown=PAGE;
