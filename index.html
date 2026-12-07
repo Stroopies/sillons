@@ -93,6 +93,17 @@ input[type=number]{width:96px}
 .alb img,.alb .ph{width:120px;height:120px;border-radius:8px;object-fit:cover;display:block;background:var(--line)}
 .alb b{display:block;font-size:14px;font-weight:600;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .alb small{color:var(--mute);font-size:12px}
+.rel{max-width:1240px;margin:6px auto 18px;padding:0 max(5vw,16px)}
+.rel .atitle{padding:0;margin:0}
+.rgrid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rcard{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:left;color:inherit;font:inherit;position:relative;cursor:pointer}
+.rcard img,.rcard .ph{width:100%;aspect-ratio:1;border-radius:9px;object-fit:cover;display:block;background:var(--line)}
+.rcard b{display:block;font-size:14px;font-weight:600;margin-top:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rcard .ra{display:block;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard small{color:var(--mute);font-size:12px}
+.rcard .nw{position:absolute;top:14px;left:14px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
+.subh{max-width:1240px;margin:18px auto 0;padding:0 max(5vw,16px)}
+@media (max-width:640px){.rgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}}
 .atitle{font-family:Fraunces,serif;font-size:22px;margin:0;flex:1 1 auto}
 .alink{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
 .alink:hover{text-decoration-color:currentColor}
@@ -114,12 +125,19 @@ input[type=number]{width:96px}
 </section>
 <section id="p-artists" hidden>
   <div class="controls" id="artBar">
-    <div class="field"><label for="artCountry">Top artistes du pays</label><select id="artCountry"></select></div>
-    <div class="field"><label for="artSort">Trier par</label><select id="artSort"><option value="pop">Popularité actuelle (écoutes Deezer)</option><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option></select></div>
+    <div class="field"><label id="artModeLbl">Afficher</label><div class="decades" id="artMode" role="group" aria-labelledby="artModeLbl"><button class="chip" data-m="top" aria-pressed="true">Top par pays</button><button class="chip" data-m="fol" aria-pressed="false">Mes artistes suivis</button></div></div>
+    <div class="field" id="artCountryF"><label for="artCountry">Top artistes du pays</label><select id="artCountry"></select></div>
+    <div class="field" id="artPeriodF" hidden><label for="artPeriod">Sorties depuis</label><select id="artPeriod"><option value="30">1 mois</option><option value="91">3 mois</option><option value="183">6 mois</option><option value="365">1 an</option></select></div>
+    <div class="field" id="artSortF"><label for="artSort">Trier par</label><select id="artSort"><option value="pop">Popularité actuelle (écoutes Deezer)</option><option value="fans">Fans Deezer</option><option value="links">Notoriété (Wikipédia)</option></select></div>
     <div class="field grow"><label for="artQ">Chercher un artiste</label><input type="search" id="artQ" placeholder="nom de l'artiste, puis Entrée" enterkeyhint="search"></div>
   </div>
   <div class="status" id="artStatus"></div>
   <p class="artcache" id="artCache" hidden></p>
+  <div class="rel" id="relBox" hidden>
+    <div class="controls" style="margin:0;align-items:center"><h3 class="atitle" id="relTitle">Nouvelles sorties</h3><div class="decades" id="relKinds"></div></div>
+    <ol class="rgrid" id="relList"></ol>
+  </div>
+  <h3 class="atitle subh" id="folTitle" hidden>Artistes suivis</h3>
   <ol class="agrid" id="artGrid"></ol>
   <div id="artPage" hidden>
     <div class="ahead" id="artHead"></div>
@@ -351,6 +369,7 @@ const FR={'South Korea':'Corée du Sud',Korea:'Corée du Sud',India:'Inde',Icela
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
 
 const state={gen:0,arch:null,chartsReady:false,tab:'archives',archives:[],now:[],rates:(()=>{let r=store.get('rates',null);if(!r){r={};for(const[k,v]of Object.entries(store.get('favs',{})))r[k]={...v,r:'like',at:v.added||Date.now()}}return r})(),ratesAt:store.get('ratesAt',0),foryou:[],fyGen:0,queue:[],cur:null,mode:'preview',spNow:null,menuKey:null};
+state.follows=store.get('follows',{});state.fdels=store.get('fdels',{}); // artistes suivis (synchronisés avec les notes)
 
 // ================= Deezer (JSONP, pas de CORS) =================
 let cbN=0;
@@ -365,7 +384,7 @@ const DZ_TTL=7*864e5,dzSlim=(path,d)=>{const L=d?.data;if(!Array.isArray(L))retu
   if(/\/albums/.test(path))return{data:L.map(a=>({id:a.id,release_date:a.release_date,title:a.title,cover_medium:a.cover_medium,record_type:a.record_type,nb_tracks:a.nb_tracks}))};
   return{data:L.map(t=>({id:t.id,nb_fan:t.nb_fan,title:t.title,title_short:t.title_short,duration:t.duration,rank:t.rank,preview:t.preview,link:t.link,isrc:t.isrc,name:t.name,
     picture_medium:t.picture_medium,artist:t.artist&&{id:t.artist.id,name:t.artist.name},contributors:t.contributors?.map(c=>({id:c.id,name:c.name})),album:t.album&&{id:t.album.id,title:t.album.title,cover_medium:t.album.cover_medium}}))}};
-function dzStoreGet(path){if(!/^\/(artist|search|album\/\d+\/tracks)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz2.'+path)||'null');if(v&&Date.now()-v.t<DZ_TTL)return v.d}catch(e){}return null}
+function dzStoreGet(path){if(!/^\/(artist|search|album\/\d+\/tracks)/.test(path))return null;try{const v=JSON.parse(localStorage.getItem('sillons.dz2.'+path)||'null');if(v&&Date.now()-v.t<(/\/albums/.test(path)?6*36e5:DZ_TTL))return v.d}catch(e){}return null}
 function dzStorePut(path,d){if(!/^\/(artist|search|album\/\d+\/tracks)/.test(path))return;const k='sillons.dz2.'+path,v=JSON.stringify({t:Date.now(),d:dzSlim(path,d)});
   try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('sillons.dz2.')).slice(0,400).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e2){}}}
 function dz(path,opt={}){
@@ -819,7 +838,7 @@ async function spPoll(){
 setInterval(spPoll,5000);
 document.addEventListener('visibilitychange',spPoll);
 // ================= Artistes : top par pays, recherche, page artiste =================
-const ART={started:false,view:'list',gen:0,sg:0,pg:0,ag:0,list:[],search:null,shownList:[],checked:0,total:0,tracks:[],top:[],topN:20,albums:[],kind:'album',album:null,cur:null};
+const ART={mode:'top',rel:[],relGen:0,relDone:0,relN:0,relKind:'all',relSeen:0,started:false,view:'list',gen:0,sg:0,pg:0,ag:0,list:[],search:null,shownList:[],checked:0,total:0,tracks:[],top:[],topN:20,albums:[],kind:'album',album:null,cur:null};
 // candidats : les artistes les plus présents sur Wikipédia (toutes époques), ceux apparus depuis 2008 (sinon les
 // rappeurs et artistes récents, peu présents sur Wikipédia, passent sous la barre), et ceux des tops Deezer du pays
 const artQuery=(c,light,recent)=>`SELECT ?artist ?artistLabel ?links ?dz WHERE {
@@ -855,9 +874,11 @@ function artInit(){
   $('artCountry').innerHTML=COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
   $('artCountry').value=store.get('artC','')||store.get('arch',{}).c||'Q142';if(!$('artCountry').value)$('artCountry').value='Q142';
   $('artSort').value=store.get('artSort','pop');if(!$('artSort').value)$('artSort').value='pop';
-  loadArtList();
+  $('artPeriod').value=store.get('artPeriod','91');if(!$('artPeriod').value)$('artPeriod').value='91';
+  ART.mode=store.get('artMode','top')==='fol'?'fol':'top';artShow();
+  loadArtList();if(ART.mode==='fol'){renderArtGrid(true);artListStatus();loadReleases()}
 }
-function artListStatus(){if(ART.search||ART.view!=='list')return;const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
+function artListStatus(){if(ART.search||ART.view!=='list')return;if(ART.mode==='fol')return artFolStatus();const lab=COUNTRIES.find(x=>x[0]===$('artCountry').value)?.[1]||'';const n=ART.shownList.length;
   artStatus(`${n} artistes — ${lab}`+(ART.min?` (au moins ${fans(ART.min)})`:'')+(ART.checked<ART.total?` · ${ART.checked}/${ART.total} vérifiés (chargement…)`:'')+'. « pop. » = écoutes récentes de ses 10 meilleurs titres sur Deezer (sur 100). Touche un artiste pour voir ses titres et ses albums.')}
 const ART_TTL=3*864e5;
 function artCacheGet(c){try{const v=JSON.parse(localStorage.getItem('sillons.artList.'+c)||'null');if(v&&Date.now()-v.t<ART_TTL&&v.L?.length)return v}catch(e){}return null}
@@ -865,7 +886,7 @@ function artCachePut(c,L){const v=JSON.stringify({t:Date.now(),L:L.filter(a=>a.i
   for(let i=0;i<2;i++){try{localStorage.setItem('sillons.artList.'+c,v);return}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2.')).slice(0,600).forEach(k=>localStorage.removeItem(k))}}}
 function artCacheNote(t){const el=$('artCache');if(!t){el.hidden=true;return}
   const d=new Date(t),same=new Date().toDateString()===d.toDateString();
-  el.innerHTML=`Liste gardée en mémoire (${same?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}). <button type="button" id="artRefresh">Actualiser</button>`;el.hidden=ART.view!=='list'||!!ART.search;
+  el.innerHTML=`Liste gardée en mémoire (${same?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}). <button type="button" id="artRefresh">Actualiser</button>`;el.hidden=ART.view!=='list'||!!ART.search||ART.mode==='fol';
   $('artRefresh').onclick=()=>loadArtList(true)}
 async function loadArtList(fresh){
   const c=$('artCountry').value;store.set('artC',c);const g=++ART.gen;ART.list=[];ART.checked=0;ART.total=0;
@@ -874,12 +895,12 @@ async function loadArtList(fresh){
   artCacheNote(0);
   if(ART.view==='list'&&!ART.search)renderArtGrid();
   const lab=COUNTRIES.find(x=>x[0]===c)?.[1]||'';
-  if(!ART.search&&ART.view==='list')artStatus(`Recherche des artistes (${lab})…`);
-  const wait=m=>{if(g===ART.gen&&!ART.search&&ART.view==='list')artStatus(m)};
+  if(!ART.search&&ART.view==='list'&&ART.mode!=='fol')artStatus(`Recherche des artistes (${lab})…`);
+  const wait=m=>{if(g===ART.gen&&!ART.search&&ART.view==='list'&&ART.mode!=='fol')artStatus(m)};
   const q=async(rec)=>{try{return await wdq(artQuery(c,false,rec),(rec?'artR:':'art:')+c,wait)}catch(e){try{return await wdq(artQuery(c,true,rec),(rec?'artR2:':'art2:')+c,wait)}catch(e2){return e2}}};
   const [v1,v2,v3]=await Promise.all([q(false),q(true),chartArtists(lab)]);
   if(g!==ART.gen)return;
-  if(v1 instanceof Error&&v2 instanceof Error){artStatus(v1.message,true);return}
+  if(v1 instanceof Error&&v2 instanceof Error){if(ART.mode!=='fol')artStatus(v1.message,true);return}
   const m=new Map();
   const add=(rows,src)=>{if(!Array.isArray(rows))return;for(const b of rows){const id=b.artist.value.split('/').pop(),name=b.artistLabel?.value;if(!name||isQ(name))continue;const o=m.get(id)||{wd:id,name,links:+b.links.value,dz:'',chart:false};if(b.dz&&!o.dz)o.dz=b.dz.value;if(src==='chart'&&!m.has(id))o.chart=true;m.set(id,o)}};
   add(v3,'chart');add(v1);add(v2); // les artistes des tops d'abord : ce sont les plus écoutés aujourd'hui
@@ -910,11 +931,57 @@ async function artDz(a,g){
   }catch(e){}
   if(g!==ART.gen)return;ART.checked++;artGridSoon();
 }
+// ---- artistes suivis et nouvelles sorties ----
+function artFolStatus(){const n=Object.keys(state.follows).length;
+  artStatus(n?`${n} artiste${n>1?'s':''} suivi${n>1?'s':''}. Leurs sorties récentes (albums, singles, EP) d'après Deezer.`:"Tu ne suis encore aucun artiste : ouvre-en un (depuis le top ou la recherche) et appuie sur « ＋ Suivre ».")}
+function artToggleFollow(){const a=ART.cur;if(!a?.id)return;const k=String(a.id);
+  if(state.follows[k]){delete state.follows[k];state.fdels[k]=Date.now();toast(`Tu ne suis plus ${a.name}.`)}
+  else{state.follows[k]={id:a.id,name:a.name,pic:a.pic||'',fans:a.fans,at:Date.now()};delete state.fdels[k];toast(`Tu suis ${a.name} : ses nouvelles sorties apparaîtront dans « Mes artistes suivis ».`)}
+  store.set('follows',state.follows);store.set('fdels',state.fdels);saveRates();artHead();ART.rel=null;}
+function artSetMode(m){if(ART.mode===m&&ART.view==='list'&&!ART.search)return;ART.mode=m;store.set('artMode',m);
+  if(ART.search){ART.search=null;$('artQ').value=''}
+  if(ART.view!=='list')artLeave();
+  artShow();renderArtGrid(true);artListStatus();if(m==='fol')loadReleases()}
+function artFolRefresh(){ART.rel=null;if(ART.mode==='fol'&&ART.view==='list'){renderArtGrid(true);artListStatus();artShow();loadReleases()}}
+async function loadReleases(){
+  const F=Object.values(state.follows);if(ART.rel&&ART.relFor===F.map(a=>a.id).join())return drawReleases();
+  const g=++ART.relGen;ART.rel=[];ART.relFor=F.map(a=>a.id).join();ART.relDone=0;ART.relN=F.length;
+  if(!ART.relSeen)ART.relSeen=store.get('relSeen',0)||Date.now()-14*864e5; // « nouveau » = sorti depuis ta dernière visite
+  drawReleases();if(!F.length)return;
+  const seen=new Set();let t=null;
+  await Promise.all(F.map(a=>dz(`/artist/${a.id}/albums?limit=100&index=0`,{prio:0}).then(d=>{if(g!==ART.relGen)return;
+    for(const x of d.data||[]){if(!x.release_date)continue;const key=a.id+'|'+norm(x.title)+'|'+x.record_type;if(seen.has(key))continue;seen.add(key);
+      ART.rel.push({id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date,aid:a.id,artist:a.name})}
+  }).catch(()=>{}).finally(()=>{ART.relDone++;if(!t)t=setTimeout(()=>{t=null;if(g===ART.relGen)drawReleases()},300)})));
+  if(g!==ART.relGen)return;clearTimeout(t);drawReleases();store.set('relSeen',Date.now());
+}
+const REL_K=[['all','Tout'],['album','Albums'],['single','Singles & EP']];
+function drawReleases(){
+  if(ART.mode!=='fol')return;const days=+$('artPeriod').value||91,since=new Date(Date.now()-days*864e5).toISOString().slice(0,10),today=new Date().toISOString().slice(0,10);
+  const all=(ART.rel||[]).filter(r=>r.date>=since).sort((x,y)=>y.date.localeCompare(x.date)||x.artist.localeCompare(y.artist));
+  const L=all.filter(r=>kindOk(r,ART.relKind));const loading=ART.relDone<ART.relN;
+  $('relTitle').textContent=`Nouvelles sorties${loading?` · ${ART.relDone}/${ART.relN} artistes…`:''}`;
+  $('relKinds').innerHTML=REL_K.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${ART.relKind===k}">${l} (${all.filter(r=>kindOk(r,k)).length})</button>`).join('');
+  const fmt=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:d.slice(0,4)===today.slice(0,4)?undefined:'numeric'});
+  const seenD=new Date(ART.relSeen).toISOString().slice(0,10);
+  $('relList').innerHTML=!Object.keys(state.follows).length?'':L.length?L.map((r,i)=>`<li><button class="rcard" data-i="${i}">${r.date>=seenD&&r.date<=today?'<span class="nw">nouveau</span>':''}${picHtml(r.cover)}<b title="${esc(r.title)}">${esc(r.title)}</b><span class="ra">${esc(r.artist)}</span><small>${r.date>today?'à paraître le '+fmt(r.date):fmt(r.date)} · ${{album:'album',single:'single',ep:'EP',compile:'compilation'}[r.type]||r.type}</small></button></li>`).join('')
+    :`<li style="color:var(--mute);grid-column:1/-1">${loading?'Chargement…':'Aucune sortie sur cette période.'}</li>`;
+  ART.relShown=L;
+}
+async function openRelease(r){
+  await openArtist({id:r.aid,name:r.artist});if(String(ART.cur?.id)!==String(r.aid))return;
+  const al=ART.albums.find(x=>x.id==r.id)||ART.albums.find(x=>norm(x.title)===norm(r.title));if(!al)return;
+  if(!kindOk(al,ART.kind)){ART.kind='all';drawAlbums()}openAlbum(al.id);
+  $('albList').querySelector(`[data-id="${al.id}"]`)?.scrollIntoView({block:'nearest',inline:'center'});
+}
 let agT=null;function artGridSoon(){if(agT)return;agT=setTimeout(()=>{agT=null;renderArtGrid();artListStatus()},400)}
 function renderArtGrid(force){
   if(state.tab!=='artists'||ART.view!=='list')return;
   if(ART.search&&!force&&ART.shownList===ART.search)return; // résultats de recherche affichés : le chargement du top en fond ne les redessine pas
-  let L;if(ART.search)L=ART.search;else{L=ART.list.filter(a=>a.id);
+  let L;if(ART.search)L=ART.search;
+  else if(ART.mode==='fol'){L=Object.values(state.follows).sort((x,y)=>x.name.localeCompare(y.name,'fr'));ART.shownList=L;
+    $('artGrid').innerHTML=L.map((a,i)=>`<li><button class="acard" data-i="${i}">${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${a.fans!=null?fans(a.fans):''}</small></button></li>`).join('');return}
+  else{L=ART.list.filter(a=>a.id);
     // seuil : au moins 3 % des fans moyens des artistes du pays (on écarte les tout petits comptes)
     const mean=L.reduce((s,a)=>s+(a.fans||0),0)/Math.max(1,L.length);ART.min=Math.round(mean*.03);L=L.filter(a=>(a.fans||0)>=ART.min);
     const k=$('artSort').value;
@@ -924,14 +991,17 @@ function renderArtGrid(force){
 }
 async function artSearch(){
   const q=$('artQ').value.trim();
-  if(!q){if(ART.search){ART.search=null;renderArtGrid();artListStatus();if($('artCache').innerHTML)$('artCache').hidden=false}return}
+  if(!q){if(ART.search){ART.search=null;renderArtGrid();artListStatus();artShow()}return}
   const g=++ART.sg;if(ART.view!=='list')artBack();artStatus(`Recherche de « ${q} »…`);
   try{const d=await dz(`/search/artist?limit=30&q=${encodeURIComponent(q)}`,{prio:0});if(g!==ART.sg)return;
-    $('artCache').hidden=true;ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||`${DZ}/artist/${x.id}/image?size=medium`}));
+    $('artCache').hidden=true;$('relBox').hidden=$('folTitle').hidden=true;ART.search=(d.data||[]).map(x=>({id:x.id,name:x.name,fans:x.nb_fan||0,pic:x.picture_medium||`${DZ}/artist/${x.id}/image?size=medium`}));
     artStatus(ART.search.length?`${ART.search.length} artiste(s) pour « ${q} ». Efface la recherche pour revenir au top du pays.`:`Aucun artiste trouvé pour « ${q} ».`);renderArtGrid();
   }catch(e){if(g===ART.sg)artStatus('Recherche impossible : '+e.message,true)}
 }
-function artShow(){const page=ART.view==='artist';$('artGrid').hidden=page;$('artPage').hidden=!page;if($('artCache').innerHTML)$('artCache').hidden=page||!!ART.search;if(page)$('artStatus').textContent=''}
+function artShow(){const page=ART.view==='artist',fol=ART.mode==='fol';$('artGrid').hidden=page;$('artPage').hidden=!page;if($('artCache').innerHTML)$('artCache').hidden=page||!!ART.search||fol;
+  $('relBox').hidden=page||!fol||!!ART.search;$('folTitle').hidden=page||!fol||!!ART.search||!Object.keys(state.follows).length;
+  $('artCountryF').hidden=$('artSortF').hidden=fol;$('artPeriodF').hidden=!fol;
+  for(const b of $('artMode').children)b.setAttribute('aria-pressed',b.dataset.m===ART.mode);if(page)$('artStatus').textContent=''}
 async function openArtist(a){
   if(!ART.started)artInit();
   const g=++ART.pg;
@@ -953,7 +1023,7 @@ async function openArtist(a){
   }catch(e){if(g===ART.pg){$('artTracksTitle').textContent='Impossible de charger cet artiste : '+e.message}}
 }
 function artHead(loading){const a=ART.cur;
-  $('artHead').innerHTML=`<button class="chip" id="artBackBtn">← Liste</button>${picHtml(a.pic)}<div style="flex:1 1 220px;min-width:0"><h2>${esc(a.name)}</h2><small>${[fans(a.fans),a.nbAlb?a.nbAlb+' sorties':'',a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Deezer</a>`:'',a.wd?`<a href="https://www.wikidata.org/wiki/${esc(a.wd)}" target="_blank" rel="noopener">fiche</a>`:''].filter(Boolean).join(' · ')||(loading?'Chargement…':'')}</small></div>${loading?'':'<button class="go" id="artPlay">▶ Écouter</button>'}`}
+  $('artHead').innerHTML=`<button class="chip" id="artBackBtn">← Liste</button>${picHtml(a.pic)}<div style="flex:1 1 220px;min-width:0"><h2>${esc(a.name)}</h2><small>${[fans(a.fans),a.nbAlb?a.nbAlb+' sorties':'',a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Deezer</a>`:'',a.wd?`<a href="https://www.wikidata.org/wiki/${esc(a.wd)}" target="_blank" rel="noopener">fiche</a>`:''].filter(Boolean).join(' · ')||(loading?'Chargement…':'')}</small></div>${loading?'':`<button class="chip" id="artFollow" aria-pressed="${!!state.follows[a.id]}">${state.follows[a.id]?'✓ Suivi':'＋ Suivre'}</button><button class="go" id="artPlay">▶ Écouter</button>`}`}
 const KINDS=[['album','Albums'],['single','Singles & EP'],['all','Tout']];
 const kindOk=(al,k)=>k==='all'||(k==='album'?al.type==='album'||al.type==='compile':al.type==='single'||al.type==='ep');
 function drawAlbums(){
@@ -997,14 +1067,18 @@ async function openAlbum(id){
     $('artTracksTitle').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){if(g===ART.ag)$('artTracksTitle').textContent=`${al.title} : impossible de charger les titres (${e.message})`}
 }
-function artBack(){ART.view='list';ART.tracks=[];artShow();renderArtGrid();if(ART.search)artStatus(`${ART.search.length} artiste(s) trouvés. Efface la recherche pour revenir au top du pays.`);else artListStatus();render()}
+function artBack(){ART.view='list';ART.tracks=[];artShow();renderArtGrid(true);if(ART.mode==='fol'&&!ART.search)loadReleases();if(ART.search)artStatus(`${ART.search.length} artiste(s) trouvés. Efface la recherche pour revenir au top du pays.`);else artListStatus();render()}
 const artLeave=()=>{if(history.state?.art)history.back();else artBack()};
 window.addEventListener('popstate',()=>{if(ART.view==='artist')artBack()});
 $('artCountry').addEventListener('change',()=>{$('artQ').value='';ART.search=null;if(ART.view!=='list')artLeave();loadArtList()});
 $('artSort').addEventListener('change',()=>{store.set('artSort',$('artSort').value);renderArtGrid()});
+$('artMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)artSetMode(b.dataset.m)});
+$('artPeriod').addEventListener('change',()=>{store.set('artPeriod',$('artPeriod').value);drawReleases()});
+$('relKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){ART.relKind=b.dataset.k;drawReleases()}});
+$('relList').addEventListener('click',e=>{const b=e.target.closest('.rcard');if(b)openRelease(ART.relShown[+b.dataset.i])});
 {let t;$('artQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(artSearch,600)});$('artQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);artSearch();e.target.blur()}})}
 $('artGrid').addEventListener('click',e=>{const b=e.target.closest('.acard');if(b)openArtist(ART.shownList[+b.dataset.i])});
-$('artHead').addEventListener('click',e=>{if(e.target.closest('#artBackBtn'))artLeave();else if(e.target.closest('#artPlay')){const l=visible();if(!l.length)return;if(state.mode==='spotify')spPlay(l[0]);else playPreview(l.find(x=>x.preview))}});
+$('artHead').addEventListener('click',e=>{if(e.target.closest('#artFollow'))artToggleFollow();else if(e.target.closest('#artBackBtn'))artLeave();else if(e.target.closest('#artPlay')){const l=visible();if(!l.length)return;if(state.mode==='spotify')spPlay(l[0]);else playPreview(l.find(x=>x.preview))}});
 $('albKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ART.kind=b.dataset.k;drawAlbums()});
 $('albList').addEventListener('click',e=>{const b=e.target.closest('.alb');if(b)openAlbum(b.dataset.id)});
 $('artDeep').addEventListener('click',()=>{ART.topN=ART.top.length;artTop()});
@@ -1036,14 +1110,18 @@ const gh={repo:store.get('ghRepo',''),token:store.get('ghToken',''),sha:null};
 const ghOn=()=>!!(gh.repo&&gh.token);
 const storeMode=()=>ghOn()?'github':onServer?'file':'local';
 let saveT,syncOk=false,syncErr='',warned=false,saving=Promise.resolve(),lastPull=0;
-const payload=()=>{const rates={};for(const[k,e]of Object.entries(state.rates)){const{preview,...rest}=e;rates[k]=rest}return{app:'Sillons',version:2,savedAt:Date.now(),rates,dels:state.dels}};
+const payload=()=>{const rates={};for(const[k,e]of Object.entries(state.rates)){const{preview,...rest}=e;rates[k]=rest}return{app:'Sillons',version:2,savedAt:Date.now(),rates,dels:state.dels,follows:state.follows,fdels:state.fdels}};
 function mergeNotes(rem){ // pour chaque morceau, la version la plus récente gagne (note ou suppression)
   let changed=false;const R=rem.rates||{},D=rem.dels||{};
   for(const[k,e]of Object.entries(R)){if((e.at||0)>Math.max(state.rates[k]?.at||0,state.dels[k]||0)){state.rates[k]=e;delete state.dels[k];changed=true}}
   for(const[k,t]of Object.entries(D)){if(t>(state.dels[k]||0)&&t>(state.rates[k]?.at||0)){if(state.rates[k]){delete state.rates[k];changed=true}state.dels[k]=t}}
+  const F=rem.follows||{},FD=rem.fdels||{}; // artistes suivis : même règle
+  for(const[k,e]of Object.entries(F)){if((e.at||0)>Math.max(state.follows[k]?.at||0,state.fdels[k]||0)){state.follows[k]=e;delete state.fdels[k];changed=true;folChanged=true}}
+  for(const[k,t]of Object.entries(FD)){if(t>(state.fdels[k]||0)&&t>(state.follows[k]?.at||0)){if(state.follows[k]){delete state.follows[k];changed=true;folChanged=true}state.fdels[k]=t}}
   return changed;
 }
-function afterMerge(){store.set('rates',state.rates);store.set('dels',state.dels);rebuildRateIdx();render()}
+let folChanged=false;
+function afterMerge(){store.set('rates',state.rates);store.set('dels',state.dels);store.set('follows',state.follows);store.set('fdels',state.fdels);rebuildRateIdx();if(folChanged){folChanged=false;if(ART.started)artFolRefresh()}render()}
 function saveRates(){store.set('rates',state.rates);store.set('dels',state.dels);clearTimeout(saveT);saveT=setTimeout(saveRemote,storeMode()==='github'?2500:800)}
 // --- GitHub ---
 const b64enc=str=>{const by=new TextEncoder().encode(str);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode(...by.subarray(i,i+0x8000));return btoa(bin)};
@@ -1085,7 +1163,7 @@ async function loadNotes(){
     else rem=await ghGet();
     syncOk=true;
     if(rem&&mergeNotes(rem))afterMerge();
-    const same=rem&&JSON.stringify({r:rem.rates,d:rem.dels||{}})===JSON.stringify({r:payload().rates,d:state.dels});
+    const same=rem&&JSON.stringify({r:rem.rates,d:rem.dels||{},f:rem.follows||{},fd:rem.fdels||{}})===JSON.stringify({r:payload().rates,d:state.dels,f:state.follows,fd:state.fdels});
     if(!same&&(Object.keys(state.rates).length||rem))saveRemote();
   }catch(e){syncOk=false;syncErr=e.message;if(m==='github')toast('Synchro GitHub impossible : '+e.message,true)}
   if(state.tab==='favs')render();
