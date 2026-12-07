@@ -1126,9 +1126,9 @@ function artTopRanked(){let L=artApplyOv($('artCountry').value,ART.list).filter(
   const mean=L.reduce((s,a)=>s+(a.fans||0),0)/Math.max(1,L.length);ART.min=Math.round(mean*.03);L=L.filter(a=>(a.fans||0)>=ART.min);
   const k=$('artSort').value;
   if(k==='charts'){const P=CHP.map||new Map(),g=a=>P.get(String(a.id));
-    // moitié présence dans les tops (racine : écrase un peu les tubes du moment, ex. chansons de Noël), moitié fans (échelle log : stable dans le temps)
+    // moitié présence dans les tops (plafonnée : un tube de saison, ex. Noël, ne propulse pas seul en tête), moitié fans (échelle log : stable dans le temps)
     let mS=0,mF=0;for(const a of L){mS=Math.max(mS,g(a)?.s||0);mF=Math.max(mF,a.fans||0)}
-    const lf=Math.log10(1+mF)||1,sc=a=>.5*(mS?Math.sqrt((g(a)?.s||0)/mS):0)+.5*Math.log10(1+(a.fans||0))/lf;
+    const lf=Math.log10(1+mF)||1,sc=a=>.5*(mS?Math.min(1,Math.sqrt((g(a)?.s||0)/(.3*mS))):0)+.5*Math.log10(1+(a.fans||0))/lf; // plafond : au-delà d'environ 30 % du meilleur score, être plus dans les tops ne rapporte plus rien, ce sont les fans qui départagent
     for(const a of L)a._cs=sc(a);return L.sort((x,y)=>y._cs-x._cs)}
   return L.sort(k==='links'?(x,y)=>y.links-x.links||(y.fans||0)-(x.fans||0):k==='fans'?(x,y)=>(y.fans||0)-(x.fans||0)||y.links-x.links:(x,y)=>(y.pop||0)-(x.pop||0)||(y.fans||0)-(x.fans||0))}
 // ---- Last.fm : auditeurs uniques dans le monde (artist.getInfo), gardés 7 jours ----
