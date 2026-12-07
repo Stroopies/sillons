@@ -77,6 +77,7 @@ input[type=number]{width:96px}
 .status{max-width:1240px;margin:14px auto 0;padding:0 max(5vw,16px);color:var(--mute);font-size:14px;min-height:21px}
 .status.err{color:#e5484d}
 .field.grow{flex:1 1 220px}
+.agrid .amore{grid-column:1/-1;height:1px}
 .agrid{max-width:1240px;margin:10px auto 0;padding:0 max(5vw,16px);list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .acard{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;color:inherit;font:inherit;position:relative}
 .acard img,.acard .ph,.ahead img,.ahead .ph{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
@@ -1158,13 +1159,16 @@ async function lfmFill(){const key=store.get('lfmKey','');if(!key||$('artSort').
 // score = somme sur les pays de (101 − place)/100 pour le meilleur titre de l'artiste dans le top 100 du pays
 const CHP={map:null,p:null,n:0};
 function chartPresence(){if(CHP.p)return CHP.p;
+  try{const v=JSON.parse(localStorage.getItem('sillons.chp1')||'null');if(v&&Date.now()-v.t<6*36e5){CHP.n=v.n;CHP.map=new Map(v.m.map(([k,s,n,c])=>[k,{s,n,c:c.split('|')}]));return CHP.p=Promise.resolve(CHP.map)}}catch(e){}
   CHP.p=(async()=>{try{await state.chartsP}catch(e){}
     const seen=new Set(),pls=[];for(const p of state.chartPls||[]){const m=/^Top (.+)$/.exec(p.title);if(!m||/\d{4}/.test(p.title)||!FR[m[1]])continue;const c=FR[m[1]];if(seen.has(c))continue;seen.add(c);pls.push({id:p.id,c})}
     CHP.n=pls.length;const map=new Map();let done=0;
     await Promise.all(pls.map(p=>dz(`/playlist/${p.id}/tracks?limit=100`,{prio:.4}).then(d=>{const best=new Map();
       (d.data||[]).forEach((t,i)=>{const w=(100-i)/100;for(const x of [t.artist,...(t.contributors||[])]){if(!x?.id)continue;const k=String(x.id);if(!best.has(k)||best.get(k)<w)best.set(k,w)}});
       for(const[k,w]of best){const o=map.get(k)||{s:0,n:0,c:[]};o.s+=w;o.n++;o.c.push(p.c);map.set(k,o)}}).catch(()=>{}).finally(()=>{done++;if(!ART.search&&ART.view==='list'&&$('artSort').value==='charts')artStatus(`Tops de ${done}/${pls.length} pays…`)})));
-    CHP.map=map;if($('artSort').value==='charts')artListStatus();return map})();
+    CHP.map=map;if(map.size>300){const v=JSON.stringify({t:Date.now(),n:CHP.n,m:[...map].map(([k,o])=>[k,Math.round(o.s*100)/100,o.n,o.c.join('|')])});
+      for(let i=0;i<2;i++){try{localStorage.setItem('sillons.chp1',v);break}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sillons.dz2./playlist')).forEach(k=>localStorage.removeItem(k))}}}
+    if($('artSort').value==='charts')artListStatus();return map})();
   return CHP.p}
 function chpTxt(a){const o=CHP.map?.get(String(a.id));if(!CHP.map)return fans(a.fans);if(!o)return 'dans aucun top · '+fans(a.fans);
   return `top de ${o.n} pays`+(o.n<=3?` (${o.c.join(', ')})`:'')+' · '+fans(a.fans)}
@@ -1180,8 +1184,16 @@ function renderArtGrid(force){
   // en recherche : place de l'artiste dans le top du pays choisi, s'il y est
   const rk=new Map();if(ART.search)artTopRanked().forEach((a,i)=>rk.set(String(a.id),{i:i+1,a}));
   const lab=artLab($('artCountry').value);
-  $('artGrid').innerHTML=L.map((a,i)=>{const r=ART.search?rk.get(String(a.id)):{i:i+1,a},pop=r?.a.pop;
-    return `<li><button class="acard" data-i="${i}"${ART.search&&r?` title="${r.i}e du top ${esc(lab)}"`:''}>${r?`<span class="rk">${r.i}</span>`:''}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${$('artSort').value==='charts'?chpTxt(a):fans(a.fans)+(pop!=null?` · pop. ${Math.round(pop/1e4)}`:'')}</small>${ART.search?`<small class="rkc${r?'':' out'}">${r?`${r.i}<sup>e</sup> du top ${esc(lab)}`:'hors top '+esc(lab)}</small>`:''}</button></li>`}).join('');
+  const card=(a,i)=>{const r=ART.search?rk.get(String(a.id)):{i:i+1,a},pop=r?.a.pop;
+    return `<li><button class="acard" data-i="${i}"${ART.search&&r?` title="${r.i}e du top ${esc(lab)}"`:''}>${r?`<span class="rk">${r.i}</span>`:''}${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${$('artSort').value==='charts'?chpTxt(a):fans(a.fans)+(pop!=null?` · pop. ${Math.round(pop/1e4)}`:'')}</small>${ART.search?`<small class="rkc${r?'':' out'}">${r?`${r.i}<sup>e</sup> du top ${esc(lab)}`:'hors top '+esc(lab)}</small>`:''}</button></li>`};
+  // on ne dessine que les premières cartes, la suite au fil du défilement : changer de tri reste instantané même avec 2000 artistes
+  const grid=$('artGrid'),STEP=120;let n=Math.min(L.length,STEP);
+  grid.innerHTML=L.slice(0,n).map(card).join('');
+  if(ART.io)ART.io.disconnect();
+  if(n<L.length){const more=()=>{if(ART.shownList!==L)return;const m=Math.min(L.length,n+STEP);grid.querySelector('.amore')?.remove();
+      grid.insertAdjacentHTML('beforeend',L.slice(n,m).map((a,j)=>card(a,n+j)).join(''));n=m;if(n<L.length)sentinel()};
+    const sentinel=()=>{grid.insertAdjacentHTML('beforeend','<li class="amore" aria-hidden="true"></li>');ART.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){ART.io.disconnect();more()}},{rootMargin:'800px'});ART.io.observe(grid.querySelector('.amore'))};
+    sentinel()}
 }
 async function artSearch(){
   const q=$('artQ').value.trim();
@@ -1265,7 +1277,7 @@ function artBack(){ART.view='list';ART.tracks=[];artShow();renderArtGrid(true);i
 const artLeave=()=>{if(history.state?.art)history.back();else artBack()};
 window.addEventListener('popstate',()=>{if(ART.view==='artist')artBack()});
 $('artCountry').addEventListener('change',()=>{$('artQ').value='';ART.search=null;if(ART.view!=='list')artLeave();loadArtList()});
-$('artSort').addEventListener('change',()=>{store.set('artSort',$('artSort').value);renderArtGrid(true);if($('artSort').value==='charts')chartPresence().then(()=>renderArtGrid(true))});
+$('artSort').addEventListener('change',()=>{store.set('artSort',$('artSort').value);renderArtGrid(true);artListStatus();if($('artSort').value==='charts')chartPresence().then(()=>renderArtGrid(true))});
 $('artMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)artSetMode(b.dataset.m)});
 $('artPeriod').addEventListener('change',()=>{store.set('artPeriod',$('artPeriod').value);drawReleases()});
 $('artFolArtist').addEventListener('change',drawReleases);
