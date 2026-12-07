@@ -1604,5 +1604,107 @@ state.chartsP=loadCharts();state.chartsP.then(()=>{if(state.tab==='now')loadNow(
 setTab(store.get('tab','archives'));
 }
 </script>
+<style>
+.gbtn{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:44px;padding:0 12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gbtn:hover{border-color:var(--acc)}
+.gsel{display:flex;gap:6px}.gsel select{flex:1}
+.globe-ov{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:gfade .25s ease}
+@keyframes gfade{from{opacity:0}}
+.globe-box{background:var(--panel);border:1px solid var(--line);border-radius:24px;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gpop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes gpop{from{transform:scale(.85);opacity:0}}
+.globe-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.globe-top h2{font-size:24px}
+.globe-x{border:0;background:none;font-size:26px;width:44px;height:44px;border-radius:50%;color:var(--mute)}
+.globe-wrap{position:relative;display:flex;justify-content:center}
+.globe-wrap svg{width:min(560px,100%);height:auto;touch-action:none;cursor:grab;user-select:none}
+.globe-wrap svg:active{cursor:grabbing}
+.g-sea{fill:light-dark(#dfe9f2,#1d2433)}
+.g-land{fill:light-dark(#d9d0c4,#3a3142);stroke:var(--panel);stroke-width:.5}
+.g-ok{fill:light-dark(#ffb59c,#8a4a39);cursor:pointer}
+.g-ok:hover,.g-ok.hov{fill:var(--acc)}
+.g-cur{fill:var(--acc2)!important}
+.g-grat{fill:none;stroke:var(--mute);stroke-opacity:.15;stroke-width:.5}
+.globe-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;transform:translate(-50%,-140%);white-space:nowrap}
+.globe-hint{color:var(--mute);font-size:13px;text-align:center;margin:0}
+.globe-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.globe-chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}
+.globe-chips button:hover,.globe-chips button.cur{border-color:var(--acc);color:var(--acc)}
+.globe-chips .lab{width:100%;text-align:center;font-size:12px;color:var(--mute)}
+</style>
+<script>
+// ---- Choix du pays sur un globe (en plus de la liste, qui reste là) ----
+(()=>{
+const ISO='533AW,4AF,24AO,660AI,248AX,8AL,20AD,784AE,32AR,51AM,16AS,10AQ,260TF,28AG,36AU,40AT,31AZ,108BI,56BE,204BJ,535BQ,854BF,50BD,100BG,48BH,44BS,70BA,652BL,112BY,84BZ,60BM,68BO,76BR,52BB,96BN,64BT,74BV,72BW,140CF,124CA,166CC,756CH,152CL,156CN,384CI,120CM,180CD,178CG,184CK,170CO,174KM,132CV,188CR,192CU,531CW,162CX,136KY,196CY,203CZ,276DE,262DJ,212DM,208DK,214DO,12DZ,218EC,818EG,232ER,732EH,724ES,233EE,231ET,246FI,242FJ,238FK,250FR,234FO,583FM,266GA,826GB,268GE,831GG,288GH,292GI,324GN,312GP,270GM,624GW,226GQ,300GR,308GD,304GL,320GT,254GF,316GU,328GY,344HK,334HM,340HN,191HR,332HT,348HU,360ID,833IM,356IN,86IO,372IE,364IR,368IQ,352IS,376IL,380IT,388JM,832JE,400JO,392JP,398KZ,404KE,417KG,116KH,296KI,659KN,410KR,414KW,418LA,422LB,430LR,434LY,662LC,438LI,144LK,426LS,440LT,442LU,428LV,446MO,663MF,504MA,492MC,498MD,450MG,462MV,484MX,584MH,807MK,466ML,470MT,104MM,499ME,496MN,580MP,508MZ,478MR,500MS,474MQ,480MU,454MW,458MY,175YT,516NA,540NC,562NE,574NF,566NG,558NI,570NU,528NL,578NO,524NP,520NR,554NZ,512OM,586PK,591PA,612PN,604PE,608PH,585PW,598PG,616PL,630PR,408KP,620PT,600PY,275PS,258PF,634QA,638RE,642RO,643RU,646RW,682SA,729SD,686SN,702SG,239GS,654SH,744SJ,90SB,694SL,222SV,674SM,706SO,666PM,688RS,728SS,678ST,740SR,703SK,705SI,752SE,748SZ,534SX,690SC,760SY,796TC,148TD,768TG,764TH,762TJ,772TK,795TM,626TL,776TO,780TT,788TN,792TR,798TV,158TW,834TZ,800UG,804UA,581UM,858UY,840US,860UZ,336VA,670VC,862VE,92VG,850VI,704VN,548VU,876WF,882WS,887YE,710ZA,894ZM,716ZW'.split(',').reduce((m,x)=>(m[+x.slice(0,-2)]=x.slice(-2),m),{});
+const ALIAS={'rd congo':'CD','hong kong':'HK','bosnie':'BA','congo':'CG'};
+const dn=new Intl.DisplayNames(['fr'],{type:'region'});
+const nz=t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’']/g,"'").toLowerCase().trim();
+const a2Of=label=>{const n=nz(label);if(ALIAS[n])return ALIAS[n];for(const a of Object.values(ISO))if(nz(dn.of(a))===n)return a;return null};
+let libs=null;
+const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const getLibs=()=>libs||(libs=(async()=>{
+  if(!window.d3)await load('https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js');
+  if(!window.topojson)await load('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+  const w=await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')).json();
+  return topojson.feature(w,w.objects.countries).features})());
+
+function openGlobe(sel,title){
+  // pays proposés par la liste : libellé -> option
+  const opts=[...sel.options].filter(o=>o.value!==''||sel.id!=='nCountry');const byA2={},others=[],specials=[];
+  for(const o of opts){const a=a2Of(o.textContent);if(a&&!byA2[a])byA2[a]=o;else if(!a)specials.push(o)}
+  const ov=document.createElement('div');ov.className='globe-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="globe-box"><div class="globe-top"><h2>${title}</h2><button class="globe-x" aria-label="Fermer">×</button></div>
+    <div class="globe-chips" data-k="sp"></div>
+    <div class="globe-wrap"><p class="globe-hint">Chargement du globe…</p></div>
+    <p class="globe-hint">Fais tourner la planète en la faisant glisser, molette ou pincement pour zoomer. Les pays en couleur sont disponibles : touche-en un.</p>
+    <div class="globe-chips" data-k="small"></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('.globe-x').onclick=close;
+  const pick=o=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));close()};
+  const chip=o=>{const b=document.createElement('button');b.type='button';b.textContent=o.textContent;if(o.value===sel.value)b.className='cur';b.onclick=()=>pick(o);return b};
+  const sp=ov.querySelector('[data-k=sp]');specials.forEach(o=>sp.appendChild(chip(o)));
+  getLibs().then(feats=>{
+    if(!ov.isConnected)return;
+    const drawn=new Set(feats.map(f=>ISO[+f.id]).filter(Boolean));
+    const small=Object.entries(byA2).filter(([a])=>!drawn.has(a)).map(([,o])=>o).sort((x,y)=>x.textContent.localeCompare(y.textContent,'fr'));
+    const sm=ov.querySelector('[data-k=small]');if(small.length){sm.innerHTML='<span class="lab">Trop petits pour la carte :</span>';small.forEach(o=>sm.appendChild(chip(o)))}
+    const W=560,R=270,wrap=ov.querySelector('.globe-wrap');wrap.innerHTML='';
+    const svg=d3.select(wrap).append('svg').attr('viewBox',`0 0 ${W} ${W}`).attr('aria-label','Globe des pays');
+    const tip=document.createElement('div');tip.className='globe-tip';tip.hidden=true;wrap.appendChild(tip);
+    const proj=d3.geoOrthographic().scale(R).translate([W/2,W/2]).clipAngle(90);
+    const path=d3.geoPath(proj);
+    const cur=sel.selectedOptions[0];const curA=cur&&a2Of(cur.textContent);
+    const curF=feats.find(f=>ISO[+f.id]===curA);
+    if(curF){const c=d3.geoCentroid(curF);proj.rotate([-c[0],-c[1]*.6])}else proj.rotate([-2,-30]);
+    svg.append('circle').attr('class','g-sea').attr('cx',W/2).attr('cy',W/2).attr('r',R);
+    const grat=svg.append('path').datum(d3.geoGraticule10()).attr('class','g-grat');
+    const land=svg.append('g').selectAll('path').data(feats).join('path')
+      .attr('class',f=>{const a=ISO[+f.id];return 'g-land'+(byA2[a]?' g-ok':'')+(a&&a===curA?' g-cur':'')});
+    const draw=()=>{land.attr('d',path);grat.attr('d',path);svg.select('circle').attr('r',proj.scale())};draw();
+    let moved=false,spin=!curF;
+    land.filter(f=>byA2[ISO[+f.id]]).on('pointermove',(e,f)=>{const r=wrap.getBoundingClientRect();tip.hidden=false;tip.textContent=byA2[ISO[+f.id]].textContent;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'})
+      .on('pointerleave',()=>tip.hidden=true)
+      .on('click',(e,f)=>{if(!moved)pick(byA2[ISO[+f.id]])});
+    // rotation à la souris / au doigt
+    let v0,r0;
+    svg.call(d3.drag().on('start',e=>{spin=false;moved=false;v0=[e.x,e.y];r0=proj.rotate()})
+      .on('drag',e=>{const k=75/proj.scale();if(Math.hypot(e.x-v0[0],e.y-v0[1])>4)moved=true;proj.rotate([r0[0]+(e.x-v0[0])*k,Math.max(-80,Math.min(80,r0[1]-(e.y-v0[1])*k))]);draw()}));
+    // zoom molette / pincement
+    svg.call(d3.zoom().scaleExtent([1,6]).filter(e=>e.type==='wheel'||(e.touches&&e.touches.length>1)).on('zoom',e=>{proj.scale(R*e.transform.k);draw()})).on('dblclick.zoom',null);
+    // la planète tourne doucement tant qu'on n'y touche pas
+    const t=d3.timer(()=>{if(!ov.isConnected){t.stop();return}if(!spin)return;const r=proj.rotate();proj.rotate([r[0]+.15,r[1]]);draw()});
+  }).catch(()=>{ov.querySelector('.globe-wrap').innerHTML='<p class="globe-hint">Impossible de charger le globe (connexion ?). Utilise la liste à la place.</p>'});
+}
+// bouton 🌍 à côté de chaque liste de pays
+for(const [id,title] of [['aCountry','Pays de l\'artiste'],['artCountry','Top artistes du pays'],['nCountry','Classement du pays']]){
+  const sel=document.getElementById(id);if(!sel)continue;
+  const box=document.createElement('div');box.className='gsel';sel.parentNode.insertBefore(box,sel);box.appendChild(sel);
+  const b=document.createElement('button');b.type='button';b.className='gbtn';b.innerHTML='🌍 <span>Carte</span>';b.title='Choisir sur le globe';
+  b.onclick=()=>openGlobe(sel,title);box.appendChild(b);
+}
+})();
+</script>
+
 </body>
 </html>
