@@ -952,7 +952,8 @@ function drawAlbums(){
 async function artAllTracks(g){
   // un même titre peut arriver par le top (avec ses invités) et par l'album : on le reconnaît par son id Deezer ou son ISRC
   const L=ART.albums.slice(0,150),map=new Map(),alias=new Map();
-  const tk=t=>'t'+norm(t.title)+'|'+norm(t.artist?.name||t.artists?.[0]||'');
+  const raw=x=>String(x||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const tk=t=>'t'+raw(t.title)+'|'+raw(t.artist?.name||t.artists?.[0]||''); // titre exact : « Bécane » ≠ « Bécane - A COLORS SHOW »
   const k=t=>{const id='d'+(t.dz||t.id),is=t.isrc?'i'+t.isrc:null;return alias.get(id)||(is&&alias.get(is))||alias.get(tk(t))||id};
   const put=(t,it)=>{const key=k(t);map.set(key,it);alias.set('d'+(t.dz||t.id),key);if(t.isrc)alias.set('i'+t.isrc,key);alias.set(tk(t),key)};
   for(const it of ART.top)put(it,it);
