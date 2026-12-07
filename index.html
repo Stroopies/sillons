@@ -273,7 +273,7 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
     <h2>Connecter Spotify</h2>
     <p class="warn" id="spWarnOrigin" hidden>Tu as ouvert le fichier directement. Pour Spotify, utilise la version en ligne, ou lance l'appli avec <b>Lancer Sillons.bat</b> (adresse <code>http://127.0.0.1:8888/</code>).</p>
     <div id="spSetup">
-      <p style="margin:0 0 8px">Une seule fois (2 minutes, compte Premium nécessaire) :</p>
+      <p style="margin:0 0 8px">Spotify limite l'appli partagée Sillons à 5 comptes. Crée ta propre appli Spotify, c'est gratuit et ça se fait une seule fois (2 minutes, compte Premium nécessaire) :</p>
       <ol>
         <li>Va sur <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> et connecte-toi.</li>
         <li><b>Create app</b> : nom « Sillons », une description au choix, coche <b>Web API</b>.</li>
@@ -287,6 +287,7 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
       <button class="go green" id="spLogin">Se connecter à Spotify</button>
     </div>
     <p id="spState" style="margin:0"></p>
+    <p style="margin:0;font-size:15px"><a href="#" id="spOwn">Problème de connexion ? Utiliser mon propre Client ID</a><a href="#" id="spShared" hidden>Revenir au Client ID partagé de Sillons</a></p>
     <label class="tick" id="autoLikeWrap" hidden><input type="checkbox" id="autoLike"> Quand je mets « j'aime » dans Sillons, ajouter le titre à mes titres likés Spotify</label>
     <div class="row2" id="spSyncRow" hidden><button class="chip" id="spSync">Synchroniser mes likes Spotify</button><span id="spSyncState" style="color:var(--mute);font-size:15px"></span></div>
     <div class="foot">
@@ -625,11 +626,16 @@ const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,
 const SP_CID_DEFAULT='f39828c48f0e40f58ef7233e6df8d266';
 const sp={cid:store.get('spCid','')||SP_CID_DEFAULT,tok:store.get('spTok',null),map:store.get('spMap3',{})};
 const spOn=()=>!!(sp.tok&&sp.tok.refresh);
+const spIsDefault=()=>sp.cid===SP_CID_DEFAULT;
+let spCustom=false; // formulaire « mon propre Client ID » affiché
+function spShowOwn(msg){spCustom=true;spUi();if(!$('spDlg').open)$('spDlg').showModal();spMsg(msg,true);setTimeout(()=>$('spCid').focus(),50)}
 async function spLogin(){
-  const cid=$('spCid').value.trim()||sp.cid;
+  const formOn=!$('spCidRow').hidden;
+  const cid=formOn?$('spCid').value.trim():sp.cid;
+  if(formOn&&!cid){spMsg('Colle d\'abord le Client ID de ton appli Spotify.',true);return}
   if(!canSpotify){spMsg('Ouvre l\'appli en ligne, ou lance-la avec « Lancer Sillons.bat » (adresse http://127.0.0.1:8888/).',true);return}
   if(!/^[0-9a-f]{32}$/i.test(cid)){spMsg('Ce Client ID ne ressemble pas à celui de Spotify (32 caractères, chiffres et lettres a à f).',true);return}
-  sp.cid=cid;store.set('spCid',cid);
+  sp.cid=cid;store.set('spCid',cid===SP_CID_DEFAULT?'':cid);
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));store.set('spVer',ver);
   const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:SP_REDIRECT,code_challenge_method:'S256',code_challenge:ch,scope:SP_SCOPES});
@@ -643,9 +649,14 @@ async function spToken(body){
 async function spCallback(){
   const p=new URLSearchParams(location.search);if(!p.has('code')&&!p.has('error'))return;
   history.replaceState(null,'',location.pathname);
-  if(p.get('error')){toast('Connexion Spotify annulée ('+p.get('error')+').',true);return}
-  try{await spToken({grant_type:'authorization_code',code:p.get('code'),redirect_uri:SP_REDIRECT,code_verifier:store.get('spVer','')});store.set('spVer',null);toast('Spotify connecté. Choisis « Spotify » dans le lecteur pour écouter les morceaux en entier.');setMode('spotify')}
-  catch(e){toast('Connexion Spotify impossible : '+e.message,true)}
+  if(p.get('error')==='access_denied'){toast('Connexion Spotify annulée.',true);return}
+  if(p.get('error')){spShowOwn('Spotify a refusé la connexion ('+p.get('error')+'). Tu peux utiliser ton propre Client ID :');return}
+  try{await spToken({grant_type:'authorization_code',code:p.get('code'),redirect_uri:SP_REDIRECT,code_verifier:store.get('spVer','')});store.set('spVer',null)}
+  catch(e){spShowOwn('Connexion Spotify impossible ('+e.message+'). Tu peux utiliser ton propre Client ID :');return}
+  // vérifie tout de suite que ce compte est autorisé sur l'appli Spotify utilisée
+  try{await spApi('/me')}
+  catch(e){if(e.status===403){spLogout();spShowOwn(spIsDefault()?'Ton compte Spotify n\'est pas autorisé sur l\'appli partagée Sillons (Spotify la limite à 5 comptes). Crée ton propre Client ID ci-dessous :':'Spotify refuse ton compte : ajoute ton e-mail Spotify dans l\'onglet « User Management » de ton appli, puis reconnecte-toi.');return}}
+  toast('Spotify connecté. Choisis « Spotify » dans le lecteur pour écouter les morceaux en entier.');setMode('spotify');spUi()
 }
 async function spAccess(force){
   if(!spOn())throw new Error('Spotify n\'est pas connecté');
@@ -669,12 +680,14 @@ function spMsg(m,err){const el=$('spState');el.textContent=m;el.className=err?''
 function spUi(){
   const on=spOn();$('spOpen').classList.toggle('on',on);$('spLabel').textContent=on?'Spotify connecté':'Connecter Spotify';
   $('mSp').disabled=!on;$('mSp').title=on?'Écouter en entier sur ton appli Spotify':'Connecte Spotify d\'abord';
-  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;$('spSetup').hidden=on||!!sp.cid;$('spCidRow').hidden=!!sp.cid;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
+  $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;const form=!on&&(spCustom||!spIsDefault());$('spSetup').hidden=!form;$('spCidRow').hidden=!form;$('spOwn').hidden=on||form;$('spShared').hidden=on||!form;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
   $('spWarnOrigin').hidden=canSpotify;$('spSyncRow').hidden=!on;$('autoLikeWrap').hidden=!on;syncLabel();
   if(on)spMsg('Connecté. La lecture se fait sur l\'appli Spotify ouverte (PC ou téléphone).');else $('spState').textContent='';
 }
 function spErr(e){
-  if(e.status===403)toast('Spotify refuse l\'action : il faut un compte Premium, et ton e-mail dans « User Management » de ton appli Spotify.',true);
+  if(e.status===403&&e.reason==='PREMIUM_REQUIRED')toast('Spotify refuse : cette action demande un compte Spotify Premium.',true);
+  else if(e.status===403&&spIsDefault()){spLogout();spShowOwn('Spotify refuse ton compte sur l\'appli partagée Sillons (limite de 5 comptes). Crée ton propre Client ID ci-dessous :')}
+  else if(e.status===403)toast('Spotify refuse l\'action : il faut un compte Premium, et ton e-mail dans « User Management » de ton appli Spotify.',true);
   else if(e.status===404&&e.reason==='NO_ACTIVE_DEVICE')toast('Aucun appareil Spotify actif : ouvre l\'appli Spotify (PC ou téléphone) puis réessaie.',true);
   else toast(e.message,true);
 }
@@ -1043,8 +1056,10 @@ $('ghSave').addEventListener('click',async()=>{
   }catch(e){ghMsg('Connexion impossible : '+e.message,true)}
 });
 // réglages Spotify
-$('spRedir').textContent=SP_REDIRECT;$('spCid').value=sp.cid;
-$('spOpen').addEventListener('click',()=>{if(!spOn()&&sp.cid&&canSpotify){spLogin();return}spUi();$('spDlg').showModal()});
+$('spRedir').textContent=SP_REDIRECT;$('spCid').value=spIsDefault()?'':sp.cid;
+$('spOpen').addEventListener('click',()=>{spUi();if(!spOn()&&canSpotify&&!spCustom){spLogin();return}$('spDlg').showModal()});
+$('spOwn').addEventListener('click',e=>{e.preventDefault();spCustom=true;spUi();$('spState').textContent='';$('spCid').focus()});
+$('spShared').addEventListener('click',e=>{e.preventDefault();spCustom=false;sp.cid=SP_CID_DEFAULT;store.set('spCid','');$('spCid').value='';spUi();spMsg('Client ID partagé de Sillons rétabli.')});
 $('spClose').addEventListener('click',()=>$('spDlg').close());
 $('spLogin').addEventListener('click',spLogin);
 $('spLogout').addEventListener('click',()=>{spLogout();spMsg('Déconnecté.')});
