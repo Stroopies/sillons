@@ -227,8 +227,9 @@ input[type=number]{width:96px}
 <p class="empty" id="empty" hidden></p>
 
 <style>
-.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:'disc txt mode play next' 'disc bar mode play next';column-gap:14px;row-gap:6px;align-items:center;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;grid-template-areas:'disc txt prate mode play next' 'disc bar prate mode play next';column-gap:14px;row-gap:6px;align-items:center;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
 .player .disc{grid-area:disc}.ptxt{grid-area:txt;align-self:end}.player .bar{grid-area:bar;align-self:start;margin:0}.player .mode{grid-area:mode}#pToggle{grid-area:play}#pNext{grid-area:next}
+.player .prate{grid-area:prate;border-color:rgba(128,128,128,.45)}.player .prate[hidden]{display:none}.player .prate button{color:inherit;opacity:.85}.player .prate button[aria-pressed=true]{opacity:1}
 .mone{display:none;grid-area:one;border:1px solid rgba(128,128,128,.45);background:none;color:inherit;border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600}
 .player.spm .mone{background:var(--sp);border-color:var(--sp);color:#0b1f12}
 .player .disc{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 12%,#120d16 13% 100%);overflow:hidden}
@@ -253,6 +254,7 @@ input[type=number]{width:96px}
   <div class="disc" id="pDisc"></div>
   <div class="ptxt"><b id="pTitle">Rien en lecture</b><small id="pSub">Clique sur ▶ pour écouter — la suite de la liste s'enchaîne toute seule.</small></div>
   <div class="bar"><i id="pBar"></i></div>
+  <div class="rate prate" id="pRate" role="group" aria-label="Noter le morceau en cours" hidden><button data-r="like" aria-pressed="false" aria-label="J'aime" title="J'aime"></button><button data-r="meh" aria-pressed="false" aria-label="Mitigé" title="Mitigé"></button><button data-r="dislike" aria-pressed="false" aria-label="Je n'aime pas" title="Je n'aime pas"></button></div>
   <div class="mode" role="group" aria-label="Où écouter">
     <button id="mPrev" aria-pressed="true">Extraits 30 s</button>
     <button id="mSp" aria-pressed="false" disabled title="Connecte Spotify d'abord">Spotify</button>
@@ -312,7 +314,7 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
   .row .acts .rate{margin-right:auto;padding:1px}
   .rate button{width:34px;height:32px}.rate svg{width:16px;height:16px}
   .row .ib{width:36px;height:36px}.row .ib svg{width:16px;height:16px}
-  .player{grid-template-columns:44px minmax(0,1fr) auto 44px 40px;grid-template-areas:'disc txt one play next' 'bar bar bar bar bar';column-gap:10px;row-gap:8px;padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
+  .player{grid-template-columns:44px minmax(0,1fr) auto 44px 40px;grid-template-areas:'disc txt one play next' 'prate bar bar bar bar';column-gap:10px;row-gap:8px;padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
   .player .disc{width:44px;height:44px}
   .ptxt{align-self:center}.player b{font-size:14px}.player small{font-size:12px}
   .player .mode{display:none}.mone{display:block}
@@ -835,9 +837,11 @@ async function spPoll(){
   if(state.mode!=='spotify'||!spOn()||document.hidden)return;
   try{
     const j=await spApi('/me/player/currently-playing');
-    if(!j||!j.item){$('pTitle').textContent='Rien en lecture sur Spotify';$('pSub').textContent='Clique sur ▶ à côté d\'un morceau.';$('player').classList.remove('on');$('pToggle').innerHTML=ICON.play;state.spNow=null;return}
+    if(!j||!j.item){state.spItem=null;updPRate();$('pTitle').textContent='Rien en lecture sur Spotify';$('pSub').textContent='Clique sur ▶ à côté d\'un morceau.';$('player').classList.remove('on');$('pToggle').innerHTML=ICON.play;state.spNow=null;return}
     const prev=state.spNow?.uri;
     state.spNow={uri:j.item.uri,playing:j.is_playing};
+    if(state.spItem?.spUri!==j.item.uri){const u=j.item.uri,pool=[...(state.queue||[]),...ART.tracks,...state.now,...state.foryou,...state.archives];
+      const im=j.item.album?.images||[];state.spItem=pool.find(x=>x.spUri===u||x.uri===u)||{key:'sp'+j.item.id,spUri:u,title:j.item.name,artists:(j.item.artists||[]).map(a=>a.name),spArtist:j.item.artists?.[0]?.id||'',cover:(im[1]||im[0])?.url||'',year:+(j.item.album?.release_date||'').slice(0,4)||0};updPRate()}
     $('pTitle').textContent=j.item.name;$('pSub').textContent=(j.item.artists||[]).map(a=>a.name).join(', ');
     const img=j.item.album?.images?.[1]?.url||j.item.album?.images?.[0]?.url;$('pDisc').innerHTML=img&&/^https:/.test(img)?`<img src="${esc(img)}" alt="">`:'';
     $('pBar').style.width=(j.item.duration_ms?j.progress_ms/j.item.duration_ms*100:0)+'%';
@@ -1473,7 +1477,7 @@ function rowHtml(it,i){
     ${state.menuKey===it.key?`<div class="menu" role="menu"><button data-a="queue">Ajouter à la file d'attente Spotify</button><button data-a="plist">Ajouter à ma playlist « Sillons »</button><button data-a="open">Ouvrir dans Spotify</button></div>`:''}</li>`}
 const PAGE=100;let shown=PAGE,lastRender=0;
 function render(){
-  lastRender=Date.now();
+  lastRender=Date.now();updPRate();
   const l=visible();$('list').innerHTML=l.slice(0,shown).map(rowHtml).join('');
   const mr=$('moreRows');mr.hidden=l.length<=shown;mr.textContent=`Afficher plus (${l.length-shown} autres)`;
   const em=$('empty');
@@ -1501,7 +1505,7 @@ function setMode(m){
 }
 async function playPreview(it){
   if(!it)return;
-  state.queue=visible();state.cur=it;
+  state.queue=visible();state.cur=it;updPRate();
   $('pTitle').textContent=it.title;$('pSub').textContent=it.artists.join(', ');
   $('pDisc').innerHTML=it.cover&&/^https:/.test(it.cover)?`<img src="${esc(it.cover)}" alt="">`:'';
   if(!it.preview){nextPreview();return}
@@ -1526,16 +1530,24 @@ $('mOne').addEventListener('click',()=>{if(state.mode==='spotify')setMode('previ
 $('mSp').addEventListener('click',()=>setMode('spotify'));
 
 // ================= Interactions =================
+function rateItem(it,r){const ex=getRate(it),k=it.key;
+  if(ex&&ex.r===r){delete state.rates[ex.key];state.dels[ex.key]=Date.now()}
+  else if(ex){const was=ex.r;ex.r=r;ex.at=Date.now();if(ex.src!=='spotify')ex.src='app';if(r==='like'&&was!=='like')onLike(it)}
+  else{const{key,title,artists,year,cover,preview,link,dz,wd,links,isrc,spArtist,spUri}=it;state.rates[k]={key,title,artists,year,cover,preview,link,dz,wd,links,isrc,spArtist,spUri,r,at:Date.now(),src:'app'};
+    if(r==='like')onLike(it)}
+  rebuildRateIdx();saveRates();render()}
+// noter le morceau en cours depuis la barre du bas, quelle que soit la page affichée
+function playingItem(){return state.mode==='spotify'?state.spItem||null:state.cur||null}
+function updPRate(){const el=$('pRate');if(!el)return;const it=playingItem();el.hidden=!it;if(!it)return;const e=getRate(it);
+  for(const b of el.children)b.setAttribute('aria-pressed',e?.r===b.dataset.r)}
+for(const b of $('pRate').children)b.innerHTML=ICON[b.dataset.r];
+$('pRate').addEventListener('click',e=>{const b=e.target.closest('button[data-r]'),it=playingItem();if(!b||!it)return;rateItem(it,b.dataset.r);
+  const v={like:'aimé',meh:'mitigé',dislike:'pas aimé'}[b.dataset.r];if(getRate(it))toast(`« ${it.title} » : ${v}.`)});
 $('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=b.closest('.row').dataset.k,it=findItem(k);if(!it)return;const a=b.dataset.a;
   if(a==='play'){
     if(state.mode==='spotify'){if(isPlaying(it)){try{await spApi(state.spNow.playing?'/me/player/pause':'/me/player/play',{method:'PUT'});setTimeout(spPoll,500)}catch(err){spErr(err)}}else spPlay(it)}
     else if(state.cur?.key===k&&audio.src){audio.paused?audio.play().catch(()=>{}):audio.pause()}else playPreview(it)}
-  else if(a==='rate'){const r=b.dataset.r,ex=getRate(it);
-    if(ex&&ex.r===r){delete state.rates[ex.key];state.dels[ex.key]=Date.now()}
-    else if(ex){const was=ex.r;ex.r=r;ex.at=Date.now();if(ex.src!=='spotify')ex.src='app';if(r==='like'&&was!=='like')onLike(it)}
-    else{const{key,title,artists,year,cover,preview,link,dz,wd,links,isrc,spArtist,spUri}=it;state.rates[k]={key,title,artists,year,cover,preview,link,dz,wd,links,isrc,spArtist,spUri,r,at:Date.now(),src:'app'};
-      if(r==='like')onLike(it)}
-    rebuildRateIdx();saveRates();render()}
+  else if(a==='rate')rateItem(it,b.dataset.r)
   else if(a==='more'){state.menuKey=state.menuKey===k?null:k;render()}
   else if(a==='artist'){const j=+b.dataset.i,name=it.artists[j];setTab('artists');openArtist({id:j===0?it.aid:null,name})}
   else{state.menuKey=null;render();
