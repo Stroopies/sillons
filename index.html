@@ -1912,10 +1912,11 @@ function renRow(t,i,mode){const s=starOf(t.uri),G=genresOf(t);
     <span class="stars" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-pressed="${s>=n}" aria-label="${n} : ${STAR_TXT[n]}" title="${n} : ${STAR_TXT[n]}">★</button>`).join('')}</span>
     <button class="ib rplay" data-play aria-label="Écouter">${ICON.play}</button></li>`}
 function renList(){const L=REN.items||[],nl=renNewLikes(),f=REN.filter;
-  const src=f==='new'?nl:L,out=src.filter(t=>{const s=starOf(t.uri);return f==='todo'?!s:f==='all'||f==='new'?true:s===+f});
+  // les nouveaux likes à ajouter passent en tête de la liste à noter
+  const src=f==='new'?nl:REN.withNew?[...nl,...L]:L,out=src.filter(t=>{const s=starOf(t.uri);return f==='todo'?!s:f==='all'||f==='new'?true:s===+f});
   return{out,nl}}
 function renStat(){const L=REN.items||[],rated=L.filter(t=>starOf(t.uri)).length,c=n=>L.filter(t=>starOf(t.uri)===n).length,nl=renNewLikes();
-  return `${L.length} titres · ${rated} notés (${[5,4,3,2,1].map(n=>`${c(n)}×${n}★`).join(', ')})${L.length-rated?` · <b>${L.length-rated} à noter</b>`:''}${nl.length?` · ${nl.length} like(s) Spotify pas encore dedans`:''}${state.ren.doneAt?` · réordonnée le ${new Date(state.ren.doneAt).toLocaleDateString('fr-FR')}`:''}${REN.dup?` · ${REN.dup} doublon(s) ignoré(s)`:''}`}
+  return `${L.length} titres · ${rated} notés (${[5,4,3,2,1].map(n=>`${c(n)}×${n}★`).join(', ')})${L.length-rated?` · <b>${L.length-rated} à noter</b>`:''}${nl.length?` · ${nl.length} like(s) Spotify pas encore dedans${REN.withNew?` (${nl.filter(t=>!starOf(t.uri)).length} à noter)`:''}`:''}${state.ren.doneAt?` · réordonnée le ${new Date(state.ren.doneAt).toLocaleDateString('fr-FR')}`:''}${REN.dup?` · ${REN.dup} doublon(s) ignoré(s)`:''}`}
 function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
   if(!spOn()&&!REN.demo){el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist Renégat</h3></div><p class="rstat">Connecte Spotify pour noter les titres de ta playlist de 1 à 5 et la remettre automatiquement dans le bon ordre.</p><button class="chip" data-a="sp">Connecter Spotify</button>`;return}
   const L=REN.items;
@@ -1974,11 +1975,15 @@ $('pfRen').addEventListener('change',e=>{
   else if(e.target.dataset.fam!=null||e.target.dataset.fopt){const c={...famCfg(),fams:[...famCfg().fams]};
     if(e.target.dataset.fam!=null){const f=e.target.dataset.fam;c.fams=e.target.checked?[...new Set([...c.fams,f])]:c.fams.filter(x=>x!==f)}else c[e.target.dataset.fopt]=e.target.checked;
     c.at=Date.now();state.ren.famCfg=c;saveStars();drawRen()}
-  else if(e.target.id==='renWithNew'){REN.withNew=e.target.checked;if(REN.order){renCompute(REN.withNew);drawRen()}}
+  else if(e.target.id==='renWithNew'){REN.withNew=e.target.checked;if(REN.order)renCompute(REN.withNew);
+    if(REN.withNew){REN.filter='todo';REN.shown=REN.page;const n=renNewLikes().filter(t=>!starOf(t.uri)).length;drawRen();
+      if(n){toast(`${n} nouveau(x) like(s) à noter : ils sont en tête de la liste « Noter les titres ».`);$('pfRen').querySelector('.rfil')?.scrollIntoView({behavior:'smooth',block:'start'})}}
+    else drawRen()}
 });
 // ?renDemo : données fictives pour vérifier l'affichage sans compte Spotify (rien n'est écrit)
 if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['french hip hop','pop urbaine','afrobeats','house','indie rock','r&b'];REN.plays={top:new Map(),rec:new Map()};
   REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',explicit:i%4===0,added:Date.now()-i*5*864e5,pos:i}});
+  likes.list=Array.from({length:8},(_,i)=>({key:'spn'+i,uri:'spotify:track:new'+i,title:'Nouveau like '+(i+1),artists:['Artiste N'+i],spArtist:'demo'+(i%30),cover:'',year:2026,added:Date.now()-i*864e5}));
   REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}})}
 setTab(store.get('tab','archives'));
 }
