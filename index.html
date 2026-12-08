@@ -792,7 +792,7 @@ const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,
 // Client ID de l'appli Spotify « Sillons » : il n'est pas secret (il apparaît dans l'adresse de connexion).
 // Une fois renseigné ici, n'importe quel appareil se connecte en un clic, comme les applis du commerce.
 const SP_CID_DEFAULT='f39828c48f0e40f58ef7233e6df8d266';
-const sp={cid:store.get('spCid','')||SP_CID_DEFAULT,tok:store.get('spTok',null),map:store.get('spMap3',{})};
+const sp={cid:store.get('spCid','')||SP_CID_DEFAULT,tok:store.get('spTok',null),map:store.get('spMap4',{})};
 const spOn=()=>!!(sp.tok&&sp.tok.refresh);
 const spIsDefault=()=>sp.cid===SP_CID_DEFAULT;
 let spCustom=false; // formulaire « mon propre Client ID » affiché
@@ -863,7 +863,7 @@ function spErr(e){
 // retrouve le morceau sur Spotify et vérifie que c'est bien le bon (artiste + titre)
 function spGood(tr,it){
   const want=norm(it.title),got=norm(tr.name);
-  const titleOk=want&&got&&(got===want||got.startsWith(want)||want.startsWith(got)||(()=>{const w=new Set(want.split(' ')),g=got.split(' ');return g.filter(x=>w.has(x)).length/Math.max(w.size,g.length)>=.6})());
+  const titleOk=want&&got&&(got===want||/* pas de « commence par » : « Marche » ≠ « Marche sur Jérusalem » */(()=>{const w=new Set(want.split(' ')),g=got.split(' ');return g.filter(x=>w.has(x)).length/Math.max(w.size,g.length)>=.6})());
   const names=(tr.artists||[]).map(a=>norm(a.name)),ids=(tr.artists||[]).map(a=>a.id);
   const artistOk=(it.spArtist&&ids.includes(it.spArtist))||it.artists.some(a=>{const n=norm(a);return n&&names.some(x=>x===n||x.includes(n)||n.includes(x))});
   return titleOk&&artistOk;
@@ -871,12 +871,14 @@ function spGood(tr,it){
 async function spUri(it){
   if(it.spUri!==undefined)return it.spUri;
   if(sp.map[it.key]!==undefined){it.spUri=sp.map[it.key];return it.spUri}
+  if(!it.isrc&&it.dz){try{const d=await dz('/track/'+it.dz,{prio:0});it.isrc=d?.isrc||''}catch(e){}} // l'ISRC identifie l'enregistrement exact
   const a=it.artists[0]||'',t=it.title.replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').trim();
   const tries=[it.isrc&&`isrc:${it.isrc}`,`track:"${t}" artist:"${a}"`,`${a} ${t}`].filter(Boolean);
   let found=null;
-  for(const q of tries){const j=await spApi('/search?type=track&limit=10&q='+encodeURIComponent(q));found=(j?.tracks?.items||[]).find(tr=>spGood(tr,it));if(found)break}
+  for(const q of tries){const L=(await spApi('/search?type=track&limit=10&q='+encodeURIComponent(q)))?.tracks?.items||[];
+    found=q.startsWith('isrc:')?L[0]&&spGood(L[0],it)?L[0]:null:(L.find(tr=>norm(tr.name)===norm(it.title)&&spGood(tr,it))||L.find(tr=>spGood(tr,it)));if(found)break}
   it.spUri=found?found.uri:null;it.spLink=found?.external_urls?.spotify||'';
-  if(it.spUri){sp.map[it.key]=it.spUri;store.set('spMap3',sp.map)}
+  if(it.spUri){sp.map[it.key]=it.spUri;store.set('spMap4',sp.map)}
   return it.spUri;
 }
 async function spPlay(it){
@@ -1643,7 +1645,7 @@ function render(){
 function showMore(){shown+=PAGE;render()}
 $('moreRows').addEventListener('click',showMore);
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('moreRows').hidden)showMore()},{rootMargin:'600px'}).observe($('moreRows'));
-const findItem=k=>ART.tracks.find(x=>x.key===k)||state.archives.find(x=>x.key===k)||state.now.find(x=>x.key===k)||state.foryou.find(x=>x.key===k)||state.rates[k];
+const findItem=k=>ART.tracks.find(x=>x.key===k)||state.archives.find(x=>x.key===k)||state.now.find(x=>x.key===k)||state.foryou.find(x=>x.key===k)||state.pepites.find(x=>x.key===k)||state.rates[k];
 
 // ================= Lecteur =================
 const audio=$('audio');
