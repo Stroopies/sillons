@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17121c">
 <title>Sillons — découverte musicale</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +47,17 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
 #spOwnTop{font-size:13px;color:var(--mute)}
 .spbtn i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .spbtn.on i{background:var(--sp)}
+.mebtn{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--panel);padding:0;overflow:hidden;flex:none;display:grid;place-items:center}
+.mebtn[aria-current=page]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.mebtn img,.pnav-av img{width:100%;height:100%;object-fit:cover;display:block}
+.mebtn .ini,.pnav-av .ini{font-family:Fraunces,serif;font-weight:800;font-size:20px;color:var(--ink)}
+.mebtn svg{width:24px;height:24px;color:var(--mute)}
+.pnav{max-width:1240px;margin:18px auto 0;padding:0 max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.ptitle{display:flex;align-items:center;gap:12px;font-size:28px}
+.pnav-av{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px}
+.subtabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;color:var(--mute)}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 </style>
 <header>
@@ -51,16 +65,21 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
     <h1>Sillons<span>.</span></h1>
     <p>Fouille les classements : les tubes d'un pays à une époque, ou ce qui tourne là-bas aujourd'hui.</p>
   </div>
-  <div class="spwrap"><button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button><a href="#" id="spOwnTop">Mon propre Client ID</a></div>
+  <div class="hright"><div class="spwrap"><button class="spbtn" id="spOpen"><i></i><span id="spLabel">Connecter Spotify</span></button><a href="#" id="spOwnTop">Mon propre Client ID</a></div><button class="mebtn" id="meBtn" aria-label="Mon profil" title="Mon profil"><span id="meAv"></span></button></div>
 </header>
 <div class="tabbar">
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-archives" aria-selected="true">Archives</button>
     <button role="tab" id="t-artists" aria-selected="false">Artistes</button>
     <button role="tab" id="t-now" aria-selected="false"><span class="lg">En ce moment</span><span class="sm">Tops</span></button>
-    <button role="tab" id="t-foryou" aria-selected="false">Pour toi</button>
-    <button role="tab" id="t-favs" aria-selected="false"><span class="lg">Mes notes</span><span class="sm">Notes</span> <span id="favCount" class="cnt"></span></button>
-    <button role="tab" id="t-profile" aria-selected="false">Profil</button>
+    <button role="tab" id="t-foryou" aria-selected="false"><span class="lg">Recommandations</span><span class="sm">Recos</span></button>
+    <button role="tab" id="t-pepites" aria-selected="false"><span class="lg">Pépites</span><span class="sm">Pépites</span></button>
+  </nav>
+</div>
+<div class="pnav" id="profNav" hidden>
+  <h2 class="ptitle"><span id="pnAv" class="pnav-av"></span><span id="pnName">Mon profil</span></h2>
+  <nav class="subtabs" aria-label="Sections du profil">
+    <button data-pv="overview"><span class="lg">Vue d'ensemble</span><span class="sm">Résumé</span></button><button data-pv="notes">Mes notes <span id="favCount" class="cnt"></span></button><button data-pv="ren">Renégat</button><button data-pv="acc">Comptes</button>
   </nav>
 </div>
 
@@ -166,17 +185,27 @@ input[type=number]{width:96px}
   </div>
   <div class="status" id="fyStatus"></div>
 </section>
+<section id="p-pepites" hidden>
+  <div class="controls">
+    <div class="field"><label for="pzSize">Taille des artistes</label><select id="pzSize"><option value="5000">Confidentiels (moins de 5 k fans)</option><option value="30000" selected>Petits (moins de 30 k fans)</option><option value="150000">En devenir (moins de 150 k fans)</option></select></div>
+    <div class="field"><label for="pzSeed">Inspiré de</label><select id="pzSeed"><option value="me">Mes « j'aime » et artistes suivis</option><option value="artist">Un artiste précis…</option></select></div>
+    <div class="field" id="pzArtWrap" hidden><label for="pzArt">Artiste</label><input type="search" id="pzArt" placeholder="nom de l'artiste, puis Entrée"></div>
+    <button class="go" id="pzGo">Chercher des pépites</button>
+    <div class="field"><label for="pzFilter">Filtrer</label><input type="search" id="pzFilter" placeholder="titre ou artiste"></div>
+  </div>
+  <div class="status" id="pzStatus"></div>
+</section>
 <section id="p-profile" hidden>
   <div class="prof">
-    <div class="pstats" id="pfStats"></div>
-    <div class="pblock ren" id="pfRen"></div>
+    <div data-pv="overview"><div class="pstats" id="pfStats"></div>
     <div class="pblock"><div class="phead"><h3 class="atitle">Artistes suivis</h3><button class="chip" id="pfFolGo">Voir leurs nouvelles sorties</button></div><ol class="agrid pgrid" id="pfFol"></ol></div>
     <div class="pcols">
       <div class="pblock"><h3 class="atitle">Tes artistes les plus aimés</h3><ol class="ptop" id="pfTop"></ol></div>
       <div class="pblock"><h3 class="atitle">Tes « j'aime » par décennie</h3><div class="pbars" id="pfDec"></div></div>
     </div>
-    <div class="pblock"><div class="phead"><h3 class="atitle">Dernières notes</h3><button class="chip" id="pfAll">Toutes mes notes</button></div><ol class="precent" id="pfRecent"></ol></div>
-    <div class="pblock"><h3 class="atitle">Comptes et sauvegarde</h3><div class="pacc" id="pfAcc"></div></div>
+    <div class="pblock"><div class="phead"><h3 class="atitle">Dernières notes</h3><button class="chip" id="pfAll">Toutes mes notes</button></div><ol class="precent" id="pfRecent"></ol></div></div>
+    <div data-pv="ren"><div class="pblock ren" id="pfRen"></div></div>
+    <div data-pv="acc"><div class="pblock"><h3 class="atitle">Comptes et sauvegarde</h3><div class="pacc" id="pfAcc"></div></div></div>
   </div>
 </section>
 <style>
@@ -187,7 +216,7 @@ input[type=number]{width:96px}
 .pstat b{display:block;font-family:Fraunces,serif;font-size:28px;font-weight:800;line-height:1.1}
 .pstat span{color:var(--mute);font-size:13px}
 .pstat.like b{color:#2fa36b}.pstat.meh b{color:#c08a10}.pstat.dislike b{color:#e5484d}
-.pblock{margin-top:26px}.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pblock{margin-top:26px}[data-pv]>.pblock:first-child,[data-pv]>.pstats:first-child{margin-top:0}.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
 .ptop,.precent{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ptop button{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;text-align:left}
@@ -343,8 +372,10 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
   header h1{font-size:30px}
   header p{display:none}
   .spbtn{padding:6px 12px;min-height:36px;font-size:13px;gap:6px;white-space:nowrap}
+  .mebtn{width:40px;height:40px}.hright{flex-wrap:nowrap;gap:8px}
+  .pnav{padding:0 16px;margin-top:10px}.ptitle{font-size:22px}.pnav-av{width:36px;height:36px}.subtabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.subtabs button{padding:6px 4px;font-size:13px;min-height:36px}
   .tabbar{position:sticky;top:0;z-index:12;background:var(--bg);padding:10px 16px 8px;box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
-  .tabs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px}
   .tabs button{padding:6px 2px;min-height:38px;font-size:13px;white-space:nowrap}
   .lg{display:none}.sm{display:inline}.cnt{font-size:11px}
   .controls{margin-top:10px;padding:0 16px;gap:8px}
@@ -433,7 +464,7 @@ const COUNTRIES=[['Q142','France'],['Q31','Belgique'],['Q39','Suisse'],['Q16','C
 const FR={'South Korea':'Corée du Sud',Korea:'Corée du Sud',India:'Inde',Iceland:'Islande',Luxembourg:'Luxembourg','Dominican Republic':'République dominicaine','Puerto Rico':'Porto Rico',Nicaragua:'Nicaragua',Jamaica:'Jamaïque','New Zealand':'Nouvelle-Zélande','Ivory Coast':'Côte d\'Ivoire',"Cote d'Ivoire":'Côte d\'Ivoire',Tanzania:'Tanzanie',Uganda:'Ouganda',Zimbabwe:'Zimbabwe',Angola:'Angola',Mozambique:'Mozambique',Iraq:'Irak',Jordan:'Jordanie',Qatar:'Qatar',Kuwait:'Koweït',Bahrain:'Bahreïn',Oman:'Oman',Pakistan:'Pakistan',Vietnam:'Viêt Nam',Taiwan:'Taïwan','Hong Kong':'Hong Kong',Bosnia:'Bosnie','North Macedonia':'Macédoine du Nord',Montenegro:'Monténégro',Albania:'Albanie',Cyprus:'Chypre',Malta:'Malte',Moldova:'Moldavie',Belarus:'Biélorussie',Georgia:'Géorgie',Armenia:'Arménie',Azerbaijan:'Azerbaïdjan',Kazakhstan:'Kazakhstan',Uzbekistan:'Ouzbékistan',China:'Chine',Cuba:'Cuba','Côte d’Ivoire':'Côte d\'Ivoire',DRC:'RD Congo',Congo:'Congo',Mali:'Mali','Burkina Faso':'Burkina Faso',Madagascar:'Madagascar',Zambia:'Zambie',Ethiopia:'Éthiopie',Algeria:'Algérie',Argentina:'Argentine',Australia:'Australie',Austria:'Autriche',Belgium:'Belgique',Bolivia:'Bolivie',Brazil:'Brésil',Bulgaria:'Bulgarie',Canada:'Canada',Chile:'Chili',Colombia:'Colombie','Costa Rica':'Costa Rica',Croatia:'Croatie','Czech Republic':'Tchéquie',Denmark:'Danemark',Ecuador:'Équateur',Egypt:'Égypte','El Salvador':'Salvador',Estonia:'Estonie',Finland:'Finlande',France:'France',Germany:'Allemagne',Greece:'Grèce',Guatemala:'Guatemala',Honduras:'Honduras',Hungary:'Hongrie',Indonesia:'Indonésie',Ireland:'Irlande',Israel:'Israël',Italy:'Italie',Japan:'Japon',Kenya:'Kenya',Latvia:'Lettonie',Lebanon:'Liban',Lithuania:'Lituanie',Malaysia:'Malaisie',Mexico:'Mexique',Morocco:'Maroc',Netherlands:'Pays-Bas',Nigeria:'Nigeria',Norway:'Norvège',Panama:'Panama',Paraguay:'Paraguay',Peru:'Pérou',Philippines:'Philippines',Poland:'Pologne',Portugal:'Portugal',Romania:'Roumanie',Russia:'Russie','Saudi Arabia':'Arabie saoudite',Senegal:'Sénégal',Serbia:'Serbie',Singapore:'Singapour',Slovakia:'Slovaquie',Slovenia:'Slovénie','South Africa':'Afrique du Sud',Spain:'Espagne',Sweden:'Suède',Switzerland:'Suisse',Thailand:'Thaïlande',Tunisia:'Tunisie',Turkey:'Turquie',Ukraine:'Ukraine','United Arab Emirates':'Émirats arabes unis',UK:'Royaume-Uni','United Kingdom':'Royaume-Uni',USA:'États-Unis','United States':'États-Unis',Uruguay:'Uruguay',Venezuela:'Venezuela',Cameroon:'Cameroun',Ghana:'Ghana'};
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
 
-const state={gen:0,arch:null,chartsReady:false,tab:'archives',archives:[],now:[],rates:(()=>{let r=store.get('rates',null);if(!r){r={};for(const[k,v]of Object.entries(store.get('favs',{})))r[k]={...v,r:'like',at:v.added||Date.now()}}return r})(),ratesAt:store.get('ratesAt',0),foryou:[],fyGen:0,queue:[],cur:null,mode:'preview',spNow:null,menuKey:null};
+const state={gen:0,arch:null,chartsReady:false,tab:'archives',archives:[],now:[],rates:(()=>{let r=store.get('rates',null);if(!r){r={};for(const[k,v]of Object.entries(store.get('favs',{})))r[k]={...v,r:'like',at:v.added||Date.now()}}return r})(),ratesAt:store.get('ratesAt',0),foryou:[],fyGen:0,pepites:[],pzGen:0,profView:store.get('profView','overview'),queue:[],cur:null,mode:'preview',spNow:null,menuKey:null};
 state.ccov=store.get('ccov',{}); // pays d'artiste corrigé à la main : {wd:{c,at}}
 state.follows=store.get('follows',{});state.fdels=store.get('fdels',{});
 state.stars=store.get('stars',{});state.ren=store.get('ren',{}); // notes 1-5 de la playlist Renégat (par URI Spotify) + infos de la playlist
@@ -820,6 +851,7 @@ function spUi(){
   $('spLogout').hidden=!on;$('favsToSp').hidden=!on;$('autoSpWrap').hidden=!on;const form=!on&&(spCustom||!spIsDefault());$('spSetup').hidden=!form;$('spCidRow').hidden=!form;$('spOwn').hidden=on||form;$('spOwnTop').hidden=on;$('spShared').hidden=on||!form;$('spLogin').textContent=on?'Se reconnecter':'Se connecter à Spotify';
   $('spWarnOrigin').hidden=canSpotify;$('spSyncRow').hidden=!on;$('autoLikeWrap').hidden=!on;syncLabel();
   if(on)spMsg('Connecté. La lecture se fait sur l\'appli Spotify ouverte (PC ou téléphone).');else $('spState').textContent='';
+  if(typeof meRefresh==='function')meRefresh();
 }
 function spErr(e){
   if(e.status===403&&e.reason==='PREMIUM_REQUIRED')toast('Spotify refuse : cette action demande un compte Spotify Premium.',true);
@@ -1375,7 +1407,7 @@ $('artTopBack').addEventListener('click',artTop);
 
 
 // ================= Affichage =================
-function status(p,msg,err){const el=$({a:'aStatus',n:'nStatus',f:'fStatus',fy:'fyStatus'}[p]);el.textContent=msg;el.classList.toggle('err',!!err)}
+function status(p,msg,err){const el=$({a:'aStatus',n:'nStatus',f:'fStatus',fy:'fyStatus',pz:'pzStatus'}[p]);el.textContent=msg;el.classList.toggle('err',!!err)}
 const match=(x,q)=>(x.title+' '+x.artists.join(' ')).toLowerCase().includes(q);
 function visible(){
   if(state.tab==='profile')return [];
@@ -1385,6 +1417,7 @@ function visible(){
   if(state.tab==='artists')return ART.view==='artist'?ART.tracks:[]; // page artiste : tous les titres, même déjà notés (sinon ses tubes notés disparaissent du top)
   if(state.tab==='now'){const q=$('nFilter').value.toLowerCase();return state.now.filter(x=>match(x,q)&&keep(x))}
   if(state.tab==='foryou'){const q=$('fyFilter').value.toLowerCase();return state.foryou.filter(x=>match(x,q)&&keep(x))}
+  if(state.tab==='pepites'){const q=$('pzFilter').value.toLowerCase();return state.pepites.filter(x=>match(x,q)&&keep(x))}
   const q=$('fFilter').value.toLowerCase(),fr=$('fRate').value,fs=$('fSrc').value;return Object.values(state.rates).filter(x=>(fr==='all'||x.r===fr)&&(fs==='all'||(fs==='spotify')===(x.src==='spotify'))&&match(x,q)).sort((a,b)=>b.at-a.at).slice(0,500);
 }
 // ---- notes : index par titre + artiste (une note donnée sur Deezer vaut aussi pour la version Spotify) ----
@@ -1495,6 +1528,56 @@ async function spSyncLikes(quiet){
     render();
   }catch(e){spErr(e)}finally{btn.disabled=false}
 }
+// ---- Pépites : artistes peu connus proches de tes goûts ----
+// Graine = tes artistes aimés/suivis (ou un artiste choisi). On suit les « artistes similaires » de Deezer sur deux niveaux
+// (les similaires des similaires sont souvent plus confidentiels) et on garde ceux qui ont peu de fans.
+async function buildPepites(){
+  const gen=++state.pzGen,max=+$('pzSize').value,min=Math.min(300,max/20);state.pzBusy=true;state.pepites=[];render();
+  try{
+  const score=new Map(),label=new Map(),now=Date.now(),Y2=2*365.25*864e5,w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5};
+  const add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
+  const all=Object.values(state.rates);for(const e of all){const k={like:1,meh:.2,dislike:-1.5}[e.r]*w(e.at);(e.artists||[]).forEach((a,i)=>add(a,i?k/2:k))}
+  for(const f of Object.values(state.follows))add(f.name,2);
+  let seeds;
+  if($('pzSeed').value==='artist'){const q=$('pzArt').value.trim();if(!q){status('pz','Tape le nom d\'un artiste puis Entrée.');return}seeds=[[norm(q),5,q]]}
+  else{seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,25).map(([n,v])=>[n,v,label.get(n)]);
+    if(!seeds.length){status('pz','Note quelques morceaux « j\'aime », suis des artistes ou choisis « Un artiste précis » pour trouver des pépites.');return}}
+  status('pz',`Exploration autour de ${seeds.length>1?seeds.length+' de tes artistes':'« '+seeds[0][2]+' »'}…`);
+  const cand=new Map(),known=n=>score.has(n)&&score.get(n)!==0;
+  const visit=(ra,val,from,depth)=>{const rn=norm(ra.name);if((score.get(rn)||0)<0)return;
+    let o=cand.get(rn);if(!o){o={id:ra.id,name:ra.name,fans:ra.nb_fan??null,score:0,depth,because:new Map()};cand.set(rn,o)}
+    o.score+=val;o.depth=Math.min(o.depth,depth);o.because.set(from,(o.because.get(from)||0)+val)};
+  const lvl1=[];
+  await Promise.all(seeds.map(async([n,v,name])=>{try{
+    const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(name)}`);const hit=(d.data||[]).find(x=>norm(x.name)===n)||(seeds.length===1?(d.data||[])[0]:null);if(!hit)return;
+    const r=await dz(`/artist/${hit.id}/related?limit=25`);(r.data||[]).forEach((ra,i)=>{const val=v*(1-i/30);visit(ra,val,name,1);lvl1.push([ra,val])})}catch{}}));
+  if(gen!==state.pzGen)return;
+  // 2e niveau : les similaires des artistes trouvés les plus proches de toi
+  const mids=[...cand.values()].sort((a,b)=>b.score-a.score).slice(0,seeds.length>1?20:12);
+  status('pz',`On creuse plus loin (${mids.length} artistes)…`);
+  await Promise.all(mids.map(async m=>{try{const r=await dz(`/artist/${m.id}/related?limit=25`);const from=[...m.because].sort((a,b)=>b[1]-a[1])[0][0];
+    (r.data||[]).forEach((ra,i)=>visit(ra,m.score*.45*(1-i/30),from,2))}catch{}}));
+  if(gen!==state.pzGen)return;
+  const picks=[...cand.entries()].filter(([n,o])=>o.fans!=null&&o.fans<=max&&o.fans>=min&&!known(n)&&!state.follows[o.id])
+    .map(([,o])=>o).sort((a,b)=>b.score-a.score).slice(0,40);
+  if(!picks.length){status('pz',`Aucun artiste sous ${fans(max)} trouvé autour de ces goûts : essaie une taille plus grande ou un autre artiste.`);return}
+  status('pz',`Récupération des titres de ${picks.length} artistes…`);
+  const per=[];
+  await Promise.all(picks.map(async(o,k)=>{try{const d=await dz(`/artist/${o.id}/top?limit=3`);const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
+    per[k]=(d.data||[]).map(t=>({...fromDz(t),key:'dz'+t.id,because:bec,nbfan:o.fans})).filter(it=>!getRate(it)&&!isSpLiked(it))}catch{per[k]=[]}}));
+  if(gen!==state.pzGen)return;
+  // un titre par artiste d'abord (le meilleur), puis les suivants : plus de variété en haut de liste
+  const out=[],seen=new Set();for(let r=0;r<3;r++)for(const L of per){const it=L?.[r];if(!it)continue;const k=keysOf(it)[0];if(seen.has(k))continue;seen.add(k);out.push(it)}
+  state.pepites=out;
+  status('pz',`${out.length} titres de ${picks.length} artistes de moins de ${fans(max)}, proches de ${$('pzSeed').value==='artist'?'« '+seeds[0][2]+' »':'tes goûts'}. Tes morceaux déjà notés ou likés sont exclus. « Chercher des pépites » relance une exploration.`);
+  }finally{if(gen===state.pzGen){state.pzBusy=false;render()}}
+}
+// ---- avatar : photo du compte Spotify ----
+function meUi(){const m=store.get('spMe',null),on=spOn(),img=on&&m?.img&&/^https:/.test(m.img)?`<img src="${esc(m.img)}" alt="">`:'';
+  const ini=on&&m?.name?`<span class="ini">${esc(m.name.trim()[0].toUpperCase())}</span>`:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5z"/></svg>';
+  $('meAv').innerHTML=$('pnAv').innerHTML=img||ini;$('pnName').textContent=on&&m?.name?m.name:'Mon profil'}
+async function meRefresh(){if(!spOn()){meUi();return}const m=store.get('spMe',null);meUi();if(m&&Date.now()-m.at<864e5)return;
+  try{const j=await spApi('/me');store.set('spMe',{name:j?.display_name||j?.id||'',img:(j?.images||[]).sort((a,b)=>(b.width||0)-(a.width||0))[0]?.url||'',at:Date.now()});meUi()}catch(e){}}
 // ---- Pour toi ----
 async function buildForYou(){
   const gen=++state.fyGen,now=Date.now(),Y2=2*365.25*864e5;
@@ -1537,7 +1620,7 @@ const isPlaying=it=>state.mode==='spotify'?!!(state.spNow&&it.spUri&&state.spNow
 function rowHtml(it,i){
   const rate=getRate(it)?.r||'',playing=isPlaying(it),spm=state.mode==='spotify';
   const active=playing&&(spm?state.spNow?.playing:!$('audio').paused);
-  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
+  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.nbfan!=null?fans(it.nbfan):'',it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
   return `<li class="row${playing?' playing':''}${rate?' rated-'+rate:''}" data-k="${esc(it.key)}">
     <span class="num">${state.tab==='now'?(it.pos||i+1):i+1}</span>
     ${it.cover&&/^https:/.test(it.cover)?`<img class="sleeve" src="${esc(it.cover)}" alt="" loading="lazy">`:'<span class="sleeve"></span>'}
@@ -1552,7 +1635,7 @@ function render(){
   const l=visible();$('list').innerHTML=l.slice(0,shown).map(rowHtml).join('');
   const mr=$('moreRows');mr.hidden=l.length<=shown;mr.textContent=`Afficher plus (${l.length-shown} autres)`;
   const em=$('empty');
-  if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)||state.tab==='artists'||state.tab==='profile'?'':'Aucun titre ne correspond.'}else em.hidden=true;
+  if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)||(state.tab==='pepites'&&!state.pepites.length)||state.tab==='artists'||state.tab==='profile'?'':'Aucun titre ne correspond.'}else em.hidden=true;
   const all=Object.values(state.rates),cnt=r=>all.filter(x=>x.r===r).length;
   if(state.tab==='favs')status('f',`${all.length} morceau(x) noté(s) : ${cnt('like')} j'aime (dont ${all.filter(x=>x.src==='spotify').length} likes Spotify), ${cnt('meh')} mitigé(s), ${cnt('dislike')} je n'aime pas. `+({github:syncOk?`Synchronisées avec GitHub (${gh.repo}) : tu les retrouves sur tous tes appareils.`:`Synchro GitHub en échec : ${syncErr||'en attente'}.`,file:syncOk?'Enregistrées dans notes.json, dans ton dossier Sillons (sur ce PC seulement).':'Pas encore enregistrées dans notes.json.',local:'Gardées dans ce navigateur seulement : active la synchro pour les retrouver sur tes autres appareils.'}[storeMode()]));
   $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs'||state.tab==='artists'||state.tab==='profile';if(state.tab==='profile')renderProfile();
@@ -1623,9 +1706,10 @@ function renderProfile(){if(state.tab!=='profile')return;
   const when=t=>{const d=(Date.now()-t)/864e5;return d<1?"aujourd'hui":d<2?'hier':d<7?`il y a ${Math.floor(d)} j`:new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
   $('pfRecent').innerHTML=rec.length?rec.map(e=>`<li><span class="ic ${e.r}">${ICON[e.r]}</span><span class="tx"><b>${esc(e.title)}</b><small>${esc((e.artists||[]).join(', '))}</small></span><time>${e.at?when(e.at):''}</time></li>`).join(''):`<li class="pempty">Aucune note pour l'instant.</li>`;
   const sp=spOn(),mode=storeMode();
-  $('pfAcc').innerHTML=`<p>Spotify : ${sp?'connecté'+(R.some(e=>e.src==='spotify')?` · ${n(R.filter(e=>e.src==='spotify').length)} likes Spotify importés`:''):'non connecté'}.</p>
+  const me=store.get('spMe',null);
+  $('pfAcc').innerHTML=`<p>Spotify : ${sp?'connecté'+(me?.name?` (compte ${esc(me.name)})`:'')+(R.some(e=>e.src==='spotify')?` · ${n(R.filter(e=>e.src==='spotify').length)} likes Spotify importés`:''):'non connecté'}.</p>
     <p>Sauvegarde des notes : ${{github:`synchronisées via GitHub (${esc(gh.repo||'')}), sur tous tes appareils`,file:'dans notes.json sur ce PC',local:'dans ce navigateur seulement'}[mode]}.</p>
-    <button class="chip" id="pfGh">Synchro entre appareils</button>${sp?'':'<button class="chip" id="pfSp">Connecter Spotify</button>'}`;
+    <button class="chip" id="pfGh">Synchro entre appareils</button><button class="chip" id="pfSp">${sp?'Gérer la connexion Spotify':'Connecter Spotify'}</button>`;
 }
 $('pfFol').addEventListener('click',e=>{const b=e.target.closest('.acard');if(!b)return;const a=renderProfile.F[+b.dataset.i];setTab('artists');openArtist({id:a.id,name:a.name})});
 $('pfTop').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;setTab('artists');openArtist({name:renderProfile.top[+b.dataset.i].name})});
@@ -1658,9 +1742,16 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
     else if(a==='open'){try{const u=await spUri(it);if(!u)return toast('Introuvable sur Spotify.',true);location.href=u}catch(err){spErr(err)}}}});
 document.addEventListener('click',e=>{if(state.menuKey&&!e.target.closest('.menu,[data-a=more]')){state.menuKey=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.menuKey){state.menuKey=null;render()}});
-function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['archives','artists','now','foryou','favs','profile']){$('t-'+n).setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
-  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(typeof drawRen==='function'){drawRen();if(spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
-$('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-favs').addEventListener('click',()=>setTab('favs'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));$('t-profile').addEventListener('click',()=>setTab('profile'));
+function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['archives','artists','now','foryou','pepites','favs','profile']){$('t-'+n)?.setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
+  const inP=t==='profile'||t==='favs',pv=t==='favs'?'notes':state.profView;$('profNav').hidden=!inP;$('meBtn').toggleAttribute('aria-current',inP);if(inP)$('meBtn').setAttribute('aria-current','page');
+  for(const b of $('profNav').querySelectorAll('[data-pv]'))b.setAttribute('aria-pressed',b.dataset.pv===pv);for(const d of $('p-profile').querySelectorAll(':scope>.prof>[data-pv]'))d.hidden=d.dataset.pv!==pv;
+  if(t==='pepites'&&!state.pepites.length&&!state.pzBusy)buildPepites();
+  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(typeof drawRen==='function'){drawRen();if(state.profView==='ren'&&spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
+$('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));$('t-pepites').addEventListener('click',()=>setTab('pepites'));$('meBtn').addEventListener('click',()=>setTab('profile'));
+$('profNav').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;if(b.dataset.pv==='notes')return setTab('favs');state.profView=b.dataset.pv;store.set('profView',state.profView);setTab('profile')});
+$('pzGo').addEventListener('click',()=>buildPepites());$('pzFilter').addEventListener('input',()=>render());
+$('pzSeed').addEventListener('change',()=>{const a=$('pzSeed').value==='artist';$('pzArtWrap').hidden=!a;if(a)$('pzArt').focus();else buildPepites()});
+$('pzSize').addEventListener('change',()=>buildPepites());$('pzArt').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('pzArt').value.trim())buildPepites()});
 $('fyGo').addEventListener('click',buildForYou);$('spSync').addEventListener('click',()=>spSyncLikes(false));
 $('aCountry').innerHTML='<option value="">Tous les pays</option>'+COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
 $('decades').innerHTML='<button class="chip" data-d="all" aria-pressed="false">Toutes</button>'+DECADES.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">${d===2020?'2020+':"'"+String(d).slice(2)}</button>`).join('');
