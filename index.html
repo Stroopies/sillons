@@ -218,6 +218,7 @@ input[type=number]{width:96px}
 .stars{display:flex;flex:none}.stars button{border:0;background:none;padding:0;width:30px;height:36px;font-size:22px;line-height:1;color:var(--line)}
 .stars button[aria-pressed=true]{color:#f2b01e}.stars button:hover{color:#f6c453}
 .rrow .rplay{width:36px;height:36px;flex:none}
+.rfam{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.rfam h4{margin:0;font-size:16px}.famopts{gap:6px 14px}.rfam .rrow .chip{flex:none}
 @media(max-width:600px){.ren{padding:12px}.rrow{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;grid-template-areas:'pos cov tx mv' 'pos cov st pl';gap:2px 8px;padding:8px}.rpos{grid-area:pos;width:22px}.rrow>img,.rrow>.ph{grid-area:cov;width:44px;height:44px}.rtx{grid-area:tx}.rmv{grid-area:mv;min-width:0}.rrow .stars{grid-area:st}.rrow .rplay{grid-area:pl}.stars button{width:32px;height:32px}}
 @media(max-width:600px){.prof{padding:0 16px}.pstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pstat{padding:9px 10px}.pstat b{font-size:22px}.pstat span{font-size:12px}}
 </style>
@@ -1413,7 +1414,11 @@ function mergeNotes(rem){ // pour chaque morceau, la version la plus récente ga
     if(b.id&&(b.at||0)>(a.at||0)){a.id=b.id;a.name=b.name;a.at=b.at;changed=true}
     if(b.backup&&(b.backup.at||0)>(a.backup?.at||0)){a.backup=b.backup;changed=true}
     if((b.doneAt||0)>(a.doneAt||0)){a.doneAt=b.doneAt;changed=true}
-    a.added=a.added||{};for(const[u,t]of Object.entries(b.added||{}))if(!a.added[u]||t<a.added[u]){a.added[u]=t;changed=true}}
+    a.added=a.added||{};for(const[u,t]of Object.entries(b.added||{}))if(!a.added[u]||t<a.added[u]){a.added[u]=t;changed=true}
+    if(b.famId&&(b.famAt||0)>(a.famAt||0)){a.famId=b.famId;a.famAt=b.famAt;changed=true}
+    if(b.famCfg&&(b.famCfg.at||0)>(a.famCfg?.at||0)){a.famCfg=b.famCfg;changed=true}
+    if((b.famDone||0)>(a.famDone||0)){a.famDone=b.famDone;changed=true}
+    a.famX=a.famX||{};for(const[u,e]of Object.entries(b.famX||{}))if((e.at||0)>(a.famX[u]?.at||0)){a.famX[u]=e;changed=true}}
   return changed;
 }
 let folChanged=false;
@@ -1765,7 +1770,7 @@ async function renLoad(){
         if(seen.has(t.uri)){dup++;continue}seen.add(t.uri);
         const im=t.album?.images||[];
         L.push({key:'sp'+t.id,uri:t.uri,spUri:t.uri,id:t.id,title:t.name||'',artists:(t.artists||[]).map(a=>a.name),aids:(t.artists||[]).map(a=>a.id),
-          cover:(im[2]||im[1]||im[0])?.url||'',year:+(t.album?.release_date||'').slice(0,4)||0,isrc:t.external_ids?.isrc||'',added:Date.parse(x.added_at)||0,pos:L.length})}
+          cover:(im[2]||im[1]||im[0])?.url||'',year:+(t.album?.release_date||'').slice(0,4)||0,isrc:t.external_ids?.isrc||'',explicit:!!t.explicit,added:Date.parse(x.added_at)||0,pos:L.length})}
       REN.msg=`Chargement de la playlist… ${L.length} titres`;drawRen();url=spNext(j);
     }
     // date d'ajout : on garde la plus ancienne vue (la réécriture de la playlist remet toutes les dates à aujourd'hui)
@@ -1832,6 +1837,39 @@ function renCompute(withNew){
     const c=pool.splice(bi,1)[0],i=out.length;out.push(c);lastF.set(c.fam,i);if(c.g)lastG.set(c.g,i);for(const a of c.artists.slice(0,2))lastA.set(norm(a),i)}
   REN.order=out;REN.removed=removed;REN.withNew=!!withNew;REN.stale=false;return out;
 }
+// ---- playlist « famille » : la même, sans le rap ni les titres trop durs ----
+const HARD=/metal|hardcore|horrorcore|drill|grime|gabber|deathcore|grindcore|punk|trap metal|phonk|rage/;
+function famCfg(){return state.ren.famCfg||{fams:['Rap'],explicit:true,hard:true,at:0}}
+function famWhy(t){const x=state.ren.famX?.[t.uri];if(x)return x.v?'retiré à la main':'';
+  const c=famCfg(),G=genresOf(t),gs=(GEN.sp[t.aids?.[0]]||[]).concat(GEN.dz[t.isrc]||[]).join(' ').toLowerCase();
+  if(c.fams.includes(G.fam))return G.fam;if(c.explicit&&t.explicit)return 'explicite';if(c.hard&&HARD.test(gs))return 'trop dur';return ''}
+function famForce(t){const x=state.ren.famX?.[t.uri];return x&&!x.v}
+function famSplit(){const src=REN.order||(REN.items||[]).filter(t=>starOf(t.uri)!==1),keep=[],out=[];
+  for(const t of src){const w=famWhy(t);(w&&!famForce(t)?out:keep).push(w?{...t,fw:w}:t)}return{keep,out}}
+function famToggle(uri,exclude){state.ren.famX=state.ren.famX||{};state.ren.famX[uri]={v:exclude,at:Date.now()};saveStars()}
+async function famApply(){
+  const{keep}=famSplit();if(!keep.length)return toast('La playlist famille serait vide.',true);
+  const name=(state.ren.name||'Renégat')+' famille';
+  if(!confirm(`${state.ren.famId?'Mettre à jour':'Créer'} la playlist « ${name} » avec ${keep.length} titres, dans ${REN.order?'l\'ordre calculé':'l\'ordre actuel de Renégat'} ?`))return;
+  REN.loading=true;REN.msg='Playlist famille : écriture…';drawRen();
+  try{let id=state.ren.famId;
+    if(id){try{await spApi(`/playlists/${id}`)}catch(e){if(e.status===404||e.status===403)id=null;else throw e}}
+    if(!id){const p=await spApi('/me/playlists',{method:'POST',body:{name,description:'Version famille de '+(state.ren.name||'Renégat')+' (sans rap ni titres trop durs) — générée par Sillons',public:false}});id=p.id;state.ren.famId=id;state.ren.famAt=Date.now();saveStars()}
+    await renWrite(id,keep.map(t=>t.uri));state.ren.famDone=Date.now();saveStars();toast(`« ${name} » à jour : ${keep.length} titres.`)}
+  catch(e){toast('Playlist famille : '+e.message,true)}finally{REN.loading=false;REN.msg='';drawRen()}
+}
+function famHtml(){if(!REN.items)return'';const c=famCfg(),{keep,out}=famSplit(),cnt=new Map();
+  for(const t of [...keep,...out]){const f=genresOf(t).fam;cnt.set(f,(cnt.get(f)||0)+1)}
+  const fams=[...cnt].filter(([f])=>f!=='?').sort((a,b)=>b[1]-a[1]),ne=[...keep,...out].filter(t=>t.explicit).length;
+  const sh=REN.famShow||0;
+  return `<div class="rfam"><div class="phead"><h4>Version famille</h4><button class="go green" data-a="famapply"${REN.loading?' disabled':''}>${state.ren.famId?'Mettre à jour':'Créer'} « ${esc((state.ren.name||'Renégat')+' famille')} »</button></div>
+  <p class="rstat">Même ordre que ${REN.order?'l\'aperçu calculé':'Renégat'}, sans les titres retirés ci-dessous : <b>${keep.length} titres gardés</b>, ${out.length} retirés${state.ren.famDone?` · mise à jour le ${new Date(state.ren.famDone).toLocaleDateString('fr-FR')}`:''}.</p>
+  <div class="rbar famopts"><span class="rstat" style="margin:0">Retirer :</span>${fams.map(([f,n])=>`<label class="tick"><input type="checkbox" data-fam="${esc(f)}"${c.fams.includes(f)?' checked':''}> ${esc(f)} (${n})</label>`).join('')}
+    <label class="tick"><input type="checkbox" data-fopt="explicit"${c.explicit?' checked':''}> Titres explicites (${ne})</label>
+    <label class="tick"><input type="checkbox" data-fopt="hard"${c.hard?' checked':''}> Metal, drill, hardcore…</label></div>
+  <div class="rbar"><button class="chip" data-a="famshow" data-v="1" aria-pressed="${sh===1}">Voir les gardés</button><button class="chip" data-a="famshow" data-v="2" aria-pressed="${sh===2}">Voir les retirés (${out.length})</button></div>
+  ${sh?`<ol class="rlist">${(sh===1?keep:out).slice(0,REN.famN||60).map((t,i)=>`<li class="rrow" data-u="${esc(t.uri)}">${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc([t.artists.join(', '),...new Set([genresOf(t).fam,t.fw,t.explicit?'explicite':'',famForce(t)?'gardé à la main':''].filter(x=>x&&x!=='?'))].join(' · '))}</small></span><button class="chip" data-ftog="${sh===1?1:0}">${sh===1?'Retirer':'Garder'}</button></li>`).join('')}</ol>
+    ${(sh===1?keep:out).length>(REN.famN||60)?`<button class="chip" data-a="fammore">Afficher plus</button>`:''}`:''}</div>`}
 async function renWrite(id,uris){
   await spApi(`/playlists/${id}/items`,{method:'PUT',body:{uris:uris.slice(0,100)}});
   for(let i=100;i<uris.length;i+=100){REN.msg=`Écriture dans Spotify… ${i}/${uris.length}`;drawRen();await spApi(`/playlists/${id}/items`,{method:'POST',body:{uris:uris.slice(i,i+100)}})}
@@ -1882,6 +1920,7 @@ function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
   ${REN.order?`<div class="rprev"><div class="phead"><h4>Aperçu du nouvel ordre</h4><span><button class="chip" data-a="calc">Remélanger</button> <button class="go green" data-a="apply"${REN.loading?' disabled':''}>Appliquer dans Spotify</button></span></div>
     <p class="rstat warn" id="renStale"${REN.stale?'':' hidden'}>Notes modifiées depuis ce calcul : appuie sur « Remélanger » pour en tenir compte.</p><p class="rstat">${REN.order.length} titres${REN.removed.length?` · ${REN.removed.length} titre(s) noté(s) 1★ retiré(s)`:''}${REN.order.filter(t=>!t.rated).length?` · ${REN.order.filter(t=>!t.rated).length} pas encore notés comptent comme 3★`:''}${REN.plays?.top?.size?'':' · écoutes récentes indisponibles'}. Les 40 premiers :</p>
     <ol class="rlist">${REN.order.slice(0,40).map((t,i)=>renRow(t,i,'prev')).join('')}</ol></div>`:''}
+  ${famHtml()}
   <div class="rfil"><h4>Noter les titres</h4><select id="renFilter" aria-label="Quels titres afficher">${[['todo','À noter'],['all','Tous (ordre de la playlist)'],...(nl.length?[['new','Nouveaux likes hors Renégat']]:[]),['5','5★'],['4','4★'],['3','3★'],['2','2★'],['1','1★ (seront retirés)']].map(([v,l])=>`<option value="${v}"${REN.filter===v?' selected':''}>${l}</option>`).join('')}</select></div>
   <ol class="rlist">${shown.length?shown.map((t,i)=>renRow(t,i,'list')).join(''):`<li class="pempty">${REN.filter==='todo'?'Tout est noté 👌':'Aucun titre.'}</li>`}</ol>
   ${out.length>shown.length?`<button class="chip" data-a="more">Afficher plus (${out.length-shown.length} restants)</button>`:''}`;
@@ -1901,7 +1940,12 @@ $('pfRen').addEventListener('click',async e=>{
         it.preview=p||''}catch(err){}}
       if(!it.preview){toast('Pas d\'extrait disponible pour ce titre.',true);return}playPreview(it)}
     return}
+  const ft=e.target.closest('button[data-ftog]');
+  if(ft){famToggle(ft.closest('.rrow').dataset.u,ft.dataset.ftog==='1');drawRen();return}
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='famapply')return REN.demo?toast('Mode démo : rien n\'est écrit dans Spotify.'):famApply();
+  if(a==='famshow'){const v=+e.target.closest('[data-a]').dataset.v;REN.famShow=REN.famShow===v?0:v;REN.famN=60;drawRen();return}
+  if(a==='fammore'){REN.famN=(REN.famN||60)+60;drawRen();return}
   if(a==='sp')$('spOpen').click();
   else if(a==='load'){REN.items=null;renLoad()}
   else if(a==='more'){REN.shown+=REN.page;drawRen()}
@@ -1914,11 +1958,14 @@ $('pfRen').addEventListener('click',async e=>{
 $('pfRen').addEventListener('change',e=>{
   if(e.target.id==='renFilter'){REN.filter=e.target.value;REN.shown=REN.page;drawRen()}
   else if(e.target.id==='renPick'&&e.target.value){const p=REN.pls.find(x=>x.id===e.target.value);state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars();renLoad()}
+  else if(e.target.dataset.fam!=null||e.target.dataset.fopt){const c={...famCfg(),fams:[...famCfg().fams]};
+    if(e.target.dataset.fam!=null){const f=e.target.dataset.fam;c.fams=e.target.checked?[...new Set([...c.fams,f])]:c.fams.filter(x=>x!==f)}else c[e.target.dataset.fopt]=e.target.checked;
+    c.at=Date.now();state.ren.famCfg=c;saveStars();drawRen()}
   else if(e.target.id==='renWithNew'){REN.withNew=e.target.checked;if(REN.order){renCompute(REN.withNew);drawRen()}}
 });
 // ?renDemo : données fictives pour vérifier l'affichage sans compte Spotify (rien n'est écrit)
 if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['french hip hop','pop urbaine','afrobeats','house','indie rock','r&b'];REN.plays={top:new Map(),rec:new Map()};
-  REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',added:Date.now()-i*5*864e5,pos:i}});
+  REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',explicit:i%4===0,added:Date.now()-i*5*864e5,pos:i}});
   REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}})}
 setTab(store.get('tab','archives'));
 }
