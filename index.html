@@ -218,7 +218,7 @@ input[type=number]{width:96px}
 .stars{display:flex;flex:none}.stars button{border:0;background:none;padding:0;width:30px;height:36px;font-size:22px;line-height:1;color:var(--line)}
 .stars button[aria-pressed=true]{color:#f2b01e}.stars button:hover{color:#f6c453}
 .rrow .rplay{width:36px;height:36px;flex:none}
-@media(max-width:600px){.ren{padding:12px}.rrow{flex-wrap:wrap;gap:6px 8px}.rtx{flex:1 1 calc(100% - 60px)}.rrow .stars{margin-left:48px}.stars button{width:34px;height:34px}.rmv{min-width:0}}
+@media(max-width:600px){.ren{padding:12px}.rrow{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;grid-template-areas:'pos cov tx mv' 'pos cov st pl';gap:2px 8px;padding:8px}.rpos{grid-area:pos;width:22px}.rrow>img,.rrow>.ph{grid-area:cov;width:44px;height:44px}.rtx{grid-area:tx}.rmv{grid-area:mv;min-width:0}.rrow .stars{grid-area:st}.rrow .rplay{grid-area:pl}.stars button{width:32px;height:32px}}
 @media(max-width:600px){.prof{padding:0 16px}.pstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pstat{padding:9px 10px}.pstat b{font-size:22px}.pstat span{font-size:12px}}
 </style>
 <section id="p-favs" hidden>
@@ -1729,6 +1729,197 @@ loadNotes();
 spCallback().then(()=>{spUi();if(store.get('mode','preview')==='spotify'&&spOn()&&state.mode!=='spotify')setMode('spotify');if(spOn()&&Date.now()-likes.at>12*3600e3)spSyncLikes(true)});
 loadArchives();
 state.chartsP=loadCharts();state.chartsP.then(()=>{if(state.tab==='now')loadNow()}).catch(()=>{});
+// ================= Playlist « Renégat » : notes 1 à 5 et réordonnancement automatique =================
+// Notes 1-5 (state.stars, par URI Spotify) synchronisées avec les autres notes. La playlist est réécrite dans l'ordre calculé ;
+// l'ancien ordre est gardé (state.ren.backup) pour pouvoir revenir en arrière.
+const REN={items:null,loading:false,order:null,filter:'todo',page:60,shown:60,extra:[],msg:'',plays:null,genBusy:false};
+const GEN={sp:store.get('genSp',{}),dz:store.get('genDz',{})};
+function starOf(uri){const e=state.stars[uri];return e&&e.s?e.s:0}
+function saveStars(){if(REN.demo)return;store.set('stars',state.stars);store.set('ren',state.ren);saveRates()}
+function setStar(uri,s){const cur=starOf(uri);state.stars[uri]={s:cur===s?0:s,at:Date.now()};if(REN.order)REN.stale=true;saveStars()}
+const FAM=[['Rap',/rap|hip ?hop|drill|trap|grime|boom bap|plugg|phonk/],['R&B / Soul',/r&b|rnb|soul|funk|neo soul|gospel/],
+  ['Afro',/afro|amapiano|azonto|coupe|ndombolo|zouk|kompa|bouyon|afric|naija|highlife/],['Latino',/latin|reggaeton|urbano|bachata|salsa|cumbia|dembow|brazil|sertanejo|baile/],
+  ['Reggae / Dancehall',/reggae|dancehall|ragga|\bdub\b/],['Électro',/electro|house|techno|edm|dance|trance|dubstep|drum and bass|dnb|garage|disco|synth|hyperpop|club/],
+  ['Rock',/rock|punk|metal|grunge|indie|alternative|alternatif|emo|shoegaze/],['Pop',/pop|variete|variété|chanson|french|k-pop|j-pop/],['Jazz / Blues',/jazz|blues/],
+  ['Classique / BO',/classical|classique|orchestra|piano|soundtrack|film|bande originale|ost|jeux vid/]];
+function famOf(list){for(const g of list){const l=String(g||'').toLowerCase();for(const[f,re]of FAM)if(re.test(l))return f}return list.find(Boolean)||'?'}
+function genresOf(t){const sp=GEN.sp[t.aids?.[0]]||[];const g=sp.length?sp:(GEN.dz[t.isrc]?[GEN.dz[t.isrc]]:[]);return{g:g[0]||'',fam:g.length?famOf(g):'?'}}
+const spNext=j=>j?.next?j.next.replace('https://api.spotify.com/v1',''):null;
+async function renFind(){
+  if(state.ren.id)return state.ren.id;
+  let url='/me/playlists?limit=50';const all=[];while(url){const j=await spApi(url);all.push(...(j?.items||[]).filter(Boolean));url=spNext(j)}
+  REN.pls=all;const p=all.find(p=>norm(p.name)==='renegat')||all.find(p=>norm(p.name).includes('renegat'));
+  if(p){state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars()}
+  return p?.id||null;
+}
+async function renLoad(){
+  if(REN.loading||!spOn())return;REN.loading=true;REN.order=null;REN.msg='Chargement de la playlist…';drawRen();
+  try{
+    const id=await renFind();
+    if(!id){REN.items=null;REN.msg='';return}
+    let url=`/playlists/${id}/items?limit=100`;const L=[],seen=new Set();let local=0,dup=0;
+    while(url){
+      const j=await spApi(url);
+      for(const x of j?.items||[]){const t=x.item||x.track;if(!t)continue;
+        if(t.is_local||!t.id||(t.type&&t.type!=='track')){local++;continue}
+        if(seen.has(t.uri)){dup++;continue}seen.add(t.uri);
+        const im=t.album?.images||[];
+        L.push({key:'sp'+t.id,uri:t.uri,spUri:t.uri,id:t.id,title:t.name||'',artists:(t.artists||[]).map(a=>a.name),aids:(t.artists||[]).map(a=>a.id),
+          cover:(im[2]||im[1]||im[0])?.url||'',year:+(t.album?.release_date||'').slice(0,4)||0,isrc:t.external_ids?.isrc||'',added:Date.parse(x.added_at)||0,pos:L.length})}
+      REN.msg=`Chargement de la playlist… ${L.length} titres`;drawRen();url=spNext(j);
+    }
+    // date d'ajout : on garde la plus ancienne vue (la réécriture de la playlist remet toutes les dates à aujourd'hui)
+    const A=state.ren.added=state.ren.added||{};let ch=false;
+    for(const it of L)if(it.added&&(!A[it.uri]||it.added<A[it.uri])){A[it.uri]=it.added;ch=true}
+    if(ch)saveStars();
+    REN.items=L;REN.local=local;REN.dup=dup;REN.msg='';
+    if(!likes.at||Date.now()-likes.at>864e5)spSyncLikes(true).then(()=>drawRen()).catch(()=>{});
+    renGenres(L);
+  }catch(e){
+    if(e.status===404||e.status===403){state.ren.id=null;saveStars();REN.msg='Playlist introuvable ou inaccessible : choisis-la dans la liste.'}
+    else REN.msg='Impossible de lire la playlist : '+e.message;
+  }finally{REN.loading=false;drawRen()}
+}
+// genres : Spotify (par artiste) puis Deezer (genre de l'album, retrouvé par l'ISRC) pour les artistes sans genre
+async function renGenres(L){
+  if(REN.genBusy)return;REN.genBusy=true;
+  try{
+    const aids=[...new Set(L.map(t=>t.aids?.[0]).filter(Boolean))].filter(a=>!(a in GEN.sp));let n=0;
+    const worker=async()=>{while(aids.length){const a=aids.shift();try{const j=await spApi('/artists/'+a);GEN.sp[a]=(j?.genres||[]).slice(0,4)}catch(e){if(e.status===404||e.status===400)GEN.sp[a]=[]}
+      if(++n%25===0){store.set('genSp',GEN.sp);REN.msg=`Genres : ${n} artistes analysés…`;drawRen()}}};
+    await Promise.all([worker(),worker(),worker()]);store.set('genSp',GEN.sp);
+    const need=L.filter(t=>!(GEN.sp[t.aids?.[0]]||[]).length&&t.isrc&&!(t.isrc in GEN.dz));let m=0;
+    await Promise.all(need.map(t=>dz('/track/isrc:'+t.isrc,{prio:.2}).then(d=>d?.album?.id?dz('/album/'+d.album.id,{prio:.2}):null)
+      .then(a=>{GEN.dz[t.isrc]=a?.genres?.data?.[0]?.name||''}).catch(()=>{GEN.dz[t.isrc]=''})
+      .finally(()=>{if(++m%25===0){REN.msg=`Genres : ${m}/${need.length} titres complétés avec Deezer…`;drawRen()}})));
+    try{store.set('genDz',GEN.dz)}catch(e){}
+  }finally{REN.genBusy=false;REN.msg='';drawRen()}
+}
+async function renPlays(){
+  const top=new Map(),rec=new Map();
+  try{const j=await spApi('/me/top/tracks?time_range=short_term&limit=50');(j?.items||[]).forEach((t,i)=>top.set(t.uri,i))}catch(e){}
+  try{const j=await spApi('/me/player/recently-played?limit=50');for(const x of j?.items||[]){const u=x.track?.uri;if(u)rec.set(u,(rec.get(u)||0)+1)}}catch(e){}
+  return REN.plays={top,rec};
+}
+// titres likés sur Spotify qui ne sont pas encore dans Renégat
+function renNewLikes(){if(!REN.items)return[];const inPl=new Set(REN.items.map(t=>t.uri));
+  return likes.list.filter(l=>l.uri&&!inPl.has(l.uri)).map((l,i)=>({key:l.key,uri:l.uri,spUri:l.uri,id:l.uri.split(':').pop(),title:l.title,artists:l.artists,aids:[l.spArtist],cover:l.cover,year:l.year,isrc:'',added:l.added,pos:REN.items.length+i,isNew:true}))}
+function renCompute(withNew){
+  const base=REN.items||[],L=withNew?[...base,...renNewLikes()]:base,N=Math.max(1,base.length),now=Date.now();
+  const likeAt=new Map(likes.list.map(l=>[l.uri,l.added])),A=state.ren.added||{},{top,rec}=REN.plays||{top:new Map(),rec:new Map()};
+  const removed=L.filter(t=>starOf(t.uri)===1);
+  const T=L.filter(t=>starOf(t.uri)!==1).map(t=>{
+    const st=starOf(t.uri),s=st||3,when=likeAt.get(t.uri)||A[t.uri]||t.added||0,age=when?(now-when)/864e5:9999;
+    const fresh=when?Math.exp(-age/150):0;                         // liké récemment : bonus qui s'efface en ~5 mois
+    const q=(s-1)/4;                                                // 2★ = 0,25 … 5★ = 1
+    const tr=top.has(t.uri)?1-top.get(t.uri)/50:0,rc=Math.min(1,(rec.get(t.uri)||0)/3),heard=Math.max(tr,rc);
+    const low=t.isNew?1:t.pos/Math.max(1,N-1);                      // 0 = en haut de la playlist actuelle, 1 = tout en bas
+    const neglect=s>=4?low*(1-heard):0,rest=s>=4?1-heard:0;         // bien noté mais oublié en bas / peu écouté ces dernières semaines
+    const score=.42*q+.33*fresh+.12*neglect+.08*rest-.12*heard+Math.random()*.06;
+    const why=[];if(fresh>.6)why.push('liké récemment');if(t.isNew)why.push('nouveau like');if(neglect>.5)why.push('remonte du bas');if(heard>.4)why.push('beaucoup écouté ces temps-ci');else if(s===5&&!why.length)why.push('5★');
+    return{...t,s,rated:!!st,score,heard,why,...genresOf(t)}});
+  // placement un par un : le meilleur score, pénalisé si même famille de genre trop proche, même artiste trop proche, ou trop de titres moins bien notés d'affilée
+  const M=T.length,cnt=new Map();for(const t of T)cnt.set(t.fam,(cnt.get(t.fam)||0)+1);
+  const gap=f=>f==='?'?1:Math.max(1,M/(cnt.get(f)||1));
+  const pool=T.sort((a,b)=>b.score-a.score),out=[],lastF=new Map(),lastG=new Map(),lastA=new Map();
+  while(pool.length){let bi=0,bv=-1e9;const K=Math.min(pool.length,80),i0=out.length,p1=out[i0-1],p2=out[i0-2];
+    for(let k=0;k<K;k++){const c=pool[k];let v=c.score;
+      if(c.fam!=='?'&&lastF.has(c.fam)){const d=i0-lastF.get(c.fam);v-=.22*Math.max(0,1-d/(gap(c.fam)*.8))}
+      if(c.g&&lastG.has(c.g)){const d=i0-lastG.get(c.g);if(d<=3)v-=.06*(4-d)/3}
+      for(const a of c.artists.slice(0,2)){const k2=norm(a);if(lastA.has(k2)){const d=i0-lastA.get(k2);if(d<7)v-=.35*(7-d)/6}}
+      if(c.s<=3&&p1&&p1.s<=3){v-=.12;if(p2&&p2.s<=3)v-=.35}
+      if(v>bv){bv=v;bi=k}}
+    const c=pool.splice(bi,1)[0],i=out.length;out.push(c);lastF.set(c.fam,i);if(c.g)lastG.set(c.g,i);for(const a of c.artists.slice(0,2))lastA.set(norm(a),i)}
+  REN.order=out;REN.removed=removed;REN.withNew=!!withNew;REN.stale=false;return out;
+}
+async function renWrite(id,uris){
+  await spApi(`/playlists/${id}/items`,{method:'PUT',body:{uris:uris.slice(0,100)}});
+  for(let i=100;i<uris.length;i+=100){REN.msg=`Écriture dans Spotify… ${i}/${uris.length}`;drawRen();await spApi(`/playlists/${id}/items`,{method:'POST',body:{uris:uris.slice(i,i+100)}})}
+}
+async function renApply(){
+  if(REN.stale){if(!REN.plays)await renPlays();renCompute(REN.withNew);drawRen();toast('Tu as changé des notes depuis l\'aperçu : l\'ordre a été recalculé, vérifie-le puis applique.');return}
+  const id=state.ren.id,O=REN.order;if(!id||!O||!REN.items)return;
+  if(REN.local){toast(`Renégat contient ${REN.local} fichier(s) local(aux) que l'appli ne peut pas remettre : réordonnancement annulé pour ne pas les perdre.`,true);return}
+  const rm=REN.removed.length,add=O.filter(t=>t.isNew).length;
+  if(!confirm(`Réécrire « ${state.ren.name||'Renégat'} » dans le nouvel ordre : ${O.length} titres${rm?`, ${rm} titre(s) noté(s) 1★ retiré(s) de la playlist (ils restent dans tes likes)`:''}${add?`, ${add} nouveau(x) like(s) ajouté(s)`:''}.\n\nL'ordre actuel est sauvegardé : le bouton « Revenir à l'ordre précédent » le remet tel quel.`))return;
+  state.ren.backup={at:Date.now(),uris:REN.items.map(t=>t.uri)};saveStars();
+  REN.loading=true;REN.msg='Écriture dans Spotify…';drawRen();
+  try{await renWrite(id,O.map(t=>t.uri));state.ren.doneAt=Date.now();saveStars();toast('Renégat réordonnée.');REN.loading=false;REN.order=null;await renLoad()}
+  catch(e){REN.msg='';toast('Écriture interrompue ('+e.message+') : utilise « Revenir à l\'ordre précédent » pour remettre la playlist.',true)}
+  finally{REN.loading=false;drawRen()}
+}
+async function renRestore(){
+  const id=state.ren.id,B=state.ren.backup;if(!id||!B?.uris?.length)return;
+  if(!confirm(`Remettre « ${state.ren.name||'Renégat'} » dans l'ordre du ${new Date(B.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})} (${B.uris.length} titres) ?`))return;
+  REN.loading=true;REN.msg='Restauration…';drawRen();
+  try{await renWrite(id,B.uris);toast('Ancien ordre remis.');REN.loading=false;await renLoad()}catch(e){toast('Restauration impossible : '+e.message,true)}finally{REN.loading=false;drawRen()}
+}
+const STAR_TXT=['','à retirer','bof','correct','très bien','au top'];
+function renRow(t,i,mode){const s=starOf(t.uri),G=genresOf(t);
+  return `<li class="rrow" data-u="${esc(t.uri)}">${mode==='prev'?`<span class="rpos">${i+1}</span>`:''}${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc(t.artists.join(', '))}${G.fam!=='?'?' · '+esc(G.fam):''}${t.isNew?' · <em>pas encore dans Renégat</em>':''}${mode==='prev'&&t.why?.length?' · '+esc(t.why.join(', ')):''}</small></span>
+    ${mode==='prev'?`<span class="rmv" title="Place actuelle">${t.isNew?'nouveau':(t.pos>i?'▲':t.pos<i?'▼':'=')+' '+(t.pos+1)}</span>`:''}
+    <span class="stars" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-pressed="${s>=n}" aria-label="${n} : ${STAR_TXT[n]}" title="${n} : ${STAR_TXT[n]}">★</button>`).join('')}</span>
+    <button class="ib rplay" data-play aria-label="Écouter">${ICON.play}</button></li>`}
+function renList(){const L=REN.items||[],nl=renNewLikes(),f=REN.filter;
+  const src=f==='new'?nl:L,out=src.filter(t=>{const s=starOf(t.uri);return f==='todo'?!s:f==='all'||f==='new'?true:s===+f});
+  return{out,nl}}
+function renStat(){const L=REN.items||[],rated=L.filter(t=>starOf(t.uri)).length,c=n=>L.filter(t=>starOf(t.uri)===n).length,nl=renNewLikes();
+  return `${L.length} titres · ${rated} notés (${[5,4,3,2,1].map(n=>`${c(n)}×${n}★`).join(', ')})${L.length-rated?` · <b>${L.length-rated} à noter</b>`:''}${nl.length?` · ${nl.length} like(s) Spotify pas encore dedans`:''}${state.ren.doneAt?` · réordonnée le ${new Date(state.ren.doneAt).toLocaleDateString('fr-FR')}`:''}${REN.dup?` · ${REN.dup} doublon(s) ignoré(s)`:''}`}
+function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
+  if(!spOn()&&!REN.demo){el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist Renégat</h3></div><p class="rstat">Connecte Spotify pour noter les titres de ta playlist de 1 à 5 et la remettre automatiquement dans le bon ordre.</p><button class="chip" data-a="sp">Connecter Spotify</button>`;return}
+  const L=REN.items;
+  if(!L){el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist Renégat</h3></div><p class="rstat">${esc(REN.msg||(REN.loading?'Chargement…':'Playlist « Renégat » introuvable dans tes playlists Spotify.'))}</p>
+    ${!REN.loading&&REN.pls?`<div class="field"><label for="renPick">Choisir la playlist</label><select id="renPick"><option value="">—</option>${REN.pls.filter(p=>p.owner?.id!==undefined).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>`:''}
+    ${!REN.loading?'<button class="chip" data-a="load">Réessayer</button>':''}`;return}
+  const nl=renNewLikes();
+  const B=state.ren.backup,{out}=renList(),shown=out.slice(0,REN.shown);
+  el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist ${esc(state.ren.name||'Renégat')}</h3><button class="chip" data-a="load"${REN.loading?' disabled':''}>Actualiser</button></div>
+  <p class="rstat" id="renStat">${renStat()}</p>
+  ${REN.msg?`<p class="rstat">${esc(REN.msg)}</p>`:''}
+  <div class="rbar"><button class="go" data-a="calc"${REN.loading?' disabled':''}>Calculer le nouvel ordre</button>
+    ${nl.length?`<label class="tick"><input type="checkbox" id="renWithNew"${REN.withNew?' checked':''}> Ajouter mes ${nl.length} nouveaux likes</label>`:''}
+    ${B?.uris?.length?`<button class="chip" data-a="restore"${REN.loading?' disabled':''}>Revenir à l'ordre précédent</button>`:''}</div>
+  ${REN.order?`<div class="rprev"><div class="phead"><h4>Aperçu du nouvel ordre</h4><span><button class="chip" data-a="calc">Remélanger</button> <button class="go green" data-a="apply"${REN.loading?' disabled':''}>Appliquer dans Spotify</button></span></div>
+    <p class="rstat warn" id="renStale"${REN.stale?'':' hidden'}>Notes modifiées depuis ce calcul : appuie sur « Remélanger » pour en tenir compte.</p><p class="rstat">${REN.order.length} titres${REN.removed.length?` · ${REN.removed.length} titre(s) noté(s) 1★ retiré(s)`:''}${REN.order.filter(t=>!t.rated).length?` · ${REN.order.filter(t=>!t.rated).length} pas encore notés comptent comme 3★`:''}${REN.plays?.top?.size?'':' · écoutes récentes indisponibles'}. Les 40 premiers :</p>
+    <ol class="rlist">${REN.order.slice(0,40).map((t,i)=>renRow(t,i,'prev')).join('')}</ol></div>`:''}
+  <div class="rfil"><h4>Noter les titres</h4><select id="renFilter" aria-label="Quels titres afficher">${[['todo','À noter'],['all','Tous (ordre de la playlist)'],...(nl.length?[['new','Nouveaux likes hors Renégat']]:[]),['5','5★'],['4','4★'],['3','3★'],['2','2★'],['1','1★ (seront retirés)']].map(([v,l])=>`<option value="${v}"${REN.filter===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  <ol class="rlist">${shown.length?shown.map((t,i)=>renRow(t,i,'list')).join(''):`<li class="pempty">${REN.filter==='todo'?'Tout est noté 👌':'Aucun titre.'}</li>`}</ol>
+  ${out.length>shown.length?`<button class="chip" data-a="more">Afficher plus (${out.length-shown.length} restants)</button>`:''}`;
+}
+$('pfRen').addEventListener('click',async e=>{
+  const st=e.target.closest('button[data-s]');
+  if(st){const u=st.closest('.rrow').dataset.u;setStar(u,+st.dataset.s);
+    // mise à jour sur place (pas de redessin complet : la liste « à noter » ne saute pas pendant qu'on note)
+    for(const row of $('pfRen').querySelectorAll(`.rrow[data-u="${CSS.escape(u)}"]`)){const s=starOf(u);for(const b of row.querySelectorAll('button[data-s]'))b.setAttribute('aria-pressed',s>=+b.dataset.s)}
+    if($('renStat'))$('renStat').innerHTML=renStat();if(REN.stale&&$('renStale'))$('renStale').hidden=false;return}
+  const pl=e.target.closest('button[data-play]');
+  if(pl){const u=pl.closest('.rrow').dataset.u,all=[...(REN.order||[]),...(REN.items||[]),...renNewLikes()],it=all.find(t=>t.uri===u);if(!it)return;
+    if(state.mode==='spotify'){const list=(REN.order&&pl.closest('.rprev')?REN.order:renList().out),i=Math.max(0,list.findIndex(t=>t.uri===u));
+      try{await spApi('/me/player/play',{method:'PUT',body:{uris:list.slice(i,i+20).map(t=>t.uri)}});state.spNow={uri:u,playing:true};setTimeout(spPoll,800)}catch(err){spErr(err)}}
+    else{if(!it.preview){try{const d=it.isrc?await dz('/track/isrc:'+it.isrc,{prio:0}):null;let p=d?.preview;
+        if(!p){const r=await dz(`/search?limit=3&q=${encodeURIComponent(`artist:"${it.artists[0]}" track:"${it.title}"`)}`,{prio:0});p=r?.data?.[0]?.preview}
+        it.preview=p||''}catch(err){}}
+      if(!it.preview){toast('Pas d\'extrait disponible pour ce titre.',true);return}playPreview(it)}
+    return}
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='sp')$('spOpen').click();
+  else if(a==='load'){REN.items=null;renLoad()}
+  else if(a==='more'){REN.shown+=REN.page;drawRen()}
+  else if(a==='calc'){const b=e.target.closest('button');b.disabled=true;REN.msg='Calcul…';drawRen();if(!REN.plays)await renPlays();
+    if(REN.genBusy)toast('Les genres sont encore en cours d\'analyse : le mélange sera meilleur dans un instant.');
+    renCompute(!!$('renWithNew')?.checked);REN.msg='';drawRen();$('pfRen').querySelector('.rprev')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='apply'){if(REN.demo)return toast('Mode démo : rien n\'est écrit dans Spotify.');renApply()}
+  else if(a==='restore')renRestore();
+});
+$('pfRen').addEventListener('change',e=>{
+  if(e.target.id==='renFilter'){REN.filter=e.target.value;REN.shown=REN.page;drawRen()}
+  else if(e.target.id==='renPick'&&e.target.value){const p=REN.pls.find(x=>x.id===e.target.value);state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars();renLoad()}
+  else if(e.target.id==='renWithNew'){REN.withNew=e.target.checked;if(REN.order){renCompute(REN.withNew);drawRen()}}
+});
+// ?renDemo : données fictives pour vérifier l'affichage sans compte Spotify (rien n'est écrit)
+if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['french hip hop','pop urbaine','afrobeats','house','indie rock','r&b'];REN.plays={top:new Map(),rec:new Map()};
+  REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',added:Date.now()-i*5*864e5,pos:i}});
+  REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}})}
 setTab(store.get('tab','archives'));
 }
 </script>
@@ -1861,199 +2052,5 @@ for(const [id,title] of [['aCountry','Pays de l\'artiste'],['artCountry','Top ar
 })();
 </script>
 
-<script>
-// ================= Playlist « Renégat » : notes 1 à 5 et réordonnancement automatique =================
-// Notes 1-5 (state.stars, par URI Spotify) synchronisées avec les autres notes. La playlist est réécrite dans l'ordre calculé ;
-// l'ancien ordre est gardé (state.ren.backup) pour pouvoir revenir en arrière.
-const REN={items:null,loading:false,order:null,filter:'todo',page:60,shown:60,extra:[],msg:'',plays:null,genBusy:false};
-const GEN={sp:store.get('genSp',{}),dz:store.get('genDz',{})};
-function starOf(uri){const e=state.stars[uri];return e&&e.s?e.s:0}
-function saveStars(){if(REN.demo)return;store.set('stars',state.stars);store.set('ren',state.ren);saveRates()}
-function setStar(uri,s){const cur=starOf(uri);state.stars[uri]={s:cur===s?0:s,at:Date.now()};if(REN.order)REN.stale=true;saveStars()}
-const FAM=[['Rap',/rap|hip ?hop|drill|trap|grime|boom bap|plugg|phonk/],['R&B / Soul',/r&b|rnb|soul|funk|neo soul|gospel/],
-  ['Afro',/afro|amapiano|azonto|coupe|ndombolo|zouk|kompa|bouyon|afric|naija|highlife/],['Latino',/latin|reggaeton|urbano|bachata|salsa|cumbia|dembow|brazil|sertanejo|baile/],
-  ['Reggae / Dancehall',/reggae|dancehall|ragga|\bdub\b/],['Électro',/electro|house|techno|edm|dance|trance|dubstep|drum and bass|dnb|garage|disco|synth|hyperpop|club/],
-  ['Rock',/rock|punk|metal|grunge|indie|alternative|alternatif|emo|shoegaze/],['Pop',/pop|variete|variété|chanson|french|k-pop|j-pop/],['Jazz / Blues',/jazz|blues/],
-  ['Classique / BO',/classical|classique|orchestra|piano|soundtrack|film|bande originale|ost|jeux vid/]];
-function famOf(list){for(const g of list){const l=String(g||'').toLowerCase();for(const[f,re]of FAM)if(re.test(l))return f}return list.find(Boolean)||'?'}
-function genresOf(t){const sp=GEN.sp[t.aids?.[0]]||[];const g=sp.length?sp:(GEN.dz[t.isrc]?[GEN.dz[t.isrc]]:[]);return{g:g[0]||'',fam:g.length?famOf(g):'?'}}
-const spNext=j=>j?.next?j.next.replace('https://api.spotify.com/v1',''):null;
-async function renFind(){
-  if(state.ren.id)return state.ren.id;
-  let url='/me/playlists?limit=50';const all=[];while(url){const j=await spApi(url);all.push(...(j?.items||[]).filter(Boolean));url=spNext(j)}
-  REN.pls=all;const p=all.find(p=>norm(p.name)==='renegat')||all.find(p=>norm(p.name).includes('renegat'));
-  if(p){state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars()}
-  return p?.id||null;
-}
-async function renLoad(){
-  if(REN.loading||!spOn())return;REN.loading=true;REN.order=null;REN.msg='Chargement de la playlist…';drawRen();
-  try{
-    const id=await renFind();
-    if(!id){REN.items=null;REN.msg='';return}
-    let url=`/playlists/${id}/items?limit=100`;const L=[],seen=new Set();let local=0,dup=0;
-    while(url){
-      const j=await spApi(url);
-      for(const x of j?.items||[]){const t=x.item||x.track;if(!t)continue;
-        if(t.is_local||!t.id||(t.type&&t.type!=='track')){local++;continue}
-        if(seen.has(t.uri)){dup++;continue}seen.add(t.uri);
-        const im=t.album?.images||[];
-        L.push({key:'sp'+t.id,uri:t.uri,spUri:t.uri,id:t.id,title:t.name||'',artists:(t.artists||[]).map(a=>a.name),aids:(t.artists||[]).map(a=>a.id),
-          cover:(im[2]||im[1]||im[0])?.url||'',year:+(t.album?.release_date||'').slice(0,4)||0,isrc:t.external_ids?.isrc||'',added:Date.parse(x.added_at)||0,pos:L.length})}
-      REN.msg=`Chargement de la playlist… ${L.length} titres`;drawRen();url=spNext(j);
-    }
-    // date d'ajout : on garde la plus ancienne vue (la réécriture de la playlist remet toutes les dates à aujourd'hui)
-    const A=state.ren.added=state.ren.added||{};let ch=false;
-    for(const it of L)if(it.added&&(!A[it.uri]||it.added<A[it.uri])){A[it.uri]=it.added;ch=true}
-    if(ch)saveStars();
-    REN.items=L;REN.local=local;REN.dup=dup;REN.msg='';
-    if(!likes.at||Date.now()-likes.at>864e5)spSyncLikes(true).then(()=>drawRen()).catch(()=>{});
-    renGenres(L);
-  }catch(e){
-    if(e.status===404||e.status===403){state.ren.id=null;saveStars();REN.msg='Playlist introuvable ou inaccessible : choisis-la dans la liste.'}
-    else REN.msg='Impossible de lire la playlist : '+e.message;
-  }finally{REN.loading=false;drawRen()}
-}
-// genres : Spotify (par artiste) puis Deezer (genre de l'album, retrouvé par l'ISRC) pour les artistes sans genre
-async function renGenres(L){
-  if(REN.genBusy)return;REN.genBusy=true;
-  try{
-    const aids=[...new Set(L.map(t=>t.aids?.[0]).filter(Boolean))].filter(a=>!(a in GEN.sp));let n=0;
-    const worker=async()=>{while(aids.length){const a=aids.shift();try{const j=await spApi('/artists/'+a);GEN.sp[a]=(j?.genres||[]).slice(0,4)}catch(e){if(e.status===404||e.status===400)GEN.sp[a]=[]}
-      if(++n%25===0){store.set('genSp',GEN.sp);REN.msg=`Genres : ${n} artistes analysés…`;drawRen()}}};
-    await Promise.all([worker(),worker(),worker()]);store.set('genSp',GEN.sp);
-    const need=L.filter(t=>!(GEN.sp[t.aids?.[0]]||[]).length&&t.isrc&&!(t.isrc in GEN.dz));let m=0;
-    await Promise.all(need.map(t=>dz('/track/isrc:'+t.isrc,{prio:.2}).then(d=>d?.album?.id?dz('/album/'+d.album.id,{prio:.2}):null)
-      .then(a=>{GEN.dz[t.isrc]=a?.genres?.data?.[0]?.name||''}).catch(()=>{GEN.dz[t.isrc]=''})
-      .finally(()=>{if(++m%25===0){REN.msg=`Genres : ${m}/${need.length} titres complétés avec Deezer…`;drawRen()}})));
-    try{store.set('genDz',GEN.dz)}catch(e){}
-  }finally{REN.genBusy=false;REN.msg='';drawRen()}
-}
-async function renPlays(){
-  const top=new Map(),rec=new Map();
-  try{const j=await spApi('/me/top/tracks?time_range=short_term&limit=50');(j?.items||[]).forEach((t,i)=>top.set(t.uri,i))}catch(e){}
-  try{const j=await spApi('/me/player/recently-played?limit=50');for(const x of j?.items||[]){const u=x.track?.uri;if(u)rec.set(u,(rec.get(u)||0)+1)}}catch(e){}
-  return REN.plays={top,rec};
-}
-// titres likés sur Spotify qui ne sont pas encore dans Renégat
-function renNewLikes(){if(!REN.items)return[];const inPl=new Set(REN.items.map(t=>t.uri));
-  return likes.list.filter(l=>l.uri&&!inPl.has(l.uri)).map((l,i)=>({key:l.key,uri:l.uri,spUri:l.uri,id:l.uri.split(':').pop(),title:l.title,artists:l.artists,aids:[l.spArtist],cover:l.cover,year:l.year,isrc:'',added:l.added,pos:REN.items.length+i,isNew:true}))}
-function renCompute(withNew){
-  const base=REN.items||[],L=withNew?[...base,...renNewLikes()]:base,N=Math.max(1,base.length),now=Date.now();
-  const likeAt=new Map(likes.list.map(l=>[l.uri,l.added])),A=state.ren.added||{},{top,rec}=REN.plays||{top:new Map(),rec:new Map()};
-  const removed=L.filter(t=>starOf(t.uri)===1);
-  const T=L.filter(t=>starOf(t.uri)!==1).map(t=>{
-    const st=starOf(t.uri),s=st||3,when=likeAt.get(t.uri)||A[t.uri]||t.added||0,age=when?(now-when)/864e5:9999;
-    const fresh=when?Math.exp(-age/150):0;                         // liké récemment : bonus qui s'efface en ~5 mois
-    const q=(s-1)/4;                                                // 2★ = 0,25 … 5★ = 1
-    const tr=top.has(t.uri)?1-top.get(t.uri)/50:0,rc=Math.min(1,(rec.get(t.uri)||0)/3),heard=Math.max(tr,rc);
-    const low=t.isNew?1:t.pos/Math.max(1,N-1);                      // 0 = en haut de la playlist actuelle, 1 = tout en bas
-    const neglect=s>=4?low*(1-heard):0,rest=s>=4?1-heard:0;         // bien noté mais oublié en bas / peu écouté ces dernières semaines
-    const score=.42*q+.33*fresh+.12*neglect+.08*rest-.12*heard+Math.random()*.06;
-    const why=[];if(fresh>.6)why.push('liké récemment');if(t.isNew)why.push('nouveau like');if(neglect>.5)why.push('remonte du bas');if(heard>.4)why.push('beaucoup écouté ces temps-ci');else if(s===5&&!why.length)why.push('5★');
-    return{...t,s,rated:!!st,score,heard,why,...genresOf(t)}});
-  // placement un par un : le meilleur score, pénalisé si même famille de genre trop proche, même artiste trop proche, ou trop de titres moins bien notés d'affilée
-  const M=T.length,cnt=new Map();for(const t of T)cnt.set(t.fam,(cnt.get(t.fam)||0)+1);
-  const gap=f=>f==='?'?1:Math.max(1,M/(cnt.get(f)||1));
-  const pool=T.sort((a,b)=>b.score-a.score),out=[],lastF=new Map(),lastG=new Map(),lastA=new Map();
-  while(pool.length){let bi=0,bv=-1e9;const K=Math.min(pool.length,80),i0=out.length,p1=out[i0-1],p2=out[i0-2];
-    for(let k=0;k<K;k++){const c=pool[k];let v=c.score;
-      if(c.fam!=='?'&&lastF.has(c.fam)){const d=i0-lastF.get(c.fam);v-=.22*Math.max(0,1-d/(gap(c.fam)*.8))}
-      if(c.g&&lastG.has(c.g)){const d=i0-lastG.get(c.g);if(d<=3)v-=.06*(4-d)/3}
-      for(const a of c.artists.slice(0,2)){const k2=norm(a);if(lastA.has(k2)){const d=i0-lastA.get(k2);if(d<7)v-=.35*(7-d)/6}}
-      if(c.s<=3&&p1&&p1.s<=3){v-=.12;if(p2&&p2.s<=3)v-=.35}
-      if(v>bv){bv=v;bi=k}}
-    const c=pool.splice(bi,1)[0],i=out.length;out.push(c);lastF.set(c.fam,i);if(c.g)lastG.set(c.g,i);for(const a of c.artists.slice(0,2))lastA.set(norm(a),i)}
-  REN.order=out;REN.removed=removed;REN.withNew=!!withNew;REN.stale=false;return out;
-}
-async function renWrite(id,uris){
-  await spApi(`/playlists/${id}/items`,{method:'PUT',body:{uris:uris.slice(0,100)}});
-  for(let i=100;i<uris.length;i+=100){REN.msg=`Écriture dans Spotify… ${i}/${uris.length}`;drawRen();await spApi(`/playlists/${id}/items`,{method:'POST',body:{uris:uris.slice(i,i+100)}})}
-}
-async function renApply(){
-  if(REN.stale){if(!REN.plays)await renPlays();renCompute(REN.withNew);drawRen();toast('Tu as changé des notes depuis l\'aperçu : l\'ordre a été recalculé, vérifie-le puis applique.');return}
-  const id=state.ren.id,O=REN.order;if(!id||!O||!REN.items)return;
-  if(REN.local){toast(`Renégat contient ${REN.local} fichier(s) local(aux) que l'appli ne peut pas remettre : réordonnancement annulé pour ne pas les perdre.`,true);return}
-  const rm=REN.removed.length,add=O.filter(t=>t.isNew).length;
-  if(!confirm(`Réécrire « ${state.ren.name||'Renégat'} » dans le nouvel ordre : ${O.length} titres${rm?`, ${rm} titre(s) noté(s) 1 retiré(s)`:''}${add?`, ${add} nouveau(x) like(s) ajouté(s)`:''}.\n\nL'ordre actuel est sauvegardé : le bouton « Revenir à l'ordre précédent » le remet tel quel.`))return;
-  state.ren.backup={at:Date.now(),uris:REN.items.map(t=>t.uri)};saveStars();
-  REN.loading=true;REN.msg='Écriture dans Spotify…';drawRen();
-  try{await renWrite(id,O.map(t=>t.uri));state.ren.doneAt=Date.now();saveStars();toast('Renégat réordonnée.');REN.loading=false;REN.order=null;await renLoad()}
-  catch(e){REN.msg='';toast('Écriture interrompue ('+e.message+') : utilise « Revenir à l\'ordre précédent » pour remettre la playlist.',true)}
-  finally{REN.loading=false;drawRen()}
-}
-async function renRestore(){
-  const id=state.ren.id,B=state.ren.backup;if(!id||!B?.uris?.length)return;
-  if(!confirm(`Remettre « ${state.ren.name||'Renégat'} » dans l'ordre du ${new Date(B.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})} (${B.uris.length} titres) ?`))return;
-  REN.loading=true;REN.msg='Restauration…';drawRen();
-  try{await renWrite(id,B.uris);toast('Ancien ordre remis.');REN.loading=false;await renLoad()}catch(e){toast('Restauration impossible : '+e.message,true)}finally{REN.loading=false;drawRen()}
-}
-const STAR_TXT=['','à retirer','bof','correct','très bien','au top'];
-function renRow(t,i,mode){const s=starOf(t.uri),G=genresOf(t);
-  return `<li class="rrow" data-u="${esc(t.uri)}">${mode==='prev'?`<span class="rpos">${i+1}</span>`:''}${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc(t.artists.join(', '))}${G.fam!=='?'?' · '+esc(G.fam):''}${t.isNew?' · <em>pas encore dans Renégat</em>':''}${mode==='prev'&&t.why?.length?' · '+esc(t.why.join(', ')):''}</small></span>
-    ${mode==='prev'?`<span class="rmv" title="Place actuelle">${t.isNew?'nouveau':(t.pos>i?'▲':t.pos<i?'▼':'=')+' '+(t.pos+1)}</span>`:''}
-    <span class="stars" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-pressed="${s>=n}" aria-label="${n} : ${STAR_TXT[n]}" title="${n} : ${STAR_TXT[n]}">★</button>`).join('')}</span>
-    <button class="ib rplay" data-play aria-label="Écouter">${ICON.play}</button></li>`}
-function renList(){const L=REN.items||[],nl=renNewLikes(),f=REN.filter;
-  const src=f==='new'?nl:L,out=src.filter(t=>{const s=starOf(t.uri);return f==='todo'?!s:f==='all'||f==='new'?true:s===+f});
-  return{out,nl}}
-function renStat(){const L=REN.items||[],rated=L.filter(t=>starOf(t.uri)).length,c=n=>L.filter(t=>starOf(t.uri)===n).length,nl=renNewLikes();
-  return `${L.length} titres · ${rated} notés (${[5,4,3,2,1].map(n=>`${c(n)}×${n}★`).join(', ')})${L.length-rated?` · <b>${L.length-rated} à noter</b>`:''}${nl.length?` · ${nl.length} like(s) Spotify pas encore dedans`:''}${state.ren.doneAt?` · réordonnée le ${new Date(state.ren.doneAt).toLocaleDateString('fr-FR')}`:''}${REN.dup?` · ${REN.dup} doublon(s) ignoré(s)`:''}`}
-function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
-  if(!spOn()&&!REN.demo){el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist Renégat</h3></div><p class="rstat">Connecte Spotify pour noter les titres de ta playlist de 1 à 5 et la remettre automatiquement dans le bon ordre.</p><button class="chip" data-a="sp">Connecter Spotify</button>`;return}
-  const L=REN.items;
-  if(!L){el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist Renégat</h3></div><p class="rstat">${esc(REN.msg||(REN.loading?'Chargement…':'Playlist « Renégat » introuvable dans tes playlists Spotify.'))}</p>
-    ${!REN.loading&&REN.pls?`<div class="field"><label for="renPick">Choisir la playlist</label><select id="renPick"><option value="">—</option>${REN.pls.filter(p=>p.owner?.id!==undefined).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>`:''}
-    ${!REN.loading?'<button class="chip" data-a="load">Réessayer</button>':''}`;return}
-  const nl=renNewLikes();
-  const B=state.ren.backup,{out}=renList(),shown=out.slice(0,REN.shown);
-  el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist ${esc(state.ren.name||'Renégat')}</h3><button class="chip" data-a="load"${REN.loading?' disabled':''}>Actualiser</button></div>
-  <p class="rstat" id="renStat">${renStat()}</p>
-  ${REN.msg?`<p class="rstat">${esc(REN.msg)}</p>`:''}
-  <div class="rbar"><button class="go" data-a="calc"${REN.loading?' disabled':''}>Calculer le nouvel ordre</button>
-    ${nl.length?`<label class="tick"><input type="checkbox" id="renWithNew"${REN.withNew?' checked':''}> Ajouter mes ${nl.length} nouveaux likes</label>`:''}
-    ${B?.uris?.length?`<button class="chip" data-a="restore"${REN.loading?' disabled':''}>Revenir à l'ordre précédent</button>`:''}</div>
-  ${REN.order?`<div class="rprev"><div class="phead"><h4>Aperçu du nouvel ordre</h4><span><button class="chip" data-a="calc">Remélanger</button> <button class="go green" data-a="apply"${REN.loading?' disabled':''}>Appliquer dans Spotify</button></span></div>
-    <p class="rstat warn" id="renStale"${REN.stale?'':' hidden'}>Notes modifiées depuis ce calcul : appuie sur « Remélanger » pour en tenir compte.</p><p class="rstat">${REN.order.length} titres${REN.removed.length?` · ${REN.removed.length} noté(s) 1 retiré(s)`:''}${REN.order.filter(t=>!t.rated).length?` · ${REN.order.filter(t=>!t.rated).length} pas encore notés comptent comme 3★`:''}${REN.plays?.top?.size?'':' · écoutes récentes indisponibles'}. Les 40 premiers :</p>
-    <ol class="rlist">${REN.order.slice(0,40).map((t,i)=>renRow(t,i,'prev')).join('')}</ol></div>`:''}
-  <div class="rfil"><h4>Noter les titres</h4><select id="renFilter" aria-label="Quels titres afficher">${[['todo','À noter'],['all','Tous (ordre de la playlist)'],...(nl.length?[['new','Nouveaux likes hors Renégat']]:[]),['5','5★'],['4','4★'],['3','3★'],['2','2★'],['1','1★ (seront retirés)']].map(([v,l])=>`<option value="${v}"${REN.filter===v?' selected':''}>${l}</option>`).join('')}</select></div>
-  <ol class="rlist">${shown.length?shown.map((t,i)=>renRow(t,i,'list')).join(''):`<li class="pempty">${REN.filter==='todo'?'Tout est noté 👌':'Aucun titre.'}</li>`}</ol>
-  ${out.length>shown.length?`<button class="chip" data-a="more">Afficher plus (${out.length-shown.length} restants)</button>`:''}`;
-}
-$('pfRen').addEventListener('click',async e=>{
-  const st=e.target.closest('button[data-s]');
-  if(st){const u=st.closest('.rrow').dataset.u;setStar(u,+st.dataset.s);
-    // mise à jour sur place (pas de redessin complet : la liste « à noter » ne saute pas pendant qu'on note)
-    for(const row of $('pfRen').querySelectorAll(`.rrow[data-u="${CSS.escape(u)}"]`)){const s=starOf(u);for(const b of row.querySelectorAll('button[data-s]'))b.setAttribute('aria-pressed',s>=+b.dataset.s)}
-    if($('renStat'))$('renStat').innerHTML=renStat();if(REN.stale&&$('renStale'))$('renStale').hidden=false;return}
-  const pl=e.target.closest('button[data-play]');
-  if(pl){const u=pl.closest('.rrow').dataset.u,all=[...(REN.order||[]),...(REN.items||[]),...renNewLikes()],it=all.find(t=>t.uri===u);if(!it)return;
-    if(state.mode==='spotify'){const list=(REN.order&&pl.closest('.rprev')?REN.order:renList().out),i=Math.max(0,list.findIndex(t=>t.uri===u));
-      try{await spApi('/me/player/play',{method:'PUT',body:{uris:list.slice(i,i+20).map(t=>t.uri)}});state.spNow={uri:u,playing:true};setTimeout(spPoll,800)}catch(err){spErr(err)}}
-    else{if(!it.preview){try{const d=it.isrc?await dz('/track/isrc:'+it.isrc,{prio:0}):null;let p=d?.preview;
-        if(!p){const r=await dz(`/search?limit=3&q=${encodeURIComponent(`artist:"${it.artists[0]}" track:"${it.title}"`)}`,{prio:0});p=r?.data?.[0]?.preview}
-        it.preview=p||''}catch(err){}}
-      if(!it.preview){toast('Pas d\'extrait disponible pour ce titre.',true);return}playPreview(it)}
-    return}
-  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  if(a==='sp')$('spOpen').click();
-  else if(a==='load'){REN.items=null;renLoad()}
-  else if(a==='more'){REN.shown+=REN.page;drawRen()}
-  else if(a==='calc'){const b=e.target.closest('button');b.disabled=true;REN.msg='Calcul…';drawRen();if(!REN.plays)await renPlays();
-    if(REN.genBusy)toast('Les genres sont encore en cours d\'analyse : le mélange sera meilleur dans un instant.');
-    renCompute(!!$('renWithNew')?.checked);REN.msg='';drawRen();$('pfRen').querySelector('.rprev')?.scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(a==='apply'){if(REN.demo)return toast('Mode démo : rien n\'est écrit dans Spotify.');renApply()}
-  else if(a==='restore')renRestore();
-});
-$('pfRen').addEventListener('change',e=>{
-  if(e.target.id==='renFilter'){REN.filter=e.target.value;REN.shown=REN.page;drawRen()}
-  else if(e.target.id==='renPick'&&e.target.value){const p=REN.pls.find(x=>x.id===e.target.value);state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars();renLoad()}
-  else if(e.target.id==='renWithNew'){REN.withNew=e.target.checked;if(REN.order){renCompute(REN.withNew);drawRen()}}
-});
-// ?renDemo : données fictives pour vérifier l'affichage sans compte Spotify (rien n'est écrit)
-if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['french hip hop','pop urbaine','afrobeats','house','indie rock','r&b'];REN.plays={top:new Map(),rec:new Map()};
-  REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',added:Date.now()-i*5*864e5,pos:i}});
-  REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}})}
-if(state.tab==='profile'){drawRen();if(spOn()&&!REN.demo)renLoad()}
-</script>
 </body>
 </html>
