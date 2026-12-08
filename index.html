@@ -60,6 +60,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
     <button role="tab" id="t-now" aria-selected="false"><span class="lg">En ce moment</span><span class="sm">Tops</span></button>
     <button role="tab" id="t-foryou" aria-selected="false">Pour toi</button>
     <button role="tab" id="t-favs" aria-selected="false"><span class="lg">Mes notes</span><span class="sm">Notes</span> <span id="favCount" class="cnt"></span></button>
+    <button role="tab" id="t-profile" aria-selected="false">Profil</button>
   </nav>
 </div>
 
@@ -165,6 +166,44 @@ input[type=number]{width:96px}
   </div>
   <div class="status" id="fyStatus"></div>
 </section>
+<section id="p-profile" hidden>
+  <div class="prof">
+    <div class="pstats" id="pfStats"></div>
+    <div class="pblock"><div class="phead"><h3 class="atitle">Artistes suivis</h3><button class="chip" id="pfFolGo">Voir leurs nouvelles sorties</button></div><ol class="agrid pgrid" id="pfFol"></ol></div>
+    <div class="pcols">
+      <div class="pblock"><h3 class="atitle">Tes artistes les plus aimés</h3><ol class="ptop" id="pfTop"></ol></div>
+      <div class="pblock"><h3 class="atitle">Tes « j'aime » par décennie</h3><div class="pbars" id="pfDec"></div></div>
+    </div>
+    <div class="pblock"><div class="phead"><h3 class="atitle">Dernières notes</h3><button class="chip" id="pfAll">Toutes mes notes</button></div><ol class="precent" id="pfRecent"></ol></div>
+    <div class="pblock"><h3 class="atitle">Comptes et sauvegarde</h3><div class="pacc" id="pfAcc"></div></div>
+  </div>
+</section>
+<style>
+.prof{max-width:1240px;margin:18px auto 0;padding:0 max(5vw,16px)}
+.prof .agrid{padding:0;margin-top:10px}
+.pstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pstat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pstat b{display:block;font-family:Fraunces,serif;font-size:28px;font-weight:800;line-height:1.1}
+.pstat span{color:var(--mute);font-size:13px}
+.pstat.like b{color:#2fa36b}.pstat.meh b{color:#c08a10}.pstat.dislike b{color:#e5484d}
+.pblock{margin-top:26px}.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
+.ptop,.precent{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ptop button{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;text-align:left}
+.ptop i{font-style:normal;font-family:Fraunces,serif;font-weight:800;color:var(--mute);width:22px}
+.ptop b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptop small{color:var(--mute)}
+.pbars{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.pbar{display:grid;grid-template-columns:52px 1fr 36px;gap:10px;align-items:center;font-size:14px}
+.pbar span{color:var(--mute)}.pbar em{font-style:normal;text-align:right;color:var(--mute)}
+.pbar div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.pbar div i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.precent li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.precent .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}.precent .ic svg{width:16px;height:16px}
+.precent .ic.like{background:#2fa36b;color:#fff}.precent .ic.meh{background:#d9a21b;color:#1d1622}.precent .ic.dislike{background:#e5484d;color:#fff}
+.precent .tx{flex:1;min-width:0}.precent b,.precent small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.precent small{color:var(--mute);font-size:13px}
+.precent time{color:var(--mute);font-size:13px;flex:none}
+.pacc{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pacc p{margin:0;width:100%;color:var(--mute);font-size:14px}
+.pempty{color:var(--mute);font-size:14px;grid-column:1/-1}
+</style>
 <section id="p-favs" hidden>
   <div class="controls">
     <div class="field"><label for="fRate">Afficher</label><select id="fRate"><option value="all">Toutes mes notes</option><option value="like">J'aime</option><option value="meh">Mitigé</option><option value="dislike">Je n'aime pas</option></select></div>
@@ -287,7 +326,7 @@ dialog::backdrop{background:rgba(10,6,14,.55)}
   header p{display:none}
   .spbtn{padding:6px 12px;min-height:36px;font-size:13px;gap:6px;white-space:nowrap}
   .tabbar{position:sticky;top:0;z-index:12;background:var(--bg);padding:10px 16px 8px;box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
-  .tabs{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px}
   .tabs button{padding:6px 2px;min-height:38px;font-size:13px;white-space:nowrap}
   .lg{display:none}.sm{display:inline}.cnt{font-size:11px}
   .controls{margin-top:10px;padding:0 16px;gap:8px}
@@ -1319,6 +1358,7 @@ $('artTopBack').addEventListener('click',artTop);
 function status(p,msg,err){const el=$({a:'aStatus',n:'nStatus',f:'fStatus',fy:'fyStatus'}[p]);el.textContent=msg;el.classList.toggle('err',!!err)}
 const match=(x,q)=>(x.title+' '+x.artists.join(' ')).toLowerCase().includes(q);
 function visible(){
+  if(state.tab==='profile')return [];
   if(state.tab==='archives'){const q=$('aFilter').value.toLowerCase(),s=$('aSort').value;const l=state.archives.filter(x=>match(x,q)&&keep(x));
     if(s==='rank')l.sort((a,b)=>(b.rank||0)-(a.rank||0));else if(s==='year')l.sort((a,b)=>(a.year||0)-(b.year||0)||(b.rank||0)-(a.rank||0));else l.sort((a,b)=>(b.links||0)-(a.links||0)||(b.rank||0)-(a.rank||0));
     return l}
@@ -1485,7 +1525,7 @@ function render(){
   if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)||state.tab==='artists'?'':'Aucun titre ne correspond.'}else em.hidden=true;
   const all=Object.values(state.rates),cnt=r=>all.filter(x=>x.r===r).length;
   if(state.tab==='favs')status('f',`${all.length} morceau(x) noté(s) : ${cnt('like')} j'aime (dont ${all.filter(x=>x.src==='spotify').length} likes Spotify), ${cnt('meh')} mitigé(s), ${cnt('dislike')} je n'aime pas. `+({github:syncOk?`Synchronisées avec GitHub (${gh.repo}) : tu les retrouves sur tous tes appareils.`:`Synchro GitHub en échec : ${syncErr||'en attente'}.`,file:syncOk?'Enregistrées dans notes.json, dans ton dossier Sillons (sur ce PC seulement).':'Pas encore enregistrées dans notes.json.',local:'Gardées dans ce navigateur seulement : active la synchro pour les retrouver sur tes autres appareils.'}[storeMode()]));
-  $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs'||state.tab==='artists';
+  $('favCount').textContent=all.length?`(${all.length})`:'';$('hideBar').hidden=state.tab==='favs'||state.tab==='artists'||state.tab==='profile';if(state.tab==='profile')renderProfile();
 }
 function showMore(){shown+=PAGE;render()}
 $('moreRows').addEventListener('click',showMore);
@@ -1530,6 +1570,35 @@ $('mPrev').addEventListener('click',()=>setMode('preview'));
 $('mOne').addEventListener('click',()=>{if(state.mode==='spotify')setMode('preview');else if(spOn())setMode('spotify');else{spUi();$('spDlg').showModal()}});
 $('mSp').addEventListener('click',()=>setMode('spotify'));
 
+// ================= Profil =================
+function renderProfile(){if(state.tab!=='profile')return;
+  const R=Object.values(state.rates),cnt=r=>R.filter(e=>e.r===r).length,F=Object.values(state.follows).sort((x,y)=>x.name.localeCompare(y.name,'fr'));
+  const wk=R.filter(e=>Date.now()-(e.at||0)<7*864e5&&e.src!=='spotify').length,n=x=>x.toLocaleString('fr-FR');
+  $('pfStats').innerHTML=[[R.length,'morceaux notés',''],[cnt('like'),"j'aime",'like'],[cnt('meh'),'mitigés','meh'],[cnt('dislike'),"je n'aime pas",'dislike'],[F.length,'artistes suivis',''],[wk,'notés ces 7 jours','']]
+    .map(([v,l,c])=>`<div class="pstat ${c}"><b>${n(v)}</b><span>${l}</span></div>`).join('');
+  $('pfFol').innerHTML=F.length?F.map((a,i)=>`<li><button class="acard" data-i="${i}">${picHtml(a.pic)}<b>${esc(a.name)}</b><small>${a.fans?fans(a.fans):''}${a.at?`${a.fans?' · ':''}suivi depuis ${new Date(a.at).toLocaleDateString('fr-FR',{month:'short',year:'numeric'})}`:''}</small></button></li>`).join('')
+    :`<li class="pempty">Tu ne suis encore personne : ouvre un artiste dans l'onglet Artistes et appuie sur « ＋ Suivre ».</li>`;
+  $('pfFolGo').hidden=!F.length;renderProfile.F=F;
+  // artistes les plus aimés : chaque artiste crédité sur un titre liké compte
+  const by=new Map();for(const e of R)if(e.r==='like')for(const a of new Set(e.artists||[])){const k=norm(a);if(!k)continue;const o=by.get(k)||{name:a,n:0};o.n++;by.set(k,o)}
+  const top=[...by.values()].sort((x,y)=>y.n-x.n||x.name.localeCompare(y.name,'fr')).slice(0,10);renderProfile.top=top;
+  $('pfTop').innerHTML=top.length?top.map((a,i)=>`<li><button data-i="${i}"><i>${i+1}</i><b>${esc(a.name)}</b><small>${a.n} j'aime</small></button></li>`).join(''):`<li class="pempty">Aime quelques morceaux pour voir apparaître tes artistes favoris.</li>`;
+  const dec=new Map();let unk=0;for(const e of R)if(e.r==='like'){const y=+e.year;if(y>1900){const d=Math.floor(y/10)*10;dec.set(d,(dec.get(d)||0)+1)}else unk++}
+  const D=[...dec].sort((a,b)=>a[0]-b[0]),mx=Math.max(1,...D.map(d=>d[1]));
+  $('pfDec').innerHTML=D.length?D.map(([d,v])=>`<div class="pbar"><span>${d}s</span><div><i style="width:${Math.round(v/mx*100)}%"></i></div><em>${v}</em></div>`).join('')+(unk?`<p class="pempty" style="margin:4px 0 0">+ ${unk} sans année connue</p>`:''):`<p class="pempty">Pas encore assez de « j'aime ».</p>`;
+  const rec=R.filter(e=>e.src!=='spotify').sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,10);
+  const when=t=>{const d=(Date.now()-t)/864e5;return d<1?"aujourd'hui":d<2?'hier':d<7?`il y a ${Math.floor(d)} j`:new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+  $('pfRecent').innerHTML=rec.length?rec.map(e=>`<li><span class="ic ${e.r}">${ICON[e.r]}</span><span class="tx"><b>${esc(e.title)}</b><small>${esc((e.artists||[]).join(', '))}</small></span><time>${e.at?when(e.at):''}</time></li>`).join(''):`<li class="pempty">Aucune note pour l'instant.</li>`;
+  const sp=spOn(),mode=storeMode();
+  $('pfAcc').innerHTML=`<p>Spotify : ${sp?'connecté'+(R.some(e=>e.src==='spotify')?` · ${n(R.filter(e=>e.src==='spotify').length)} likes Spotify importés`:''):'non connecté'}.</p>
+    <p>Sauvegarde des notes : ${{github:`synchronisées via GitHub (${esc(gh.repo||'')}), sur tous tes appareils`,file:'dans notes.json sur ce PC',local:'dans ce navigateur seulement'}[mode]}.</p>
+    <button class="chip" id="pfGh">Synchro entre appareils</button>${sp?'':'<button class="chip" id="pfSp">Connecter Spotify</button>'}`;
+}
+$('pfFol').addEventListener('click',e=>{const b=e.target.closest('.acard');if(!b)return;const a=renderProfile.F[+b.dataset.i];setTab('artists');openArtist({id:a.id,name:a.name})});
+$('pfTop').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;setTab('artists');openArtist({name:renderProfile.top[+b.dataset.i].name})});
+$('pfFolGo').addEventListener('click',()=>{setTab('artists');artSetMode('fol')});
+$('pfAll').addEventListener('click',()=>setTab('favs'));
+$('pfAcc').addEventListener('click',e=>{if(e.target.closest('#pfGh'))$('ghOpen').click();else if(e.target.closest('#pfSp'))$('spOpen').click()});
 // ================= Interactions =================
 function rateItem(it,r){const ex=getRate(it),k=it.key;
   if(ex&&ex.r===r){delete state.rates[ex.key];state.dels[ex.key]=Date.now()}
@@ -1556,9 +1625,9 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
     else if(a==='open'){try{const u=await spUri(it);if(!u)return toast('Introuvable sur Spotify.',true);location.href=u}catch(err){spErr(err)}}}});
 document.addEventListener('click',e=>{if(state.menuKey&&!e.target.closest('.menu,[data-a=more]')){state.menuKey=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.menuKey){state.menuKey=null;render()}});
-function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['archives','artists','now','foryou','favs']){$('t-'+n).setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
-  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}render()}
-$('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-favs').addEventListener('click',()=>setTab('favs'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));
+function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['archives','artists','now','foryou','favs','profile']){$('t-'+n).setAttribute('aria-selected',n===t);$('p-'+n).hidden=n!==t}store.set('tab',t);
+  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile')renderProfile();render()}
+$('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-favs').addEventListener('click',()=>setTab('favs'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));$('t-profile').addEventListener('click',()=>setTab('profile'));
 $('fyGo').addEventListener('click',buildForYou);$('spSync').addEventListener('click',()=>spSyncLikes(false));
 $('aCountry').innerHTML='<option value="">Tous les pays</option>'+COUNTRIES.map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('');
 $('decades').innerHTML='<button class="chip" data-d="all" aria-pressed="false">Toutes</button>'+DECADES.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">${d===2020?'2020+':"'"+String(d).slice(2)}</button>`).join('');
