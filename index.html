@@ -1777,6 +1777,7 @@ async function renLoad(){
     const A=state.ren.added=state.ren.added||{};let ch=false;
     for(const it of L)if(it.added&&(!A[it.uri]||it.added<A[it.uri])){A[it.uri]=it.added;ch=true}
     if(ch)saveStars();
+    L.forEach((t,i)=>t.raw=i);L.sort((a,b)=>(b.added||0)-(a.added||0)||a.raw-b.raw);L.forEach((t,i)=>t.pos=i); // ordre affiché avec le tri « Ajoutés récemment »
     REN.items=L;REN.local=local;REN.dup=dup;REN.msg='';
     if(!likes.at||Date.now()-likes.at>864e5)spSyncLikes(true).then(()=>drawRen()).catch(()=>{});
     renGenres(L);
@@ -1850,12 +1851,12 @@ function famToggle(uri,exclude){state.ren.famX=state.ren.famX||{};state.ren.famX
 async function famApply(){
   const{keep}=famSplit();if(!keep.length)return toast('La playlist famille serait vide.',true);
   const name=(state.ren.name||'Renégat')+' famille';
-  if(!confirm(`${state.ren.famId?'Mettre à jour':'Créer'} la playlist « ${name} » avec ${keep.length} titres, dans ${REN.order?'l\'ordre calculé':'l\'ordre actuel de Renégat'} ?`))return;
+  if(!confirm(`${state.ren.famId?'Mettre à jour':'Créer'} la playlist « ${name} » avec ${keep.length} titres, dans ${REN.order?'l\'ordre calculé':'l\'ordre actuel de Renégat'} ?\n\nOrdre prévu pour le tri « Ajoutés récemment » : ${renEta(keep.length)} d'écriture (garde l'appli ouverte).`))return;
   REN.loading=true;REN.msg='Playlist famille : écriture…';drawRen();
   try{let id=state.ren.famId;
     if(id){try{await spApi(`/playlists/${id}`)}catch(e){if(e.status===404||e.status===403)id=null;else throw e}}
     if(!id){const p=await spApi('/me/playlists',{method:'POST',body:{name,description:'Version famille de '+(state.ren.name||'Renégat')+' (sans rap ni titres trop durs) — générée par Sillons',public:false}});id=p.id;state.ren.famId=id;state.ren.famAt=Date.now();saveStars()}
-    await renWrite(id,keep.map(t=>t.uri));state.ren.famDone=Date.now();saveStars();toast(`« ${name} » à jour : ${keep.length} titres.`)}
+    await renWrite(id,keep.map(t=>t.uri),'Playlist famille');state.ren.famDone=Date.now();saveStars();toast(`« ${name} » à jour : ${keep.length} titres.`)}
   catch(e){toast('Playlist famille : '+e.message,true)}finally{REN.loading=false;REN.msg='';drawRen()}
 }
 function famHtml(){if(!REN.items)return'';const c=famCfg(),{keep,out}=famSplit(),cnt=new Map();
@@ -1870,16 +1871,28 @@ function famHtml(){if(!REN.items)return'';const c=famCfg(),{keep,out}=famSplit()
   <div class="rbar"><button class="chip" data-a="famshow" data-v="1" aria-pressed="${sh===1}">Voir les gardés</button><button class="chip" data-a="famshow" data-v="2" aria-pressed="${sh===2}">Voir les retirés (${out.length})</button></div>
   ${sh?`<ol class="rlist">${(sh===1?keep:out).slice(0,REN.famN||60).map((t,i)=>`<li class="rrow" data-u="${esc(t.uri)}">${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc([t.artists.join(', '),...new Set([genresOf(t).fam,t.fw,t.explicit?'explicite':'',famForce(t)?'gardé à la main':''].filter(x=>x&&x!=='?'))].join(' · '))}</small></span><button class="chip" data-ftog="${sh===1?1:0}">${sh===1?'Retirer':'Garder'}</button></li>`).join('')}</ol>
     ${(sh===1?keep:out).length>(REN.famN||60)?`<button class="chip" data-a="fammore">Afficher plus</button>`:''}`:''}</div>`}
-async function renWrite(id,uris){
-  await spApi(`/playlists/${id}/items`,{method:'PUT',body:{uris:uris.slice(0,100)}});
-  for(let i=100;i<uris.length;i+=100){REN.msg=`Écriture dans Spotify… ${i}/${uris.length}`;drawRen();await spApi(`/playlists/${id}/items`,{method:'POST',body:{uris:uris.slice(i,i+100)}})}
+// La playlist est triée par « Ajoutés récemment » dans Spotify : le 1er titre voulu doit être le DERNIER ajouté.
+// On vide la playlist puis on ajoute les titres un par un, du dernier au premier, à un peu plus d'une seconde d'écart
+// (Spotify date les ajouts à la seconde : deux titres ajoutés ensemble auraient la même date et un ordre imprévisible).
+const renEta=n=>{const m=Math.ceil(n*1.1/60);return m<2?'environ 1 min':`environ ${m} min`};
+async function renWrite(id,uris,label='Écriture dans Spotify'){
+  let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(e){} // évite que le téléphone se mette en veille pendant l'écriture
+  try{
+  await spApi(`/playlists/${id}/items`,{method:'PUT',body:{uris:[]}});
+  const rev=[...uris].reverse(),n=rev.length;let last=0;
+  for(let i=0;i<n;i++){
+    const wait=last+1100-Date.now();if(wait>0)await sleep(wait);last=Date.now();
+    await spApi(`/playlists/${id}/items`,{method:'POST',body:{uris:[rev[i]]}});
+    if(i%5===0||i===n-1){REN.msg=`${label} : ${i+1}/${n} titres — encore ${renEta(n-i-1)}. Garde l'appli ouverte.`;drawRen()}
+  }
+  }finally{try{await wl?.release()}catch(e){}}
 }
 async function renApply(){
   if(REN.stale){if(!REN.plays)await renPlays();renCompute(REN.withNew);drawRen();toast('Tu as changé des notes depuis l\'aperçu : l\'ordre a été recalculé, vérifie-le puis applique.');return}
   const id=state.ren.id,O=REN.order;if(!id||!O||!REN.items)return;
   if(REN.local){toast(`Renégat contient ${REN.local} fichier(s) local(aux) que l'appli ne peut pas remettre : réordonnancement annulé pour ne pas les perdre.`,true);return}
   const rm=REN.removed.length,add=O.filter(t=>t.isNew).length;
-  if(!confirm(`Réécrire « ${state.ren.name||'Renégat'} » dans le nouvel ordre : ${O.length} titres${rm?`, ${rm} titre(s) noté(s) 1★ retiré(s) de la playlist (ils restent dans tes likes)`:''}${add?`, ${add} nouveau(x) like(s) ajouté(s)`:''}.\n\nL'ordre actuel est sauvegardé : le bouton « Revenir à l'ordre précédent » le remet tel quel.`))return;
+  if(!confirm(`Réécrire « ${state.ren.name||'Renégat'} » dans le nouvel ordre : ${O.length} titres${rm?`, ${rm} titre(s) noté(s) 1★ retiré(s) de la playlist (ils restent dans tes likes)`:''}${add?`, ${add} nouveau(x) like(s) ajouté(s)`:''}.\n\nL'ordre est prévu pour le tri « Ajoutés récemment » : les titres sont ajoutés un par un, ça prend ${renEta(O.length)} (garde l'appli ouverte).\nL'ordre actuel est sauvegardé : le bouton « Revenir à l'ordre précédent » le remet tel quel.`))return;
   state.ren.backup={at:Date.now(),uris:REN.items.map(t=>t.uri)};saveStars();
   REN.loading=true;REN.msg='Écriture dans Spotify…';drawRen();
   try{await renWrite(id,O.map(t=>t.uri));state.ren.doneAt=Date.now();saveStars();toast('Renégat réordonnée.');REN.loading=false;REN.order=null;await renLoad()}
@@ -1888,9 +1901,9 @@ async function renApply(){
 }
 async function renRestore(){
   const id=state.ren.id,B=state.ren.backup;if(!id||!B?.uris?.length)return;
-  if(!confirm(`Remettre « ${state.ren.name||'Renégat'} » dans l'ordre du ${new Date(B.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})} (${B.uris.length} titres) ?`))return;
+  if(!confirm(`Remettre « ${state.ren.name||'Renégat'} » dans l'ordre du ${new Date(B.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})} (${B.uris.length} titres) ? Ça prend ${renEta(B.uris.length)}.`))return;
   REN.loading=true;REN.msg='Restauration…';drawRen();
-  try{await renWrite(id,B.uris);toast('Ancien ordre remis.');REN.loading=false;await renLoad()}catch(e){toast('Restauration impossible : '+e.message,true)}finally{REN.loading=false;drawRen()}
+  try{await renWrite(id,B.uris,'Restauration');toast('Ancien ordre remis.');REN.loading=false;await renLoad()}catch(e){toast('Restauration impossible : '+e.message,true)}finally{REN.loading=false;drawRen()}
 }
 const STAR_TXT=['','à retirer','bof','correct','très bien','au top'];
 function renRow(t,i,mode){const s=starOf(t.uri),G=genresOf(t);
