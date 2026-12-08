@@ -1572,6 +1572,9 @@ $('mSp').addEventListener('click',()=>setMode('spotify'));
 
 // ================= Profil =================
 function renderProfile(){if(state.tab!=='profile')return;
+  // on ne redessine que si quelque chose a changé (sinon un clic pourrait tomber pendant un redessin)
+  const sig=[Object.keys(state.rates).length,Math.max(0,...Object.values(state.rates).map(e=>e.at||0)),Object.values(state.rates).map(e=>e.r[0]).join(''),Object.keys(state.follows).join(),storeMode(),spOn(),new Date().toDateString()].join('|');
+  if(renderProfile.sig===sig&&$('pfStats').innerHTML)return;renderProfile.sig=sig;
   const R=Object.values(state.rates),cnt=r=>R.filter(e=>e.r===r).length,F=Object.values(state.follows).sort((x,y)=>x.name.localeCompare(y.name,'fr'));
   const wk=R.filter(e=>Date.now()-(e.at||0)<7*864e5&&e.src!=='spotify').length,n=x=>x.toLocaleString('fr-FR');
   $('pfStats').innerHTML=[[R.length,'morceaux notés',''],[cnt('like'),"j'aime",'like'],[cnt('meh'),'mitigés','meh'],[cnt('dislike'),"je n'aime pas",'dislike'],[F.length,'artistes suivis',''],[wk,'notés ces 7 jours','']]
