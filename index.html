@@ -1634,7 +1634,7 @@ function rowHtml(it,i){
 const PAGE=100;let shown=PAGE,lastRender=0;
 function render(){
   lastRender=Date.now();updPRate();
-  const l=visible();$('list').innerHTML=l.slice(0,shown).map(rowHtml).join('');
+  const l=visible(),h=l.slice(0,shown).map(rowHtml).join('');if(h!==render.h||$('list').innerHTML===''&&h){$('list').innerHTML=h;render.h=h} // pas de redessin si rien n'a changé : un clic n'est jamais perdu pendant un chargement en fond
   const mr=$('moreRows');mr.hidden=l.length<=shown;mr.textContent=`Afficher plus (${l.length-shown} autres)`;
   const em=$('empty');
   if(!l.length){em.hidden=false;em.textContent=state.tab==='favs'?'Aucun morceau noté ici pour l\'instant — note les morceaux avec les boutons j\'aime, mitigé ou je n\'aime pas dans les autres onglets.':(state.tab==='archives'&&!state.archives.length)||(state.tab==='now'&&!state.now.length)||(state.tab==='foryou'&&!state.foryou.length)||(state.tab==='pepites'&&!state.pepites.length)||state.tab==='artists'||state.tab==='profile'?'':'Aucun titre ne correspond.'}else em.hidden=true;
