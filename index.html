@@ -181,6 +181,7 @@ input[type=number]{width:96px}
 <section id="p-foryou" hidden>
   <div class="controls">
     <button class="go" id="fyGo">Actualiser mes suggestions</button>
+    <div class="field"><label for="fyType">Afficher</label><select id="fyType"><option value="all">Tout</option><option value="rel">Artistes proches de tes préférés</option><option value="dig">Tes artistes bien notés à creuser</option></select></div>
     <div class="field"><label for="fyFilter">Filtrer</label><input type="search" id="fyFilter" placeholder="titre ou artiste"></div>
   </div>
   <div class="status" id="fyStatus"></div>
@@ -199,8 +200,9 @@ input[type=number]{width:96px}
   <div class="prof">
     <div data-pv="overview"><div class="pstats" id="pfStats"></div>
     <div class="pblock"><div class="phead"><h3 class="atitle">Artistes suivis</h3><button class="chip" id="pfFolGo">Voir leurs nouvelles sorties</button></div><ol class="agrid pgrid" id="pfFol"></ol></div>
+    <div class="pblock"><div class="phead"><h3 class="atitle">Tes artistes préférés</h3><button class="chip" id="pfFavMore" hidden>Voir tout</button></div><p class="pnote" id="pfFavNote"></p><ol class="ptop pfav" id="pfFav"></ol></div>
     <div class="pcols">
-      <div class="pblock"><h3 class="atitle">Tes artistes les plus aimés</h3><ol class="ptop" id="pfTop"></ol></div>
+      <div class="pblock"><h3 class="atitle">Tes artistes les plus likés</h3><ol class="ptop" id="pfTop"></ol></div>
       <div class="pblock"><h3 class="atitle">Tes « j'aime » par décennie</h3><div class="pbars" id="pfDec"></div></div>
     </div>
     <div class="pblock"><div class="phead"><h3 class="atitle">Dernières notes</h3><button class="chip" id="pfAll">Toutes mes notes</button></div><ol class="precent" id="pfRecent"></ol></div></div>
@@ -221,6 +223,7 @@ input[type=number]{width:96px}
 .ptop,.precent{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ptop button{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;text-align:left}
 .ptop i{font-style:normal;font-family:Fraunces,serif;font-weight:800;color:var(--mute);width:22px}
+.pfav{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 12px}.pfav em{font-style:normal;color:var(--acc);font-weight:700;white-space:nowrap}.pfav .dig{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--mute);white-space:nowrap}.pnote{color:var(--mute);font-size:13px;margin:4px 0 0}
 .ptop b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptop small{color:var(--mute)}
 .pbars{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .pbar{display:grid;grid-template-columns:52px 1fr 36px;gap:10px;align-items:center;font-size:14px}
@@ -237,6 +240,8 @@ input[type=number]{width:96px}
 .rstat{margin:8px 0 0;color:var(--mute);font-size:14px}.rstat b{color:var(--ink)}.rstat.warn{color:#c08a10}
 .rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .rprev{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.rprev h4,.rfil h4{margin:0;font-size:16px}
+.rq{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;padding:8px 12px}
+.famarts{gap:6px 8px}.achip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.achip button{background:none;border:0;color:var(--mute);font-size:16px;line-height:1;padding:0 4px;cursor:pointer}.famadd{display:inline-flex;gap:6px;flex-wrap:wrap}.famadd input{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;padding:6px 10px;min-width:0;width:180px}
 .rfil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .rlist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
@@ -1418,7 +1423,7 @@ function visible(){
     return l}
   if(state.tab==='artists')return ART.view==='artist'?ART.tracks:[]; // page artiste : tous les titres, même déjà notés (sinon ses tubes notés disparaissent du top)
   if(state.tab==='now'){const q=$('nFilter').value.toLowerCase();return state.now.filter(x=>match(x,q)&&keep(x))}
-  if(state.tab==='foryou'){const q=$('fyFilter').value.toLowerCase();return state.foryou.filter(x=>match(x,q)&&keep(x))}
+  if(state.tab==='foryou'){const q=$('fyFilter').value.toLowerCase(),ty=$('fyType').value;return state.foryou.filter(x=>match(x,q)&&keep(x)&&(ty==='all'||(x.fyk||'rel')===ty))}
   if(state.tab==='pepites'){const q=$('pzFilter').value.toLowerCase();return state.pepites.filter(x=>match(x,q)&&keep(x))}
   const q=$('fFilter').value.toLowerCase(),fr=$('fRate').value,fs=$('fSrc').value;return Object.values(state.rates).filter(x=>(fr==='all'||x.r===fr)&&(fs==='all'||(fs==='spotify')===(x.src==='spotify'))&&match(x,q)).sort((a,b)=>b.at-a.at).slice(0,500);
 }
@@ -1588,10 +1593,20 @@ async function buildForYou(){
   const add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
   const all=Object.values(state.rates),liked=all.filter(x=>x.r==='like');
   for(const e of all){const k={like:1,meh:.2,dislike:-1.5}[e.r]*w(e.at);(e.artists||[]).forEach((a,i)=>add(a,i?k/2:k))}
-  if(!liked.length){state.foryou=[];status('fy','Note des morceaux « j\'aime » ou synchronise tes likes Spotify (bouton Spotify en haut) pour avoir des suggestions.');render();return}
+  // notes 1-5 : tes artistes préférés pèsent beaucoup plus, ceux notés 1-2★ sont écartés
+  const FA=typeof favArtists==='function'?favArtists():[],dig=FA.filter(o=>o.avg>=4&&o.n<=3&&o.w>=1).sort((a,b)=>b.avg-a.avg||b.n-a.n).slice(0,15);
+  for(const o of FA)add(o.name,(o.score-3)*Math.min(o.n,8)*1.5);
+  const starKeys=new Set(typeof starTracks==='function'?starTracks().map(t=>norm(t.title)+'|'+norm(t.artists[0])):[]);
+  if(!liked.length&&!FA.length){state.foryou=[];status('fy','Note des morceaux « j\'aime » ou synchronise tes likes Spotify (bouton Spotify en haut) pour avoir des suggestions.');render();return}
   const seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,20);
   state.foryou=[];render();
-  status('fy',`Recherche d'artistes proches de tes ${seeds.length} artistes préférés…`);
+  status('fy',`Recherche d'artistes proches de tes ${seeds.length} artistes préférés${dig.length?` et de titres de ${dig.length} artistes à creuser`:''}…`);
+  // titres d'artistes très bien notés mais dont tu as noté peu de titres
+  const digOut=[];const digP=Promise.all(dig.map(async(o,k)=>{try{
+    const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(o.name)}`);const hit=(d.data||[]).find(x=>norm(x.name)===o.k);if(!hit)return;
+    const t=await dz(`/artist/${hit.id}/top?limit=15`);const why=`tu as noté ${o.n>1?`ses ${o.n} titres`:'un de ses titres'} ${avgTxt(o.avg)}${o.n>1?' en moyenne':''}`;
+    digOut[k]=(t.data||[]).map(x=>({...fromDz(x),key:'dz'+x.id,fyk:'dig',fyWhy:why})).filter(it=>!getRate(it)&&!isSpLiked(it)&&!starKeys.has(norm(it.title)+'|'+norm(it.artists[0]))).slice(0,3);
+  }catch{}}));
   const rec=new Map();
   await Promise.all(seeds.map(async([n,v])=>{
     try{
@@ -1611,10 +1626,15 @@ async function buildForYou(){
     try{const d=await dz(`/artist/${o.id}/top?limit=5`);const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
       (d.data||[]).forEach((t,i)=>{const it={...fromDz(t),key:'dz'+t.id,because:bec,fy:o.score*(1-i*.12)};if(getRate(it)||isSpLiked(it))return;out.push(it)})}catch{}
   }));
+  await digP;
   if(gen!==state.fyGen)return;
+  // les titres « à creuser » sont glissés régulièrement dans la liste (1 sur 4), en alternant les artistes
+  const D=[],L=digOut.filter(Boolean);for(let r=0;L.some(l=>l[r]);r++)for(const l of L)if(l[r])D.push(l[r]);
+  const rel=out.sort((a,b)=>b.fy-a.fy),mix=[];let di=0;rel.forEach((x,i)=>{if(i%3===1&&di<D.length)mix.push(D[di++]);mix.push(x)});mix.push(...D.slice(di));
   const seen=new Set();
-  state.foryou=out.sort((a,b)=>b.fy-a.fy).filter(x=>{const k=keysOf(x)[0];if(seen.has(k))return false;seen.add(k);return true});
-  status('fy',`${state.foryou.length} suggestions tirées de tes ${liked.length} « j'aime » : ceux des 2 dernières années comptent jusqu'à 3 fois plus, et tes « je n'aime pas » écartent des artistes. Les morceaux déjà notés ou likés sont exclus.`);
+  state.foryou=mix.filter(x=>{const k=keysOf(x)[0];if(seen.has(k))return false;seen.add(k);return true});
+  const nd=state.foryou.filter(x=>x.fyk==='dig').length;
+  status('fy',`${state.foryou.length} suggestions${nd?`, dont ${nd} titres de tes artistes bien notés à creuser`:''}. Basées sur ${FA.length?`tes notes de 1 à 5 (tes artistes préférés comptent le plus)${liked.length?' et ':''}`:''}${liked.length?`tes ${liked.length} « j'aime » (ceux des 2 dernières années comptent jusqu'à 3 fois plus)`:''} ; les artistes que tu notes mal sont écartés et les morceaux déjà notés ou likés sont exclus.`);
   render();
 }
 const keep=x=>{const r=getRate(x)?.r;return !r||state.show.includes(r)};
@@ -1622,7 +1642,7 @@ const isPlaying=it=>state.mode==='spotify'?!!(state.spNow&&it.spUri&&state.spNow
 function rowHtml(it,i){
   const rate=getRate(it)?.r||'',playing=isPlaying(it),spm=state.mode==='spotify';
   const active=playing&&(spm?state.spNow?.playing:!$('audio').paused);
-  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.nbfan!=null?fans(it.nbfan):'',it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
+  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.nbfan!=null?fans(it.nbfan):'',it.fyWhy?esc(it.fyWhy):it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
   return `<li class="row${playing?' playing':''}${rate?' rated-'+rate:''}" data-k="${esc(it.key)}">
     <span class="num">${state.tab==='now'?(it.pos||i+1):i+1}</span>
     ${it.cover&&/^https:/.test(it.cover)?`<img class="sleeve" src="${esc(it.cover)}" alt="" loading="lazy">`:'<span class="sleeve"></span>'}
@@ -1688,7 +1708,7 @@ $('mSp').addEventListener('click',()=>setMode('spotify'));
 // ================= Profil =================
 function renderProfile(){if(state.tab!=='profile')return;
   // on ne redessine que si quelque chose a changé (sinon un clic pourrait tomber pendant un redessin)
-  const sig=[Object.keys(state.rates).length,Math.max(0,...Object.values(state.rates).map(e=>e.at||0)),Object.values(state.rates).map(e=>e.r[0]).join(''),Object.keys(state.follows).join(),storeMode(),spOn(),new Date().toDateString()].join('|');
+  const sig=[Object.keys(state.rates).length,Math.max(0,...Object.values(state.rates).map(e=>e.at||0)),Object.values(state.rates).map(e=>e.r[0]).join(''),Object.keys(state.follows).join(),Object.values(state.stars).map(e=>e.s||0).join(''),likes.list.length,!!REN.items,state.favAll?1:0,storeMode(),spOn(),new Date().toDateString()].join('|');
   if(renderProfile.sig===sig&&$('pfStats').innerHTML)return;renderProfile.sig=sig;
   const R=Object.values(state.rates),cnt=r=>R.filter(e=>e.r===r).length,F=Object.values(state.follows).sort((x,y)=>x.name.localeCompare(y.name,'fr'));
   const wk=R.filter(e=>Date.now()-(e.at||0)<7*864e5&&e.src!=='spotify').length,n=x=>x.toLocaleString('fr-FR');
@@ -1701,6 +1721,12 @@ function renderProfile(){if(state.tab!=='profile')return;
   const by=new Map();for(const e of R)if(e.r==='like')for(const a of new Set(e.artists||[])){const k=norm(a);if(!k)continue;const o=by.get(k)||{name:a,n:0};o.n++;by.set(k,o)}
   const top=[...by.values()].sort((x,y)=>y.n-x.n||x.name.localeCompare(y.name,'fr')).slice(0,10);renderProfile.top=top;
   $('pfTop').innerHTML=top.length?top.map((a,i)=>`<li><button data-i="${i}"><i>${i+1}</i><b>${esc(a.name)}</b><small>${a.n} j'aime</small></button></li>`).join(''):`<li class="pempty">Aime quelques morceaux pour voir apparaître tes artistes favoris.</li>`;
+  // artistes préférés d'après les notes 1-5 (Renégat)
+  const FA=favArtists(),fa=FA.filter(o=>o.w>=1&&o.avg>=3),fl=fa.slice(0,state.favAll?60:12);renderProfile.fav=fl;
+  $('pfFavNote').textContent=FA.length?`Classés d'après tes notes de 1 à 5 : moyenne de leurs titres, un artiste avec beaucoup de titres bien notés passe devant un artiste noté une seule fois. « À creuser » : très bien noté mais peu de titres notés.`:'';
+  $('pfFav').innerHTML=fl.length?fl.map((a,i)=>`<li><button data-i="${i}"><i>${i+1}</i><b>${esc(a.name)}</b>${a.avg>=4&&a.n<=3?'<span class="dig">à creuser</span>':''}<em>${avgTxt(a.avg)}</em><small>${a.n} titre${a.n>1?'s':''}</small></button></li>`).join('')
+    :`<li class="pempty">Note les titres de ta playlist de 1 à 5 (sous-onglet Renégat) pour voir ton classement d'artistes.</li>`;
+  $('pfFavMore').hidden=fa.length<=12;$('pfFavMore').textContent=state.favAll?'Réduire':`Voir tout (${Math.min(fa.length,60)})`;
   const dec=new Map();let unk=0;for(const e of R)if(e.r==='like'){const y=+e.year;if(y>1900){const d=Math.floor(y/10)*10;dec.set(d,(dec.get(d)||0)+1)}else unk++}
   const D=[...dec].sort((a,b)=>a[0]-b[0]),mx=Math.max(1,...D.map(d=>d[1]));
   $('pfDec').innerHTML=D.length?D.map(([d,v])=>`<div class="pbar"><span>${d}s</span><div><i style="width:${Math.round(v/mx*100)}%"></i></div><em>${v}</em></div>`).join('')+(unk?`<p class="pempty" style="margin:4px 0 0">+ ${unk} sans année connue</p>`:''):`<p class="pempty">Pas encore assez de « j'aime ».</p>`;
@@ -1716,6 +1742,8 @@ function renderProfile(){if(state.tab!=='profile')return;
 $('pfFol').addEventListener('click',e=>{const b=e.target.closest('.acard');if(!b)return;const a=renderProfile.F[+b.dataset.i];setTab('artists');openArtist({id:a.id,name:a.name})});
 $('pfTop').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;setTab('artists');openArtist({name:renderProfile.top[+b.dataset.i].name})});
 $('pfFolGo').addEventListener('click',()=>{setTab('artists');artSetMode('fol')});
+$('pfFav').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;setTab('artists');openArtist({name:renderProfile.fav[+b.dataset.i].name})});
+$('pfFavMore').addEventListener('click',()=>{state.favAll=!state.favAll;renderProfile()});
 $('pfAll').addEventListener('click',()=>setTab('favs'));
 $('pfAcc').addEventListener('click',e=>{if(e.target.closest('#pfGh'))$('ghOpen').click();else if(e.target.closest('#pfSp'))$('spOpen').click()});
 // ================= Interactions =================
@@ -1765,7 +1793,7 @@ $('moreArt').addEventListener('click',moreArtists);
 $('aCountry').addEventListener('change',loadArchives);
 for(const id of['yFrom','yTo'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')loadArchives()});
 $('aSort').addEventListener('change',()=>{store.set('sort',$('aSort').value);render()});
-for(const id of['aFilter','nFilter','fFilter','fyFilter'])$(id).addEventListener('input',()=>{shown=PAGE;render()});
+for(const id of['aFilter','nFilter','fFilter','fyFilter'])$(id).addEventListener('input',()=>{shown=PAGE;render()});$('fyType').addEventListener('change',()=>{shown=PAGE;render()});
 $('fRate').addEventListener('change',render);$('fSrc').addEventListener('change',render);
 $('autoSp').checked=store.get('autoSp',false);$('autoSp').addEventListener('change',()=>store.set('autoSp',$('autoSp').checked));
 $('autoLike').checked=store.get('autoLike',true);$('autoLike').addEventListener('change',()=>store.set('autoLike',$('autoLike').checked));
@@ -1834,7 +1862,23 @@ const REN={items:null,loading:false,order:null,filter:'todo',page:60,shown:60,ex
 const GEN={sp:store.get('genSp',{}),dz:store.get('genDz',{})};
 function starOf(uri){const e=state.stars[uri];return e&&e.s?e.s:0}
 function saveStars(){if(REN.demo)return;store.set('stars',state.stars);store.set('ren',state.ren);saveRates()}
-function setStar(uri,s){const cur=starOf(uri);state.stars[uri]={s:cur===s?0:s,at:Date.now()};if(REN.order)REN.stale=true;saveStars()}
+function setStar(uri,s){const cur=starOf(uri);state.stars[uri]={s:cur===s?0:s,at:Date.now()};if(REN.order)REN.stale=true;const t=(REN.items||[]).find(x=>x.uri===uri)||likes.list.find(x=>x.uri===uri);if(t)starMetaFill([t]);saveStars()}
+// ---- artistes préférés d'après les notes 1-5 ----
+// titre et artistes de chaque titre noté, gardés en local pour ne pas dépendre du chargement de la playlist
+const starMeta=store.get('starMeta',{});
+function starMetaFill(list){if(REN.demo)return;let ch=false;for(const t of list||[])if(t?.uri&&state.stars[t.uri]&&!starMeta[t.uri]&&t.artists?.length){starMeta[t.uri]={t:t.title,a:t.artists,c:t.cover||''};ch=true}if(ch)store.set('starMeta',starMeta)}
+function starTracks(){const m=new Map(),put=(u,title,artists,cover)=>{if(u&&!m.has(u)&&artists?.length)m.set(u,{title,artists,cover})};
+  for(const t of [...(REN.items||[]),...likes.list])put(t.uri,t.title,t.artists,t.cover);
+  for(const e of Object.values(state.rates))if(e.spUri)put(e.spUri,e.title,e.artists,e.cover);
+  if(!REN.demo)for(const[u,x]of Object.entries(starMeta))put(u,x.t,x.a,x.c);
+  const out=[];for(const[u,e]of Object.entries(state.stars))if(e?.s){const x=m.get(u);if(x)out.push({uri:u,s:e.s,...x})}return out}
+// moyenne « prudente » : avec peu de titres notés, la moyenne est tirée vers 3 (un seul 5★ ne passe pas devant dix 5★)
+function favArtists(){const by=new Map();
+  for(const t of starTracks())[...new Set(t.artists)].forEach((a,i)=>{const k=norm(a);if(!k)return;const o=by.get(k)||{name:a,k,n:0,sum:0,w:0,five:0};const w=i?.5:1;o.n++;o.sum+=t.s*w;o.w+=w;if(t.s===5)o.five++;by.set(k,o)});
+  for(const o of by.values()){o.avg=o.sum/o.w;o.score=(o.sum+3*1.5)/(o.w+1.5)}
+  return [...by.values()].sort((a,b)=>b.score-a.score||b.n-a.n||a.name.localeCompare(b.name,'fr'))}
+const avgTxt=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:1})+'★';
+const digArtists=()=>favArtists().filter(o=>o.avg>=4&&o.n<=3&&o.w>=1); // très bien notés mais peu de titres notés
 const FAM=[['Rap',/rap|hip ?hop|drill|trap|grime|boom bap|plugg|phonk/],['R&B / Soul',/r&b|rnb|soul|funk|neo soul|gospel/],
   ['Afro',/afro|amapiano|azonto|coupe|ndombolo|zouk|kompa|bouyon|afric|naija|highlife/],['Latino',/latin|reggaeton|urbano|bachata|salsa|cumbia|dembow|brazil|sertanejo|baile/],
   ['Reggae / Dancehall',/reggae|dancehall|ragga|\bdub\b/],['Électro',/electro|house|techno|edm|dance|trance|dubstep|drum and bass|dnb|garage|disco|synth|hyperpop|club/],
@@ -1871,7 +1915,7 @@ async function renLoad(){
     for(const it of L)if(it.added&&(!A[it.uri]||it.added<A[it.uri])){A[it.uri]=it.added;ch=true}
     if(ch)saveStars();
     L.forEach((t,i)=>t.raw=i);L.sort((a,b)=>(b.added||0)-(a.added||0)||a.raw-b.raw);L.forEach((t,i)=>t.pos=i); // ordre affiché avec le tri « Ajoutés récemment »
-    REN.items=L;REN.local=local;REN.dup=dup;REN.msg='';
+    REN.items=L;REN.local=local;REN.dup=dup;REN.msg='';starMetaFill(L);
     if(!likes.at||Date.now()-likes.at>864e5)spSyncLikes(true).then(()=>drawRen()).catch(()=>{});
     renGenres(L);
   }catch(e){
@@ -1936,10 +1980,14 @@ const HARD=/metal|hardcore|horrorcore|drill|grime|gabber|deathcore|grindcore|pun
 function famCfg(){return state.ren.famCfg||{fams:['Rap'],explicit:true,hard:true,at:0}}
 function famWhy(t){const x=state.ren.famX?.[t.uri];if(x)return x.v?'retiré à la main':'';
   const c=famCfg(),G=genresOf(t),gs=(GEN.sp[t.aids?.[0]]||[]).concat(GEN.dz[t.isrc]||[]).join(' ').toLowerCase();
+  if(c.arts?.length){const A=new Set(c.arts.map(a=>a.k));if(t.artists.some(a=>A.has(norm(a))))return 'artiste exclu'}
   if(c.fams.includes(G.fam))return G.fam;if(c.explicit&&t.explicit)return 'explicite';if(c.hard&&HARD.test(gs))return 'trop dur';return ''}
 function famForce(t){const x=state.ren.famX?.[t.uri];return x&&!x.v}
 function famSplit(){const src=REN.order||(REN.items||[]).filter(t=>starOf(t.uri)!==1),keep=[],out=[];
   for(const t of src){const w=famWhy(t);(w&&!famForce(t)?out:keep).push(w?{...t,fw:w}:t)}return{keep,out}}
+function famArt(name,add){const c={...famCfg()},k=norm(name);if(!k)return;const A=(c.arts||[]).filter(a=>a.k!==k);
+  if(add){const real=(REN.items||[]).flatMap(t=>t.artists).find(a=>norm(a)===k);A.push({k,n:real||name.trim()})}
+  c.arts=A;c.at=Date.now();state.ren.famCfg=c;saveStars();drawRen()}
 function famToggle(uri,exclude){state.ren.famX=state.ren.famX||{};state.ren.famX[uri]={v:exclude,at:Date.now()};saveStars()}
 async function famApply(){
   const{keep}=famSplit();if(!keep.length)return toast('La playlist famille serait vide.',true);
@@ -1961,8 +2009,11 @@ function famHtml(){if(!REN.items)return'';const c=famCfg(),{keep,out}=famSplit()
   <div class="rbar famopts"><span class="rstat" style="margin:0">Retirer :</span>${fams.map(([f,n])=>`<label class="tick"><input type="checkbox" data-fam="${esc(f)}"${c.fams.includes(f)?' checked':''}> ${esc(f)} (${n})</label>`).join('')}
     <label class="tick"><input type="checkbox" data-fopt="explicit"${c.explicit?' checked':''}> Titres explicites (${ne})</label>
     <label class="tick"><input type="checkbox" data-fopt="hard"${c.hard?' checked':''}> Metal, drill, hardcore…</label></div>
+  <div class="rbar famarts"><span class="rstat" style="margin:0">Artistes exclus :</span>${(c.arts||[]).map(a=>`<span class="achip">${esc(a.n)}<button data-farm="${esc(a.k)}" aria-label="Ne plus exclure ${esc(a.n)}" title="Ne plus exclure">×</button></span>`).join('')||'<span class="rstat" style="margin:0">aucun</span>'}
+    <span class="famadd"><input type="search" id="famArt" list="famArtList" placeholder="Nom de l'artiste" aria-label="Artiste à exclure"><button class="chip" data-a="famartadd">Exclure</button></span>
+    <datalist id="famArtList">${[...new Set((REN.items||[]).flatMap(t=>t.artists))].sort((a,b)=>a.localeCompare(b,'fr')).map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
   <div class="rbar"><button class="chip" data-a="famshow" data-v="1" aria-pressed="${sh===1}">Voir les gardés</button><button class="chip" data-a="famshow" data-v="2" aria-pressed="${sh===2}">Voir les retirés (${out.length})</button></div>
-  ${sh?`<ol class="rlist">${(sh===1?keep:out).slice(0,REN.famN||60).map((t,i)=>`<li class="rrow" data-u="${esc(t.uri)}">${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc([t.artists.join(', '),...new Set([genresOf(t).fam,t.fw,t.explicit?'explicite':'',famForce(t)?'gardé à la main':''].filter(x=>x&&x!=='?'))].join(' · '))}</small></span><button class="chip" data-ftog="${sh===1?1:0}">${sh===1?'Retirer':'Garder'}</button></li>`).join('')}</ol>
+  ${sh?`<ol class="rlist">${(sh===1?keep:out).slice(0,REN.famN||60).map((t,i)=>`<li class="rrow" data-u="${esc(t.uri)}">${picHtml(t.cover)}<span class="rtx"><b>${esc(t.title)}</b><small>${esc([t.artists.join(', '),...new Set([genresOf(t).fam,t.fw,t.explicit?'explicite':'',famForce(t)?'gardé à la main':''].filter(x=>x&&x!=='?'))].join(' · '))}</small></span>${sh===1?`<button class="chip" data-fart="${esc(t.artists[0])}" title="Retirer tous les titres de ${esc(t.artists[0])}">Exclure l'artiste</button>`:''}<button class="chip" data-ftog="${sh===1?1:0}">${sh===1?'Retirer':'Garder'}</button></li>`).join('')}</ol>
     ${(sh===1?keep:out).length>(REN.famN||60)?`<button class="chip" data-a="fammore">Afficher plus</button>`:''}`:''}</div>`}
 // La playlist est triée par « Ajoutés récemment » dans Spotify : le 1er titre voulu doit être le DERNIER ajouté.
 // On vide la playlist puis on ajoute les titres un par un, du dernier au premier, à un peu plus d'une seconde d'écart
@@ -2006,8 +2057,13 @@ function renRow(t,i,mode){const s=starOf(t.uri),G=genresOf(t);
     <button class="ib rplay" data-play aria-label="Écouter">${ICON.play}</button></li>`}
 function renList(){const L=REN.items||[],nl=renNewLikes(),f=REN.filter;
   // les nouveaux likes à ajouter passent en tête de la liste à noter
+  const q=norm(REN.q||'');
+  if(q){const W=q.split(' ');return{out:[...L,...nl].filter(t=>{const h=norm(t.title+' '+t.artists.join(' '));return W.every(w=>h.includes(w))}),nl}} // recherche : dans toute la playlist, quel que soit le filtre
   const src=f==='new'?nl:REN.withNew?[...nl,...L]:L,out=src.filter(t=>{const s=starOf(t.uri);return f==='todo'?!s:f==='all'||f==='new'?true:s===+f});
   return{out,nl}}
+function renListHtml(){const{out}=renList(),shown=out.slice(0,REN.shown);
+  return `<ol class="rlist">${shown.length?shown.map((t,i)=>renRow(t,i,'list')).join(''):`<li class="pempty">${REN.q?'Aucun titre trouvé dans la playlist.':REN.filter==='todo'?'Tout est noté 👌':'Aucun titre.'}</li>`}</ol>
+  ${out.length>shown.length?`<button class="chip" data-a="more">Afficher plus (${out.length-shown.length} restants)</button>`:''}`}
 function renStat(){const L=REN.items||[],rated=L.filter(t=>starOf(t.uri)).length,c=n=>L.filter(t=>starOf(t.uri)===n).length,nl=renNewLikes();
   return `${L.length} titres · ${rated} notés (${[5,4,3,2,1].map(n=>`${c(n)}×${n}★`).join(', ')})${L.length-rated?` · <b>${L.length-rated} à noter</b>`:''}${nl.length?` · ${nl.length} like(s) Spotify pas encore dedans${REN.withNew?` (${nl.filter(t=>!starOf(t.uri)).length} à noter)`:''}`:''}${state.ren.doneAt?` · réordonnée le ${new Date(state.ren.doneAt).toLocaleDateString('fr-FR')}`:''}${REN.dup?` · ${REN.dup} doublon(s) ignoré(s)`:''}`}
 function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
@@ -2017,7 +2073,7 @@ function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
     ${!REN.loading&&REN.pls?`<div class="field"><label for="renPick">Choisir la playlist</label><select id="renPick"><option value="">—</option>${REN.pls.filter(p=>p.owner?.id!==undefined).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>`:''}
     ${!REN.loading?'<button class="chip" data-a="load">Réessayer</button>':''}`;return}
   const nl=renNewLikes();
-  const B=state.ren.backup,{out}=renList(),shown=out.slice(0,REN.shown);
+  const B=state.ren.backup;
   el.innerHTML=`<div class="phead"><h3 class="atitle">Ma playlist ${esc(state.ren.name||'Renégat')}</h3><button class="chip" data-a="load"${REN.loading?' disabled':''}>Actualiser</button></div>
   <p class="rstat" id="renStat">${renStat()}</p>
   ${REN.msg?`<p class="rstat">${esc(REN.msg)}</p>`:''}
@@ -2028,9 +2084,9 @@ function drawRen(){const el=$('pfRen');if(!el||state.tab!=='profile')return;
     <p class="rstat warn" id="renStale"${REN.stale?'':' hidden'}>Notes modifiées depuis ce calcul : appuie sur « Remélanger » pour en tenir compte.</p><p class="rstat">${REN.order.length} titres${REN.removed.length?` · ${REN.removed.length} titre(s) noté(s) 1★ retiré(s)`:''}${REN.order.filter(t=>!t.rated).length?` · ${REN.order.filter(t=>!t.rated).length} pas encore notés comptent comme 3★`:''}${REN.plays?.top?.size?'':' · écoutes récentes indisponibles'}. Les 40 premiers :</p>
     <ol class="rlist">${REN.order.slice(0,40).map((t,i)=>renRow(t,i,'prev')).join('')}</ol></div>`:''}
   ${famHtml()}
-  <div class="rfil"><h4>Noter les titres</h4><select id="renFilter" aria-label="Quels titres afficher">${[['todo','À noter'],['all','Tous (ordre de la playlist)'],...(nl.length?[['new','Nouveaux likes hors Renégat']]:[]),['5','5★'],['4','4★'],['3','3★'],['2','2★'],['1','1★ (seront retirés)']].map(([v,l])=>`<option value="${v}"${REN.filter===v?' selected':''}>${l}</option>`).join('')}</select></div>
-  <ol class="rlist">${shown.length?shown.map((t,i)=>renRow(t,i,'list')).join(''):`<li class="pempty">${REN.filter==='todo'?'Tout est noté 👌':'Aucun titre.'}</li>`}</ol>
-  ${out.length>shown.length?`<button class="chip" data-a="more">Afficher plus (${out.length-shown.length} restants)</button>`:''}`;
+  <div class="rfil"><h4>Noter les titres</h4><select id="renFilter" aria-label="Quels titres afficher">${[['todo','À noter'],['all','Tous (ordre de la playlist)'],...(nl.length?[['new','Nouveaux likes hors Renégat']]:[]),['5','5★'],['4','4★'],['3','3★'],['2','2★'],['1','1★ (seront retirés)']].map(([v,l])=>`<option value="${v}"${REN.filter===v?' selected':''}>${l}</option>`).join('')}</select>
+    <input type="search" id="renQ" class="rq" placeholder="Chercher un titre ou un artiste" aria-label="Chercher un titre pour changer sa note" value="${esc(REN.q||'')}"></div>
+  <div id="renListBox">${renListHtml()}</div>`;
 }
 $('pfRen').addEventListener('click',async e=>{
   const st=e.target.closest('button[data-s]');
@@ -2047,6 +2103,9 @@ $('pfRen').addEventListener('click',async e=>{
         it.preview=p||''}catch(err){}}
       if(!it.preview){toast('Pas d\'extrait disponible pour ce titre.',true);return}playPreview(it)}
     return}
+  const fr=e.target.closest('button[data-farm]');if(fr){famArt(fr.dataset.farm,false);return}
+  const fa=e.target.closest('button[data-fart]');if(fa){famArt(fa.dataset.fart,true);toast(`${fa.dataset.fart} exclu de la version famille.`);return}
+  if(e.target.closest('[data-a="famartadd"]')){const v=$('famArt')?.value||'';if(v.trim())famArt(v,true);return}
   const ft=e.target.closest('button[data-ftog]');
   if(ft){famToggle(ft.closest('.rrow').dataset.u,ft.dataset.ftog==='1');drawRen();return}
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
@@ -2062,8 +2121,12 @@ $('pfRen').addEventListener('click',async e=>{
   else if(a==='apply'){if(REN.demo)return toast('Mode démo : rien n\'est écrit dans Spotify.');renApply()}
   else if(a==='restore')renRestore();
 });
+$('pfRen').addEventListener('keydown',e=>{if(e.target.id==='famArt'&&e.key==='Enter'&&e.target.value.trim()){e.preventDefault();famArt(e.target.value,true)}});
+$('pfRen').addEventListener('input',e=>{
+  if(e.target.id==='renQ'){REN.q=e.target.value;REN.shown=REN.page;$('renListBox').innerHTML=renListHtml()}
+});
 $('pfRen').addEventListener('change',e=>{
-  if(e.target.id==='renFilter'){REN.filter=e.target.value;REN.shown=REN.page;drawRen()}
+  if(e.target.id==='renFilter'){REN.filter=e.target.value;REN.q='';REN.shown=REN.page;drawRen()}
   else if(e.target.id==='renPick'&&e.target.value){const p=REN.pls.find(x=>x.id===e.target.value);state.ren.id=p.id;state.ren.name=p.name;state.ren.at=Date.now();saveStars();renLoad()}
   else if(e.target.dataset.fam!=null||e.target.dataset.fopt){const c={...famCfg(),fams:[...famCfg().fams]};
     if(e.target.dataset.fam!=null){const f=e.target.dataset.fam;c.fams=e.target.checked?[...new Set([...c.fams,f])]:c.fams.filter(x=>x!==f)}else c[e.target.dataset.fopt]=e.target.checked;
@@ -2077,7 +2140,7 @@ $('pfRen').addEventListener('change',e=>{
 if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['french hip hop','pop urbaine','afrobeats','house','indie rock','r&b'];REN.plays={top:new Map(),rec:new Map()};
   REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',explicit:i%4===0,added:Date.now()-i*5*864e5,pos:i}});
   likes.list=Array.from({length:8},(_,i)=>({key:'spn'+i,uri:'spotify:track:new'+i,title:'Nouveau like '+(i+1),artists:['Artiste N'+i],spArtist:'demo'+(i%30),cover:'',year:2026,added:Date.now()-i*864e5}));
-  REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}})}
+  REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}});likes.list.slice(0,3).forEach(t=>state.stars[t.uri]={s:5,at:1})}
 setTab(store.get('tab','archives'));
 }
 </script>
