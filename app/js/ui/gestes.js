@@ -7,7 +7,7 @@ import { getRate, setRate, exclude, profile } from '../rates.js';
 import { genreOf } from '../deezer.js';
 import { P, next, play, current } from '../player.js';
 import { toast, hide } from './toast.js';
-import { THEME_OF } from '../mondes/index.js';
+import { themeOf } from '../mondes/index.js';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const paused = () => { if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est noté.'); return true; } return false; };
@@ -55,7 +55,7 @@ let nuIt = null;
 export function openNuance(it = current()) {
   if (!it) return; nuIt = it; hide();
   const pop = $('#pop'), r = getRate(it)?.r;
-  pop.className = 'pop ' + THEME_OF(it.world);
+  pop.className = 'pop ' + themeOf(it);
   pop.innerHTML = `<p>Nuancer ta note · <b>${esc(it.title)}</b></p>
     <div class="seg" role="group" aria-label="Ta note">${[['dislike', 'nope'], ['meh', 'meh'], ['like', 'heart']].map(([k, i]) =>
       `<button type="button" data-r="${k}" aria-pressed="${r === k}">${ic(i)}<span>${LAB[k]}</span></button>`).join('')}</div>

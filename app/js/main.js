@@ -2,7 +2,7 @@
 // Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
 // connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
 import { $, $$, idle, motion, esc } from './util.js';
-import { on } from './events.js';
+import { on, emit } from './events.js';
 import { store } from './store.js';
 import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js';
 import { spOn, meRefresh, syncLikes } from './spotify.js';
@@ -10,6 +10,7 @@ import { cached, build } from './surprise.js';
 import { cachedCount, countReleases } from './releases.js';
 import { MONDES, MONDE } from './mondes/index.js';
 import { renderMonde } from './mondes/bientot.js';
+import { renderHier, hierKey } from './mondes/hier.js';
 import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js';
 import { renderProfil } from './ui/profil.js';
 import { initLecteur, openFull } from './ui/lecteur.js';
@@ -34,15 +35,17 @@ function show(first) {
   stopTransition();
   const A = $('#v-accueil'), M = $('#v-monde'), Pf = $('#v-profil');
   A.hidden = k !== ''; M.hidden = !MONDE[k]; Pf.hidden = k !== 'profil';
-  if (MONDE[k]) { renderMonde(M, k); M.classList.add('enter'); setTimeout(() => M.classList.remove('enter'), 700); }
+  if (k === 'hier') renderHier(M);
+  else if (MONDE[k]) { renderMonde(M, k); M.classList.add('enter'); setTimeout(() => M.classList.remove('enter'), 700); }
   if (k === 'profil') renderProfil(Pf);
   if (k === '') renderAccueil(A);
   document.body.dataset.route = k || 'accueil';
   document.title = (k === '' ? 'Sillons' : (MONDE[k]?.nom || 'Profil') + ' · Sillons');
-  $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
+  if (k !== 'hier') $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
   for (const a of $$('#rail [data-r]')) { if (a.dataset.r === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (!first) { scrollTo(0, 0); const h = $(`#${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h1, #${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   if (k !== '' && prevR === '' && !first) home.out = false;
+  emit('route', k);
 }
 addEventListener('hashchange', () => show(false));
 
@@ -109,6 +112,7 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey && k === 'ArrowRight') { e.preventDefault(); next(); return; }
   if (e.shiftKey && k === 'ArrowLeft') { e.preventDefault(); prev(); return; }
   if (anyLayer() && k !== '?') return;
+  if (route === 'hier' && !e.shiftKey && hierKey(e)) { e.preventDefault(); return; }
   if (k === '1' || k === '2' || k === '3') { rate({ 1: 'dislike', 2: 'meh', 3: 'like' }[k]); return; }
   const m = MONDES.find(x => x.key === k.toLowerCase());
   if (m && !e.shiftKey) { location.hash = '#/' + m.k; return; }

@@ -8,6 +8,7 @@ import { freshPreview, genreOf } from './deezer.js';
 import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre } from './rates.js';
 import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg } from './spotify.js';
 import { safeImg } from './util.js';
+import { A as AN, corsLoad, attach } from './analyse.js';
 
 export const P = {
   queue: [], i: -1,
@@ -79,6 +80,8 @@ async function playPreview(it, g, auto) {
   if (!it.preview) await freshPreview(it);
   if (g !== gen) return;
   if (!it.preview) { P.loading = false; return skipBroken(); }
+  // mode CORS seulement si l'analyse Web Audio est possible (voir analyse.js) ; une fois branché, toujours
+  if (AN.src || corsLoad()) audio.crossOrigin = 'anonymous'; else audio.removeAttribute('crossorigin');
   audio.src = it.preview;
   try { await audio.play(); fails = 0; }
   catch (e) {
@@ -123,7 +126,7 @@ export const next = () => P.i + 1 < P.queue.length ? play(P.i + 1) : (emit('queu
 export const prev = () => { if (P.src === 'preview' && audio.currentTime > 4) { audio.currentTime = 0; return; } return play(Math.max(0, P.i - 1)); };
 export const pause = () => { if (P.src === 'spotify') { if (P.playing) toggle(); } else audio.pause(); };
 
-audio.addEventListener('playing', () => { P.playing = true; P.loading = false; changed(); });
+audio.addEventListener('playing', () => { P.playing = true; P.loading = false; attach(audio); changed(); });
 audio.addEventListener('pause', () => { if (P.src === 'preview') { P.playing = false; changed(); } });
 audio.addEventListener('timeupdate', () => { if (P.src === 'preview') { P.t = audio.currentTime; P.dur = audio.duration || 30; emit('progress', P); } });
 audio.addEventListener('ended', () => {

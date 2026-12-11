@@ -34,3 +34,5 @@ export const MONDE = Object.fromEntries(MONDES.map(m => [m.k, m]));
 /** Habillage par défaut des titres de Surprends-moi (accueil). */
 export const THEME_OF = w => MONDE[w]?.theme || 'w-acc';
 export const DISC_OF = w => MONDE[w]?.dk || '';
+/** Habillage d'un titre : le monde du titre, et pour Hier la palette de son époque (la barre suit le morceau). */
+export const themeOf = it => it?.world === 'hier' && it.era != null ? 'w-hier w-e' + it.era : THEME_OF(it?.world);

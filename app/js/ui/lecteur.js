@@ -6,7 +6,7 @@ import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl } fr
 import { getRate, profile } from '../rates.js';
 import { spOn, spDevices, spErrMsg } from '../spotify.js';
 import { session } from '../store.js';
-import { THEME_OF, DISC_OF, MONDE } from '../mondes/index.js';
+import { themeOf, MONDE } from '../mondes/index.js';
 import { love, nope, rate, openNuance } from './gestes.js';
 import { toast } from './toast.js';
 import { openLayer, closeLayer } from './couches.js';
@@ -26,7 +26,7 @@ function paintMini(it) {
   const m = $('#mini'); if (!m) return;
   m.hidden = !it;
   if (!it) return;
-  m.className = 'mini ' + THEME_OF(it.world) + (P.playing ? '' : ' paused');
+  m.className = 'mini ' + themeOf(it) + (P.playing ? '' : ' paused');
   const r = getRate(it)?.r;
   $('.ring', m).innerHTML = discHtml(it, 'spin');
   $('.tx b', m).textContent = it.title;
@@ -45,7 +45,7 @@ function paintMini(it) {
 // ---------------- plein écran / platine ----------------
 function paintFull(it) {
   const f = $('#full'); if (!f) return;
-  f.className = 'full ' + THEME_OF(it?.world) + (P.playing ? '' : ' paused') + (f.classList.contains('on') ? ' on' : '') + (f.classList.contains('big') ? ' big' : '');
+  f.className = 'full ' + themeOf(it) + (P.playing ? '' : ' paused') + (f.classList.contains('on') ? ' on' : '') + (f.classList.contains('big') ? ' big' : '');
   $('#fCtx').textContent = P.ctx.label || 'Sillons';
   if (!it) { $('#fT').textContent = 'Rien en lecture'; $('#fA').textContent = 'Touche ▶ sur l’accueil pour lancer Surprends-moi.'; $('#fWhy').textContent = ''; $('#fDisc').innerHTML = discHtml(null, 'spin'); return; }
   $('#fDisc').innerHTML = discHtml(it, 'spin');

@@ -93,3 +93,11 @@ body[data-route="accueil"] .toast{bottom:calc(20px + var(--safe-b))}
 html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01ms!important}}
 [tabindex="-1"]:focus{outline:none}
+/* Hier : la barre du bas et le plein écran prennent la palette de l'époque du titre (maquette hier-v2, data-p) */
+.w-e0{--bar:#2A1E1A;--barfg:#FFF8EC;--bd:#4a3630;--ac:#C8202F;--acfg:#FFF8EC;--love:#FF8C98;--bg:#F3E9D4;--fg:#2A1E1A;--mut:#5E4E43;--panel:#FFFDF6;--line:rgba(42,30,26,.3);--ft:'Yellowtail','Brush Script MT',cursive;--ftw:400}
+.w-e1{--bar:#1F2B5C;--barfg:#F2E8D5;--bd:#1F2B5C;--ac:#F26B1D;--acfg:#1F2B5C;--love:#F26B1D;--bg:#F2E8D5;--fg:#1F2B5C;--mut:#4B5277;--panel:#FFFFFF;--line:rgba(31,43,92,.3);--ft:'Syne','Archivo Black',sans-serif;--ftw:800}
+.w-e2{--bar:#1A0F08;--barfg:#F4E4C1;--bd:#4d3220;--ac:#E8A33D;--acfg:#2B1A10;--love:#E8A33D;--bg:#2B1A10;--fg:#F4E4C1;--mut:#D2BC92;--panel:#1A0F08;--line:rgba(232,163,61,.4);--ft:var(--f-serif);--ftw:900}
+.w-e3{--bar:#151515;--barfg:#F6F1E7;--bd:#151515;--ac:#FFD23F;--acfg:#151515;--love:#FF8FB8;--bg:#F6F1E7;--fg:#151515;--mut:#4A4A4A;--panel:#FFFFFF;--line:rgba(21,21,21,.3);--ft:'Rubik Mono One','Archivo Black',sans-serif;--ftw:400}
+.w-e4{--bar:#111111;--barfg:#E4E3DC;--bd:#111;--ac:#C6F432;--acfg:#111111;--love:#C6F432;--bg:#E4E3DC;--fg:#111111;--mut:#3E3E3B;--panel:#F4F4F0;--line:rgba(17,17,17,.35);--ft:'Anton',Impact,sans-serif;--ftw:400}
+.w-e5{--bar:#0B3B66;--barfg:#FFFFFF;--bd:#0B3B66;--ac:#8EDB4C;--acfg:#0B3B66;--love:#8EDB4C;--bg:#D3EEFF;--fg:#0B3B66;--mut:#3A6283;--panel:#F1FAFF;--line:rgba(11,59,102,.3);--ft:'Nunito','Arial Rounded MT Bold',sans-serif;--ftw:900}
+.w-e6{--bar:#141414;--barfg:#FFFFFF;--bd:#141414;--ac:#FF6B57;--acfg:#141414;--love:#FF6B57;--bg:#F3F0EA;--fg:#141414;--mut:#555049;--panel:#FFFFFF;--line:rgba(20,20,20,.25);--ft:var(--f-trip);--ftw:800}

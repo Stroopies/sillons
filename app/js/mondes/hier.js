@@ -1,0 +1,330 @@
+// Monde Hier : on tourne un disque pour remonter le temps, de 1950 à aujourd'hui (maquette hier-v2.html, v3.6).
+// Sept époques : chacune son disque, son fond, sa typo. Tout garde sa place ; à chaque décennie le disque continue
+// de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
+// Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
+// Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
+import { $, $$, esc, ic, motion, idle } from '../util.js';
+import { store } from '../store.js';
+import { on } from '../events.js';
+import { P, current, setQueue, extend } from '../player.js';
+import { header } from '../ui/header.js';
+import { toast } from '../ui/toast.js';
+import { openLayer, closeLayer } from '../ui/couches.js';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js';
+import { want as wantAnalyse, level as audioLevel } from '../analyse.js';
+
+const DPY = 12; // degrés par année
+const MID = [1956, 1966, 1978, 1984, 1994, 2004, 2018];
+const nf = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// ---------------- état (gardé entre deux visites) ----------------
+const H = (() => {
+  const s = store.get('app.hier', null), old = store.get('arch', null); // l'ancienne app mémorisait {c, from, to}
+  const c = s?.c || (old?.c && NAME[old.c] ? old.c : 'Q142');
+  const y = s?.y || (old?.from ? Math.round((old.from + old.to) / 2) : 1978);
+  return { c, year: Math.max(Y_MIN, Math.min(Y_MAX, y)), recent: store.get('app.hier.recent', []), view: null, busy: false, ac: null, meta: null };
+})();
+H.rot = (H.year - Y_MIN) * DPY; H.era = eraOf(H.year); H.shown = H.era;
+const save = () => store.set('app.hier', { c: H.c, y: H.year });
+
+/** Le cadran : tes derniers pays, puis les pays les plus fournis. */
+function dialList() {
+  const L = [...new Set([...H.recent, H.c, ...RICH])].filter(q => NAME[q]);
+  return L.slice(0, 16);
+}
+let DIAL = dialList();
+
+// ---------------- polices des époques : chargées seulement en entrant dans Hier ----------------
+let fontsLoaded = false;
+function loadFonts() {
+  if (fontsLoaded) return; fontsLoaded = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@800;900&family=Oswald:wght@600&family=Permanent+Marker&family=Rubik+Mono+One&family=Syne:wght@700;800&family=VT323&family=Yellowtail&display=swap';
+  document.head.appendChild(l);
+}
+
+// ---------------- rendu ----------------
+export function renderHier(view) {
+  loadFonts();
+  H.view = view; DIAL = dialList();
+  view.className = 'view hier w-hier';
+  view.dataset.c = H.era; view.dataset.e = H.shown;
+  view.innerHTML = `<div class="hs-w"><div class="hs" id="hs">
+    <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
+    ${header({ titre: 'Hier', monde: 'hier' }).replace('<span class="ttl">Hier</span>', '<span class="ttl"><b>Hier</b> · <span id="hEra"></span></span>')}
+    <button type="button" class="h-find" id="hFind" aria-label="Chercher un pays (annuaire des stations)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    <div class="h-ttop"><div class="h-eyb">Remonter le temps</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
+    <div class="h-stage" id="hStage">
+      <div class="h-bezel"></div>
+      <div class="h-disc" id="hSups">${ERAS.map((_, i) => supHTML(i)).join('')}</div>
+      <div class="h-ring" id="hRing"><div class="tk"></div></div>
+      <div class="h-idx" id="hIdx" aria-hidden="true"></div>
+      <div class="h-hit" id="hHit" role="slider" tabindex="0" aria-label="Année : tourne le disque (flèches, Page précédente / suivante)" aria-valuemin="${Y_MIN}" aria-valuemax="${Y_MAX}"></div>
+    </div>
+    <div class="h-cap" id="hCap"></div>
+    <div class="h-yr"><button type="button" id="hPrev" aria-label="Année précédente">‹</button>
+      <div class="h-fr"><input type="range" id="hRange" min="${Y_MIN}" max="${Y_MAX}" value="${H.year}" aria-label="Année (frise des époques)"><div class="h-dl" aria-hidden="true">${[1960, 1970, 1980, 1990, 2000, 2010, 2020].filter(y => y <= Y_MAX).map(y => `<span style="left:${((y - Y_MIN) / (Y_MAX - Y_MIN) * 100).toFixed(2)}%">'${String(y).slice(2)}</span>`).join('')}</div></div>
+      <button type="button" id="hNext" aria-label="Année suivante">›</button></div>
+    <div class="h-dial">
+      <button type="button" id="hCPrev" aria-label="Pays précédent">‹</button>
+      <div class="h-glass" id="hGlass"><div class="h-needle"></div><div class="fade"></div><div class="h-strip" id="hStrip" role="group" aria-label="Pays"></div></div>
+      <button type="button" id="hCNext" aria-label="Pays suivant">›</button>
+    </div>
+    <button type="button" class="h-go" id="hGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="hGoTx"></span></button>
+    <div class="h-meta" id="hMeta" aria-live="polite"></div>
+  </div></div>`;
+  for (let y = Y_MIN; y <= Y_MAX; y += 5) { const s = document.createElement('span'); s.dataset.y = y; s.textContent = y % 10 ? '·' : y; s.style.transform = `rotate(${-(y - Y_MIN) * DPY}deg) translateY(-136px)`; $('#hRing', view).appendChild(s); }
+  $$('.h-sup', view)[H.shown].classList.add('on');
+  buildStrip(); bind(view); fit(); render(); loop();
+  setTimeout(prefetch, 1200);
+}
+
+function buildStrip() {
+  const st = $('#hStrip'); if (!st) return;
+  st.innerHTML = DIAL.map((q, i) => `<button type="button" data-i="${i}" class="${NAME[q].length > 10 ? 'lg' : ''}">${esc(NAME[q])}</button>`).join('');
+}
+
+/** Échelle de la scène : remplit l'écran sans jamais rogner (et un peu plus grande sur ordinateur). */
+function fit() {
+  const v = H.view; if (!v?.isConnected) return;
+  const desk = matchMedia('(min-width:1100px)').matches;
+  const W = v.clientWidth || innerWidth, Hh = innerHeight - (desk ? 0 : 24);
+  const k = Math.min(desk ? 1.12 : 1.18, W / 390, Hh / (desk ? 794 : 794 + 40));
+  v.style.setProperty('--k', Math.max(.72, k).toFixed(3));
+  $('#hs', v)?.style.setProperty('--k', Math.max(.72, k).toFixed(3));
+}
+addEventListener('resize', fit);
+
+function render() {
+  const v = H.view; if (!v?.isConnected) return;
+  const e = ERAS[H.shown], name = NAME[H.c] || '';
+  $('#hStage').style.setProperty('--r', H.rot + 'deg');
+  $('#hIdx').textContent = H.year;
+  for (const s of $$('#hRing span')) { const dd = Math.abs(+s.dataset.y - H.year) * DPY; s.style.opacity = dd < 26 || dd > 150 ? 0 : dd > 105 ? .45 : 1; }
+  for (const x of $$('#hSups .yr')) x.textContent = H.year;
+  for (const x of $$('#hSups .cty')) x.textContent = name;
+  $('#hCap').innerHTML = e.cap;
+  $('#hEra').textContent = ERAS[H.era].short;
+  const hd = $('#hHd'); hd.innerHTML = `<span><em>${esc(name)}</em>, ${H.year}</span>`;
+  const L = name.length; hd.style.setProperty('--kk', L > 12 ? .62 : L > 9 ? .74 : L > 7 ? .84 : L > 5 ? .94 : 1);
+  $('#hGoTx').textContent = H.busy ? `On cherche ${name}, ${H.year}…` : `Écouter ${name}, ${H.year}`;
+  $('#hGo').classList.toggle('busy', !!H.busy); $('#hGo').setAttribute('aria-busy', !!H.busy);
+  $('#hRange').value = H.year;
+  const hit = $('#hHit'); hit.setAttribute('aria-valuenow', H.year); hit.setAttribute('aria-valuetext', `${H.year}, ${ERAS[H.era].short}`);
+  const ci = DIAL.indexOf(H.c);
+  $('#hStrip').style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`;
+  $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === ci));
+  renderMeta();
+  const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden) tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content;
+}
+/** Ligne sous le bouton : titres prêts, recherche en cours, ou état vide honnête. */
+function renderMeta() {
+  const m = $('#hMeta'); if (!m) return;
+  const name = NAME[H.c];
+  if (H.meta && H.meta.c === H.c && H.meta.y === H.year) { m.innerHTML = H.meta.html; return; }
+  const [f, t] = windows(H.year)[0], hit = cachedTitles(H.c, f, t);
+  m.textContent = hit ? `${hit.length} titres prêts · ${name}, ${f}–${t}` : `Les titres connus de ${name}, de ${f} à ${t}`;
+}
+const setMeta = html => { H.meta = { c: H.c, y: H.year, html }; renderMeta(); };
+
+// ---------------- changer d'époque ----------------
+let lastDecade = Math.floor(H.year / 10), pendingCommit = false;
+/** Fondu enchaîné sur place : décor, disque et titre ensemble (0,45 s ; 0,3 s en mouvement réduit). */
+function commit() {
+  const v = H.view, n = H.era; pendingCommit = false;
+  if (!v?.isConnected || n === H.shown) { render(); return; }
+  const rm = motion.reduced, d = rm ? 300 : 380;
+  $$('#hHdw .ghost').forEach(g => g.remove());
+  const old = $('#hHd'), cs = getComputedStyle(old), gh = old.cloneNode(true); gh.removeAttribute('id'); gh.classList.add('ghost'); gh.setAttribute('aria-hidden', 'true');
+  ['fontFamily', 'fontStyle', 'fontWeight', 'fontSize', 'textTransform', 'letterSpacing', 'textShadow'].forEach(p => gh.style[p] = cs[p]);
+  $('#hHdw').appendChild(gh);
+  gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, fill: 'forwards' }).onfinish = () => gh.remove();
+  $$('.h-bg', v).forEach((b, i) => b.classList.toggle('on', i === n));
+  $$('.h-sup', v).forEach((s, i) => s.classList.toggle('on', i === n));
+  v.dataset.e = n; H.shown = n;
+  render();
+  $('#hHd').animate([{ opacity: 0 }, { opacity: 1 }], { duration: d });
+  if (n === 6) wantAnalyse(current()?.preview);
+}
+function cran() { if (!motion.reduced) $('#hIdx')?.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.14)', offset: .35 }, { transform: 'translateX(-50%) scale(1)' }], { duration: 240, easing: 'ease-out' }); }
+/** fast = geste rapide en cours : couleurs seules, la matière suivra à l'arrêt. */
+function setYear(y, { fast = false } = {}) {
+  y = Math.max(Y_MIN, Math.min(Y_MAX, Math.round(y)));
+  if (y === H.year && !pendingCommit) return;
+  H.year = y; H.rot = (y - Y_MIN) * DPY;
+  const dec = Math.floor(y / 10); if (dec !== lastDecade) { lastDecade = dec; cran(); }
+  const n = eraOf(y);
+  if (n !== H.era) { H.era = n; H.view.dataset.c = n; }
+  if (H.era !== H.shown) { if (fast) { pendingCommit = true; render(); } else commit(); } else render();
+  save(); schedulePrefetch();
+}
+function setCountry(q, { pushRecent = false } = {}) {
+  if (!NAME[q]) return;
+  H.c = q;
+  if (!DIAL.includes(q)) { DIAL.splice(Math.max(0, DIAL.indexOf(H.c)) + 1, 0, q); buildStrip(); }
+  if (pushRecent) { H.recent = [q, ...H.recent.filter(x => x !== q)].slice(0, 5); store.set('app.hier.recent', H.recent); }
+  save(); render(); schedulePrefetch();
+}
+const stepCountry = d => { const i = (DIAL.indexOf(H.c) + d + DIAL.length) % DIAL.length; setCountry(DIAL[i]); };
+
+// ---------------- gestes ----------------
+let gx = null, gi = 0, dragged = false; // glissement du cadran des pays
+addEventListener('pointerup', () => { gx = null; setTimeout(() => { dragged = false; }, 0); });
+function bind(v) {
+  const stage = $('#hStage', v), hit = $('#hHit', v);
+  const pivot = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const ang = e => { const [x, y] = pivot(); return Math.atan2(e.clientY - y, e.clientX - x) * 180 / Math.PI; };
+  const wrap = d => d > 180 ? d - 360 : d < -180 ? d + 360 : d;
+  let last = null, vel = 0, lt = 0;
+  hit.addEventListener('pointerdown', e => { hit.setPointerCapture(e.pointerId); last = ang(e); lt = performance.now(); vel = 0; });
+  hit.addEventListener('pointermove', e => {
+    if (last === null) return;
+    const a = ang(e), d = wrap(a - last), now = performance.now(); last = a;
+    // vitesse en années par seconde, lissée : au-delà de ~25 ans/s, c'est un geste rapide
+    vel = vel * .6 + Math.abs(d / DPY) / Math.max(8, now - lt) * 1000 * .4; lt = now;
+    const r2 = Math.max(0, Math.min((Y_MAX - Y_MIN) * DPY, H.rot + d));
+    setYear(Y_MIN + r2 / DPY, { fast: vel > 25 }); H.rot = r2; stage.style.setProperty('--r', H.rot + 'deg');
+    if (pendingCommit && vel < 12) commit();
+  });
+  const end = () => { if (last === null) return; last = null; H.rot = (H.year - Y_MIN) * DPY; if (pendingCommit) commit(); else render(); };
+  hit.addEventListener('pointerup', end); hit.addEventListener('pointercancel', end);
+  hit.addEventListener('wheel', e => { e.preventDefault(); setYear(H.year + (e.deltaY > 0 ? -1 : 1)); }, { passive: false });
+  hit.addEventListener('keydown', e => {
+    const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (k) { e.preventDefault(); e.stopPropagation(); setYear(H.year + k); }
+    if (e.key === 'Home') { e.preventDefault(); setYear(Y_MIN); } if (e.key === 'End') { e.preventDefault(); setYear(Y_MAX); }
+    if (e.key === 'Enter') ecouter();
+  });
+  // la frise : en glissant vite, couleurs seules ; au lâcher, la matière suit
+  const range = $('#hRange', v); let rt = 0, ry = H.year;
+  range.addEventListener('input', () => { const now = performance.now(), sp = Math.abs(+range.value - ry) / Math.max(8, now - rt) * 1000; rt = now; ry = +range.value; setYear(+range.value, { fast: sp > 25 }); });
+  range.addEventListener('change', () => { if (pendingCommit) commit(); });
+  range.addEventListener('keydown', e => e.stopPropagation()); // les flèches règlent l'année, pas les raccourcis globaux
+  $('#hPrev', v).onclick = () => setYear(H.year - 1); $('#hNext', v).onclick = () => setYear(H.year + 1);
+  $('#hCPrev', v).onclick = () => stepCountry(-1); $('#hCNext', v).onclick = () => stepCountry(1);
+  $('#hStrip', v).addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && !dragged) setCountry(DIAL[+b.dataset.i], { pushRecent: true }); });
+  // le cadran se fait glisser du doigt
+  const g = $('#hGlass', v);
+  g.addEventListener('pointerdown', e => { gx = e.clientX; gi = DIAL.indexOf(H.c); dragged = false; });
+  g.addEventListener('pointermove', e => {
+    if (gx === null || e.buttons === 0 && e.pointerType === 'mouse') return;
+    const k = +getComputedStyle($('#hs')).getPropertyValue('--k') || 1, n = Math.round(gi - (e.clientX - gx) / k / 112);
+    if (Math.abs(e.clientX - gx) > 8) dragged = true;
+    if (n !== DIAL.indexOf(H.c) && n >= 0 && n < DIAL.length) setCountry(DIAL[n]);
+  });
+  $('#hGo', v).onclick = () => ecouter();
+  $('#hFind', v).onclick = e => openDir(e.currentTarget);
+  $('#hMeta', v).addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    if (b.dataset.act === 'widen') ecouter({ from: +b.dataset.w });
+    else if (b.dataset.act === 'mid') setYear(+b.dataset.y);
+  });
+}
+
+// ---------------- annuaire des stations : saisie + index A-Z ----------------
+let dir = null, letter = '';
+function openDir(from) {
+  if (!dir) {
+    dir = document.createElement('section'); dir.className = 'h-dir hier-vars'; dir.id = 'hDir'; dir.hidden = true;
+    dir.setAttribute('role', 'dialog'); dir.setAttribute('aria-modal', 'true'); dir.setAttribute('aria-labelledby', 'hDirH');
+    const letters = [...new Set(COUNTRIES.map(([, n]) => nf(n)[0]))].sort();
+    dir.innerHTML = `<button type="button" class="x" data-close aria-label="Fermer l'annuaire">✕</button><h2 id="hDirH">Annuaire des stations</h2><p class="sub">Tape un pays, ou choisis une initiale</p>
+      <input id="hQ" type="search" placeholder="ex. Maroc, Japon…" autocomplete="off" aria-label="Pays" data-autofocus>
+      <div class="az" role="group" aria-label="Initiale">${letters.map(l => `<button type="button" data-l="${l}" aria-pressed="false" aria-label="Pays en ${l.toUpperCase()}">${l.toUpperCase()}</button>`).join('')}</div>
+      <ul id="hList"></ul>`;
+    document.body.appendChild(dir);
+    $('#hQ', dir).addEventListener('input', () => { letter = ''; list(); });
+    $('#hQ', dir).addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#hList button', dir); if (b) b.click(); } e.stopPropagation(); });
+    dir.addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) { closeLayer(dir); return; }
+      const l = e.target.closest('[data-l]'); if (l) { letter = letter === l.dataset.l ? '' : l.dataset.l; $('#hQ', dir).value = ''; list(); return; }
+      const p = e.target.closest('[data-q]'); if (p) { closeLayer(dir); setCountry(p.dataset.q, { pushRecent: true }); toast(`Station réglée : ${NAME[p.dataset.q]}`); }
+    });
+  }
+  dir.dataset.c = H.era; dir.dataset.e = H.shown; letter = ''; $('#hQ', dir).value = ''; list();
+  openLayer(dir, from);
+}
+function list() {
+  const q = nf($('#hQ', dir).value.trim()), ul = $('#hList', dir);
+  const res = COUNTRIES.filter(([, n]) => q ? nf(n).includes(q) : letter ? nf(n)[0] === letter : true).sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+  $$('.az button', dir).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === letter));
+  ul.innerHTML = res.length ? res.map(([qq, n]) => { const W = windows(H.year)[0], hit = cachedTitles(qq, W[0], W[1]); return `<li><button type="button" data-q="${qq}"><span>${esc(n)}</span><small>${qq === H.c ? 'réglé' : hit ? hit.length + ' titres prêts' : ''}</small></button></li>`; }).join('')
+    : '<li class="none">Aucun pays à ce nom. Essaie en français : « Allemagne », « Japon »…</li>';
+}
+
+// ---------------- écouter ----------------
+const toItems = (L, name, y) => L.map(it => { const yy = it.year || y; return { ...it, world: 'hier', era: eraOf(Math.max(Y_MIN, Math.min(Y_MAX, yy))), why: `${name} · ${yy}` }; });
+async function ecouter({ from = 0 } = {}) {
+  const c = H.c, y = H.year, name = NAME[c], W = windows(y);
+  H.ac?.abort(); const ac = H.ac = new AbortController();
+  H.busy = true; H.meta = null; render();
+  setMeta('On cherche les titres connus de l’époque…');
+  let started = false, total = [];
+  const ctx = { label: `${name}, ${y}`, world: 'hier' };
+  const start = L => { if (ac.signal.aborted || !L.length) return; started = true; setQueue(toItems(L, name, y), { ctx, autoplay: true }); toast(`${ERAS[eraOf(y)].go} : ${name}, ${y}`); };
+  try {
+    for (let wi = from; wi < W.length; wi++) {
+      const [f, t] = W[wi];
+      const L = await fetchTitles(c, f, t, { prio: 0, signal: ac.signal, onPartial: P0 => { if (!started) start(P0); }, onWait: m => setMeta(esc(m)) });
+      if (ac.signal.aborted) return;
+      const fresh = L.filter(x => !total.some(z => z.key === x.key)); total = total.concat(fresh);
+      if (started) extend(toItems(fresh, name, y)); else if (total.length) start(total);
+      // assez de titres : on s'arrête ; sinon on élargit tout seul la fenêtre
+      if (total.length >= 12 || wi === W.length - 1) {
+        const [ff, tt] = W[wi];
+        if (!total.length) {
+          const alt = MID[eraOf(y)] !== y ? MID[eraOf(y)] : null;
+          setMeta(`Peu de titres connus pour ${esc(name)} à cette époque (${ff}–${tt}).<br>${alt ? `<button type="button" data-act="mid" data-y="${alt}">Essayer ${alt}</button>` : ''}`);
+          toast(`Peu de titres connus pour ${name} vers ${y}.`);
+        } else setMeta(`${total.length} titres · ${esc(name)}, ${ff}–${tt}${wi + 1 < W.length && total.length < 30 ? ` <br><button type="button" data-act="widen" data-w="${wi + 1}">Élargir à ${W[wi + 1][0]}–${W[wi + 1][1]}</button>` : ''}`);
+        break;
+      }
+    }
+    // la combinaison suivante probable : même pays, une demi-décennie plus tard
+    idle(() => { const n = windows(Math.min(Y_MAX, y + 5))[0]; if (!cachedTitles(c, n[0], n[1])) fetchTitles(c, n[0], n[1], { prio: 2 }).catch(() => { }); }, 6000);
+  } catch (e) {
+    if (ac.signal.aborted) return;
+    setMeta(`${esc(e.message || 'Recherche impossible')}. <br><button type="button" data-act="widen" data-w="${from}">Réessayer</button>`);
+    toast(navigator.onLine ? 'Wikidata ne répond pas pour l’instant. Réessaie dans un moment.' : 'Pas de réseau : Hier a besoin de la connexion.', { err: true });
+  } finally { if (H.ac === ac) { H.busy = false; render(); } }
+}
+
+// ---------------- préchargement : la combinaison où l'on s'arrête, pour que « Écouter » soit rapide ----------------
+let pfT = 0, pfBusy = false;
+function schedulePrefetch() { clearTimeout(pfT); pfT = setTimeout(prefetch, 1500); }
+function prefetch() {
+  if (pfBusy || H.busy || !H.view?.isConnected || !navigator.onLine) return;
+  const c = H.c, [f, t] = windows(H.year)[0]; if (cachedTitles(c, f, t)) return;
+  pfBusy = true;
+  idle(() => fetchTitles(c, f, t, { prio: 2 }).then(() => { if (H.c === c) renderMeta(); }).catch(() => { }).finally(() => { pfBusy = false; }), 3000);
+}
+
+// ---------------- disque « courbes de niveau » : respire avec la musique ----------------
+let raf = 0, still = false;
+function loop() {
+  cancelAnimationFrame(raf);
+  const cv = $('#hSups .s6 .viz'); if (!cv) return;
+  drawViz(cv, 3, false);
+  const tick = ts => {
+    if (!H.view?.isConnected || H.view.hidden) return;
+    if (H.shown === 6 && !document.hidden) {
+      if (motion.reduced) { if (!still) { drawViz(cv, 3, false); still = true; } }
+      else { still = false; const it = current(), playing = P.playing && !!it, lv = playing ? audioLevel() : null; drawViz(cv, ts / 1000, playing, lv); }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+on('route', r => { if (r === 'hier') loop(); else cancelAnimationFrame(raf); });
+on('player', () => { if (H.shown === 6 && H.view?.isConnected) wantAnalyse(current()?.preview); });
+
+/** Raccourcis du monde (← → : année, ↑ ↓ : pays), appelés par main.js quand Hier est affiché. */
+export function hierKey(e) {
+  if (e.target.closest?.('#hHit,#hRange,input')) return false;
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], c = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (d && !e.shiftKey) { setYear(H.year + d); return true; }
+  if (c) { stepCountry(c); return true; }
+  return false;
+}
+export const hierState = H;
