@@ -822,13 +822,17 @@ async function spToken(body){
 async function spCallback(){
   const p=new URLSearchParams(location.search);if(!p.has('code')&&!p.has('error'))return;
   history.replaceState(null,'',location.pathname);
+  // connexion lancée depuis la nouvelle app (app/, state=app) : on y retourne après l'échange du code
+  const toApp=p.get('state')==='app',goApp=q=>location.replace('app/'+(q?'?spotify='+q:''));
+  if(toApp&&p.get('error')){goApp(p.get('error')==='access_denied'?'annule':'erreur');return}
   if(p.get('error')==='access_denied'){toast('Connexion Spotify annulée.',true);return}
   if(p.get('error')){spShowOwn('Spotify a refusé la connexion ('+p.get('error')+'). Tu peux utiliser ton propre Client ID :');return}
   try{await spToken({grant_type:'authorization_code',code:p.get('code'),redirect_uri:SP_REDIRECT,code_verifier:store.get('spVer','')});store.set('spVer',null)}
-  catch(e){spShowOwn('Connexion Spotify impossible ('+e.message+'). Tu peux utiliser ton propre Client ID :');return}
+  catch(e){if(toApp){goApp('erreur');return}spShowOwn('Connexion Spotify impossible ('+e.message+'). Tu peux utiliser ton propre Client ID :');return}
   // vérifie tout de suite que ce compte est autorisé sur l'appli Spotify utilisée
   try{await spApi('/me')}
-  catch(e){if(e.status===403){spLogout();spShowOwn(spIsDefault()?'Ton compte Spotify n\'est pas autorisé sur l\'appli partagée Sillons (Spotify la limite à 5 comptes). Crée ton propre Client ID ci-dessous :':'Spotify refuse ton compte : ajoute ton e-mail Spotify dans l\'onglet « User Management » de ton appli, puis reconnecte-toi.');return}}
+  catch(e){if(e.status===403){spLogout();if(toApp){goApp('refuse');return}spShowOwn(spIsDefault()?'Ton compte Spotify n\'est pas autorisé sur l\'appli partagée Sillons (Spotify la limite à 5 comptes). Crée ton propre Client ID ci-dessous :':'Spotify refuse ton compte : ajoute ton e-mail Spotify dans l\'onglet « User Management » de ton appli, puis reconnecte-toi.');return}}
+  if(toApp){goApp('');return}
   toast('Spotify connecté. Choisis « Spotify » dans le lecteur pour écouter les morceaux en entier.');setMode('spotify');spUi()
 }
 async function spAccess(force){

@@ -1,0 +1,142 @@
+// Spotify : connexion PKCE, jeton partagé avec l'ancienne app (sillons.spTok), recherche des titres, lecture.
+// Règles Spotify de février 2026 (comme l'ancienne app) : ajout aux titres likés par PUT /me/library?uris=…,
+// ajout à une playlist par /playlists/{id}/items.
+// La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
+// l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
+import { store } from './store.js';
+import { norm } from './util.js';
+import { emit, on } from './events.js';
+import { dz } from './deezer.js';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js';
+
+const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public';
+const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
+const onLocal = location.origin === 'http://127.0.0.1:8888';
+export const canSpotify = onLocal || location.protocol === 'https:';
+/** Adresse de retour : la racine de Sillons (celle enregistrée dans l'appli Spotify). */
+export const REDIRECT = onLocal ? 'http://127.0.0.1:8888/' : new URL('../', location.href).href.replace(/index\.html$/, '');
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+export const sp = { cid: store.get('spCid', '') || CID_DEFAULT, tok: store.get('spTok', null), map: store.get('spMap4', {}) };
+export const spOn = () => !!(sp.tok && sp.tok.refresh);
+
+export async function spLogin() {
+  if (!canSpotify) throw new Error('La connexion Spotify fonctionne sur la version en ligne de Sillons.');
+  flush();
+  const ver = b64u(crypto.getRandomValues(new Uint8Array(48))); store.set('spVer', ver);
+  const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: sp.cid, response_type: 'code', redirect_uri: REDIRECT, code_challenge_method: 'S256', code_challenge: ch, scope: SCOPES, state: 'app' });
+}
+async function token(body) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: sp.cid, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || 'Connexion Spotify refusée');
+  sp.tok = { access: j.access_token, refresh: j.refresh_token || sp.tok?.refresh, exp: Date.now() + j.expires_in * 1000 }; store.set('spTok', sp.tok);
+}
+let refreshing = null;
+async function access(force) {
+  if (!spOn()) throw new Error('Spotify n\'est pas connecté');
+  // un autre onglet (l'ancienne app) a pu rafraîchir le jeton entre-temps
+  const t = store.get('spTok', null); if (t?.refresh && t.exp > (sp.tok.exp || 0)) sp.tok = t;
+  if (force || Date.now() > sp.tok.exp - 60000) {
+    refreshing ||= token({ grant_type: 'refresh_token', refresh_token: sp.tok.refresh }).finally(() => { refreshing = null; });
+    try { await refreshing; } catch (e) { spLogout(); throw new Error('Session Spotify expirée : reconnecte-toi dans Profil › Comptes.'); }
+  }
+  return sp.tok.access;
+}
+export async function spApi(path, opt = {}, retry = true) {
+  const t = await access();
+  const r = await fetch('https://api.spotify.com/v1' + path, { method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined, headers: { Authorization: 'Bearer ' + t, ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401 && retry) { await access(true); return spApi(path, opt, false); }
+  if (r.status === 429 && retry) { await new Promise(s => setTimeout(s, Math.min(10, +(r.headers.get('Retry-After') || 2)) * 1000)); return spApi(path, opt, false); }
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch { }
+  if (!r.ok) { const e = new Error(j?.error?.message || ('Erreur Spotify ' + r.status)); e.status = r.status; e.reason = j?.error?.reason; throw e; }
+  return j;
+}
+export function spLogout() { sp.tok = null; store.set('spTok', null); emit('spotify', { on: false }); }
+
+/** Message clair pour une erreur Spotify. */
+export function spErrMsg(e) {
+  if (e.status === 403 && e.reason === 'PREMIUM_REQUIRED') return 'Spotify refuse : la lecture demande un compte Premium.';
+  if (e.status === 403) return 'Spotify refuse l\'action : il faut un compte Premium autorisé sur l\'appli Sillons.';
+  if (e.status === 404) return 'Aucun appareil Spotify actif : ouvre l\'appli Spotify (téléphone ou ordinateur), puis réessaie.';
+  return e.message || 'Erreur Spotify';
+}
+
+// ---- retrouver le morceau sur Spotify, en vérifiant que c'est bien le bon (repris de l'ancienne app) ----
+function good(tr, it) {
+  const want = norm(it.title), got = norm(tr.name);
+  const titleOk = want && got && (got === want || (() => { const w = new Set(want.split(' ')), g = got.split(' '); return g.filter(x => w.has(x)).length / Math.max(w.size, g.length) >= .6; })());
+  const names = (tr.artists || []).map(a => norm(a.name)), ids = (tr.artists || []).map(a => a.id);
+  const artistOk = (it.spArtist && ids.includes(it.spArtist)) || it.artists.some(a => { const n = norm(a); return n && names.some(x => x === n || x.includes(n) || n.includes(x)); });
+  return titleOk && artistOk;
+}
+let mapT = null;
+export async function spUri(it) {
+  if (it.spUri !== undefined) return it.spUri;
+  if (sp.map[it.key] !== undefined) { it.spUri = sp.map[it.key]; return it.spUri; }
+  if (!it.isrc && it.dz) { try { const d = await dz('/track/' + it.dz, { prio: 0 }); it.isrc = d?.isrc || ''; } catch { } } // l'ISRC identifie l'enregistrement exact
+  const a = it.artists[0] || '', t = it.title.replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ').trim();
+  const tries = [it.isrc && `isrc:${it.isrc}`, `track:"${t}" artist:"${a}"`, `${a} ${t}`].filter(Boolean);
+  let found = null;
+  for (const q of tries) {
+    const L = (await spApi('/search?type=track&limit=10&q=' + encodeURIComponent(q)))?.tracks?.items || [];
+    found = q.startsWith('isrc:') ? (L[0] && good(L[0], it) ? L[0] : null) : (L.find(tr => norm(tr.name) === norm(it.title) && good(tr, it)) || L.find(tr => good(tr, it)));
+    if (found) break;
+  }
+  it.spUri = found ? found.uri : null;
+  if (it.spUri) { sp.map = { ...store.get('spMap4', {}), ...sp.map, [it.key]: it.spUri }; clearTimeout(mapT); mapT = setTimeout(() => store.set('spMap4', sp.map), 500); }
+  return it.spUri;
+}
+
+// ---- « J'aime » dans Sillons → titres likés Spotify (si l'option de l'ancienne app « autoLike » est active) ----
+on('like', async it => {
+  if (!spOn() || !store.get('autoLike', true) || isSpLiked(it)) return;
+  try {
+    const u = await spUri(it); if (!u) return;
+    await spApi('/me/library?uris=' + encodeURIComponent(u), { method: 'PUT' });
+    const l = { key: 'sp' + u.split(':').pop(), uri: u, title: it.title, artists: it.artists, spArtist: it.spArtist || '', cover: it.cover || '', year: it.year || 0, added: Date.now() };
+    setLikes([l, ...R.likes]);
+    const e = getRate(it); if (e && !e.spUri) e.spUri = u;
+  } catch (e) { console.warn('Like Spotify', e.message); }
+});
+
+// ---- profil Spotify (nom, photo) : même clé que l'ancienne app ----
+export async function meRefresh() {
+  if (!spOn()) return null; const m = store.get('spMe', null);
+  if (m && Date.now() - m.at < 864e5) return m;
+  try { const j = await spApi('/me'); const me = { name: j?.display_name || j?.id || '', img: (j?.images || []).sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || '', at: Date.now() }; store.set('spMe', me); emit('spotify', { on: true }); return me; }
+  catch { return m; }
+}
+
+// ---- synchronisation des titres likés Spotify (même format que l'ancienne app ; ils deviennent des J'aime) ----
+export async function syncLikes() {
+  if (!spOn()) return 0;
+  let url = '/me/tracks?limit=50'; const all = [];
+  while (url) {
+    const j = await spApi(url);
+    for (const x of j?.items || []) { const t = x.track; if (!t || !t.id) continue; const im = t.album?.images || [];
+      all.push({ key: 'sp' + t.id, uri: t.uri, title: t.name, artists: (t.artists || []).map(a => a.name), spArtist: t.artists?.[0]?.id || '', cover: (im[1] || im[0])?.url || '', year: +(t.album?.release_date || '').slice(0, 4) || 0, added: Date.parse(x.added_at) || 0 }); }
+    url = j?.next ? j.next.replace('https://api.spotify.com/v1', '') : null;
+  }
+  setLikes(all); store.set('spLikesAt', Date.now());
+  let n = 0;
+  for (const l of all) { if (getRate(l)) continue; R.rates[l.key] = { key: l.key, title: l.title, artists: l.artists, year: l.year, cover: l.cover, spUri: l.uri, spArtist: l.spArtist, r: 'like', at: l.added || Date.now(), src: 'spotify' }; n++; }
+  if (n) { store.set('rates', R.rates); }
+  emit('rates', {}); return n;
+}
+
+// ---- lecture sur l'appareil Spotify actif ----
+export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
+export async function spPlayUris(uris, deviceId) {
+  const q = deviceId ? '?device_id=' + encodeURIComponent(deviceId) : '';
+  try { await spApi('/me/player/play' + q, { method: 'PUT', body: { uris } }); }
+  catch (e) {
+    if (e.status !== 404) throw e;
+    const dev = (await spDevices())[0]; if (!dev) throw e;
+    await spApi('/me/player/play?device_id=' + encodeURIComponent(dev.id), { method: 'PUT', body: { uris } });
+  }
+}
+/** État complet du lecteur Spotify (appareil, titre, position), ou null si rien ne joue. */
+export const spState = () => spApi('/me/player');
+

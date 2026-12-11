@@ -1,0 +1,152 @@
+// Démarrage de Sillons (nouvelle app) : premier écran immédiat, puis données en arrière-plan.
+// Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
+// connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
+import { $, $$, idle, motion, esc } from './util.js';
+import { on } from './events.js';
+import { store } from './store.js';
+import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js';
+import { spOn, meRefresh, syncLikes } from './spotify.js';
+import { cached, build } from './surprise.js';
+import { cachedCount, countReleases } from './releases.js';
+import { MONDES, MONDE } from './mondes/index.js';
+import { renderMonde } from './mondes/bientot.js';
+import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js';
+import { renderProfil } from './ui/profil.js';
+import { initLecteur, openFull } from './ui/lecteur.js';
+import { initNuance, rate } from './ui/gestes.js';
+import { initCouches, openLayer, closeLayer, anyLayer } from './ui/couches.js';
+import { initGuide, openGuide, guideSeen } from './ui/guide.js';
+import { stopTransition } from './ui/transition.js';
+import { toast } from './ui/toast.js';
+import { meDisc } from './ui/header.js';
+import { flush } from './rates.js';
+
+motion.apply(store.get('app.reduceMotion', false));
+const desk = matchMedia('(min-width:1100px)');
+
+// ---------------- routes (#/, #/hier, #/ailleurs, #/aujourdhui, #/demain, #/profil) ----------------
+const THEME_COLOR = { '': '#121016', hier: '#0F0D0B', ailleurs: '#FBF4E6', aujourdhui: '#F1ECE0', demain: '#07060A', profil: '#F4EEE4' };
+let route = null;
+function show(first) {
+  const r = (location.hash.replace(/^#\/?/, '') || '').split('/')[0];
+  const k = MONDE[r] ? r : r === 'profil' ? 'profil' : '';
+  if (k === route) return; const prevR = route; route = k;
+  stopTransition();
+  const A = $('#v-accueil'), M = $('#v-monde'), Pf = $('#v-profil');
+  A.hidden = k !== ''; M.hidden = !MONDE[k]; Pf.hidden = k !== 'profil';
+  if (MONDE[k]) { renderMonde(M, k); M.classList.add('enter'); setTimeout(() => M.classList.remove('enter'), 700); }
+  if (k === 'profil') renderProfil(Pf);
+  if (k === '') renderAccueil(A);
+  document.body.dataset.route = k || 'accueil';
+  document.title = (k === '' ? 'Sillons' : (MONDE[k]?.nom || 'Profil') + ' · Sillons');
+  $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
+  for (const a of $$('#rail [data-r]')) { if (a.dataset.r === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (!first) { scrollTo(0, 0); const h = $(`#${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h1, #${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  if (k !== '' && prevR === '' && !first) home.out = false;
+}
+addEventListener('hashchange', () => show(false));
+
+// ---------------- rail (ordinateur) ----------------
+function paintRail() {
+  $('#railMondes').innerHTML = MONDES.map(m => `<a class="rl" href="#/${m.k}" data-r="${m.k}" title="${esc(m.nom)} : ${esc(m.ligne)} (${m.key.toUpperCase()})"><i class="dk ${m.dk}"></i><span>${esc(m.nom)}</span><kbd class="kb">${m.key.toUpperCase()}</kbd><span class="hint" aria-hidden="true">${esc(m.nom)}<small>${esc(m.ligne)}</small></span></a>`).join('');
+  $('#railMe .rl-me').innerHTML = meDisc();
+}
+// la platine est un panneau fixe sur ordinateur, une fenêtre plein écran sur téléphone
+function platine() {
+  const f = $('#full');
+  if (desk.matches) { f.setAttribute('role', 'complementary'); f.setAttribute('aria-label', 'Platine'); f.removeAttribute('aria-modal'); if (f.classList.contains('on')) closeLayer(f); }
+  else { f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-label', 'Lecteur'); f.classList.remove('big'); }
+}
+desk.addEventListener('change', platine);
+
+// ---------------- Surprends-moi ----------------
+const CTX = { label: 'Surprends-moi', world: 'accueil' };
+const canAuto = () => P.src === 'preview'; // jamais de lecture automatique sur l'appareil Spotify
+let building = false;
+async function lancerSurprise({ force = false } = {}) {
+  if (building) return; building = true;
+  try {
+    const c = !force && cached();
+    if (c) {
+      setQueue(c, { ctx: CTX, autoplay: canAuto() }); home.state = 'ready'; paintNow();
+      // préchauffe la file suivante en arrière-plan (pour la prochaine ouverture, et pour prolonger celle-ci)
+      idle(() => build({ prio: 2 }).then(L => { if (upcoming(99).length < 15) extend(L); }).catch(() => { }), 4000);
+      return;
+    }
+    home.state = 'loading'; paintNow();
+    let started = false;
+    const L = await build({ prio: 0, onPartial: L => { if (!L.length) return; if (!started) { started = true; setQueue(L, { ctx: CTX, autoplay: canAuto() }); } else extend(L); } });
+    if (!L.length) throw new Error('Aucun titre');
+    if (!started) setQueue(L, { ctx: CTX, autoplay: canAuto() }); else extend(L);
+    home.state = 'ready'; paintNow();
+  } catch (e) {
+    if (!P.queue.length) { home.state = 'error'; paintNow(); }
+  } finally { building = false; }
+}
+// fin de file : on en prépare une autre et on enchaîne
+on('queue-end', async () => {
+  if (P.ctx.world !== 'accueil') return;
+  try { const L = await build({ prio: 0 }); const n = extend(L); if (n) next(); else toast('Plus rien de neuf pour l’instant : note quelques titres pour élargir Surprends-moi.'); } catch { toast('Pas de réseau pour préparer la suite.', { err: true }); }
+});
+document.addEventListener('retry', () => lancerSurprise({ force: true }));
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="surprise"]'); if (!b) return; if (!P.queue.length) lancerSurprise(); else toggle(); });
+
+// ---------------- réseau ----------------
+const net = ok => { $('#net').hidden = ok; };
+addEventListener('offline', () => net(false));
+addEventListener('online', () => { net(true); if (home.state === 'error') lancerSurprise({ force: true }); });
+on('net', s => net(s.ok || navigator.onLine));
+if (!navigator.onLine) net(false);
+
+// ---------------- clavier (ordinateur) ----------------
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target, typing = t.closest?.('input,textarea,select,[contenteditable="true"]');
+  if (typing) return;
+  const onCtl = t.closest?.('button,a,[role="slider"],[role="tab"],[role="listbox"]');
+  const k = e.key;
+  if (k === ' ' && !onCtl) { e.preventDefault(); toggle(); return; }
+  if (e.shiftKey && k === 'ArrowRight') { e.preventDefault(); next(); return; }
+  if (e.shiftKey && k === 'ArrowLeft') { e.preventDefault(); prev(); return; }
+  if (anyLayer() && k !== '?') return;
+  if (k === '1' || k === '2' || k === '3') { rate({ 1: 'dislike', 2: 'meh', 3: 'like' }[k]); return; }
+  const m = MONDES.find(x => x.key === k.toLowerCase());
+  if (m && !e.shiftKey) { location.hash = '#/' + m.k; return; }
+  if (k === 'p' || k === 'P') { location.hash = '#/profil'; return; }
+  if (k === 's' || k === 'S') { setSource(P.src === 'spotify' ? 'preview' : 'spotify', false); return; }
+  if (k === 'f' || k === 'F') { openFull(); return; }
+  if (k === '?') { openLayer($('#keys'), t); return; }
+  if (k === 'Escape' && route !== '') { location.hash = '#/'; }
+});
+$('#railKeys').addEventListener('click', e => openLayer($('#keys'), e.currentTarget));
+$('#keys').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer($('#keys')); });
+
+// ---------------- retour de connexion Spotify (la racine renvoie ici avec ?spotify=…) ----------------
+function spotifyReturn() {
+  const q = new URLSearchParams(location.search), s = q.get('spotify');
+  if (!s && !q.has('code')) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (s === 'annule') toast('Connexion Spotify annulée.');
+  else if (s === 'refuse') toast('Spotify refuse ce compte sur l’appli Sillons (limite de comptes). Passe par le Labo pour utiliser ton propre Client ID.', { err: true, ms: 9000 });
+  else if (s) toast('Connexion Spotify impossible. Réessaie depuis Profil › Comptes.', { err: true });
+}
+
+// ---------------- démarrage ----------------
+function boot() {
+  paintRail(); platine();
+  initCouches(); initLecteur(); initNuance(); initGuide();
+  show(true);
+  spotifyReturn();
+  const n = cachedCount(); if (n != null) paintSticker(n);
+  lancerSurprise();
+  if (spOn()) {
+    if (store.get('spTok', null) && !store.get('spMe', null)) toast('Spotify connecté. Choisis la source dans Profil › Écoute.');
+    meRefresh().then(() => { paintRail(); if (route === '') renderAccueil($('#v-accueil')); });
+    if (Date.now() - store.get('spLikesAt', 0) > 12 * 36e5) idle(() => syncLikes().catch(() => { }), 8000);
+  }
+  idle(() => countReleases().catch(() => { }), 5000);
+  if (!guideSeen() && route === '') setTimeout(openGuide, motion.reduced ? 50 : 700);
+}
+on('spotify', () => paintRail());
+addEventListener('pagehide', flush);
+boot();

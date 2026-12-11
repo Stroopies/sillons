@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sillons</title>
+<meta name="description" content="Sillons, ton compagnon d'écoute : Surprends-moi, et quatre mondes pour écouter autre chose que d'habitude.">
+<meta name="theme-color" content="#121016">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sillons">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<!-- polices des maquettes : chargées sans bloquer le premier affichage (polices de secours en attendant) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,0..100;1,9..144,400..900,0..100&family=Instrument+Sans:wght@400..700&family=Orbitron:wght@600..800&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/disques.css">
+<link rel="stylesheet" href="css/accueil.css">
+<link rel="stylesheet" href="css/lecteur.css">
+<link rel="stylesheet" href="css/mondes.css">
+<link rel="stylesheet" href="css/profil.css">
+<link rel="stylesheet" href="css/desktop.css">
+<link rel="modulepreload" href="js/main.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<!-- rail des mondes (ordinateur, ≥ 1100 px) -->
+<nav id="rail" class="rail" aria-label="Mondes et profil">
+  <a class="rl-logo" href="#/" aria-label="Sillons, accueil">S</a>
+  <a class="rl" href="#/" data-r="" title="Accueil (Échap)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Accueil</span><kbd class="kb">Esc</kbd></a>
+  <div id="railMondes"></div>
+  <span class="gap"></span>
+  <button type="button" class="rl" id="railKeys" title="Raccourcis clavier (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Touches</span><kbd class="kb">?</kbd></button>
+  <a class="rl" href="#/profil" data-r="profil" id="railMe" title="Profil (P)"><span class="rl-me"></span><span>Profil</span><kbd class="kb">P</kbd></a>
+</nav>
+
+<main id="main">
+  <div id="v-accueil" class="view accueil"></div>
+  <div id="v-monde" class="view" hidden></div>
+  <div id="v-profil" class="view" hidden></div>
+</main>
+
+<!-- barre du bas : la même dans les quatre mondes -->
+<div id="mini" class="mini w-acc" hidden>
+  <button type="button" class="open"><span class="ring"></span><span class="tx"><b></b><span><em></em><small class="src">30 s</small></span></span></button>
+  <button type="button" class="b love" data-g="love" aria-label="J’aime" aria-pressed="false"></button>
+  <button type="button" class="b no" data-g="nope" aria-label="J’aime pas (et passer)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.2 17.8 17.8 6.2" stroke="currentColor" stroke-width="2"/></svg></button>
+  <button type="button" class="b pl" data-g="toggle" aria-label="Lecture"></button>
+</div>
+
+<!-- lecteur plein écran (téléphone) = platine (ordinateur) -->
+<section id="full" class="full w-acc" role="dialog" aria-modal="true" aria-label="Lecteur" data-keep="1">
+  <div class="fh">
+    <button type="button" class="x" id="fClose" aria-label="Réduire le lecteur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="c">Ça joue<b id="fCtx">Surprends-moi</b></div>
+    <button type="button" class="x" id="fQueue" aria-label="File d’attente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7M17 14v6l4-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" class="big-b" id="fBig" aria-label="Platine en grand (F)">En grand (F)</button>
+  </div>
+  <div class="fmain">
+    <div class="fdisc" id="fDiscW"><span id="fDisc"></span></div>
+    <div class="fside">
+      <div class="ft"><h2 id="fT">Rien en lecture</h2><p class="ar" id="fA"></p><p class="rs" id="fWhy"></p></div>
+      <div class="prog"><div class="tr" id="fBarW" role="slider" tabindex="0" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fBar"></i></div>
+        <div class="tm"><span id="fT0">0:00</span><span id="fSrc">Extrait 30 s</span><span id="fT1">0:30</span></div></div>
+      <div class="ctl">
+        <button type="button" id="fPrev" aria-label="Titre précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 5v14L9 12zM5 5h3v14H5z"/></svg></button>
+        <button type="button" class="bigp" id="fPlay" aria-label="Lecture"></button>
+        <button type="button" id="fNext" aria-label="Titre suivant (sans noter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5v14l10-7zM16 5h3v14h-3z"/></svg></button>
+      </div>
+      <div class="seg" id="fRate" role="group" aria-label="Ta note">
+        <button type="button" data-r="dislike" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.2 17.8 17.8 6.2" stroke="currentColor" stroke-width="2"/></svg><span>J’aime pas</span><kbd class="kk">1</kbd></button>
+        <button type="button" data-r="meh" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 13c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Mitigé</span><kbd class="kk">2</kbd></button>
+        <button type="button" data-r="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20s-7.5-4.8-7.5-10.3A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.4C19.5 15.2 12 20 12 20z"/></svg><span>J’aime</span><kbd class="kk">3</kbd></button>
+      </div>
+      <div class="frow">
+        <button type="button" id="fWith"></button>
+        <button type="button" id="fQBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7M17 14v6l4-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>À suivre</span></button>
+        <button type="button" id="fOther" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.3c1.7.6 2.8 2.2 3 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pour un autre</span></button>
+      </div>
+      <div class="srcrow"><span>Écouter avec</span><div class="sw2" id="fSrcSw" role="group" aria-label="Source pour cette session"><button type="button" data-src="preview">Extraits 30 s</button><button type="button" data-src="spotify">Spotify</button></div></div>
+    </div>
+    <div class="plq"><div class="qh"><span>À suivre</span><span>La file</span></div><ul class="qlist q" id="platQ"></ul></div>
+  </div>
+</section>
+
+<div id="scrim" class="scrim"></div>
+<section id="shSrc" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shSrcH" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="shSrcH">Écouter avec</h2>
+  <p class="sub">Pour cette session. Le choix par défaut se règle dans Profil › Écoute.</p>
+  <button type="button" class="opt" role="radio" data-src="preview" aria-checked="true"><span class="rd"></span><span><b>Extraits 30 s</b><span>Sans compte, ça s’enchaîne vite.</span></span></button>
+  <button type="button" class="opt" role="radio" data-src="spotify" aria-checked="false"><span class="rd"></span><span><b>Spotify · titres entiers</b><span>Compte Premium connecté, sur l’appareil choisi.</span></span></button>
+  <p class="dev" id="shSpNo">Spotify n’est pas connecté : <a href="#/profil" data-close>Profil › Comptes</a>.</p>
+  <div id="shDevs"></div>
+  <button type="button" class="pill close" data-close>Fermer</button>
+</section>
+<section id="shQ" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shQH" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="shQH">À suivre</h2>
+  <p class="sub">Touche un titre pour l’écouter tout de suite.</p>
+  <ul class="qlist q"></ul>
+  <button type="button" class="pill close" data-close>Fermer</button>
+</section>
+<section id="keys" class="sheet" role="dialog" aria-modal="true" aria-labelledby="keysH" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="keysH">Raccourcis clavier</h2>
+  <dl class="keys">
+    <dt><kbd>Espace</kbd></dt><dd>Lecture / pause</dd>
+    <dt><kbd>Maj</kbd> + <kbd>→</kbd> / <kbd>←</kbd></dt><dd>Titre suivant / précédent</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>J’aime pas · Mitigé · J’aime (rappuyer retire la note)</dd>
+    <dt><kbd>H</kbd> <kbd>A</kbd> <kbd>J</kbd> <kbd>D</kbd></dt><dd>Hier, Ailleurs, Aujourd’hui (J pour « journal »), Demain</dd>
+    <dt><kbd>S</kbd></dt><dd>Changer de source (30 s / Spotify)</dd>
+    <dt><kbd>F</kbd></dt><dd>Platine en grand</dd>
+    <dt><kbd>P</kbd> · <kbd>?</kbd> · <kbd>Échap</kbd></dt><dd>Profil · cette aide · accueil ou fermer</dd>
+  </dl>
+  <button type="button" class="pill close" data-close>Fermer</button>
+</section>
+
+<div id="pop" class="pop" role="dialog" aria-label="Nuancer ta note" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="net" class="net" role="status" hidden>Hors ligne : la musique reprendra dès que la connexion revient.</div>
+
+<div id="guide" class="guide" role="dialog" aria-modal="true" aria-label="Premier lancement : le guide" hidden>
+  <div class="hole" id="gHole"></div>
+  <div class="tap" id="gTap" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l5.2.9a2 2 0 0 1 1.6 2.3l-1 5.3A2 2 0 0 1 15.8 20H11a2 2 0 0 1-1.6-.8L5.6 14a1.4 1.4 0 0 1 2-2z"/></svg></div>
+  <div class="bub" id="gBub"><small id="gK">1 / 3</small><h2 id="gH"></h2><div id="gB"></div>
+    <div class="row"><button type="button" class="skip-b" id="gSkip">Passer</button><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="nx" id="gNext" data-autofocus>Suivant ›</button></div></div>
+</div>
+
+<div id="trans" class="trans" aria-hidden="true" hidden>
+  <i class="tdisc dk" id="trDisc"></i>
+  <div class="cnt" id="trCnt"></div>
+  <div class="sub" id="trSub"></div>
+</div>
+<noscript><p style="padding:20px;color:#F3ECDF;background:#121016">Sillons a besoin de JavaScript pour jouer de la musique.</p></noscript>
+</body>
+</html>

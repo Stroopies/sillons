@@ -1,0 +1,201 @@
+/* =====================================================================
+   ACCUEIL — Surprends-moi + le bac de disquaire (repris de moodboard-v5, v5.2 « disque en écoute »)
+   ===================================================================== */
+.H{position:relative;min-height:100vh;min-height:100dvh;background:#121016;color:#F3ECDF;overflow:hidden;padding:calc(6px + var(--safe-t)) 16px calc(18px + var(--safe-b))}
+.H .glow{position:absolute;inset:-140px -80px auto;height:520px;background:radial-gradient(closest-side at 30% 45%,rgba(255,106,61,.22),transparent);z-index:0;pointer-events:none}
+.H>*{position:relative;z-index:1}
+.H .glow{position:absolute}
+.H .top{display:flex;align-items:center;justify-content:space-between;gap:6px;height:56px;max-width:1100px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;font:600 26px/1 var(--f-serif);font-variation-settings:"SOFT" 100,"opsz" 72;letter-spacing:-.01em;text-decoration:none;min-height:44px}
+.logo i{width:24px;height:24px;border-radius:50%;background:conic-gradient(#D9B45A 0 25%,#4FA3A8 0 50%,#FF6A3D 0 75%,#2DE2E6 0);position:relative;flex:none}
+.logo i:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#121016}
+.topr{display:flex;align-items:center}
+/* les 4 petits disques des mondes (en-tête commun) */
+.mnav{display:flex}
+.mnav-d{width:40px;height:44px;display:grid;place-items:center;border-radius:12px}
+.mnav-d .dk{width:28px;height:28px;opacity:.72;transition:transform .2s,opacity .2s}
+.mnav-d:hover .dk{opacity:1;transform:rotate(30deg) scale(1.06)}
+.mnav-d[aria-current="page"] .dk{opacity:1;transform:scale(1.15);box-shadow:0 0 0 2px var(--fg,#F3ECDF)}
+.me-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;margin-left:2px}
+.me-btn .dk{width:38px;height:38px}
+.me-btn[aria-current="page"] .dk{box-shadow:0 0 0 2px var(--fg,#F3ECDF)}
+.hello{display:none}
+
+/* ---------- carte Surprends-moi ---------- */
+.now{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;margin-top:6px;padding:14px;border-radius:24px;background:linear-gradient(150deg,#221d27,#18151d);border:1px solid #2f2936}
+.disc-b{border:0;padding:0;background:none;border-radius:50%;width:128px;height:128px}
+.disc-b .dk{width:128px;height:128px;box-shadow:0 0 0 1px #000,0 14px 30px rgba(0,0,0,.6)}
+.nw{min-width:0}
+.eb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#FFB08F;display:flex;align-items:center;gap:7px}
+.eb .eq{display:inline-flex;gap:2px;align-items:flex-end;height:11px;flex:none}
+.eb .eq b{width:3px;height:11px;background:#FFB08F;border-radius:1px;animation:eq .9s ease-in-out infinite alternate}
+.eb .eq b:nth-child(2){animation-delay:-.3s}.eb .eq b:nth-child(3){animation-delay:-.6s}
+.H.paused .eq b{animation-play-state:paused;height:5px}
+@keyframes eq{from{height:3px}to{height:11px}}
+.now h2{margin:7px 0 0;font:600 22px/1.1 var(--f-serif);font-variation-settings:"SOFT" 100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .ar{font-size:14px;color:#D6CEDF;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .why{font:italic 400 14px/1.25 var(--f-serif);color:#FFC2AC;margin-top:5px;min-height:35px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.now .ctl{display:flex;align-items:center;gap:6px;margin-top:8px}
+.now .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid #4A4352;background:#1C1922;display:grid;place-items:center;flex:none;color:#F3ECDF;padding:0}
+.now .ctl button svg{width:20px;height:20px}
+.now .ctl .pp{width:56px;height:56px;background:var(--or);border:0;box-shadow:0 6px 18px rgba(255,106,61,.4);color:#1A0D08}
+.now .ctl .pp svg{width:24px;height:24px}
+.now .ctl .kp[aria-pressed="true"]{background:#3A1A12;border-color:#FF6A3D;color:#FF8A63}
+.now.loading .disc-b .dk{opacity:.6}
+.skel{display:block;height:12px;width:70%;border-radius:6px;background:linear-gradient(90deg,#2a2530,#3a3341,#2a2530);background-size:200% 100%;animation:skel 1.4s linear infinite;margin-top:6px}
+.skel.s2{width:90%}
+@keyframes skel{to{background-position:-200% 0}}
+.retry{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #FF8A63;background:none;color:#FFC2AC;font:600 14px/1 var(--f-ui);font-style:normal;margin-top:2px}
+.retry svg{width:16px;height:16px}
+
+/* ---------- « Choisis un monde » ---------- */
+.hq{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 2px 0}
+.hq h2{font:600 19px/1 var(--f-serif);font-variation-settings:"SOFT" 100;white-space:nowrap}
+.hq .hint{white-space:nowrap;display:flex;align-items:center;gap:6px;font:500 11px/1 var(--f-mono);letter-spacing:.06em;color:#D6CEDF;transition:opacity .3s}
+.hq .hint svg{width:16px;height:16px;color:#FF9C7A}
+.hq .hint.gone{opacity:0}
+.hq .help{width:44px;height:44px;margin:-10px -8px -10px -6px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
+.hq .help i{width:26px;height:26px;border-radius:50%;border:1.5px solid #8a8094;display:grid;place-items:center;font:700 14px/1 var(--f-ui);font-style:normal;color:#F3ECDF}
+
+/* ---------- le bac : géométrie de la maquette (358 px), mis à l'échelle par --k ---------- */
+.crate-w{--k:1;height:calc(414px * var(--k));position:relative}
+.crate{position:absolute;left:50%;top:0;width:358px;height:374px;margin:40px 0 0 -179px;transform:scale(var(--k));transform-origin:50% 0;touch-action:pan-y;perspective:900px;clip-path:inset(-220px -30px 8px -30px);outline:none}
+.crate:focus-visible{outline:3px solid #FF8A63;outline-offset:6px;border-radius:10px}
+.fan:focus-visible{outline:3px solid #FF8A63;outline-offset:3px}
+.fan{position:absolute;left:var(--x);top:var(--y);width:208px;height:150px;transform-origin:50% 100%;transform:rotate(var(--r)) scale(var(--sc,1));transition:transform .5s cubic-bezier(.3,.8,.3,1),filter .3s;cursor:pointer;border:0;padding:0;background:none;text-align:left;color:inherit}
+.fan[aria-selected="true"]{transform:translateY(-6px) rotate(calc(var(--r) * .5)) scale(var(--sc,1))}
+/* comme dans un vrai bac : les pochettes devant celle qu'on regarde basculent vers soi */
+.fan.fwd{transform:translateY(22px) rotate(calc(var(--r) * .6)) scale(var(--sc,1)) rotateX(-12deg)}
+/* v5.1 : un vrai disque glissé dans la pochette, du diamètre de la pochette ; il dépasse en haut.
+   .pkw découpe le disque au bas de la pochette (il ne réapparaît jamais dessous). */
+.fan .pkw{position:absolute;left:0;right:0;bottom:0;top:-320px;overflow:hidden;z-index:0;pointer-events:none}
+.fan .pk{position:absolute;left:50%;bottom:-36px;width:200px;height:200px;margin-left:-100px;transition:transform .55s cubic-bezier(.3,.8,.3,1);pointer-events:auto}
+/* v5.2 : le disque sorti se pose DERRIÈRE le bac, debout en haut à droite (le « disque en écoute » du disquaire).
+   Il garde la taille de la pochette mais passe sous toutes les pochettes : aucune n'est jamais masquée ni bloquée. */
+.fan.on{transform:translateY(-4px) rotate(calc(var(--r) * .5)) scale(var(--sc,1))}
+.fan.on .pk{opacity:0;transform:translateY(-60px);transition:transform .35s ease-in,opacity .2s .15s}
+.listen{position:absolute;left:162px;top:-40px;width:200px;height:200px;z-index:0;opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .25s}
+.listen.on{opacity:1}
+.listen.on i{pointer-events:auto;cursor:pointer}
+.listen i{width:200px;height:200px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.listen.on i:before,.listen.on i:after{animation:spin 2.4s linear infinite}
+.listen .lt{position:absolute;left:-86px;top:30px;font:500 10px/1 var(--f-mono);letter-spacing:.14em;color:#FF9C7A;white-space:nowrap}
+.listen.go{transform:translateY(-40px) scale(1.06)!important;transition:transform .3s ease-in}
+html.rm .listen{transition:opacity .15s!important}
+.fan .art{position:absolute;inset:0;z-index:1;border-radius:4px;overflow:hidden;box-shadow:0 -2px 0 rgba(255,255,255,.08),0 16px 26px -8px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.5)}
+.fan[aria-selected="false"] .art{filter:brightness(.86) saturate(.9)}
+.fan[aria-selected="true"] .art{box-shadow:0 0 0 2px #F3ECDF,0 22px 34px -10px rgba(0,0,0,.85)}
+.fan:hover .art{filter:none}
+/* l'en-tête de chaque pochette : le nom du monde + une ligne qui dit ce qu'on y fait */
+.fan .hd{position:absolute;left:12px;right:12px;top:7px;z-index:3}
+.fan .hd b{display:block;font-size:22px;line-height:1}
+.fan .hd span{display:block;font:600 12.5px/1.15 var(--f-ui);margin-top:4px;white-space:nowrap}
+.fan.R .hd{text-align:right}
+.a-hier{background:radial-gradient(120% 90% at 85% 100%,#2a2018,#17130F 60%)}
+.a-hier:after{content:"";position:absolute;inset:5px;border:1px solid rgba(243,237,226,.35);border-radius:2px;pointer-events:none}
+.a-hier .hd{top:12px;left:16px}
+.a-hier .hd b{font:italic 900 28px/1 var(--f-serif);color:#F3EDE2;font-variation-settings:"SOFT" 100;letter-spacing:-.02em;text-shadow:2px 2px 0 #C8202F,4px 4px 0 #3D5AFE}
+.a-hier .hd span{color:#F3EDE2}
+.a-hier .eras{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.a-hier .yr{position:absolute;left:14px;bottom:16px;font:500 10px/1 var(--f-mono);letter-spacing:.16em;color:#D9D2C2;z-index:2}
+.a-ail{background:repeating-linear-gradient(-45deg,#C8312B 0 10px,#fff 10px 15px,#1F4FA0 15px 25px,#fff 25px 30px)}
+.a-ail .in{position:absolute;inset:6px;background:#FFFDF8;overflow:hidden}
+.a-ail .in:before{content:"";position:absolute;left:0;right:0;top:56px;bottom:0;background:radial-gradient(circle at 70% 30%,#FFF3D1 0 16px,transparent 17px),repeating-linear-gradient(transparent 0 7px,rgba(255,255,255,.3) 7px 9px) 0 100%/100% 50% no-repeat,linear-gradient(#FF9A5A,#FFC56E 40%,#FFE2A8 50%,#1B8A8F 51%,#0F5F6E)}
+.a-ail .hd b{font:800 23px/1 var(--f-trip);letter-spacing:-.02em;color:#14315C}
+.a-ail .hd span{color:#14315C}
+.a-ail .tk{position:absolute;left:12px;bottom:12px;padding:3px 7px;background:#fff;border-radius:4px;z-index:2;font:800 11px/1.2 var(--f-trip);color:#14315C;letter-spacing:.04em;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.a-ail .st{position:absolute;right:12px;bottom:12px;width:30px;height:36px;background:#fff;padding:2px;z-index:2;transform:rotate(5deg);-webkit-mask:radial-gradient(circle 2px at 2px 2px,transparent 98%,#000) -2px -2px/5px 5px;mask:radial-gradient(circle 2px at 2px 2px,transparent 98%,#000) -2px -2px/5px 5px}
+.a-ail .st i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#00853F 0 33%,#FDEF42 33% 66%,#E31B23 66%)}
+.a-auj{background:#F1ECE0;color:#161412}
+.a-auj .hd{top:6px}
+.a-auj .hd small{display:block;font:500 8.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#4A453E;margin-bottom:3px}
+.a-auj .hd b{font:400 21px/1 var(--f-mast)}
+.a-auj .hd span{color:#B3261E;font-weight:700;margin-top:3px}
+.a-auj .rule{position:absolute;left:8px;right:8px;top:58px;height:4px;border-top:2px solid #161412;border-bottom:1px solid #161412}
+.a-auj .ph{position:absolute;left:10px;top:70px;width:58px;height:58px;background:radial-gradient(circle,#161412 0 1.3px,transparent 1.5px) 0 0/4px 4px;-webkit-mask:radial-gradient(circle at 50% 40%,#000 0 24%,transparent 25%),radial-gradient(ellipse at 50% 110%,#000 0 48%,transparent 49%);mask:radial-gradient(circle at 50% 40%,#000 0 24%,transparent 25%),radial-gradient(ellipse at 50% 110%,#000 0 48%,transparent 49%)}
+.a-auj .tx{position:absolute;left:76px;right:10px;top:72px;height:58px;background:linear-gradient(#161412,#161412) 0 0/80% 5px no-repeat,repeating-linear-gradient(#8a847a 0 2px,transparent 2px 6px) 0 12px/100% 46px no-repeat}
+.sticker{position:absolute;z-index:12;width:58px;height:58px;border-radius:50%;background:#B3261E;color:#fff;font:700 10.5px/1.05 var(--f-ui);display:grid;place-items:center;text-align:center;transform:rotate(-10deg);box-shadow:0 4px 10px rgba(0,0,0,.35);pointer-events:none}
+.sticker:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.6)}
+.fan .sticker{left:72px;top:66px}
+.a-dem{background:linear-gradient(#2B1055,#7A2A8C 34%,#E2487F 56%,#0C1830 57%,#060509)}
+.a-dem .sun{position:absolute;left:50%;top:48px;width:62px;height:62px;margin-left:-31px}
+.a-dem .tw{position:absolute;left:0;right:0;top:66px;height:20px;background:linear-gradient(#8FD3FF,#8FD3FF) 8% 100%/16px 18px no-repeat,linear-gradient(#B9E4FF,#B9E4FF) 22% 100%/20px 20px no-repeat,linear-gradient(#8FD3FF,#8FD3FF) 76% 100%/18px 18px no-repeat,linear-gradient(#B9E4FF,#B9E4FF) 92% 100%/14px 14px no-repeat}
+.a-dem .deep{position:absolute;left:0;right:0;top:86px;bottom:0;background:linear-gradient(90deg,transparent 0 12%,rgba(255,200,87,.5) 12% 14%,transparent 14% 40%,rgba(45,226,230,.5) 40% 42%,transparent 42% 70%,rgba(255,42,109,.6) 70% 72%,transparent 72%) 0 0/100% 50% no-repeat,repeating-linear-gradient(#11152a 0 3px,transparent 3px 16px)}
+.a-dem .hd b{font:800 20px/1 var(--f-cyber);letter-spacing:.08em;color:#F5F7FF;text-shadow:0 0 10px rgba(255,42,109,.8)}
+.a-dem .hd span{color:#FFE7A6;text-shadow:0 1px 2px #2B1055}
+.a-dem .fm{position:absolute;right:12px;bottom:12px;font:500 10px/1 var(--f-mono);letter-spacing:.14em;color:#2DE2E6;z-index:2}
+.crate .front{position:absolute;left:0;right:0;bottom:0;height:78px;z-index:20;border-radius:6px 6px 18px 18px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),linear-gradient(#3a2f2a,#2a221e 40%,#211a17);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 -8px 16px rgba(0,0,0,.5);pointer-events:none}
+.crate .front:before{content:"";position:absolute;left:50%;top:14px;width:70px;height:15px;margin-left:-35px;border-radius:10px;background:#120e0c;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+.crate .front span{position:absolute;bottom:12px;font:500 11px/1 var(--f-mono);letter-spacing:.16em;color:#CDBFB3}
+/* indice de geste : un doigt qui tapote tant qu'on n'a pas touché le bac */
+.tap{position:absolute;z-index:25;width:46px;height:46px;pointer-events:none;transition:left .5s,top .5s,opacity .3s}
+.tap:before{content:"";position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid #FFD2C2;animation:tapR 1.6s ease-out infinite}
+.tap svg{position:absolute;left:10px;top:10px;width:34px;height:34px;fill:#F3ECDF;stroke:#121016;stroke-width:1.2;animation:tapF 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@keyframes tapR{0%,30%{transform:scale(.4);opacity:0}40%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes tapF{0%,100%{transform:translate(4px,6px)}35%{transform:none}}
+.tap.gone{opacity:0}.tap{color:#F3ECDF}
+.tap svg{fill:currentColor}
+.listen .dk{display:block}
+
+/* ---------- légende + Entrer ---------- */
+.cap{display:flex;align-items:center;gap:10px;margin-top:8px}
+.cap .t{flex:1;min-width:0}
+.cap .t b{display:block;font-size:17px;font-weight:650}
+.cap .t span{display:block;font-size:13.5px;line-height:1.3;color:#D6CEDF;margin-top:2px}
+.cap .go{min-height:48px;padding:0 18px;border-radius:99px;border:0;background:#F3ECDF;color:#121016;font-weight:700;font-size:15px;flex:none}
+
+/* ---------- guide du premier lancement ---------- */
+.guide{position:fixed;inset:0;z-index:85;display:none}
+.guide.on{display:block}
+.guide .hole{position:absolute;border-radius:24px;box-shadow:0 0 0 2px #FF9C7A,0 0 0 2000px rgba(10,8,14,.8);transition:all .45s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.guide .bub{position:absolute;left:16px;right:16px;padding:16px 16px 12px;border-radius:20px;background:#F3ECDF;color:#121016;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:top .45s cubic-bezier(.3,.8,.3,1)}
+.guide .bub small{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#B33E1B}
+.guide .bub h2{margin:6px 0 6px;font:600 21px/1.1 var(--f-serif);font-variation-settings:"SOFT" 100}
+.guide .bub p{margin:0;font-size:14.5px;line-height:1.4;color:#36312B}
+.guide .bub ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.guide .bub li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;font-size:14px;line-height:1.25}
+.guide .bub li i{width:30px;height:30px}
+.guide .bub li b{font-weight:700}
+.guide .row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.guide .dots{display:flex;gap:5px}.guide .dots i{width:7px;height:7px;border-radius:50%;background:#CFC6B5}.guide .dots i.on{background:#121016}
+.guide .row button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14.5px;border:0}
+.guide .skip-b{background:none;color:#5B544B}
+.guide .nx{background:#121016;color:#F3ECDF}.guide{display:block}
+.guide .bub{right:auto;max-width:380px}
+.guide .bub .dk{width:30px;height:30px}
+.guide .tap{position:fixed}
+
+/* ---------- transition d'entrée dans un monde ---------- */
+.trans{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .62s cubic-bezier(.7,0,.2,1),visibility 0s .62s;isolation:isolate}
+.trans.on{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .62s cubic-bezier(.7,0,.2,1),visibility 0s}
+.trans .tdisc{width:210px;height:210px;border-radius:50%;margin-bottom:22px}
+.trans.on .tdisc{animation:spinIn 1.1s cubic-bezier(.2,.7,.2,1)}
+@keyframes spinIn{from{transform:rotate(-540deg) scale(.4)}to{transform:none}}
+.trans .cnt{font-size:74px;line-height:1;font-variant-numeric:tabular-nums}
+.trans .sub{font-size:17px;margin-top:10px;max-width:28ch;line-height:1.4}
+.trans .go{margin-top:26px;min-height:52px;padding:0 24px;border-radius:99px;border:0;font-weight:700;font-size:16px}
+.trans .bk{position:absolute;top:58px;left:12px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid currentColor;background:transparent;font-size:14px;font-weight:600}
+.trans .cnt,.trans .sub,.trans .go{opacity:0;transform:translateY(10px);transition:.3s}
+.trans.on .cnt,.trans.on .sub,.trans.on .go{opacity:1;transform:none;transition:.4s .35s}
+.tr-hier{background:#0F0D0B;color:#F1E6CF}
+.tr-hier:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from -90deg at 50% 100%,rgba(217,180,90,.10) 0 2.5deg,transparent 2.5deg 7.5deg);z-index:-1}
+.tr-hier .cnt{font-family:var(--f-deco);color:#D9B45A}
+.tr-hier .go{background:#D9B45A;color:#0F0D0B}
+.tr-ail{background:#0F4C5C;color:#fff;box-shadow:inset 0 0 0 12px #fff}
+.tr-ail:before{content:"";position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:repeating-linear-gradient(-45deg,#C8312B 0 14px,#fff 14px 21px,#1F4FA0 21px 35px,#fff 35px 42px) 12}
+.tr-ail .cnt{font-family:var(--f-trip);font-weight:800;font-size:60px;letter-spacing:-.03em;color:#FFD27A}
+.tr-ail .go{background:#FFC857;color:#14315C}
+.tr-auj{background:#F1ECE0;color:#161412}
+.tr-auj .cnt{font-family:var(--f-mast);font-weight:400;font-size:62px}
+.tr-dem{background:#07060A;color:#F5F7FF}
+.tr-dem:before{content:"";position:absolute;left:-30%;right:-30%;bottom:0;height:45%;background:repeating-linear-gradient(90deg,rgba(45,226,230,.4) 0 1px,transparent 1px 34px),repeating-linear-gradient(0deg,rgba(255,42,109,.4) 0 1px,transparent 1px 26px);transform:perspective(220px) rotateX(58deg);transform-origin:bottom;z-index:-1}
+.tr-dem .cnt{font-family:var(--f-cyber);font-weight:800;color:#F5F7FF;text-shadow:0 0 18px rgba(45,226,230,.8)}
+.tr-hier .cnt{font-family:var(--f-serif);font-weight:800;font-style:italic;color:#F3EDE2;text-shadow:3px 3px 0 #C8202F,6px 6px 0 #3D5AFE}
+.tr-ail .cnt{font-size:34px}
+.trans.out{opacity:0;transition:opacity .4s}
+.trans{z-index:150}
+.guide{z-index:140}
+.guide .hole{border-radius:20px}
+.now .ctl .pp.invite{animation:invite 1.8s ease-out infinite}
+@keyframes invite{0%{box-shadow:0 0 0 0 rgba(255,106,61,.55),0 6px 18px rgba(255,106,61,.4)}100%{box-shadow:0 0 0 14px rgba(255,106,61,0),0 6px 18px rgba(255,106,61,.4)}}

@@ -1,0 +1,35 @@
+// Couches modales (plein écran mobile, feuilles, guide) : focus déplacé puis rendu, Échap pour fermer,
+// le reste de la page devient inerte (ni clic ni tabulation derrière la couche).
+import { $ } from '../util.js';
+
+const stack = [];
+function applyInert() {
+  const top = stack[stack.length - 1];
+  for (const el of document.body.children) {
+    if (el.tagName === 'SCRIPT' || el.id === 'toast' || el.id === 'scrim' || el.id === 'pop') continue;
+    el.inert = !!top && el !== top.el;
+  }
+  $('#scrim')?.classList.toggle('on', !!top && top.el.classList.contains('sheet'));
+}
+export function openLayer(el, from) {
+  if (stack.some(s => s.el === el)) return;
+  stack.push({ el, from: from || document.activeElement });
+  el.hidden = false; void el.offsetWidth; el.classList.add('on');
+  applyInert();
+  const f = el.querySelector('[data-autofocus]') || el.querySelector('button:not([disabled]),a[href],[tabindex="0"]');
+  setTimeout(() => f?.focus({ preventScroll: true }), 30);
+}
+export function closeLayer(el) {
+  const i = stack.findIndex(s => s.el === el); if (i < 0) return;
+  const [s] = stack.splice(i, 1);
+  el.classList.remove('on');
+  setTimeout(() => { if (!el.classList.contains('on') && el.dataset.keep !== '1') el.hidden = true; }, 320);
+  applyInert();
+  if (s.from && document.contains(s.from)) s.from.focus?.({ preventScroll: true });
+}
+export const closeTop = () => { const s = stack[stack.length - 1]; if (s) { closeLayer(s.el); return true; } return false; };
+export const anyLayer = () => stack.length > 0;
+export function initCouches() {
+  $('#scrim')?.addEventListener('click', closeTop);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) { e.preventDefault(); e.stopImmediatePropagation(); closeTop(); } }, true);
+}

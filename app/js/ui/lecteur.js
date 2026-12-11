@@ -1,0 +1,148 @@
+// Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
+// La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js';
+import { on } from '../events.js';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl } from '../player.js';
+import { getRate, profile } from '../rates.js';
+import { spOn, spDevices, spErrMsg } from '../spotify.js';
+import { session } from '../store.js';
+import { THEME_OF, DISC_OF, MONDE } from '../mondes/index.js';
+import { love, nope, rate, openNuance } from './gestes.js';
+import { toast } from './toast.js';
+import { openLayer, closeLayer } from './couches.js';
+
+/** Disque d'un titre : l'étiquette porte la pochette (ou le motif du monde). */
+export function discHtml(it, cls = '') {
+  const img = safeImg(it?.cover), w = it?.world && MONDE[it.world];
+  if (w && !img) return `<i class="dk ${w.dk} ${cls}"></i>`;
+  return img ? `<i class="dk dk-cov ${cls}" style="--lc:url('${img}') center/cover no-repeat"></i>` : `<i class="dk dk-acc ${cls}"></i>`;
+}
+const srcLabel = () => profile.paused ? 'profil en pause' : P.src === 'spotify' ? 'Spotify' : '30 s';
+const longSrc = () => P.src === 'spotify' ? 'Spotify' + (P.device ? ' · ' + P.device : '') : 'Extrait 30 s';
+const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
+
+// ---------------- barre du bas ----------------
+function paintMini(it) {
+  const m = $('#mini'); if (!m) return;
+  m.hidden = !it;
+  if (!it) return;
+  m.className = 'mini ' + THEME_OF(it.world) + (P.playing ? '' : ' paused');
+  const r = getRate(it)?.r;
+  $('.ring', m).innerHTML = discHtml(it, 'spin');
+  $('.tx b', m).textContent = it.title;
+  $('.tx em', m).textContent = it.artists.join(', ');
+  const s = $('.src', m); s.textContent = srcLabel(); s.className = 'src' + (P.src === 'spotify' ? ' sp' : '') + (profile.paused ? ' pz' : '');
+  const lv = $('[data-g="love"]', m);
+  lv.innerHTML = r === 'meh' ? ic('meh') : r === 'like' ? ic('heartFull') : ic('heart');
+  lv.dataset.st = r === 'like' ? 'love' : r === 'meh' ? 'meh' : '';
+  lv.setAttribute('aria-label', r === 'like' ? 'J’aime (touche encore : Mitigé)' : r === 'meh' ? 'Mitigé (touche pour nuancer)' : 'J’aime');
+  lv.setAttribute('aria-pressed', r === 'like' || r === 'meh');
+  const pl = $('[data-g="toggle"]', m); pl.innerHTML = ic(P.playing ? 'pause' : 'play'); pl.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
+  pl.classList.toggle('busy', P.loading);
+  $('.open', m).setAttribute('aria-label', `Ouvrir le lecteur : ${it.title}, ${it.artists.join(', ')}`);
+}
+
+// ---------------- plein écran / platine ----------------
+function paintFull(it) {
+  const f = $('#full'); if (!f) return;
+  f.className = 'full ' + THEME_OF(it?.world) + (P.playing ? '' : ' paused') + (f.classList.contains('on') ? ' on' : '') + (f.classList.contains('big') ? ' big' : '');
+  $('#fCtx').textContent = P.ctx.label || 'Sillons';
+  if (!it) { $('#fT').textContent = 'Rien en lecture'; $('#fA').textContent = 'Touche ▶ sur l’accueil pour lancer Surprends-moi.'; $('#fWhy').textContent = ''; $('#fDisc').innerHTML = discHtml(null, 'spin'); return; }
+  $('#fDisc').innerHTML = discHtml(it, 'spin');
+  $('#fT').textContent = it.title;
+  $('#fA').textContent = it.artists.join(', ');
+  $('#fWhy').textContent = it.why || '';
+  $('#fSrc').textContent = longSrc();
+  const pl = $('#fPlay'); pl.innerHTML = ic(P.playing ? 'pause' : 'play'); pl.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
+  const r = getRate(it)?.r;
+  for (const b of $$('#fRate button')) b.setAttribute('aria-pressed', b.dataset.r === r);
+  $('#fWith').innerHTML = `${ic('spk')}<span>Écouter avec<br><b>${P.src === 'spotify' ? 'Spotify' : 'Extraits 30 s'}</b></span>`;
+  $('#fOther').setAttribute('aria-pressed', profile.paused);
+  for (const b of $$('#fSrcSw button')) { b.setAttribute('aria-pressed', b.dataset.src === P.src); b.disabled = b.dataset.src === 'spotify' && !spOn(); }
+  paintQueue();
+}
+function paintProgress() {
+  const p = P.dur ? Math.min(100, P.t / P.dur * 100) : 0;
+  $('#mini .ring')?.style.setProperty('--p', p);
+  $('#fDiscW')?.style.setProperty('--p', p);
+  const bar = $('#fBar'); if (bar) bar.style.setProperty('--p', p);
+  const a = $('#fT0'), b = $('#fT1'); if (a) a.textContent = mmss(P.t); if (b) b.textContent = P.dur ? mmss(P.dur) : '–:––';
+  $('#fBarW')?.setAttribute('aria-valuenow', Math.round(p));
+}
+
+// ---------------- file d'attente ----------------
+function queueHtml() {
+  const L = upcoming(40);
+  if (!L.length) return '<li class="q-empty">La file est vide. Surprends-moi en prépare une autre.</li>';
+  return L.map((it, k) => { const r = getRate(it)?.r; return `<li><button type="button" class="q-it" data-q="${P.i + 1 + k}">${discHtml(it)}<span class="q-tx"><b>${esc(it.title)}</b><span>${esc(it.artists.join(', '))}</span></span><em>${r ? LAB[r] : ''}</em></button></li>`; }).join('');
+}
+function paintQueue() { const h = queueHtml(); for (const ul of $$('.qlist')) if (ul.dataset.h !== h) { ul.innerHTML = h; ul.dataset.h = h; } }
+
+function paint() { const it = current(); paintMini(it); paintFull(it); paintProgress(); }
+
+// ---------------- feuilles : source et file ----------------
+async function openSource(from) {
+  const sh = $('#shSrc');
+  const devs = $('#shDevs'); devs.innerHTML = '';
+  for (const b of $$('.opt', sh)) { b.setAttribute('aria-checked', b.dataset.src === P.src); b.disabled = b.dataset.src === 'spotify' && !spOn(); }
+  $('#shSpNo').hidden = spOn();
+  openLayer(sh, from);
+  if (spOn()) {
+    devs.innerHTML = '<p class="dev">Recherche de tes appareils Spotify…</p>';
+    try {
+      const L = await spDevices(), cur = session.get('spDevice', null);
+      devs.innerHTML = L.length ? '<p class="dev-h">Appareil</p>' + L.map(d => `<button type="button" class="dev-b" data-dev="${esc(d.id)}" aria-pressed="${cur ? cur === d.id : d.is_active}">${esc(d.name)} <small>${esc(d.type || '')}</small></button>`).join('')
+        : '<p class="dev">Aucun appareil Spotify ouvert. Ouvre l’appli Spotify sur ton téléphone ou ton ordinateur.</p>';
+    } catch (e) { devs.innerHTML = `<p class="dev">${esc(spErrMsg(e))}</p>`; }
+  }
+}
+
+export function initLecteur() {
+  const mini = $('#mini'), full = $('#full');
+  // barre du bas
+  mini.addEventListener('click', e => {
+    const g = e.target.closest('[data-g]')?.dataset.g;
+    if (g === 'love') love(); else if (g === 'nope') nope(); else if (g === 'toggle') toggle();
+    else if (e.target.closest('.open')) openFull(e.target.closest('.open'));
+  });
+  // glisser la barre vers le haut ouvre aussi le plein écran (geste doublé par le toucher)
+  let y0 = null; mini.addEventListener('pointerdown', e => { y0 = e.clientY; }); mini.addEventListener('pointerup', e => { if (y0 != null && y0 - e.clientY > 40) openFull(); y0 = null; });
+  // plein écran
+  full.addEventListener('click', e => {
+    const b = e.target.closest('button,[data-q]'); if (!b) return;
+    if (b.id === 'fClose') closeFull();
+    else if (b.id === 'fPlay') toggle();
+    else if (b.id === 'fNext') next();
+    else if (b.id === 'fPrev') prev();
+    else if (b.dataset.r) rate(b.dataset.r);
+    else if (b.id === 'fWith') openSource(b);
+    else if (b.id === 'fQueue' || b.id === 'fQBtn') openLayer($('#shQ'), b);
+    else if (b.id === 'fOther') { profile.paused = !profile.paused; session.set('other', profile.paused); toast(profile.paused ? 'Pour quelqu’un d’autre : rien n’est appris pendant cette session.' : 'Ton profil apprend de nouveau.'); paint(); }
+    else if (b.dataset.src) setSource(b.dataset.src, false);
+    else if (b.id === 'fBig') full.classList.toggle('big');
+    else if (b.dataset.q) play(+b.dataset.q);
+  });
+  // barre de temps : on peut avancer dans l'extrait
+  $('#fBarW').addEventListener('click', e => {
+    if (P.src !== 'preview' || !P.dur) return; const r = e.currentTarget.getBoundingClientRect();
+    audioEl.currentTime = Math.max(0, Math.min(P.dur - .5, (e.clientX - r.left) / r.width * P.dur));
+  });
+  $('#fBarW').addEventListener('keydown', e => {
+    if (P.src !== 'preview') return; const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (!d) return; e.preventDefault();
+    audioEl.currentTime = Math.max(0, Math.min(P.dur - .5, audioEl.currentTime + d));
+  });
+  // feuille « Écouter avec »
+  $('#shSrc').addEventListener('click', e => {
+    const o = e.target.closest('.opt'); if (o && !o.disabled) { setSource(o.dataset.src, false); for (const b of $$('#shSrc .opt')) b.setAttribute('aria-checked', b.dataset.src === P.src); if (o.dataset.src === 'spotify') openSource(); return; }
+    const d = e.target.closest('[data-dev]'); if (d) { session.set('spDevice', d.dataset.dev); for (const b of $$('#shDevs [data-dev]')) b.setAttribute('aria-pressed', b === d); if (P.src === 'spotify' && P.playing) play(P.i); return; }
+    if (e.target.closest('[data-close]')) closeLayer($('#shSrc'));
+  });
+  $('#shQ').addEventListener('click', e => { const q = e.target.closest('[data-q]'); if (q) { play(+q.dataset.q); closeLayer($('#shQ')); } else if (e.target.closest('[data-close]')) closeLayer($('#shQ')); });
+  $('#platQ').addEventListener('click', e => { const q = e.target.closest('[data-q]'); if (q) play(+q.dataset.q); });
+  profile.paused = !!session.get('other', false);
+  on('player', paint); on('rates', paint); on('spotify', paint); on('progress', paintProgress);
+  paint();
+}
+export function openFull(from) { const f = $('#full'); if (matchMedia('(min-width:1100px)').matches) { f.classList.toggle('big'); return; } openLayer(f, from); }
+export function closeFull() { closeLayer($('#full')); }
+export { openNuance };

@@ -1,0 +1,56 @@
+/* =====================================================================
+   LES DISQUES — un vrai vinyle (sillons, reflets fixes, bord net), étiquette au motif du monde.
+   :before = couronne de l'étiquette, :after = étiquette + trou central. Repris de moodboard-v5.
+   Dans les lecteurs, seule l'étiquette tourne (classe .spin), comme sur une vraie platine.
+   ===================================================================== */
+.dk{position:relative;display:block;border-radius:50%;flex:none;--g1:#0c0b0d;--g2:#1e1d22;--g3:#141317;--sh:rgba(255,255,255,.2);
+  background:
+    radial-gradient(circle,transparent 0 33%,rgba(255,255,255,.07) 33.6% 34.2%,transparent 34.8% 63%,rgba(0,0,0,.55) 63.4% 64.6%,transparent 65% 93.5%,rgba(255,255,255,.14) 94.5% 95.5%,#050506 96.5%),
+    conic-gradient(from 32deg,transparent 0 6%,var(--sh) 10.5%,transparent 15.5% 56%,var(--sh) 60.5%,transparent 65.5%),
+    conic-gradient(from 100deg,transparent 0 20%,rgba(255,255,255,.06) 25%,transparent 30% 70%,rgba(255,255,255,.05) 75%,transparent 80%),
+    repeating-radial-gradient(circle,var(--g1) 0 .8px,var(--g2) .8px 1.5px,var(--g3) 1.5px 2.3px);
+  box-shadow:0 0 0 1px rgba(0,0,0,.75),0 3px 8px -2px rgba(0,0,0,.5)}
+.dk:before,.dk:after{content:"";position:absolute;border-radius:50%;display:block}
+.dk:before{inset:var(--li,30%);background:var(--lb,#ddd)}
+.dk:after{inset:var(--lj,32%);background:radial-gradient(circle,#050506 0 7.5%,rgba(255,255,255,.35) 8.5% 10%,transparent 11%),var(--lc,#eee)}
+/* Hier : bakélite brune, étiquette Art déco (rayons or et bordeaux, rosace centrale) */
+.dk-78{--g1:#140e0b;--g2:#2c211a;--g3:#1c1511;--sh:rgba(255,226,170,.2);--li:29%;--lj:31%;--lb:#D9B45A;
+  --lc:radial-gradient(circle,#7A1F2B 0 26%,#D9B45A 27% 30%,transparent 31%),repeating-conic-gradient(from -90deg,#D9B45A 0 6deg,#7A1F2B 6deg 15deg)}
+/* v5.3 : nouvelle icône d'Hier, la roue des époques (étiquette aux sept couleurs des époques, 1950 → aujourd'hui) */
+.dk-hier{--g1:#130f0c;--g2:#272019;--g3:#1b1612;--sh:rgba(255,226,190,.24);--li:28%;--lj:29%;--lb:#151515;--lc:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250.00%22 fill=%22%23C8202F%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2244.57%22 fill=%22%23F26B1D%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2244.57%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2239.14%22 fill=%22%23F2B33D%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2239.14%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2233.71%22 fill=%22%23FF8FB8%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2233.71%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2228.29%22 fill=%22%23C9CDD2%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2228.29%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2222.86%22 fill=%22%2355C3F0%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2222.86%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2217.43%22 fill=%22%233D5AFE%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2217.43%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2212%22 fill=%22%23F7F1E6%22 stroke=%22%23151515%22 stroke-width=%221.8%22/%3E%3C/svg%3E") center/100% no-repeat}
+/* à 28 px : version simplifiée à 4 cernes épais, étiquette agrandie */
+.mnav .dk-hier,.mini .dk-hier,.rl .dk-hier,.fc .dk-hier,.dk.sm.dk-hier,.bub li .dk-hier{--li:16%;--lj:17%;--lc:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250.00%22 fill=%22%23C8202F%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2241.25%22 fill=%22%23F2B33D%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2241.25%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2232.50%22 fill=%22%232FB6E8%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2232.50%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2223.75%22 fill=%22%232D46B9%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2223.75%22 fill=%22none%22 stroke=%22%23151515%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2215%22 fill=%22%23F7F1E6%22 stroke=%22%23151515%22 stroke-width=%223%22/%3E%3C/svg%3E") center/100% no-repeat}
+/* Ailleurs : couronne « par avion », étiquette coucher de soleil sur la mer */
+.dk-air{--li:27.5%;--lj:32%;--lb:repeating-conic-gradient(#C8312B 0 9deg,#FFFDF8 9deg 13deg,#1F4FA0 13deg 22deg,#FFFDF8 22deg 26deg);
+  --lc:radial-gradient(circle at 50% 27%,#FFF3D1 0 15%,transparent 16%),repeating-linear-gradient(transparent 0 3px,rgba(255,255,255,.28) 3px 4px) 0 100%/100% 44% no-repeat,linear-gradient(#FF8A5B,#FFC56E 42%,#FFE2A8 55%,#1B8A8F 56%,#0F5F6E)}
+/* Aujourd'hui : étiquette = une de journal (titre, bandeau rouge, colonnes) */
+.dk-news{--li:28.5%;--lj:30%;--lb:#161412;
+  --lc:linear-gradient(#161412,#161412) 50% 17%/56% 7% no-repeat,linear-gradient(#B3261E,#B3261E) 50% 30%/80% 13% no-repeat,repeating-linear-gradient(#8a847a 0 1.2px,transparent 1.2px 3.6px) 22% 76%/30% 30% no-repeat,repeating-linear-gradient(#8a847a 0 1.2px,transparent 1.2px 3.6px) 78% 76%/30% 30% no-repeat,#F1ECE0}
+/* Demain : vinyle aux reflets néon, étiquette soleil synthwave rayé */
+.dk-sun{--g1:#0a0912;--g2:#1f1a33;--g3:#130f22;--sh:rgba(255,90,190,.28);--li:28%;--lj:30%;
+  --lb:radial-gradient(circle,#050506 0 7.5%,transparent 8%),linear-gradient(#2B1055,#3a1466);
+  --lc:linear-gradient(#FFE66B,#FF9A3D 40%,#FF2A6D 68%,#9B3BFF)}
+.dk-sun:before{box-shadow:0 0 0 1px #FF2A6D,0 0 6px rgba(255,42,109,.6)}
+.dk-sun:after{-webkit-mask:radial-gradient(circle,transparent 0 9%,#000 9.5%),linear-gradient(#000 0 50%,transparent 50% 55%,#000 55% 63%,transparent 63% 68%,#000 68% 75%,transparent 75% 81%,#000 81% 87%,transparent 87% 93%,#000 93%);-webkit-mask-composite:source-in;mask:radial-gradient(circle,transparent 0 9%,#000 9.5%) intersect,linear-gradient(#000 0 50%,transparent 50% 55%,#000 55% 63%,transparent 63% 68%,#000 68% 75%,transparent 75% 81%,#000 81% 87%,transparent 87% 93%,#000 93%)}
+/* petit soleil rayé de la pochette Demain (motif, pas un disque) */
+.sunm{display:block;border-radius:50%;background:linear-gradient(#FFE66B,#FF9A3D 40%,#FF2A6D 68%,#9B3BFF);
+  -webkit-mask:linear-gradient(#000 0 50%,transparent 50% 54%,#000 54% 62%,transparent 62% 67%,#000 67% 74%,transparent 74% 80%,#000 80% 86%,transparent 86% 92%,#000 92%);mask:linear-gradient(#000 0 50%,transparent 50% 54%,#000 54% 62%,transparent 62% 67%,#000 67% 74%,transparent 74% 80%,#000 80% 86%,transparent 86% 92%,#000 92%)}
+/* en petit (≤ 40 px) : étiquette agrandie pour rester lisible */
+.mnav .dk-air,.mini .dk-air,.rl .dk-air,.fc .dk-air,.dk.sm.dk-air{--li:21%;--lj:26.5%}
+.mnav .dk-news,.mini .dk-news,.rl .dk-news,.fc .dk-news,.dk.sm.dk-news{--li:22%;--lj:23.5%}
+.mnav .dk-sun,.mini .dk-sun,.rl .dk-sun,.fc .dk-sun,.dk.sm.dk-sun{--li:22%;--lj:24%}
+
+/* étiquette = pochette du titre (Surprends-moi), sur un vinyle noir */
+.dk-cov{--li:27%;--lj:28.5%;--lb:#0b0a0c}
+.dk-cov:after{background:radial-gradient(circle,#050506 0 7.5%,rgba(255,255,255,.35) 8.5% 10%,transparent 11%),var(--lc,#2a2530)}
+/* sans pochette : étiquette orange de Sillons */
+.dk-acc{--li:29%;--lj:31%;--lb:#2a1a14;--lc:radial-gradient(circle,#FFB08F 0 26%,transparent 27%),conic-gradient(#D9B45A 0 25%,#4FA3A8 0 50%,#FF6A3D 0 75%,#2DE2E6 0)}
+/* « ton disque » : bordure aux couleurs des quatre mondes, initiale ou photo Spotify */
+.dk-me{--li:24%;--lj:28%;--lb:conic-gradient(#D9B45A 0 25%,#1F4FA0 0 50%,#B3261E 0 75%,#FF2A6D 0);--lc:#FBF7F0}
+.dk-me .ini{position:absolute;inset:0;display:grid;place-items:center;font:700 13px/1 var(--f-serif);color:#1A1714;z-index:3}
+.dk-me.me-big .ini{font-size:28px}
+.dk-me:after{z-index:1}
+
+/* platine : sillons fixes, étiquette qui tourne */
+.dk.spin:before,.dk.spin:after{animation:spin 1.8s linear infinite}
+.paused .dk.spin:before,.paused .dk.spin:after{animation-play-state:paused}

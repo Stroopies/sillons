@@ -1,0 +1,125 @@
+// Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
+// l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
+// Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
+import { $, $$, esc, ic, nfr, motion } from '../util.js';
+import { on, emit } from '../events.js';
+import { store, session } from '../store.js';
+import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js';
+import { P, setSource, defaultSource } from '../player.js';
+import { header, meDisc } from './header.js';
+import { toast } from './toast.js';
+import { openGuide } from './guide.js';
+import { discHtml } from './lecteur.js';
+
+const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
+const ui = { tab: 'like', shown: 30, fix: false };
+let view = null;
+
+export function renderProfil(v) { view = v; v.className = 'view profil P'; draw(); }
+
+function tg(id, on, label) { return `<button type="button" class="tg" role="switch" id="${id}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`; }
+
+function draw() {
+  if (!view) return;
+  const c = counts(), me = spOn() ? store.get('spMe', null) : null, nF = Object.keys(R.follows).length;
+  const first = Object.values(R.rates).reduce((m, e) => e.src !== 'spotify' && e.at && e.at < m ? e.at : m, Date.now());
+  const since = c.total ? new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : '';
+  const pr = portrait(), hide = store.get('app.portraitHide', {});
+  const D = decades(), mx = Math.max(1, ...D.list.map(d => d[1]));
+  const list = Object.values(R.rates).filter(e => e.r === ui.tab).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const scroll = scrollY;
+  view.innerHTML = `${header({ titre: 'Profil', profil: true })}
+  <div class="pv"><div class="ph">
+    <section class="me" aria-label="Toi">
+      ${meDisc('me-big')}
+      <div><h1>${esc(me?.name || 'Ton profil')}</h1>
+      <p>${since ? 'Sillons depuis ' + esc(since) + ' · ' : ''}${nfr(c.total)} note${c.total > 1 ? 's' : ''}${c.spotify ? ` · ${nfr(c.spotify)} likes Spotify importés` : ''}${nF ? ` · ${nfr(nF)} artiste${nF > 1 ? 's' : ''} suivi${nF > 1 ? 's' : ''}` : ''}</p></div>
+    </section>
+
+    <section class="phrase" aria-labelledby="ph-h">
+      <small id="ph-h">Tes goûts en une phrase</small>
+      ${pr ? `<q>${pr.map(p => p.mark ? `<mark>${esc(p.txt)}</mark>` : esc(p.txt)).join('')}</q>
+      <div class="row"><button type="button" class="f" id="phOk" aria-pressed="${!!store.get('app.portraitOk', 0)}">${store.get('app.portraitOk', 0) ? 'C’est moi ✓' : 'C’est moi'}</button><button type="button" id="phFix" aria-expanded="${ui.fix}">Corriger</button></div>
+      <div class="fix ${ui.fix ? 'on' : ''}" id="phFixBox">${pr.filter(p => p.mark).map(p => `<div><span>${esc(p.txt)}</span><button type="button" data-hide="${esc(p.id)}">Pas moi</button></div>`).join('')}
+        ${Object.keys(hide).length ? `<div><span>${Object.keys(hide).length} élément(s) écarté(s) du portrait</span><button type="button" id="phReset">Tout remettre</button></div>` : ''}</div>`
+      : `<q class="empty">Pas encore assez de notes pour te décrire. Note quelques titres avec ♥ et ⊘ : la phrase se construira toute seule.</q>`}
+    </section>
+
+    <div class="pt"><h2>Tes quatre mondes</h2><span>Touche pour y aller</span></div>
+    <div class="facets">
+      <a class="fc h" href="#/hier"><i class="dk dk-hier"></i><b>Hier · ta frise</b>
+        ${D.list.length ? `<strong>${(d => 'Années ' + (d >= 2000 ? d : String(d).slice(2)))([...D.list].sort((a, b) => b[1] - a[1])[0][0])}</strong><span class="histo" aria-label="Tes J’aime par décennie">${D.list.map(([d, v]) => `<i style="height:${Math.max(8, Math.round(v / mx * 100))}%" title="${d} : ${v}"></i>`).join('')}</span>` : '<strong>À remplir</strong><span class="soon">Tes J’aime dessineront ta frise.</span>'}</a>
+      <a class="fc a" href="#/ailleurs"><i class="dk dk-air"></i><b>Passeport</b><strong>Bientôt</strong><span class="soon">Un tampon par pays aimé.</span></a>
+      <a class="fc j" href="#/aujourdhui"><i class="dk dk-news"></i><b>Tes artistes</b><strong>${nF ? nfr(nF) + ' suivi' + (nF > 1 ? 's' : '') : 'Aucun suivi'}</strong><span class="soon">${nF ? 'Leurs sorties arrivent dans le journal.' : 'Tu pourras suivre tes artistes.'}</span></a>
+      <a class="fc d" href="#/demain"><i class="dk dk-sun"></i><b>Ta profondeur</b><strong>Bientôt</strong><span class="depth" aria-hidden="true"></span></a>
+    </div>
+
+    <div class="pt"><h2>Mes notes</h2><span>${nfr(c.total)}</span></div>
+    <div class="tabs" role="tablist" aria-label="Mes notes">${['like', 'meh', 'dislike'].map(r => `<button type="button" role="tab" id="tab-${r}" aria-controls="notesList" aria-selected="${ui.tab === r}" tabindex="${ui.tab === r ? 0 : -1}" data-tab="${r}">${ic(r === 'like' ? 'heart' : r === 'meh' ? 'meh' : 'nope')}${LAB[r]} <small>${nfr(c[r] || 0)}</small></button>`).join('')}</div>
+    <ul class="nl" id="notesList" role="tabpanel" aria-labelledby="tab-${ui.tab}">${list.slice(0, ui.shown).map(e => `<li>${discHtml(e)}<div><b>${esc(e.title)}</b><span>${esc((e.artists || []).join(', '))}${e.src === 'spotify' ? ' · like Spotify' : ''}</span></div>
+      <span class="mini-seg" role="group" aria-label="Changer la note">${['dislike', 'meh', 'like'].map(r => `<button type="button" data-k="${esc(e.key)}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${LAB[r]}">${ic(r === 'like' ? 'heart' : r === 'meh' ? 'meh' : 'nope')}</button>`).join('')}</span></li>`).join('') || '<li class="empty">Aucune note ici pour l’instant.</li>'}</ul>
+    ${list.length > ui.shown ? `<button type="button" class="more" id="notesMore">Afficher plus (${nfr(list.length - ui.shown)})</button>` : ''}
+
+    <div class="pt"><h2>Écoute</h2></div>
+    <div class="card">
+      <div class="li"><div>Écouter avec, par défaut<small>Le plein écran le change pour la session.</small></div>
+        <div class="sw2" role="group" aria-label="Source par défaut">${[['preview', '30 s'], ['spotify', 'Spotify']].map(([k, l]) => `<button type="button" data-src="${k}" aria-pressed="${(store.get('app.source', null) ?? defaultSource()) === k}" ${k === 'spotify' && !spOn() ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>
+      <div class="li"><div>Pour quelqu’un d’autre<small>Rien n’est appris pendant cette session.</small></div>${tg('tgOther', profile.paused, 'Pour quelqu’un d’autre')}</div>
+      <div class="li col"><div>Exclusions<small>Artistes et genres écartés avec ⊘ › Préciser.</small></div>
+        ${[...Object.entries(R.excl.artists).map(([k, e]) => ['artists', k, 'Artiste', e.name]), ...Object.entries(R.excl.genres).map(([k, e]) => ['genres', k, 'Genre', e.name])].map(([kind, k, l, n]) => `<div class="ex"><span>${l} · <b>${esc(n)}</b></span><button type="button" data-unex="${kind}|${esc(k)}">Annuler</button></div>`).join('') || '<p class="muted">Aucune exclusion.</p>'}</div>
+    </div>
+
+    <div class="pt"><h2>Comptes</h2></div>
+    <div class="card">
+      <div class="li"><div>Spotify<small>${spOn() ? `Connecté${me?.name ? ' (' + esc(me.name) + ')' : ''} · ${nfr(R.likes.length)} likes${store.get('spLikesAt', 0) ? ', synchronisés le ' + new Date(store.get('spLikesAt', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}` : canSpotify ? 'Non connecté. Les extraits de 30 s marchent sans compte.' : 'La connexion se fait sur la version en ligne de Sillons.'}</small></div>
+        ${spOn() ? '<button type="button" class="pill" id="spOut">Se déconnecter</button>' : `<button type="button" class="pill dark" id="spIn" ${canSpotify ? '' : 'disabled'}>Connecter</button>`}</div>
+      ${spOn() ? `<div class="li"><div>Synchroniser mes likes Spotify<small>Ils deviennent des J’aime (déjà fait toutes les 12 h).</small></div><button type="button" class="pill" id="spSync">Synchroniser</button></div>
+      <div class="li"><div>Mes J’aime → titres likés Spotify<small>Chaque J’aime est aussi liké sur Spotify.</small></div>${tg('tgAutoLike', store.get('autoLike', true), 'Envoyer mes J’aime vers Spotify')}</div>` : ''}
+    </div>
+
+    <div class="pt"><h2>Réglages</h2></div>
+    <div class="card">
+      <div class="li"><div>Réduire les animations<small>Disques fixes, pas de transitions. Suit aussi le réglage du téléphone.</small></div>${tg('tgMotion', store.get('app.reduceMotion', false), 'Réduire les animations')}</div>
+      <div class="li"><div>Le guide du premier lancement</div><button type="button" class="pill" id="reGuide">Revoir le guide</button></div>
+    </div>
+
+    <details class="labo"><summary>Le Labo <small>RÉSERVÉ AU FONDATEUR</small></summary>
+      <p>Renégat (notes de 1 à 5 et réordonnancement de playlist), synchronisation GitHub, Archives, Tops et Pépites restent dans l’ancienne app pour l’instant. Tes notes sont partagées entre les deux.</p>
+      <p><a class="pill dark" href="../">Ouvrir le Labo (ancienne app) ${ic('ext')}</a></p>
+    </details>
+  </div></div>`;
+  if (scroll) scrollTo(0, scroll);
+}
+
+function bind() {
+  document.addEventListener('click', async e => {
+    if (!view || !view.isConnected || !view.contains(e.target)) return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'phOk') { store.set('app.portraitOk', Date.now()); toast('Merci : ton portrait est validé.'); draw(); }
+    else if (t.id === 'phFix') { ui.fix = !ui.fix; draw(); }
+    else if (t.dataset.hide) { const h = store.get('app.portraitHide', {}); h[t.dataset.hide] = Date.now(); store.set('app.portraitHide', h); draw(); }
+    else if (t.id === 'phReset') { store.set('app.portraitHide', null); draw(); }
+    else if (t.dataset.tab) { ui.tab = t.dataset.tab; ui.shown = 30; draw(); $(`#tab-${ui.tab}`)?.focus(); }
+    else if (t.dataset.k && t.dataset.r) { const e2 = R.rates[t.dataset.k]; if (!e2) return; setRate(e2, e2.r === t.dataset.r ? null : t.dataset.r); }
+    else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
+    else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
+    else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }
+    else if (t.dataset.unex) { const [kind, k] = t.dataset.unex.split('|'); unexclude(kind, k); }
+    else if (t.id === 'spIn') { try { await spLogin(); } catch (err) { toast(err.message, { err: true }); } }
+    else if (t.id === 'spOut') { spLogout(); toast('Spotify déconnecté sur cet appareil.'); draw(); }
+    else if (t.id === 'spSync') { t.disabled = true; t.textContent = 'Synchronisation…'; try { const n = await syncLikes(); toast(`${nfr(R.likes.length)} likes synchronisés${n ? `, dont ${n} nouveaux J’aime` : ''}.`); } catch (err) { toast(spErrMsg(err), { err: true }); } draw(); }
+    else if (t.id === 'tgAutoLike') { store.set('autoLike', !store.get('autoLike', true)); draw(); }
+    else if (t.id === 'tgMotion') { const v = !store.get('app.reduceMotion', false); store.set('app.reduceMotion', v); motion.apply(v); draw(); }
+    else if (t.id === 'reGuide') openGuide();
+  });
+  // onglets : flèches gauche / droite
+  document.addEventListener('keydown', e => {
+    const t = e.target.closest?.('[role="tab"][data-tab]'); if (!t || !view?.contains(t)) return;
+    const order = ['like', 'meh', 'dislike'], d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); ui.tab = order[(order.indexOf(ui.tab) + d + 3) % 3]; draw(); $(`#tab-${ui.tab}`)?.focus();
+  });
+}
+bind();
+on('rates', () => { if (view?.isConnected) draw(); });
+on('spotify', () => { if (view?.isConnected) draw(); });
