@@ -1,17 +1,17 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.14-25';
-import { on } from '../events.js?v=2026.12.14-25';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl } from '../player.js?v=2026.12.14-25';
-import { getRate, profile } from '../rates.js?v=2026.12.14-25';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.14-25';
-import { session } from '../store.js?v=2026.12.14-25';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.14-25';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.14-25';
-import { toast } from './toast.js?v=2026.12.14-25';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.14-25';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.14-25';
-import { on as on2 } from '../events.js?v=2026.12.14-25';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.14-28';
+import { on } from '../events.js?v=2026.12.14-28';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable } from '../player.js?v=2026.12.14-28';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.14-28';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.14-28';
+import { session } from '../store.js?v=2026.12.14-28';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.14-28';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.14-28';
+import { toast } from './toast.js?v=2026.12.14-28';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.14-28';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.14-28';
+import { on as on2 } from '../events.js?v=2026.12.14-28';
 
 /** Disque d'un titre : l'étiquette porte la pochette (ou le motif du monde). */
 export function discHtml(it, cls = '') {
@@ -53,7 +53,7 @@ function paintFull(it) {
   $('#fDisc').innerHTML = discHtml(it, 'spin');
   $('#fT').textContent = it.title;
   $('#fA').innerHTML = it.artists.map((a, i) => lienArtiste(a, i === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ');
-  const fr = $('#fFolRow'); if (fr) fr.innerHTML = it.artists[0] ? boutonSuivre({ nom: it.artists[0] }) : '';
+  const fr = $('#fFolRow'); if (fr) fr.innerHTML = it.artists[0] ? boutonSuivre({ nom: it.artists[0] }) + `<button type="button" class="ia-b" data-ia aria-label="Ce titre est fait par IA : ne plus jamais proposer ${esc(it.artists[0])}">Fait par IA ?</button>` : '';
   $('#fWhy').textContent = it.why || '';
   $('#fSrc').textContent = longSrc();
   const pl = $('#fPlay'); pl.innerHTML = ic(P.playing ? 'pause' : 'play'); pl.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
@@ -115,6 +115,7 @@ export function initLecteur() {
   // plein écran
   full.addEventListener('click', e => {
     const b = e.target.closest('button,[data-q]'); if (!b) return;
+    if (b.hasAttribute('data-ia')) { const it = current(); if (it) iaSignaler(it); return; }
     if (b.hasAttribute('data-suivre')) { const it = current(); if (it) basculerSuivi({ nom: it.artists[0], spId: it.spArtist || null, dzTrack: it.dz || null }, b); return; }
     if (b.id === 'fClose') closeFull();
     else if (b.id === 'fPlay') toggle();
@@ -128,15 +129,8 @@ export function initLecteur() {
     else if (b.id === 'fBig') full.classList.toggle('big');
     else if (b.dataset.q) play(+b.dataset.q);
   });
-  // barre de temps : on peut avancer dans l'extrait
-  $('#fBarW').addEventListener('click', e => {
-    if (P.src !== 'preview' || !P.dur) return; const r = e.currentTarget.getBoundingClientRect();
-    audioEl.currentTime = Math.max(0, Math.min(P.dur - .5, (e.clientX - r.left) / r.width * P.dur));
-  });
-  $('#fBarW').addEventListener('keydown', e => {
-    if (P.src !== 'preview') return; const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (!d) return; e.preventDefault();
-    audioEl.currentTime = Math.max(0, Math.min(P.dur - .5, audioEl.currentTime + d));
-  });
+  // barre de temps : cliquable et glissable (extrait 30 s ou Spotify)
+  seekable($('#fBarW'));
   // feuille « Écouter avec »
   $('#shSrc').addEventListener('click', e => {
     const o = e.target.closest('.opt'); if (o && !o.disabled) { setSource(o.dataset.src, false); for (const b of $$('#shSrc .opt')) b.setAttribute('aria-checked', b.dataset.src === P.src); if (o.dataset.src === 'spotify') openSource(); return; }
@@ -148,6 +142,12 @@ export function initLecteur() {
   profile.paused = !!session.get('other', false);
   on('player', paint); on('rates', paint); on2('follows', paint); on('spotify', paint); on('progress', paintProgress);
   paint();
+}
+/** « Ce titre est fait par IA » : l'artiste est exclu partout (mémorisé), le titre passe ; on peut annuler. */
+export function iaSignaler(it) {
+  const nom = it.artists[0]; if (!nom) return;
+  signalerIA(nom, true); if (it === current()) next();
+  toast(`${nom} est marqué comme musique IA : plus jamais proposé.`, { actions: [{ label: 'Annuler', fn: () => signalerIA(nom, false) }] });
 }
 export function openFull(from) { const f = $('#full'); if (matchMedia('(min-width:1100px)').matches) { f.classList.toggle('big'); return; } openLayer(f, from); }
 export function closeFull() { closeLayer($('#full')); }

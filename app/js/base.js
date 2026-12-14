@@ -102,7 +102,7 @@ export function get(path, { strict = false } = {}) {
   return p;
 }
 /** Lecture qui ne lève jamais : null en cas de problème. */
-const safe = (path, o) => get(path, o).catch(() => null);
+export const safe = (path, o) => get(path, o).catch(() => null);
 /** Fichier déjà en mémoire (aucune requête), ou undefined. */
 export const peek = path => mem.get(path);
 

@@ -1,8 +1,8 @@
 // Transition d'entrée dans un monde : un cercle aux couleurs du monde s'ouvre depuis le disque touché,
 // le disque arrive en tournant et un compteur défile (années, heure, embarquement…), puis l'écran du monde s'affiche.
 // Avec « réduire les animations » : on passe directement au monde.
-import { $, motion } from '../util.js?v=2026.12.14-25';
-import { MONDE } from '../mondes/index.js?v=2026.12.14-25';
+import { $, motion } from '../util.js?v=2026.12.14-28';
+import { MONDE } from '../mondes/index.js?v=2026.12.14-28';
 
 let raf = 0, tmo = 0;
 export function entrerMonde(k, fromEl) {
@@ -21,3 +21,18 @@ export function entrerMonde(k, fromEl) {
 }
 /** Interrompt la transition (retour, Échap). */
 export function stopTransition() { const tr = $('#trans'); if (!tr || tr.hidden) return; cancelAnimationFrame(raf); clearTimeout(tmo); tr.classList.remove('on', 'out'); tr.hidden = true; }
+
+// ---------------- passage d'un univers à l'autre (en-tête, rail, raccourcis, retour) ----------------
+// Le disque du monde d'arrivée couvre l'écran une fraction de seconde, puis s'ouvre en cercle sur le nouvel écran
+// en tournant d'un demi-tour : court (0,5 s), sans bloquer les gestes. Rien en mouvement réduit.
+let pas = null, pasT = 0;
+export function passage(k, couleur) {
+  if (motion.reduced) return;
+  const tr = $('#trans'); if (tr && !tr.hidden) return;          // l'entrée depuis le bac a déjà sa transition
+  if (!pas) { pas = document.createElement('div'); pas.className = 'passage'; pas.setAttribute('aria-hidden', 'true'); pas.innerHTML = '<i class="dk"></i>'; document.body.appendChild(pas); }
+  const m = MONDE[k];
+  pas.querySelector('i').className = 'dk ' + (m ? m.dk : k === 'profil' ? 'dk-me' : 'dk-acc');
+  pas.style.setProperty('--pc', couleur || '#121016');
+  pas.classList.remove('go'); void pas.offsetWidth; pas.classList.add('go');
+  clearTimeout(pasT); pasT = setTimeout(() => pas.classList.remove('go'), 650);
+}

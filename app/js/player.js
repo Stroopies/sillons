@@ -2,14 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.14-25';
-import { emit, on } from './events.js?v=2026.12.14-25';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.14-25';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.14-25';
-import { keysOf } from './util.js?v=2026.12.14-25';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg } from './spotify.js?v=2026.12.14-25';
-import { safeImg } from './util.js?v=2026.12.14-25';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.14-25';
+import { store, session } from './store.js?v=2026.12.14-28';
+import { emit, on } from './events.js?v=2026.12.14-28';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.14-28';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.14-28';
+import { keysOf } from './util.js?v=2026.12.14-28';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg } from './spotify.js?v=2026.12.14-28';
+import { safeImg } from './util.js?v=2026.12.14-28';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.14-28';
 
 export const P = {
   queue: [], i: -1,
@@ -161,6 +161,23 @@ export async function toggle() {
 }
 export const next = () => play(P.i + 1);
 export const prev = () => { if (P.src === 'preview' && audio.currentTime > 4) { audio.currentTime = 0; return; } return play(Math.max(0, P.i - 1)); };
+/** Se déplacer dans le titre en cours (0 → 1) : extrait 30 s ou appareil Spotify. */
+export function seekTo(f) {
+  f = Math.max(0, Math.min(1, f)); if (!P.dur) return;
+  if (P.src === 'spotify') { const ms = Math.round(f * P.dur * 1000); P.t = f * P.dur; emit('progress', P); spApi(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' }).catch(e => toast(spErrMsg(e), true)); return; }
+  if (!audio.src) return; audio.currentTime = Math.min(P.dur - .3, f * P.dur); P.t = audio.currentTime; emit('progress', P);
+}
+/** Rend une barre (ou un trajet) cliquable et glissable pour avancer dans le titre. */
+export function seekable(el) {
+  if (!el || el.dataset.seek) return; el.dataset.seek = '1';
+  const at = e => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+  let on = false;
+  el.addEventListener('pointerdown', e => { if (e.button) return; on = true; el.setPointerCapture(e.pointerId); el.classList.add('seeking'); seekTo(at(e)); });
+  el.addEventListener('pointermove', e => { if (on) seekTo(at(e)); });
+  const fin = () => { on = false; el.classList.remove('seeking'); };
+  el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  el.addEventListener('keydown', e => { const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (!d || !P.dur) return; e.preventDefault(); e.stopPropagation(); seekTo((P.t + d) / P.dur); });
+}
 export const pause = () => { if (P.src === 'spotify') { if (P.playing) toggle(); } else audio.pause(); };
 
 audio.addEventListener('playing', () => { P.playing = true; P.loading = false; attach(audio); changed(); });

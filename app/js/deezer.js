@@ -3,8 +3,8 @@
 // - priorité 0 avant 1 puis 2 (le premier titre passe avant le préchauffage) ;
 // - nouvelles tentatives avec attente croissante, ralentissement si quota dépassé ;
 // - cache mémoire + cache localStorage « sillons.dz2.<chemin> » (même format que l'ancienne app : partagé).
-import { norm } from './util.js?v=2026.12.14-25';
-import { emit } from './events.js?v=2026.12.14-25';
+import { norm } from './util.js?v=2026.12.14-28';
+import { emit } from './events.js?v=2026.12.14-28';
 
 export const DZ = 'https://api.deezer.com';
 /** Vrai top mondial Deezer (playlist éditoriale). /chart/0 dépend du pays d'où part la requête. */
@@ -15,10 +15,10 @@ function jsonp(url, timeout = 12000) {
   return new Promise((res, rej) => {
     const name = 'sillons_dz' + (++cbN);
     const s = document.createElement('script');
-    const t = setTimeout(() => { clean(); rej(new Error('Deezer ne répond pas')); }, timeout);
+    const t = setTimeout(() => { clean(); rej(new Error('Le service d’extraits ne répond pas')); }, timeout);
     function clean() { clearTimeout(t); delete window[name]; s.remove(); }
-    window[name] = d => { clean(); d && d.error ? rej(new Error(d.error.message || 'Erreur Deezer')) : res(d); };
-    s.onerror = () => { clean(); rej(new Error('Deezer inaccessible')); };
+    window[name] = d => { clean(); d && d.error ? rej(new Error(d.error.message || 'Erreur du service d’extraits')) : res(d); };
+    s.onerror = () => { clean(); rej(new Error('Service d’extraits inaccessible')); };
     s.src = url + (url.includes('?') ? '&' : '?') + 'output=jsonp&callback=' + name;
     document.head.appendChild(s);
   });

@@ -2,9 +2,9 @@
 // sillons.rates = { <clé>: {key,title,artists,year,cover,preview,link,dz,isrc,spArtist,spUri,r,at,src} }
 // sillons.dels  = { <clé>: date de suppression } (pour la fusion entre appareils de l'ancienne app)
 // Exclusions précisées (artiste, genre) : propres à la nouvelle app, dans sillons.app.excl.
-import { store } from './store.js?v=2026.12.14-25';
-import { norm, keysOf } from './util.js?v=2026.12.14-25';
-import { emit } from './events.js?v=2026.12.14-25';
+import { store } from './store.js?v=2026.12.14-28';
+import { norm, keysOf } from './util.js?v=2026.12.14-28';
+import { emit } from './events.js?v=2026.12.14-28';
 
 export const R = {
   rates: store.get('rates', null) || (() => { const r = {}; for (const [k, v] of Object.entries(store.get('favs', {}))) r[k] = { ...v, r: 'like', at: v.added || Date.now() }; return r; })(),
@@ -60,7 +60,19 @@ export function exclude(kind, name) {
   R.excl[kind][k] = { name, at: Date.now() }; store.set('app.excl', R.excl); emit('rates', {});
 }
 export function unexclude(kind, k) { delete R.excl[kind][k]; store.set('app.excl', R.excl); emit('rates', {}); }
-export const isExcludedArtist = it => (it.artists || []).some(a => R.excl.artists[norm(a)]);
+// ---- musique générée par IA : jamais proposée ----
+// 1) artistes IA reconnus publiquement (presse spécialisée, 2025) ; 2) ceux que tu signales (« Ce titre est fait
+// par IA », sillons.app.ia) ; 3) la liste du robot si elle existe (ia/liste.json) et les « fermes à titres »
+// repérées dans les sorties (voir ia.js). Un artiste IA est exclu partout, comme un artiste écarté.
+const IA_CONNUS = ['The Velvet Sundown', 'Breaking Rust', 'Cain Walker', 'Xania Monet'];
+export const IA = { connus: new Set(IA_CONNUS.map(norm)), toi: store.get('app.ia', {}), robot: new Set(), robotIds: new Set() };
+export const estIA = it => (it.artists || []).some(a => { const k = norm(a); return IA.connus.has(k) || !!IA.toi[k] || IA.robot.has(k); }) || (!!it.spArtist && IA.robotIds.has(it.spArtist));
+export function signalerIA(nom, on = true) {
+  const k = norm(nom); if (!k) return;
+  if (on) IA.toi[k] = { name: nom, at: Date.now() }; else delete IA.toi[k];
+  store.set('app.ia', IA.toi); emit('rates', {});
+}
+export const isExcludedArtist = it => (it.artists || []).some(a => R.excl.artists[norm(a)]) || estIA(it);
 export const hasGenreExcl = () => Object.keys(R.excl.genres).length > 0;
 export const isExcludedGenre = g => !!(g && R.excl.genres[norm(g)]);
 

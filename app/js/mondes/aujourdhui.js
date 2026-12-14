@@ -9,18 +9,18 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-25';
-import { store } from '../store.js?v=2026.12.14-25';
-import { on } from '../events.js?v=2026.12.14-25';
-import { current, setQueue, source } from '../player.js?v=2026.12.14-25';
-import { R, getRate } from '../rates.js?v=2026.12.14-25';
-import { header } from '../ui/header.js?v=2026.12.14-25';
-import { toast } from '../ui/toast.js?v=2026.12.14-25';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
-import { dz, fromDz } from '../deezer.js?v=2026.12.14-25';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-25';
-import * as base from '../base.js?v=2026.12.14-25';
-import { VERSION } from '../version.js?v=2026.12.14-25';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-28';
+import { store } from '../store.js?v=2026.12.14-28';
+import { on } from '../events.js?v=2026.12.14-28';
+import { current, setQueue, source } from '../player.js?v=2026.12.14-28';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.14-28';
+import { header } from '../ui/header.js?v=2026.12.14-28';
+import { toast } from '../ui/toast.js?v=2026.12.14-28';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-28';
+import { dz, fromDz } from '../deezer.js?v=2026.12.14-28';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-28';
+import * as base from '../base.js?v=2026.12.14-28';
+import { VERSION } from '../version.js?v=2026.12.14-28';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -104,6 +104,7 @@ function sorties() {
   const out = [], vu = new Set();
   for (const x of L0) {
     const [aid, an] = x.artiste || [], k = base.normaliser(an), cle = k + '|' + norm(x.nom); if (vu.has(cle)) continue; vu.add(cle);
+    if (estIA({ artists: [an], spArtist: aid })) continue;   // jamais de musique générée par IA
     const g = A.get(k), d = aid ? J.reseau?.get(aid) : null, pop = aid ? enTop.get(aid) : null, R2 = [];
     if (g?.suivi) R2.push([60, `Tu suis ${an}.`]);
     if (g?.aime) R2.push([12 * Math.min(g.aime, 5), `Tu as aimé ${g.aime > 1 ? g.aime + ' de ses titres' : 'un de ses titres'}.`]);
@@ -297,7 +298,7 @@ function pisteDe(code, t) {
 function renderCote() {
   const v = J.view; $('.cTabs', v).innerHTML = ongletsPays(J.ctry);
   const T = J.charts.pays[J.ctry]?.titres || [];
-  const vis5 = T.map((t, i) => [t, i]).filter(([t]) => !J.cacher || !getRate(pisteDe(J.ctry, t))).slice(0, 5);
+  const vis5 = T.map((t, i) => [t, i]).filter(([t]) => !estIA(pisteDe(J.ctry, t)) && (!J.cacher || !getRate(pisteDe(J.ctry, t)))).slice(0, 5);
   $('.cRows', v).innerHTML = vis5.map(([t, i]) => ligne(J.ctry, t, i)).join('') || '<li class="empty">Tu as déjà noté tous ces titres.</li>';
   $('.cacher', v)?.setAttribute('aria-checked', J.cacher);
 }
@@ -325,7 +326,7 @@ function ouvrirSupp(from) {
     <h2>La Cote des Titres</h2><div class="sub">Les 50 valeurs du jour, ${esc(nomC(J.sCtry))}${J.charts.pays[J.sCtry]?.maj ? ' · Spotify, ' + esc(J.charts.pays[J.sCtry].maj) : ''}</div>
     <div class="ctabs sTabs" role="group" aria-label="Pays">${ongletsPays(J.sCtry)}</div>
     <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true"></i>Cacher les titres que j’ai déjà notés</button>
-    <ol class="rows sRows">${(J.charts.pays[J.sCtry]?.titres || []).map((t, i) => J.cacher && getRate(pisteDe(J.sCtry, t)) ? '' : ligne(J.sCtry, t, i, true)).join('')}</ol></div></div>
+    <ol class="rows sRows">${(J.charts.pays[J.sCtry]?.titres || []).map((t, i) => estIA(pisteDe(J.sCtry, t)) || (J.cacher && getRate(pisteDe(J.sCtry, t))) ? '' : ligne(J.sCtry, t, i, true)).join('')}</ol></div></div>
     <button type="button" class="x" aria-label="Fermer le supplément">✕</button></div>`);
   if (!w.hidden && w.classList.contains('on')) { $('.x', w).onclick = () => fermer(w); $('.dim', w).onclick = () => fermer(w); $('.ov', w).classList.add('on'); }
   else ouvrir(w, from);
@@ -339,7 +340,7 @@ function clicCote(e, supp) {
   if (tab) { if (supp) { J.sCtry = tab.dataset.c; memoire(J.charts); ouvrirSupp(); wraps.supp.querySelector(`.sTabs [data-c="${J.sCtry}"]`)?.focus(); } else { J.ctry = tab.dataset.c; memoire(J.charts); renderCote(); J.view.querySelector(`.cTabs [data-c="${J.ctry}"]`)?.focus(); } return; }
   const li = e.target.closest('li[data-i]'); if (!li) return;
   const code = li.dataset.c, T0 = J.charts.pays[code].titres, i0 = +li.dataset.i;
-  const T = T0.filter((t, i) => i === i0 || !J.cacher || !getRate(pisteDe(code, t)));
+  const T = T0.filter((t, i) => i === i0 || (!estIA(pisteDe(code, t)) && (!J.cacher || !getRate(pisteDe(code, t)))));
   setQueue(T.map(t => pisteDe(code, t)), { ctx: { label: `Aujourd’hui · Top 50 ${nomC(code)}`, world: 'aujourdhui', kind: 'chart', code }, start: T.indexOf(T0[i0]), autoplay: true });
 }
 

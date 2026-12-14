@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-25';
-import { store } from '../store.js?v=2026.12.14-25';
-import { on } from '../events.js?v=2026.12.14-25';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.14-25';
-import { header } from '../ui/header.js?v=2026.12.14-25';
-import { toast } from '../ui/toast.js?v=2026.12.14-25';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-25';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-25';
-import * as base from '../base.js?v=2026.12.14-25';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.14-25';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-28';
+import { store } from '../store.js?v=2026.12.14-28';
+import { on } from '../events.js?v=2026.12.14-28';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.14-28';
+import { header } from '../ui/header.js?v=2026.12.14-28';
+import { toast } from '../ui/toast.js?v=2026.12.14-28';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-28';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-28';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-28';
+import * as base from '../base.js?v=2026.12.14-28';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.14-28';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -45,7 +45,7 @@ let fontsLoaded = false;
 function loadFonts() {
   if (fontsLoaded) return; fontsLoaded = true;
   const l = document.createElement('link'); l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@800;900&family=Oswald:wght@600&family=Permanent+Marker&family=Rubik+Mono+One&family=Syne:wght@700;800&family=VT323&family=Yellowtail&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@800;900&family=Oswald:wght@600&family=Permanent+Marker&family=Rubik+Mono+One&family=Syne:wght@700;800&family=Tilt+Neon&family=VT323&family=Yellowtail&display=swap';
   document.head.appendChild(l);
 }
 
@@ -158,7 +158,7 @@ function render() {
   $('#hRange').value = H.year;
   const hit = $('#hHit'); hit.setAttribute('aria-valuenow', H.year); hit.setAttribute('aria-valuetext', `${H.year}, ${ERAS[H.era].short}`);
   const ci = DIAL.indexOf(H.c);
-  $('#hStrip').style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`;
+  if (!H.sdrag) { const st = $('#hStrip'); st.style.transition = ''; st.style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`; H.spos = Math.max(0, ci) * 112 + 56; }
   $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === ci));
   renderMeta();
   const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden) tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content;
@@ -215,8 +215,7 @@ function setCountry(q, { pushRecent = false } = {}) {
 const stepCountry = d => { const i = (DIAL.indexOf(H.c) + d + DIAL.length) % DIAL.length; setCountry(DIAL[i]); };
 
 // ---------------- gestes ----------------
-let gx = null, gi = 0, dragged = false; // glissement du cadran des pays
-addEventListener('pointerup', () => { gx = null; setTimeout(() => { dragged = false; }, 0); });
+let dragged = false; // glissement du cadran des pays (un clic de clavier reste un clic)
 function bind(v) {
   const stage = $('#hStage', v), hit = $('#hHit', v);
   const pivot = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -249,16 +248,43 @@ function bind(v) {
   range.addEventListener('keydown', e => e.stopPropagation()); // les flèches règlent l'année, pas les raccourcis globaux
   $('#hPrev', v).onclick = () => setYear(H.year - 1); $('#hNext', v).onclick = () => setYear(H.year + 1);
   $('#hCPrev', v).onclick = () => stepCountry(-1); $('#hCNext', v).onclick = () => stepCountry(1);
-  $('#hStrip', v).addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && !dragged) setCountry(DIAL[+b.dataset.i], { pushRecent: true }); });
-  // le cadran se fait glisser du doigt
-  const g = $('#hGlass', v);
-  g.addEventListener('pointerdown', e => { gx = e.clientX; gi = DIAL.indexOf(H.c); dragged = false; });
-  g.addEventListener('pointermove', e => {
-    if (gx === null || e.buttons === 0 && e.pointerType === 'mouse') return;
-    const k = +getComputedStyle($('#hs')).getPropertyValue('--k') || 1, n = Math.round(gi - (e.clientX - gx) / k / 112);
-    if (Math.abs(e.clientX - gx) > 8) dragged = true;
-    if (n !== DIAL.indexOf(H.c) && n >= 0 && n < DIAL.length) setCountry(DIAL[n]);
+  $('#hStrip', v).addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && e.detail === 0) setCountry(DIAL[+b.dataset.i], { pushRecent: true }); });
+  // le cadran des pays glisse sous le doigt (ou la souris) : il suit en continu, garde de l'élan, puis se cale
+  // en douceur sur le pays le plus proche ; un simple toucher choisit le pays touché
+  const g = $('#hGlass', v), strip = $('#hStrip', v);
+  let sd = null, inertie = 0;
+  const kOf = () => +getComputedStyle($('#hs')).getPropertyValue('--k') || 1;
+  const posMax = () => (DIAL.length - 1) * 112 + 56;
+  const place = pos => { strip.style.transition = 'none'; strip.style.transform = `translateX(${-pos}px)`; H.spos = pos;
+    const n = Math.max(0, Math.min(DIAL.length - 1, Math.round((pos - 56) / 112))); $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
+  const caler = () => { H.sdrag = false; const n = Math.max(0, Math.min(DIAL.length - 1, Math.round((H.spos - 56) / 112))); if (DIAL[n] === H.c) render(); else setCountry(DIAL[n], { pushRecent: true }); };
+  g.addEventListener('pointerdown', e => {
+    if (e.button) return; cancelAnimationFrame(inertie);
+    const p0 = H.spos ?? Math.max(0, DIAL.indexOf(H.c)) * 112 + 56;
+    sd = { x0: e.clientX, p0, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; dragged = false;
+    g.setPointerCapture(e.pointerId);
   });
+  g.addEventListener('pointermove', e => {
+    if (!sd) return;
+    const dx = e.clientX - sd.x0; if (!sd.moved && Math.abs(dx) < 6) return;
+    sd.moved = dragged = true; H.sdrag = true;
+    const k = kOf(), now = performance.now(), lo = 56, hi = posMax();
+    let pos = sd.p0 - dx / k; if (pos < lo) pos = lo - (lo - pos) * .35; if (pos > hi) pos = hi + (pos - hi) * .35;   // butée élastique
+    const dt = Math.max(1, now - sd.lt); sd.v = sd.v * .5 + (-(e.clientX - sd.lx) / k / dt) * .5; sd.lx = e.clientX; sd.lt = now;
+    place(pos);
+  });
+  const fin = e => {
+    if (!sd) return; const s0 = sd; sd = null;
+    if (!s0.moved) { const b = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.matches?.('#hStrip button[data-i]')); if (b) setCountry(DIAL[+b.dataset.i], { pushRecent: true }); return; }
+    if (motion.reduced || Math.abs(s0.v) < .05) return caler();
+    let v = Math.max(-3, Math.min(3, s0.v)), t0 = performance.now();
+    const pas = t => { const dt = Math.min(40, t - t0); t0 = t; v *= Math.pow(.94, dt / 16); let pos = H.spos + v * dt;
+      if (pos < 56 || pos > posMax()) { pos = Math.max(56, Math.min(posMax(), pos)); v = 0; }
+      place(pos); if (Math.abs(v) > .04) inertie = requestAnimationFrame(pas); else caler(); };
+    inertie = requestAnimationFrame(pas);
+  };
+  g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin);
+  g.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) { e.preventDefault(); stepCountry(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
   $('#hGo', v).onclick = () => ecouter();
   $('#hFind', v).onclick = e => openDir(e.currentTarget);
   $('#hMeta', v).addEventListener('click', e => {

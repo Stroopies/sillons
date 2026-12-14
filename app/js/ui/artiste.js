@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.14-25';
-import { store } from '../store.js?v=2026.12.14-25';
-import { emit, on } from '../events.js?v=2026.12.14-25';
-import { R } from '../rates.js?v=2026.12.14-25';
-import { setQueue } from '../player.js?v=2026.12.14-25';
-import { dz, fromDz } from '../deezer.js?v=2026.12.14-25';
-import { spOn, spApi } from '../spotify.js?v=2026.12.14-25';
-import { toast } from './toast.js?v=2026.12.14-25';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.14-25';
-import * as base from '../base.js?v=2026.12.14-25';
-import { VERSION } from '../version.js?v=2026.12.14-25';
+import { $, esc, norm } from '../util.js?v=2026.12.14-28';
+import { store } from '../store.js?v=2026.12.14-28';
+import { emit, on } from '../events.js?v=2026.12.14-28';
+import { R, estIA, signalerIA } from '../rates.js?v=2026.12.14-28';
+import { setQueue } from '../player.js?v=2026.12.14-28';
+import { dz, fromDz } from '../deezer.js?v=2026.12.14-28';
+import { spOn, spApi } from '../spotify.js?v=2026.12.14-28';
+import { toast } from './toast.js?v=2026.12.14-28';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.14-28';
+import * as base from '../base.js?v=2026.12.14-28';
+import { VERSION } from '../version.js?v=2026.12.14-28';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -49,7 +49,7 @@ export async function basculerSuivi(a, btn) {
     if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Un instant…'; }
     const d = await dzArtiste(a).catch(() => null);
     if (btn) btn.disabled = false;
-    if (!d) { toast(`Impossible de retrouver ${a.nom} sur Deezer pour l’ajouter à tes artistes suivis.`, { err: true }); emit('follows', {}); return; }
+    if (!d) { toast(`Impossible de retrouver ${a.nom} pour l’ajouter à tes artistes suivis.`, { err: true }); emit('follows', {}); return; }
     F[d.id] = { id: +d.id || d.id, name: d.name, pic: d.pic, fans: d.fans, at: Date.now() }; delete D[d.id];
     store.set('follows', F); store.set('fdels', D); R.follows = F;
     toast(`Tu suis ${d.name} : ses sorties arriveront dans Aujourd’hui.`); spSuivre(a, true);
@@ -103,6 +103,42 @@ async function charger(a) {
   return o;
 }
 
+// ---------------- recherche d'artiste ----------------
+/** Artistes dont le nom commence par (ou contient) la saisie : index de la base, puis catalogue d'écoute. */
+export async function chercherArtistes(q) {
+  const k = base.normaliser(q); if (k.length < 2) return [];
+  const out = [], vu = new Set();
+  const ix = await base.index().catch(() => null);
+  if (ix?.noms) {
+    const L = [];
+    for (const [n, arr] of Object.entries(ix.noms)) { const p = n.startsWith(k) ? 0 : n.includes(k) ? 1 : -1; if (p >= 0) for (const [id, aud] of arr) L.push({ n, id, aud: aud || 0, p }); }
+    L.sort((a, b) => a.p - b.p || b.aud - a.aud);
+    for (const x of L.slice(0, 40)) { if (out.length >= 8) break; if (vu.has(x.id)) continue; vu.add(x.id); const f = await base.artiste(x.id).catch(() => null); out.push({ nom: f?.nom || x.n, spId: x.id, aud: x.aud, image: f?.image || '' }); }
+  }
+  if (out.length < 3) {
+    const d = await dz('/search/artist?limit=8&q=' + encodeURIComponent(q)).catch(() => null);
+    for (const a of d?.data || []) { if (out.length >= 8 || out.some(o => norm(o.nom) === norm(a.name))) continue; out.push({ nom: a.name, fans: a.nb_fan, image: a.picture_medium || '' }); }
+  }
+  return out;
+}
+export const resultatsHtml = L => L.length ? L.map(a => `<li><button type="button" class="res" data-artiste="${esc(a.nom)}"${a.spId ? ` data-sp="${esc(a.spId)}"` : ''}>${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ini" aria-hidden="true">${esc(a.nom[0] || '?')}</span>`}<span><b>${esc(a.nom)}</b><small>${a.aud ? court(a.aud) + ' auditeurs par mois' : a.fans ? court(a.fans) + ' fans' : ''}${suivi({ nom: a.nom }) ? ' · suivi' : ''}</small></span></button></li>`).join('') : '<li class="vide">Aucun artiste à ce nom.</li>';
+/** Branche un champ de recherche (saisie → résultats, avec un court délai). */
+export function brancherRecherche(input, liste) {
+  let t = 0, g = 0;
+  input.addEventListener('input', () => { clearTimeout(t); const q = input.value.trim(); if (q.length < 2) { liste.innerHTML = ''; return; }
+    t = setTimeout(async () => { const my = ++g; liste.innerHTML = '<li class="vide">Recherche…</li>'; const L = await chercherArtistes(q); if (my === g) liste.innerHTML = resultatsHtml(L); }, 250); });
+  input.addEventListener('keydown', e => e.stopPropagation());
+}
+/** Couche de recherche (accueil, fiche d'artiste). */
+export function ouvrirRecherche(from) {
+  const s = couche(); pile = []; cur = null;
+  s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="ah"><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <h2 id="artH">Chercher un artiste</h2><p class="sub">Pour ouvrir sa fiche et le suivre, même sans avoir un de ses titres sous la main.</p>
+    <label class="rch"><span class="sr">Nom de l’artiste</span><input type="search" placeholder="ex. Angèle, Fela Kuti…" autocomplete="off" data-autofocus></label><ul class="resl" aria-live="polite"></ul>`;
+  brancherRecherche(s.querySelector('input'), s.querySelector('.resl'));
+  if (s.hidden) openLayer(s, from); else s.querySelector('input').focus();
+}
+
 // ---------------- la couche ----------------
 let sh = null, pile = [], cur = null;
 function couche() {
@@ -115,6 +151,8 @@ function couche() {
     if (b.hasAttribute('data-close')) return closeLayer(sh);
     if (b.hasAttribute('data-back')) { pile.pop(); const p = pile.pop(); if (p) ouvrir(p); return; }
     if (b.hasAttribute('data-suivre')) return basculerSuivi(cur, b);
+    if (b.hasAttribute('data-cherche')) return ouvrirRecherche(b);
+    if (b.hasAttribute('data-ia-a')) { const on = !estIA({ artists: [cur.nom] }); signalerIA(cur.nom, on); toast(on ? `${cur.nom} est marqué comme musique IA : plus jamais proposé.` : `${cur.nom} n’est plus marqué comme IA.`); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Marqué IA · annuler' : 'Musique IA ?'; return; }
     if (b.dataset.t != null) return jouer(+b.dataset.t);
     if (b.hasAttribute('data-tout')) return jouer(0);
     const p = b.closest('[data-proche]'); if (p) return ouvrir({ nom: p.dataset.proche, spId: p.dataset.sp || null });
@@ -128,12 +166,12 @@ function jouer(i) {
 }
 function html(o) {
   const tend = o.tendance === 1 ? '<span class="up">▲ en hausse</span>' : o.tendance === -1 ? '<span class="dn">▼ en baisse</span>' : o.tendance === 0 ? '<span>stable</span>' : '';
-  const stats = [o.auditeurs != null ? `<div><b>${court(o.auditeurs)}</b><small>auditeurs par mois</small></div>` : '', o.abonnes != null ? `<div><b>${court(o.abonnes)}</b><small>${o.src === 'deezer' ? 'fans Deezer' : 'abonnés'}</small></div>` : '', o.rang ? `<div><b>n° ${o.rang}</b><small>mondial</small></div>` : ''].join('');
+  const stats = [o.auditeurs != null ? `<div><b>${court(o.auditeurs)}</b><small>auditeurs par mois</small></div>` : '', o.abonnes != null ? `<div><b>${court(o.abonnes)}</b><small>${o.src === 'deezer' ? 'fans' : 'abonnés'}</small></div>` : '', o.rang ? `<div><b>n° ${o.rang}</b><small>mondial</small></div>` : ''].join('');
   const date = s => s ? new Date(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   return `<div class="grab" aria-hidden="true"></div>
-    <div class="ah">${pile.length > 1 ? '<button type="button" class="x" data-back aria-label="Artiste précédent">‹</button>' : ''}<button type="button" class="x" data-close aria-label="Fermer le profil">✕</button></div>
+    <div class="ah">${pile.length > 1 ? '<button type="button" class="x" data-back aria-label="Artiste précédent">‹</button>' : ''}<button type="button" class="x srch" data-cherche aria-label="Chercher un autre artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="x" data-close aria-label="Fermer le profil">✕</button></div>
     <div class="hero">${o.image ? `<img src="${esc(o.image)}" alt="" class="ph">` : `<span class="ph none" aria-hidden="true">${esc((o.nom || '?')[0])}</span>`}
-      <div class="id"><h2 id="artH">${esc(o.nom)}</h2><p class="tnd">${[tend, o.debut ? `en activité depuis ${o.debut}` : ''].filter(Boolean).join(' · ')}</p>${boutonSuivre({ nom: o.nom, dzId: o.fiche?.deezer_artiste }, 'big')}</div></div>
+      <div class="id"><h2 id="artH">${esc(o.nom)}</h2><p class="tnd">${[tend, o.debut ? `en activité depuis ${o.debut}` : ''].filter(Boolean).join(' · ')}</p>${boutonSuivre({ nom: o.nom, dzId: o.fiche?.deezer_artiste }, 'big')} <button type="button" class="ia-a" data-ia-a aria-pressed="${estIA({ artists: [o.nom] })}">${estIA({ artists: [o.nom] }) ? 'Marqué IA · annuler' : 'Musique IA ?'}</button></div></div>
     ${stats ? `<div class="stt">${stats}</div>` : ''}
     ${o.villes?.length ? `<p class="vil"><b>Où on l’écoute :</b> ${o.villes.map(v => `${esc(v[0])} (${court(v[2])})`).join(' · ')}</p>` : ''}
     ${o.classements?.length ? `<p class="vil"><b>Dans les Top 50 du jour :</b> ${o.classements.length} pays</p>` : ''}
@@ -141,7 +179,7 @@ function html(o) {
     <ol class="tops">${(o.top || []).map((t, i) => `<li><button type="button" data-t="${i}"><i>${PL}</i><span><b>${esc(t.title)}</b><small>${t.ecoutes ? base.ecoutesTxt(t.ecoutes) + ' d’écoutes' : esc(t.artists.join(', '))}${t.year ? ' · ' + t.year : ''}</small></span></button></li>`).join('') || '<li class="vide">Pas de titre disponible.</li>'}</ol>
     ${o.sorties?.length ? `<h3>Sorties récentes</h3><ul class="srt">${o.sorties.map(s => `<li>${s.pochette ? `<img src="${esc(s.pochette)}" alt="" loading="lazy">` : '<span class="cv"></span>'}<span><b>${esc(s.nom)}</b><small>${TYPE[s.type] || esc(s.type || '')} · ${date(s.date)}</small></span></li>`).join('')}</ul>` : ''}
     ${o.proches?.length ? `<h3>Artistes proches</h3><div class="prc">${o.proches.map(p => `<button type="button" data-proche="${esc(p.nom)}" ${p.id ? `data-sp="${esc(p.id)}"` : ''}>${esc(p.nom)}</button>`).join('')}</div>` : ''}
-    <p class="src">Source : ${o.src === 'base' ? 'base Spotify de Sillons' : o.src === 'compact' ? 'réseau d’artistes de Sillons' : o.src === 'deezer' ? 'Deezer' : '—'}.</p>`;
+    <p class="src">Source : ${o.src === 'base' ? 'base Spotify de Sillons' : o.src === 'compact' ? 'réseau d’artistes de Sillons' : o.src === 'deezer' ? 'catalogue d’écoute' : '—'}.</p>`;
 }
 /** Ouvre le profil d'un artiste : { nom, spId?, dzTrack? }. */
 export async function ouvrir(a, from) {
@@ -165,6 +203,7 @@ on('route', () => { if (sh && !sh.hidden) closeLayer(sh); });
 export const lienArtiste = (nom, { sp = '', dz = '', cls = '' } = {}) => `<button type="button" class="a-lnk ${cls}" data-artiste="${esc(nom)}"${sp ? ` data-sp="${esc(sp)}"` : ''}${dz ? ` data-dzt="${esc(dz)}"` : ''} aria-label="Profil de ${esc(nom)}">${esc(nom)}</button>`;
 export function initArtiste() {
   document.addEventListener('click', e => {
+    const c = e.target.closest('[data-cherche-artiste]'); if (c) { e.preventDefault(); return ouvrirRecherche(c); }
     const b = e.target.closest('[data-artiste]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     ouvrir({ nom: b.dataset.artiste, spId: b.dataset.sp || null, dzTrack: b.dataset.dzt || null }, b);

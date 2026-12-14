@@ -1,17 +1,18 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-25';
-import { on, emit } from '../events.js?v=2026.12.14-25';
-import { store, session } from '../store.js?v=2026.12.14-25';
-import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-25';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-25';
-import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-25';
-import { header, meDisc } from './header.js?v=2026.12.14-25';
-import { toast } from './toast.js?v=2026.12.14-25';
-import { openGuide } from './guide.js?v=2026.12.14-25';
-import { discHtml } from './lecteur.js?v=2026.12.14-25';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-25';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-28';
+import { on, emit } from '../events.js?v=2026.12.14-28';
+import { store, session } from '../store.js?v=2026.12.14-28';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-28';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-28';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-28';
+import { header, meDisc } from './header.js?v=2026.12.14-28';
+import { toast } from './toast.js?v=2026.12.14-28';
+import { openGuide } from './guide.js?v=2026.12.14-28';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.14-28';
+import { discHtml } from './lecteur.js?v=2026.12.14-28';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-28';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -56,6 +57,13 @@ function draw() {
       <a class="fc d" href="#/demain"><i class="dk dk-sun"></i><b>Ta profondeur</b><strong>Bientôt</strong><span class="depth" aria-hidden="true"></span></a>
     </div>
 
+    <div class="pt"><h2 id="folH">Artistes suivis</h2><span>${nfr(nF)}</span></div>
+    <div class="card fol-c">
+      <label class="rch"><span class="sr">Chercher un artiste à suivre</span><input type="search" id="folQ" placeholder="Chercher un artiste à suivre…" autocomplete="off" value="${esc(ui.folQ || '')}"></label>
+      <ul class="resl" id="folRes" aria-live="polite"></ul>
+      <ul class="fl" aria-labelledby="folH">${Object.entries(R.follows).sort((a, b) => a[1].name.localeCompare(b[1].name, 'fr')).map(([k, f]) => `<li><button type="button" class="a-lnk" data-artiste="${esc(f.name)}">${esc(f.name)}</button><button type="button" class="unf" data-unf="${esc(f.name)}" aria-label="Ne plus suivre ${esc(f.name)}">Ne plus suivre</button></li>`).join('') || '<li class="muted">Tu ne suis encore personne : cherche un artiste ci-dessus, ou touche « Suivre » dans le lecteur.</li>'}</ul>
+    </div>
+
     <div class="pt"><h2>Mes notes</h2><span>${nfr(c.total)}</span></div>
     <div class="tabs" role="tablist" aria-label="Mes notes">${['like', 'meh', 'dislike'].map(r => `<button type="button" role="tab" id="tab-${r}" aria-controls="notesList" aria-selected="${ui.tab === r}" tabindex="${ui.tab === r ? 0 : -1}" data-tab="${r}">${ic(r === 'like' ? 'heart' : r === 'meh' ? 'meh' : 'nope')}${LAB[r]} <small>${nfr(c[r] || 0)}</small></button>`).join('')}</div>
     <ul class="nl" id="notesList" role="tabpanel" aria-labelledby="tab-${ui.tab}">${list.slice(0, ui.shown).map(e => `<li>${discHtml(e)}<div><b>${esc(e.title)}</b><span>${esc((e.artists || []).join(', '))}${e.src === 'spotify' ? ' · like Spotify' : ''}</span></div>
@@ -69,6 +77,8 @@ function draw() {
       <div class="li"><div>Pour quelqu’un d’autre<small>Rien n’est appris pendant cette session.</small></div>${tg('tgOther', profile.paused, 'Pour quelqu’un d’autre')}</div>
       <div class="li col"><div>Exclusions<small>Artistes et genres écartés avec ⊘ › Préciser.</small></div>
         ${[...Object.entries(R.excl.artists).map(([k, e]) => ['artists', k, 'Artiste', e.name]), ...Object.entries(R.excl.genres).map(([k, e]) => ['genres', k, 'Genre', e.name])].map(([kind, k, l, n]) => `<div class="ex"><span>${l} · <b>${esc(n)}</b></span><button type="button" data-unex="${kind}|${esc(k)}">Annuler</button></div>`).join('') || '<p class="muted">Aucune exclusion.</p>'}</div>
+      <div class="li col"><div>Musique générée par IA<small>Jamais proposée : artistes IA reconnus publiquement, ceux que tu signales (« Fait par IA ? ») et la liste du robot.</small></div>
+        ${Object.entries(IA.toi).map(([k, e]) => `<div class="ex"><span>IA · <b>${esc(e.name)}</b></span><button type="button" data-unia="${esc(e.name)}">Annuler</button></div>`).join('') || '<p class="muted">Tu n’as signalé aucun artiste.</p>'}</div>
     </div>
 
     <div class="pt"><h2>Comptes</h2></div>
@@ -95,6 +105,8 @@ function draw() {
     </details>
   </div></div>`;
   if (scroll) scrollTo(0, scroll);
+  const q = $('#folQ', view), res = $('#folRes', view);
+  if (q) { brancherRecherche(q, res); q.addEventListener('input', () => { ui.folQ = q.value; }); if (ui.folQ) q.dispatchEvent(new Event('input')); }
 }
 
 function bind() {
@@ -110,6 +122,8 @@ function bind() {
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
     else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
     else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }
+    else if (t.dataset.unia) { signalerIA(t.dataset.unia, false); }
+    else if (t.dataset.unf) { await basculerSuivi({ nom: t.dataset.unf }); draw(); }
     else if (t.dataset.unex) { const [kind, k] = t.dataset.unex.split('|'); unexclude(kind, k); }
     else if (t.id === 'spIn') { try { await spLogin(); } catch (err) { toast(err.message, { err: true }); } }
     else if (t.id === 'spOut') { spLogout(); toast('Spotify déconnecté sur cet appareil.'); draw(); }

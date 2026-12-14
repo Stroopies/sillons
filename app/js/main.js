@@ -1,32 +1,33 @@
 // Démarrage de Sillons (nouvelle app) : premier écran immédiat, puis données en arrière-plan.
 // Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
 // connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
-import { $, $$, idle, motion, esc } from './util.js?v=2026.12.14-25';
-import { on, emit } from './events.js?v=2026.12.14-25';
-import { store } from './store.js?v=2026.12.14-25';
-import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.14-25';
-import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.14-25';
-import './suite.js?v=2026.12.14-25';
-import { cached, build } from './surprise.js?v=2026.12.14-25';
-import { cachedCount, countReleases } from './releases.js?v=2026.12.14-25';
-import { MONDES, MONDE } from './mondes/index.js?v=2026.12.14-25';
-import { renderMonde } from './mondes/bientot.js?v=2026.12.14-25';
-import { renderAilleurs, ailleursKey } from './mondes/ailleurs.js?v=2026.12.14-25';
-import { renderDemain, demainKey } from './mondes/demain.js?v=2026.12.14-25';
-import { renderAujourdhui } from './mondes/aujourdhui.js?v=2026.12.14-25';
-import { renderHier, hierKey } from './mondes/hier.js?v=2026.12.14-25';
-import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.14-25';
-import { renderProfil } from './ui/profil.js?v=2026.12.14-25';
-import { initArtiste } from './ui/artiste.js?v=2026.12.14-25';
-import { initLecteur, openFull } from './ui/lecteur.js?v=2026.12.14-25';
-import { initNuance, rate } from './ui/gestes.js?v=2026.12.14-25';
-import { initCouches, openLayer, closeLayer, anyLayer } from './ui/couches.js?v=2026.12.14-25';
-import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.14-25';
-import { stopTransition } from './ui/transition.js?v=2026.12.14-25';
-import { toast } from './ui/toast.js?v=2026.12.14-25';
-import { meDisc } from './ui/header.js?v=2026.12.14-25';
-import { flush } from './rates.js?v=2026.12.14-25';
-import { checkUpdate } from './ui/maj.js?v=2026.12.14-25';
+import { $, $$, idle, motion, esc } from './util.js?v=2026.12.14-28';
+import { on, emit } from './events.js?v=2026.12.14-28';
+import { store } from './store.js?v=2026.12.14-28';
+import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.14-28';
+import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.14-28';
+import { chargerIA } from './ia.js?v=2026.12.14-28';
+import './suite.js?v=2026.12.14-28';
+import { cached, build } from './surprise.js?v=2026.12.14-28';
+import { cachedCount, countReleases } from './releases.js?v=2026.12.14-28';
+import { MONDES, MONDE } from './mondes/index.js?v=2026.12.14-28';
+import { renderMonde } from './mondes/bientot.js?v=2026.12.14-28';
+import { renderAilleurs, ailleursKey } from './mondes/ailleurs.js?v=2026.12.14-28';
+import { renderDemain, demainKey } from './mondes/demain.js?v=2026.12.14-28';
+import { renderAujourdhui } from './mondes/aujourdhui.js?v=2026.12.14-28';
+import { renderHier, hierKey } from './mondes/hier.js?v=2026.12.14-28';
+import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.14-28';
+import { renderProfil } from './ui/profil.js?v=2026.12.14-28';
+import { initArtiste } from './ui/artiste.js?v=2026.12.14-28';
+import { initLecteur, openFull } from './ui/lecteur.js?v=2026.12.14-28';
+import { initNuance, rate } from './ui/gestes.js?v=2026.12.14-28';
+import { initCouches, openLayer, closeLayer, anyLayer } from './ui/couches.js?v=2026.12.14-28';
+import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.14-28';
+import { stopTransition, passage } from './ui/transition.js?v=2026.12.14-28';
+import { toast } from './ui/toast.js?v=2026.12.14-28';
+import { meDisc } from './ui/header.js?v=2026.12.14-28';
+import { flush } from './rates.js?v=2026.12.14-28';
+import { checkUpdate } from './ui/maj.js?v=2026.12.14-28';
 
 motion.apply(store.get('app.reduceMotion', false));
 const desk = matchMedia('(min-width:1100px)');
@@ -39,6 +40,7 @@ function show(first) {
   const k = MONDE[r] ? r : r === 'profil' ? 'profil' : '';
   if (k === route) return; const prevR = route; route = k;
   stopTransition();
+  if (!first && prevR !== null) passage(k, THEME_COLOR[k]);
   const A = $('#v-accueil'), M = $('#v-monde'), Pf = $('#v-profil');
   A.hidden = k !== ''; M.hidden = !MONDE[k]; Pf.hidden = k !== 'profil';
   if (k === 'hier') renderHier(M);
@@ -62,6 +64,7 @@ addEventListener('hashchange', () => show(false));
 function paintRail() {
   $('#railMondes').innerHTML = MONDES.map(m => `<a class="rl" href="#/${m.k}" data-r="${m.k}" title="${esc(m.nom)} : ${esc(m.ligne)} (${m.key.toUpperCase()})"><i class="dk ${m.dk}"></i><span>${esc(m.nom)}</span><kbd class="kb">${m.key.toUpperCase()}</kbd><span class="hint" aria-hidden="true">${esc(m.nom)}<small>${esc(m.ligne)}</small></span></a>`).join('');
   $('#railMe .rl-me').innerHTML = meDisc();
+  if (!$('#railSrch')) $('#railMondes').insertAdjacentHTML('afterend', '<button type="button" class="rl rl-srch" id="railSrch" data-cherche-artiste title="Chercher un artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Artiste</span></button>');
 }
 // la platine est un panneau fixe sur ordinateur, une fenêtre plein écran sur téléphone
 function platine() {
@@ -147,7 +150,7 @@ function spotifyReturn() {
 // ---------------- démarrage ----------------
 function boot() {
   paintRail(); platine();
-  initCouches(); initLecteur(); initArtiste(); initNuance(); initGuide();
+  initCouches(); initLecteur(); initArtiste(); idle(() => chargerIA().catch(() => { }), 3000); initNuance(); initGuide();
   show(true);
   spotifyReturn();
   const n = cachedCount(); if (n != null) paintSticker(n);

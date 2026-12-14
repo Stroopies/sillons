@@ -212,3 +212,4 @@ html.rm .h-bg,html.rm .h-sup{transition:opacity .3s!important}
 /* disque réduit (écran bas) : le décor, réduit avec lui, se fond sur ses bords dans le fond de l'époque */
 .hs.shrunk .h-bgs{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) intersect,linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%)}
 .hier[data-c="1"] .h-eyb{color:#A8360A}
+.hier[data-c="3"] .h-eyb{color:#1B2C8A;font-weight:800;text-shadow:0 0 2px #F6F1E7,0 0 4px #F6F1E7,0 0 7px #F6F1E7,0 0 10px #F6F1E7}

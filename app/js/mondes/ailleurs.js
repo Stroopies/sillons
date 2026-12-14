@@ -9,19 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-25';
-import { store } from '../store.js?v=2026.12.14-25';
-import { on } from '../events.js?v=2026.12.14-25';
-import { P, current, upcoming, setQueue, next, source } from '../player.js?v=2026.12.14-25';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-25';
-import { header } from '../ui/header.js?v=2026.12.14-25';
-import { toast } from '../ui/toast.js?v=2026.12.14-25';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-25';
-import * as base from '../base.js?v=2026.12.14-25';
-import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-25';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-25';
-import { VERSION } from '../version.js?v=2026.12.14-25';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-28';
+import { store } from '../store.js?v=2026.12.14-28';
+import { on } from '../events.js?v=2026.12.14-28';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.14-28';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-28';
+import { header } from '../ui/header.js?v=2026.12.14-28';
+import { toast } from '../ui/toast.js?v=2026.12.14-28';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-28';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-28';
+import * as base from '../base.js?v=2026.12.14-28';
+import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-28';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-28';
+import { VERSION } from '../version.js?v=2026.12.14-28';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -118,18 +118,19 @@ async function charger(iso) {
   }
   return A.pool.length > 0;
 }
-const stationJoue = () => { const c = current(); return !!c && P.ctx.world === 'ailleurs' && c.iso === A.iso; };
+// une seule source de vérité : le contexte du lecteur (la station en cours) et le titre réellement joué
+const stationJoue = () => !!current() && P.ctx.world === 'ailleurs' && P.ctx.iso === A.iso;
 function lancer() {
   if (!A.pool.length) return;
   A.reprise = null;
   if (!passeport()[A.iso]) { tamponner(A.iso, 'visites'); paintTicket(); }
   const items = A.pool.slice(0, 30); A.pi = items.length;
-  setQueue(items, { ctx: { label: `Ailleurs · ${ville(A.iso)}`, world: 'ailleurs' }, autoplay: true });
+  setQueue(items, { ctx: { label: `Ailleurs · ${ville(A.iso)}`, world: 'ailleurs', iso: A.iso }, autoplay: true });
 }
 /** La pile ne se vide jamais : player.js redemande des titres avant la fin ; une fois le stock passé, on le
  *  remélange (les titres déjà joués dans la session sont écartés par le lecteur), puis les voisins prennent le relais. */
 source('ailleurs', async ctx => {
-  if (!A.pool.length || !ctx.label?.includes(ville(A.iso))) return [];
+  if (!A.pool.length || ctx.iso !== A.iso) return [];
   if (A.pi >= A.pool.length) { A.pool = melange(A.pool.map(x => ({ titre: x.title, id: (x.spUri || '').split(':').pop(), artistes: (x.artists || []).map(n => ['', n]), ecoutes: x.ecoutes, pochette: x.cover, deezer: x.dz, origine: x.origine, source: x.src }))).map(decorer); A.pi = 0; }
   const more = A.pool.slice(A.pi, A.pi + 30); A.pi += more.length; return more;
 });
@@ -175,10 +176,11 @@ export function renderAilleurs(view) {
       <div class="vrow" id="aInfo"></div>
       <div class="deck" id="aDeck" aria-live="polite"></div>
       <div class="acts"><button type="button" id="aPass">${ic('next')}Passer</button><button type="button" id="aFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Retourner</button><button type="button" class="kp2" id="aKeep" aria-pressed="false">${ic('heartFull')}Garder</button></div>
-      <div class="flight" aria-hidden="true"><b>VNE</b><div class="route" id="aRoute"><i id="aPlane">${PLANE}</i></div><b id="aFlD"></b><span id="aLeft"></span></div>
+      <div class="flight"><b aria-hidden="true">VNE</b><div class="route" id="aRoute"><i id="aPlane" aria-hidden="true">${PLANE}</i></div><b id="aFlD" aria-hidden="true"></b><span id="aLeft" aria-hidden="true"></span></div>
     </div>
   </div>`;
   bind(view);
+  const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', 'Avancement du titre : glisser l’avion'); seekable(rt);
   (async () => {
     A.ix = await base.ailleursIndex();
     if (!vis()) return;
@@ -246,8 +248,14 @@ function verso(it, T, an, col, src) {
       <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
       <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>Vannes</div><div>France</div></div></div>`;
 }
+// les événements du lecteur arrivent en rafale (chargement, lecture, file allongée…) : on ne redessine qu'une fois
+// le calme revenu, et jamais pendant l'envol de la carte passée
+let deckT = 0;
+const peindreDeck = () => { clearTimeout(deckT); deckT = setTimeout(paintDeck, 70); };
 function paintDeck() {
   const deck = $('#aDeck'); if (!deck) return;
+  if (A.passe && Date.now() - A.passe < 1500 && stationJoue() && current()?.key === A.passeKey) return;   // la carte s'envole encore
+  A.passe = 0;
   if (A.horsLigne) { deck.innerHTML = `<div class="a-empty"><p>Les destinations ne sont pas joignables pour l’instant (réseau ?).</p><button type="button" class="pill dark" data-retry>Réessayer</button></div>`; A.topKey = null; return; }
   if (!A.iso) { deck.innerHTML = `<div class="a-empty"><p>Choisis une destination : la station joue ensuite sans fin, une carte postale par morceau.</p><button type="button" class="pill dark" data-open>${PLANE}Tableau des départs</button></div>`; A.topKey = null; return; }
   if (A.loading && !A.pool.length) { deck.innerHTML = `<div class="a-empty"><p>Les cartes postales arrivent…</p></div>`; A.topKey = null; return; }
@@ -282,7 +290,12 @@ function act(a) {
   if (a === 'flip') { if (!top) return; A.flipped = !A.flipped; top.classList.toggle('flip', A.flipped); $('#aFlip').setAttribute('aria-pressed', A.flipped); return; }
   if (!stationJoue()) { lancer(); if (a === 'pass') return; }
   const it = stationJoue() ? current() : A.pool[0];
-  if (a === 'pass') { if (top && !motion.reduced) top.classList.add('away'); setTimeout(() => next(), motion.reduced ? 0 : 280); return; }
+  if (a === 'pass') {
+    if (A.passe && Date.now() - A.passe < 1500) return;   // anti-rebond : un seul passage à la fois
+    A.passe = Date.now(); A.passeKey = current()?.key;
+    if (top && !motion.reduced) top.classList.add('away');
+    setTimeout(() => next(), motion.reduced ? 0 : 280); return;
+  }
   if (a === 'keep') {
     if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est gardé.'); return; }
     const deja = getRate(it)?.r === 'like';
@@ -450,7 +463,7 @@ function garder(it, on) {
 on('player', sauver);
 
 // ---------------- suivi du lecteur ----------------
-on('player', () => { if (vis()) { paintDeck(); paintFlight(); const nx = $('#aInfo .nx'); if (nx) nx.textContent = stationJoue() ? 'PROCHAINE CARTE : SURPRISE' : 'STATION PRÊTE · TOUCHE ▶'; } });
+on('player', () => { if (vis()) { peindreDeck(); paintFlight(); const nx = $('#aInfo .nx'); if (nx) nx.textContent = stationJoue() ? 'PROCHAINE CARTE : SURPRISE' : 'STATION PRÊTE · TOUCHE ▶'; } });
 on('progress', () => { if (vis()) paintFlight(); });
 on('rates', () => { if (vis()) { const it = stationJoue() ? current() : A.pool[0]; if (it) { const g = getRate(it)?.r === 'like'; $('#aKeep')?.setAttribute('aria-pressed', g); $('#aDeck .pc.top .kept-stamp')?.classList.toggle('on', g); } } });
 setInterval(() => { if (vis() && !document.hidden) paintInfo(); }, 30000);

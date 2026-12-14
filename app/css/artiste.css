@@ -42,3 +42,26 @@
 .art-sh .prc button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #4a4252;background:#2b2531;color:#F3ECDF;font:600 14px/1 var(--f-ui)}
 .art-sh .src{margin:18px 0 0;font-size:12.5px;color:#B9B0C3}
 .art-sh .fol{color:#F3ECDF}
+/* recherche d'artiste (accueil, fiche, Profil › Artistes suivis) */
+.rch{display:block;margin:10px 0 6px}
+.rch input{width:100%;min-height:48px;border-radius:14px;border:1.5px solid #5a5068;background:#1a161e;color:#F3ECDF;padding:0 14px;font:500 16px/1 var(--f-ui)}
+.rch input::placeholder{color:#A89FB3}
+.resl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.resl .vide{padding:8px 2px;color:#CFC6D8;font-size:14px}
+.resl .res{width:100%;min-height:56px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;border:0;border-radius:12px;background:#2b2531;color:#F3ECDF;text-align:left;padding:6px 10px;cursor:pointer}
+.resl .res img,.resl .res .ini{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#3a3244;display:grid;place-items:center;font:700 18px/1 var(--f-serif)}
+.resl .res b{display:block}.resl .res small{font-size:13px;color:#CFC6D8}
+.art-sh .ah .x.srch{margin-left:auto;margin-right:8px}
+.art-sh .ah .x.srch svg{width:18px;height:18px}
+.art-sh .ah .x.srch+.x{margin-left:0}
+.ia-a{min-height:44px;margin-left:6px;padding:0 14px;border-radius:999px;border:1.5px dashed #8a8196;background:transparent;color:#E2DAEA;font:600 13.5px/1 var(--f-ui);cursor:pointer}
+.srch-b{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:inherit;display:grid;place-items:center;margin-right:4px;flex:none;cursor:pointer}
+.srch-b svg{width:19px;height:19px}
+/* Profil › Artistes suivis */
+.fol-c .rch input{background:transparent;color:inherit;border-color:currentColor}
+.fol-c .resl .res{background:rgba(0,0,0,.06);color:inherit}
+.fol-c .resl .res small,.fol-c .resl .vide{color:inherit;opacity:.8}
+.fol-c .fl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.fol-c .fl li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid rgba(0,0,0,.08)}
+.fol-c .fl .a-lnk{font-weight:650}
+.fol-c .unf{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px/1 var(--f-ui);opacity:.8}

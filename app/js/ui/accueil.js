@@ -2,17 +2,17 @@
 // Le bac reprend la maquette moodboard-v5 : pochettes en profondeur (Hier au fond, Demain devant), décalées et
 // inclinées ; au toucher, la pochette s'éclaire et son disque va se poser debout derrière le bac (« EN ÉCOUTE ») ;
 // un second toucher, le disque ou « Entrer » ouvre le monde. Clavier : flèches + Entrée. Glisser : pochette voisine.
-import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.14-25';
-import { on } from '../events.js?v=2026.12.14-25';
-import { P, current, toggle, next } from '../player.js?v=2026.12.14-25';
-import { getRate } from '../rates.js?v=2026.12.14-25';
-import { store } from '../store.js?v=2026.12.14-25';
-import { MONDES } from '../mondes/index.js?v=2026.12.14-25';
-import { discNav, meLink } from './header.js?v=2026.12.14-25';
-import { love, nope } from './gestes.js?v=2026.12.14-25';
-import { discHtml, openFull } from './lecteur.js?v=2026.12.14-25';
-import { entrerMonde } from './transition.js?v=2026.12.14-25';
-import { openGuide } from './guide.js?v=2026.12.14-25';
+import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.14-28';
+import { on } from '../events.js?v=2026.12.14-28';
+import { P, current, toggle, next } from '../player.js?v=2026.12.14-28';
+import { getRate } from '../rates.js?v=2026.12.14-28';
+import { store } from '../store.js?v=2026.12.14-28';
+import { MONDES } from '../mondes/index.js?v=2026.12.14-28';
+import { discNav, meLink } from './header.js?v=2026.12.14-28';
+import { love, nope } from './gestes.js?v=2026.12.14-28';
+import { discHtml, openFull } from './lecteur.js?v=2026.12.14-28';
+import { entrerMonde } from './transition.js?v=2026.12.14-28';
+import { openGuide } from './guide.js?v=2026.12.14-28';
 
 export const home = { state: 'loading', rel: null, sel: 2, out: false, touched: !!store.get('app.bacTouche', false) };
 
@@ -36,7 +36,7 @@ export function renderAccueil(view) {
     <div class="glow" aria-hidden="true"></div>
     <header class="top">
       <a class="logo" href="#/" aria-label="Sillons, accueil"><i aria-hidden="true"></i>Sillons</a>
-      <div class="topr">${discNav('')}${meLink(false)}</div>
+      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="Chercher un artiste" title="Chercher un artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${discNav('')}${meLink(false)}</div>
     </header>
     <p class="hello"><b>${greeting()}${name ? ' ' + esc(name) : ''}.</b> Envie d’autre chose ? Choisis un monde, ou laisse jouer.</p>
     <div class="hgrid">

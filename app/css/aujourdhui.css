@@ -322,3 +322,17 @@
 @keyframes ombrepli{from{opacity:1}to{opacity:0}}
 .qj .paper.open .flapwrap:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;z-index:4;pointer-events:none;background:linear-gradient(rgba(80,60,30,.22),transparent)}
 html.rm .qj .unehead h1.print,html.rm .qj .flap.unf,html.rm .qj .paper.folded.arrive{animation:none}
+/* retours fondateur n° 2 : pochettes jamais rognées (cadres carrés, contain), plus de trame de points,
+   sorties en grille (ordre de lecture en lignes : 1, 2, 3 sur la première ligne…) */
+.qj .tram:after{display:none}
+.qj .tram img,.qj .rart .cvimg{filter:none}
+.qj .cvimg{object-fit:contain;background:#E2D9C4}
+.qj .rart .cvimg,.qj .rart.lead .cvimg{width:100%;height:auto;aspect-ratio:1/1}
+.qj .uvis .pic{height:auto;aspect-ratio:1/1}
+.qj .uvis .pic img{object-fit:contain}
+.qj .clip .fig{height:auto;aspect-ratio:1/1;max-width:340px;margin:0 auto}
+.qj .clip .fig img{object-fit:contain}
+.qj .rcols{column-count:initial;column-rule:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
+.qj .rcols .rart{break-inside:auto}
+@media (min-width:700px){.qj .rcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qj .allr .rcols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}

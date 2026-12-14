@@ -277,3 +277,7 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .pass-sh .page .tp span{font-size:9.5px;font-weight:700}
 .pass-sh .page .tp:focus-visible{outline:3px solid #B8402A;outline-offset:2px}
 .pass-sh .page i.empty{min-height:92px;aspect-ratio:auto;border-radius:10px;font:700 11px/1 var(--f-stamp);letter-spacing:.2em;color:#B5AE9C;border:1.5px dashed #C9BFA6;display:grid;place-items:center}
+/* le trajet de l'avion sert aussi de barre d'avancement : cliquable et glissable (cible de 44 px) */
+.flight .route{cursor:pointer;touch-action:none}
+.flight .route:after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.flight .route:focus-visible{outline:3px solid #E8553D;outline-offset:6px}

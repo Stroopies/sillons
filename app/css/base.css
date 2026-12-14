@@ -110,3 +110,11 @@ html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition-d
 .majbar.inst{top:auto;bottom:calc(16px + var(--safe-b));background:#221D27;color:#F3ECDF;border:1px solid #4A4352}
 .majbar.inst button{background:#FF6A3D;color:#1A0D08}.majbar.inst .x{background:none;color:#F3ECDF}
 body:not([data-route="accueil"]) .majbar.inst{display:none}
+/* passage d'un univers à l'autre : le disque couvre l'écran puis s'ouvre en cercle (0,5 s) */
+.passage{position:fixed;inset:0;z-index:150;pointer-events:none;display:none;place-items:center;background:var(--pc,#121016)}
+.passage .dk{width:min(46vmin,260px);height:min(46vmin,260px)}
+.passage.go{display:grid;animation:passOuvre .52s cubic-bezier(.55,0,.25,1) both}
+.passage.go .dk{animation:passDisque .52s cubic-bezier(.4,0,.2,1) both}
+@keyframes passOuvre{0%{clip-path:circle(75% at 50% 50%)}35%{clip-path:circle(75% at 50% 50%)}100%{clip-path:circle(0 at 50% 50%)}}
+@keyframes passDisque{0%{transform:scale(.6) rotate(-90deg);opacity:0}35%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.2) rotate(180deg);opacity:0}}
+html.rm .passage{display:none!important}

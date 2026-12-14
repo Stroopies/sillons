@@ -9,11 +9,11 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.14-25';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-25';
-import { R, alreadyKnown } from './rates.js?v=2026.12.14-25';
-import { norm, keysOf } from './util.js?v=2026.12.14-25';
-import * as base from './base.js?v=2026.12.14-25';
+import { store } from './store.js?v=2026.12.14-28';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-28';
+import { R, alreadyKnown } from './rates.js?v=2026.12.14-28';
+import { norm, keysOf } from './util.js?v=2026.12.14-28';
+import * as base from './base.js?v=2026.12.14-28';
 
 const CACHE = 'app.surprise';
 const FRESH = 3 * 864e5;
@@ -43,7 +43,7 @@ function seedsFromRates() {
 /** Le top mondial Deezer, en secours (une seule requête, gardée 6 h). */
 async function chart(prio = 0) {
   const d = await dz(`/playlist/${WORLD_CHART}/tracks?limit=100`, { prio });
-  return (d.data || []).map((t, i) => ({ ...fromDz(t), why: `Top mondial Deezer · n° ${i + 1}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
+  return (d.data || []).map((t, i) => ({ ...fromDz(t), why: `Top mondial · n° ${i + 1}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
 }
 
 /** Mélange léger : un titre par artiste d'abord, pour varier le haut de la file. */
