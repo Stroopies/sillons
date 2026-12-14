@@ -4,8 +4,8 @@
     {"cle": "global", "nom": "Monde", "spotapi": "top-50-global"},
     {"cle": "fr", "nom": "France", "recherche": "Top 50 - France"},
     {"cle": "us", "nom": "États-Unis", "spotapi": "top-50-usa"},
-    {"cle": "be", "nom": "Belgique", "recherche": "Top 50 - Belgium"},
-    {"cle": "gb", "nom": "Royaume-Uni", "recherche": "Top 50 - UK"}
+    {"cle": "be", "nom": "Belgique", "recherche": "Top 50 Belgique", "mots": ["belgique", "belgium"]},
+    {"cle": "gb", "nom": "Royaume-Uni", "recherche": "Top 50 Royaume-Uni", "mots": ["royaume-uni", "uk", "united kingdom"]}
   ],
   "artistes": ["Jul", "Laylow", "Akhenaton"],
   "artistes_des_classements": 10,

@@ -66,7 +66,9 @@ async def lire_classement(spotify, conf, erreurs):
     uri = None
     nom_playlist = None
     try:
-        if conf.get("spotapi"):
+        if conf.get("playlist"):
+            uri = conf["playlist"] if conf["playlist"].startswith("spotify:") else "spotify:playlist:" + conf["playlist"]
+        elif conf.get("spotapi"):
             uri = chart(conf["spotapi"]).uri
         elif conf.get("recherche"):
             res = await spotify.search(conf["recherche"], types="playlist", limit=10)
@@ -78,8 +80,13 @@ async def lire_classement(spotify, conf, erreurs):
                     uri = p.uri
                     break
             if uri is None:
+                # noms localisés (« Top 50 : Belgique »…) : on accepte une playlist de Spotify
+                # qui contient « top 50 » et le nom du pays
+                pays = [m.lower() for m in conf.get("mots", [conf["nom"]])]
                 for p in res.playlists:
-                    if p.name.lower() == voulu:
+                    proprio = getattr(getattr(p, "owner_v2", None), "data", None)
+                    n = p.name.lower()
+                    if (getattr(proprio, "name", "") or "").lower() == "spotify" and "top 50" in n and any(m in n for m in pays):
                         uri = p.uri
                         break
         if uri is None:
@@ -149,8 +156,50 @@ async def lire_artiste(spotify, uri, erreurs):
             "top": top,
         }
     except Exception as e:
-        erreurs.append(f"Artiste {uri} : {type(e).__name__}: {e}")
-        return None
+        # certains profils (biographie au format inattendu…) ne passent pas le modèle typé :
+        # on relit alors la réponse brute et on n'en garde que les chiffres utiles
+        try:
+            return await lire_artiste_brut(spotify, uri)
+        except Exception as e2:
+            erreurs.append(f"Artiste {uri} : {type(e).__name__}: {e} / brut : {type(e2).__name__}: {e2}")
+            return None
+
+
+def champ(obj, *noms):
+    for n in noms:
+        if isinstance(obj, dict) and obj.get(n) is not None:
+            return obj[n]
+    return None
+
+
+async def lire_artiste_brut(spotify, uri):
+    from spotapi.operations import Operations
+    from spotapi.queries import Queries
+
+    variables = {"uri": uri, "locale": "", "preReleaseV2": False, "includeMusicVideoPreviews": False}
+    rep = await spotify.queries.query(Operations.QUERY_ARTIST_OVERVIEW.value, variables)
+    d = Queries.resource_data(rep, Operations.QUERY_ARTIST_OVERVIEW, None, uri)
+    d = dict(d) if not isinstance(d, dict) else d
+    stats = champ(d, "stats") or {}
+    profil = champ(d, "profile") or {}
+    disco = champ(d, "discography") or {}
+    tt = champ(disco, "topTracks", "top_tracks") or {}
+    top = []
+    for item in (champ(tt, "items") or [])[:10]:
+        t = champ(item, "track") or {}
+        top.append({"titre": champ(t, "name"), "uri": champ(t, "uri"), "ecoutes": nombre(champ(t, "playcount"))})
+    nom = champ(profil, "name")
+    if not nom:
+        raise ValueError("réponse sans nom d'artiste")
+    return {
+        "nom": nom,
+        "uri": uri,
+        "auditeurs": nombre(champ(stats, "monthlyListeners", "monthly_listeners")),
+        "abonnes": nombre(champ(stats, "followers")),
+        "rang_mondial": nombre(champ(stats, "worldRank", "world_rank")) or None,
+        "villes": [],
+        "top": top,
+    }
 
 
 async def principal():
