@@ -475,6 +475,8 @@ def construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus=frozenset(
                     if (debut is None or debut - 2 <= a <= debut + 45) and (fin is None or a <= fin + 3):
                         an, source = a, "album"
                 base_t = {**t, "artistes": [[sp, f["nom"]]] + (t.get("avec") or [])}
+                if any(a[0] in exclus for a in base_t["artistes"]):
+                    continue  # un des artistes du titre est classé IA
                 if an:
                     d = an // 10 * 10
                     if d in cases:
