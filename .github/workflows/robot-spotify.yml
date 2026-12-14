@@ -1,12 +1,15 @@
-name: Robot Spotify (base v2)
+name: Robot Spotify (base v3)
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # tous les jours vers 6 h 17 (heure de Paris en hiver)
-  workflow_dispatch: {}     # bouton « Run workflow » dans l'onglet Actions de GitHub
+    - cron: "17 5 * * *"    # trois passages par jour (heures UTC) : la base grossit à chaque passage
+    - cron: "17 13 * * *"
+    - cron: "17 21 * * *"
+  workflow_dispatch: {}      # bouton « Run workflow » dans l'onglet Actions de GitHub
   push:
+    branches: [main]
     paths:
-      - "robot/**"            # y compris robot/artistes-perso.json (écrit par le Labo)
+      - "robot/**"           # y compris robot/artistes-perso.json (écrit par le Labo)
       - ".github/workflows/robot-spotify.yml"
 
 permissions:
@@ -19,30 +22,65 @@ concurrency:
 jobs:
   robot:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75      # le robot s'arrête de lui-même après budget_minutes (robot/config.json)
     steps:
       - uses: actions/checkout@v4
+
+      - name: Récupérer la base précédente (branche donnees)
+        run: |
+          mkdir -p donnees
+          if git ls-remote --exit-code origin donnees >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin donnees
+            git archive FETCH_HEAD | tar -x -C donnees
+            echo "Base précédente : $(du -sh donnees | cut -f1)"
+          else
+            echo "Pas encore de branche donnees : premier passage."
+          fi
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Installer SpotAPI
-        run: python -m pip install "spotapi==2.1.3"
+        run: python -m pip install -q "spotapi==2.1.3"
 
       - name: Lancer le robot
+        env:
+          DONNEES: donnees
+          SORTIE: donnees_nouv
         # le robot ne renvoie jamais d'erreur ; « || true » protège quand même la publication
         run: python robot/spotify_robot.py || true
 
-      - name: Publier les données
+      - name: Publier la base (branche donnees, un seul commit remplacé à chaque passage)
+        id: donnees
+        run: |
+          if [ -f donnees_nouv/meta.json ] && [ ! -f donnees_nouv/ECHEC ]; then
+            cd donnees_nouv
+            git init -q -b donnees
+            git config user.name "robot-sillons"
+            git config user.email "robot-sillons@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Base Spotify du $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" donnees
+            echo "publie=oui" >> "$GITHUB_OUTPUT"
+            echo "Base publiée : $(du -sh . | cut -f1), $(find . -name '*.json' | wc -l) fichiers"
+          else
+            echo "Base non publiée (échec du robot) : la branche donnees garde la version précédente."
+          fi
+
+      - name: Publier robot.json et meta.json (branche main)
         run: |
           git config user.name "robot-sillons"
           git config user.email "robot-sillons@users.noreply.github.com"
-          git add -A data/spotify robot/charts_ids.json
+          if [ "${{ steps.donnees.outputs.publie }}" = "oui" ]; then
+            # la base v2 vit désormais sur la branche donnees
+            git rm -q --ignore-unmatch data/spotify/artists-*.json data/spotify/charts.json data/spotify/releases.json data/spotify/debug.json
+          fi
+          git add data/spotify/robot.json data/spotify/meta.json robot/charts_ids.json
           if git diff --cached --quiet; then
             echo "Rien de nouveau."
           else
-            git commit -m "Robot Spotify : données du $(date -u +%Y-%m-%d)"
-            git pull --rebase -X theirs
-            git push
+            git commit -q -m "Robot Spotify : passage du $(date -u +%Y-%m-%d)"
+            git pull -q --rebase -X theirs
+            git push -q
           fi

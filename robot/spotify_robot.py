@@ -1,274 +1,68 @@
-"""Robot Spotify de Sillons — version 2 (« base Spotify » quotidienne).
+"""Robot Spotify de Sillons — version 3 (base cumulative pour Hier, Ailleurs et Demain).
 
-Lancé chaque jour par GitHub Actions (et à chaque modification de robot/**). Il lit des
-données PUBLIQUES de Spotify avec SpotAPI (adresses internes du lecteur web, sans compte
-ni clé) et publie dans data/spotify/ une petite base en fichiers JSON lisibles par un site
-statique : classements par pays, fiches d'artistes, sorties récentes. Le détail des
-fichiers est documenté dans robot/FORMAT.md.
+Lancé plusieurs fois par jour par GitHub Actions (et à chaque modification de robot/**).
+Il lit des données PUBLIQUES de Spotify avec SpotAPI (adresses internes du lecteur web,
+sans compte ni clé), complétées par Wikidata (pays et époques des artistes) et Deezer
+(identifiants des extraits de 30 s). La base est CUMULATIVE : chaque passage repart de
+l'état précédent (branche git `donnees`), rafraîchit en priorité les classements et les
+artistes perso, puis une tranche tournante du reste, puis explore du nouveau, et s'arrête
+proprement avant la fin de son budget de temps. Format des fichiers : robot/FORMAT.md.
 
-Principes :
-- le robot ne fait JAMAIS échouer le workflow : chaque appel est protégé, les erreurs
-  sont consignées dans data/spotify/meta.json ;
-- il reste poli avec Spotify : peu d'appels simultanés, petites pauses, réessais avec
-  attente sur les erreurs 429/5xx ;
-- il respecte un budget de temps : ce qui n'a pas pu être rafraîchi aujourd'hui garde
-  ses données précédentes (avec leur date) et passe en priorité au prochain passage
-  (rotation par ancienneté).
+Le robot ne fait jamais échouer le workflow : les erreurs sont consignées dans meta.json.
+
+Variables d'environnement :
+  DONNEES         dossier contenant l'état précédent (copie de la branche `donnees`), défaut ./donnees
+  SORTIE          dossier où écrire la nouvelle base (publiée sur la branche `donnees`), défaut ./donnees_nouv
+  BUDGET_MINUTES  remplace budget_minutes de robot/config.json
 """
 
 from __future__ import annotations
 
 import asyncio
-import json
+import os
 import re
+import shutil
 import sys
 import time
-import unicodedata
-from datetime import date, datetime, timedelta, timezone
+from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from deezer import Deezer  # noqa: E402
+from outils import (  # noqa: E402
+    JOUR, Appels, HttpPoli, Journal, age_jours, champ, chemin, cle_titre, date_sortie,
+    ecrire_json, identifiant, lire_json, nombre, normaliser, petite_image, seau,
+)
+import wikidata  # noqa: E402
+
 RACINE = Path(__file__).resolve().parent.parent
-DOSSIER_ROBOT = RACINE / "robot"
-CONFIG = DOSSIER_ROBOT / "config.json"
-PERSO = DOSSIER_ROBOT / "artistes-perso.json"
-IDS_CLASSEMENTS = DOSSIER_ROBOT / "charts_ids.json"
-SORTIE = RACINE / "data" / "spotify"
+CONFIG = RACINE / "robot" / "config.json"
+PERSO = RACINE / "robot" / "artistes-perso.json"
+IDS_CLASSEMENTS = RACINE / "robot" / "charts_ids.json"
+MAIN_DATA = RACINE / "data" / "spotify"
+ETAT_IN = Path(os.environ.get("DONNEES") or RACINE / "donnees")
+SORTIE = Path(os.environ.get("SORTIE") or RACINE / "donnees_nouv")
 
-VERSION = "2.0"
-AUJOURDHUI = datetime.now(timezone.utc).date()
-JOUR = AUJOURDHUI.isoformat()
-
-
-# ---------------------------------------------------------------------------
-# Petits utilitaires
-# ---------------------------------------------------------------------------
-
-def nombre(valeur):
-    """Les nombres arrivent parfois en texte (« 1,234,567 ») : on les convertit en entier."""
-    if valeur is None or isinstance(valeur, bool):
-        return None
-    if isinstance(valeur, (int, float)):
-        return int(valeur)
-    chiffres = re.sub(r"[^0-9]", "", str(valeur))
-    return int(chiffres) if chiffres else None
-
-
-def normaliser(texte):
-    """Normalisation des noms (identique côté JavaScript, voir FORMAT.md) :
-    décomposition NFKD, suppression des accents, recomposition NFC, minuscules, tout ce qui n'est ni
-    lettre ni chiffre devient une espace, espaces multiples réduites, bords retirés."""
-    t = unicodedata.normalize("NFKD", texte or "")
-    t = "".join(c for c in t if not unicodedata.category(c).startswith("M"))
-    t = unicodedata.normalize("NFC", t).lower()
-    t = re.sub(r"[\W_]+", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
-
-
-def lettre_fichier(nom_normalise):
-    """Fichier d'artistes : première lettre a-z, « 0 » pour un chiffre, « _ » sinon."""
-    c = (nom_normalise or "_")[0]
-    if "a" <= c <= "z":
-        return c
-    if c.isdigit():
-        return "0"
-    return "_"
-
-
-def identifiant(uri):
-    return (uri or "").rsplit(":", 1)[-1] or None
-
-
-def champ(obj, *noms):
-    """Lit le premier champ présent (les réponses brutes sont en camelCase)."""
-    if not isinstance(obj, dict):
-        return None
-    for n in noms:
-        if obj.get(n) is not None:
-            return obj[n]
-    return None
-
-
-def chemin(obj, *cles):
-    for c in cles:
-        obj = obj.get(c) if isinstance(obj, dict) else None
-    return obj
-
-
-def petite_image(sources, mini=0):
-    """Choisit la plus petite image (au moins `mini` pixels de large si possible)."""
-    liste = []
-    for s in sources or []:
-        url = s.get("url") if isinstance(s, dict) else getattr(s, "url", None)
-        larg = (s.get("width") if isinstance(s, dict) else getattr(s, "width", None)) or 9999
-        if url:
-            liste.append((larg, url))
-    if not liste:
-        return None
-    liste.sort()
-    for larg, url in liste:
-        if larg >= mini:
-            return url
-    return liste[-1][1]
-
-
-def date_sortie(d):
-    """{year, month, day, precision} → « AAAA-MM-JJ » (ou « AAAA-MM » / « AAAA »)."""
-    if not isinstance(d, dict):
-        return None
-    an, mois, jour = nombre(d.get("year")), nombre(d.get("month")), nombre(d.get("day"))
-    if not an:
-        iso = d.get("isoString")
-        return iso[:10] if isinstance(iso, str) else None
-    if mois and jour:
-        return f"{an:04d}-{mois:02d}-{jour:02d}"
-    if mois:
-        return f"{an:04d}-{mois:02d}"
-    return f"{an:04d}"
-
-
-def lire_json(fichier, defaut):
-    try:
-        return json.loads(Path(fichier).read_text(encoding="utf-8"))
-    except Exception:
-        return defaut
-
-
-def ecrire_json(fichier, donnees, lisible=False):
-    fichier = Path(fichier)
-    fichier.parent.mkdir(parents=True, exist_ok=True)
-    if lisible:
-        texte = json.dumps(donnees, ensure_ascii=False, indent=1)
-    else:
-        texte = json.dumps(donnees, ensure_ascii=False, separators=(",", ":"))
-    fichier.write_text(texte + "\n", encoding="utf-8")
-    return fichier.stat().st_size
-
-
-def squelette(obj, profondeur=0):
-    """Structure des clés d'une réponse brute (mode debug, pour voir ce que Spotify renvoie)."""
-    if profondeur > 6:
-        return "…"
-    if isinstance(obj, dict):
-        return {k: squelette(v, profondeur + 1) for k, v in list(obj.items())[:40]}
-    if isinstance(obj, list):
-        return [squelette(obj[0], profondeur + 1), f"({len(obj)} éléments)"] if obj else []
-    if isinstance(obj, str):
-        return obj[:60]
-    return obj
+VERSION = "3.0"
+DECENNIES = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]
+COMPIL = re.compile(r"\b(best of|greatest|hits|anthology|anthologie|integrale|collection|essential|essentials|gold|"
+                    r"platinum|very best|remaster|remastered|live|en concert|en public|coffret|the singles|"
+                    r"les plus belles|tubes|story|definitive)\b")
 
 
 # ---------------------------------------------------------------------------
-# Journal : erreurs, durées, compteurs (publié dans meta.json)
+# Titres de playlists
 # ---------------------------------------------------------------------------
 
-class Journal:
-    def __init__(self):
-        self.debut = time.time()
-        self.erreurs: list[str] = []
-        self.nb_erreurs = 0
-        self.durees: dict[str, float] = {}
-        self.compteurs: dict[str, int] = {"requetes": 0, "reessais": 0, "erreurs_429": 0, "erreurs_5xx": 0}
-
-    def erreur(self, message):
-        self.nb_erreurs += 1
-        if len(self.erreurs) < 150:
-            self.erreurs.append(message[:300])
-        print("  !", message[:300], flush=True)
-
-    def compte(self, cle, n=1):
-        self.compteurs[cle] = self.compteurs.get(cle, 0) + n
-
-    def ecoule(self):
-        return time.time() - self.debut
-
-
-class Appels:
-    """Toutes les requêtes passent ici : concurrence limitée, pauses, réessais 429/5xx."""
-
-    def __init__(self, spotify, journal, concurrence, pause):
-        self.spotify = spotify
-        self.journal = journal
-        self.sem = asyncio.Semaphore(concurrence)
-        self.pause = pause
-        self.frein = 0.0  # pause supplémentaire après un 429
-
-    async def __call__(self, etiquette, fabrique, essais=3):
-        derniere = None
-        for essai in range(essais):
-            async with self.sem:
-                self.journal.compte("requetes")
-                try:
-                    resultat = await asyncio.wait_for(fabrique(), timeout=60)
-                    await asyncio.sleep(self.pause + self.frein)
-                    return resultat
-                except asyncio.CancelledError:
-                    raise
-                except Exception as e:  # noqa: BLE001 — on consigne tout
-                    derniere = e
-                    statut = getattr(e, "status_code", None)
-                    texte = f"{type(e).__name__}: {e}"
-                    temporaire = (
-                        statut in (408, 425, 429, 500, 502, 503, 504)
-                        or isinstance(e, (asyncio.TimeoutError, TimeoutError, ConnectionError))
-                        or "429" in texte
-                        or "timed out" in texte.lower()
-                    )
-                    if statut == 429 or "429" in texte:
-                        self.journal.compte("erreurs_429")
-                        self.frein = min(2.0, self.frein + 0.3)
-                    elif statut and statut >= 500:
-                        self.journal.compte("erreurs_5xx")
-                    if not temporaire or essai == essais - 1:
-                        break
-            self.journal.compte("reessais")
-            await asyncio.sleep([3, 10, 30][min(essai, 2)])
-        raise derniere
-
-
-# ---------------------------------------------------------------------------
-# Classements
-# ---------------------------------------------------------------------------
-
-def mots_pays(p):
-    iso, fr, en, _q, autres = p
-    mots = {normaliser(fr), normaliser(en)} | {normaliser(m) for m in autres}
-    return {m for m in mots if m}
-
-
-def est_top50_du_pays(nom_playlist, proprio, mots):
-    n = normaliser(nom_playlist)
-    if (proprio or "").lower() != "spotify":
-        return False
-    if not n.startswith("top 50") or "viral" in n:
-        return False
-    reste = n[len("top 50"):].strip()
-    return any(re.search(rf"(^| ){re.escape(m)}( |$)", reste) for m in mots)
-
-
-async def chercher_top50(appel, p, journal):
-    """Cherche la playlist officielle « Top 50 » d'un pays (nom localisé ou anglais)."""
-    mots = mots_pays(p)
-    for requete in (f"Top 50 {p[1]}", f"Top 50 - {p[2]}", f"Top 50 {p[2]}"):
-        try:
-            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=30))
-        except Exception as e:
-            journal.erreur(f"Classement {p[0]} : recherche « {requete} » : {type(e).__name__}: {e}")
-            continue
-        for pl in res.playlists:
-            proprio = getattr(getattr(getattr(pl, "owner_v2", None), "data", None), "name", "") or ""
-            if est_top50_du_pays(pl.name, proprio, mots):
-                return pl.uri, pl.name
-    return None, None
-
-
-def titre_classement(t, rang):
+def titre_playlist(t, rang):
     artistes = []
     for a in getattr(getattr(t, "artists", None), "items", None) or []:
         nom = getattr(getattr(a, "profile", None), "name", None)
         if nom:
             artistes.append({"nom": nom, "uri": getattr(a, "uri", None)})
     album = getattr(t, "album_of_track", None)
-    duree = getattr(getattr(t, "track_duration", None), "total_milliseconds", None)
     return {
         "rang": rang,
         "titre": t.name,
@@ -278,8 +72,27 @@ def titre_classement(t, rang):
         "pochette": petite_image(getattr(getattr(album, "cover_art", None), "sources", None), 60),
         "album": getattr(album, "uri", None),
         "album_nom": getattr(album, "name", None),
-        "duree_ms": nombre(duree),
+        "duree_ms": nombre(getattr(getattr(t, "track_duration", None), "total_milliseconds", None)),
     }
+
+
+def compact(t, source=None, annee=None):
+    """Titre au format compact des fichiers Hier / Ailleurs / Demain."""
+    arts = t.get("artistes") or []
+    if arts and isinstance(arts[0], dict):
+        arts = [[identifiant(a.get("uri")), a.get("nom")] for a in arts]
+    out = {
+        "titre": t["titre"],
+        "id": identifiant(t["uri"]) if t.get("uri") else t.get("id"),
+        "artistes": arts,
+        "ecoutes": t.get("ecoutes"),
+        "pochette": t.get("pochette"),
+    }
+    if annee or t.get("annee"):
+        out["annee"] = annee or t.get("annee")
+    if source:
+        out["source"] = source
+    return out
 
 
 async def lire_titres(appel, uri, maximum):
@@ -287,7 +100,7 @@ async def lire_titres(appel, uri, maximum):
         titres = []
         async for page in appel.spotify.get_playlist_tracks(uri, limit=min(100, maximum)):
             for t in page:
-                titres.append(titre_classement(t, len(titres) + 1))
+                titres.append(titre_playlist(t, len(titres) + 1))
             if len(titres) >= maximum:
                 break
         return titres[:maximum]
@@ -295,145 +108,140 @@ async def lire_titres(appel, uri, maximum):
     return await appel(f"playlist {uri}", lecture)
 
 
+def proprio_de(pl):
+    return getattr(getattr(getattr(pl, "owner_v2", None), "data", None), "name", None) or ""
+
+
+def convertir_titres(titres):
+    return [compact(t) for t in titres if t.get("uri")]
+
+
+def contient_mot(texte_norm, mots):
+    return any(re.search(rf"(^| ){re.escape(m)}( |$)", texte_norm) for m in mots)
+
+
+# ---------------------------------------------------------------------------
+# Classements (Top 50 et Viral 50)
+# ---------------------------------------------------------------------------
+
+def mots_pays(p):
+    _iso, fr, en, _q, autres = p
+    mots = {normaliser(fr), normaliser(en)} | {normaliser(m) for m in autres}
+    return {m for m in mots if m}
+
+
+def est_classement_du_pays(nom_playlist, proprio, mots, prefixe="top 50"):
+    n = normaliser(nom_playlist)
+    if (proprio or "").lower() != "spotify":
+        return False
+    if not n.startswith(prefixe) or (prefixe == "top 50" and "viral" in n):
+        return False
+    return contient_mot(n[len(prefixe):].strip(), mots)
+
+
+async def chercher_classement(appel, p, journal, prefixe):
+    mots = mots_pays(p)
+    affiche = "Top 50" if prefixe == "top 50" else "Viral 50"
+    for requete in (f"{affiche} {p[1]}", f"{affiche} - {p[2]}", f"{affiche} {p[2]}"):
+        try:
+            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=30))
+        except Exception as e:
+            journal.erreur(f"{affiche} {p[0]} : recherche « {requete} » : {type(e).__name__}: {e}")
+            continue
+        for pl in res.playlists:
+            if est_classement_du_pays(pl.name, proprio_de(pl), mots, prefixe):
+                return pl.uri, pl.name
+    return None, None
+
+
 async def verifier_candidat(appel, p, uri, journal):
-    """Vérifie qu'un identifiant proposé (config « ids_connus ») est bien le Top 50 du pays."""
     try:
         det = await appel(f"playlist {uri}", lambda: appel.spotify.get_playlist(uri))
     except Exception as e:
         journal.erreur(f"Classement {p[0]} : identifiant proposé {uri} illisible ({type(e).__name__})")
         return None
-    proprio = getattr(getattr(getattr(det, "owner_v2", None), "data", None), "name", None) or "Spotify"
-    if est_top50_du_pays(det.name, proprio, mots_pays(p)):
+    proprio = proprio_de(det) or "Spotify"
+    if est_classement_du_pays(det.name, proprio, mots_pays(p)):
         return det.name
     journal.erreur(f"Classement {p[0]} : identifiant proposé {uri} = « {det.name} » ({proprio}), refusé")
     return None
 
 
-async def lire_classement(appel, p, memo, conf, journal):
-    iso = p[0]
-    connu = memo.get(iso) or {}
-    candidat = (conf.get("ids_connus") or {}).get(iso)
+async def lire_classement(appel, p, memo, conf, journal, prefixe="top 50"):
+    cle = p[0] if prefixe == "top 50" else "viral:" + p[0]
+    connu = memo.get(cle) or {}
+    candidat = (conf.get("ids_connus") or {}).get(cle) if prefixe == "top 50" else None
     if candidat and not candidat.startswith("spotify:"):
         candidat = "spotify:playlist:" + candidat
     if candidat and not connu.get("uri") and connu.get("candidat_teste") != candidat:
         nom = await verifier_candidat(appel, p, candidat, journal)
         if nom:
-            connu = memo[iso] = {"uri": candidat, "playlist": nom, "pays": p[1], "trouve_le": JOUR}
+            connu = memo[cle] = {"uri": candidat, "playlist": nom, "pays": p[1], "trouve_le": JOUR}
         else:
-            connu = memo[iso] = {**connu, "candidat_teste": candidat}
-    # pays sans Top 50 connu : on ne réessaie qu'une fois par semaine
-    if connu.get("absent_le") and not connu.get("uri"):
-        try:
-            if (AUJOURDHUI - date.fromisoformat(connu["absent_le"])).days < 7:
-                return None
-        except ValueError:
-            pass
+            connu = memo[cle] = {**connu, "candidat_teste": candidat}
+    if connu.get("absent_le") and not connu.get("uri") and age_jours(connu["absent_le"]) < 7:
+        return None
     maximum = int(conf.get("titres_par_classement", 50))
-    uri = connu.get("uri")
-    nom_pl = connu.get("playlist")
+    uri, nom_pl = connu.get("uri"), connu.get("playlist")
     if uri:
         try:
             titres = await lire_titres(appel, uri, maximum)
             if len(titres) >= 10:
                 return uri, nom_pl, titres
-            journal.erreur(f"Classement {iso} : playlist mémorisée {uri} presque vide ({len(titres)}), on recherche")
+            journal.erreur(f"Classement {cle} : playlist mémorisée {uri} presque vide ({len(titres)}), on recherche")
         except Exception as e:
-            journal.erreur(f"Classement {iso} : playlist mémorisée {uri} illisible ({type(e).__name__}: {e}), on recherche")
-    uri, nom_pl = await chercher_top50(appel, p, journal)
+            journal.erreur(f"Classement {cle} : playlist mémorisée {uri} illisible ({type(e).__name__}: {e}), on recherche")
+    uri, nom_pl = await chercher_classement(appel, p, journal, prefixe)
     if not uri:
-        memo[iso] = {**{k: v for k, v in connu.items() if k == "candidat_teste"}, "absent_le": JOUR, "pays": p[1]}
+        memo[cle] = {**{k: v for k, v in connu.items() if k == "candidat_teste"}, "absent_le": JOUR, "pays": p[1]}
         return None
     titres = await lire_titres(appel, uri, maximum)
-    memo[iso] = {"uri": uri, "playlist": nom_pl, "pays": p[1], "trouve_le": JOUR}
+    memo[cle] = {"uri": uri, "playlist": nom_pl, "pays": p[1], "trouve_le": JOUR}
     return uri, nom_pl, titres
 
 
-async def phase_classements(appel, conf, memo, ancien, journal):
+async def phase_classements(appel, conf, pays, memo, ancien, journal, prefixe):
     t0 = time.time()
-    pays = list(conf["pays"]) + list(conf.get("pays_sans_top50_spotify", {}).get("liste", []))
     resultats = {}
 
     async def un(p):
         try:
-            r = await lire_classement(appel, p, memo, conf, journal)
+            r = await lire_classement(appel, p, memo, conf, journal, prefixe)
         except Exception as e:
-            journal.erreur(f"Classement {p[0]} : {type(e).__name__}: {e}")
+            journal.erreur(f"Classement {prefixe} {p[0]} : {type(e).__name__}: {e}")
             r = None
         if r:
             uri, nom_pl, titres = r
-            resultats[p[0]] = {
-                "nom": p[1], "nom_en": p[2], "wikidata": p[3], "playlist": nom_pl,
-                "uri": uri, "maj": JOUR, "titres": titres,
-            }
-        elif p[0] in ancien:  # on garde la version précédente, avec sa date
+            resultats[p[0]] = {"nom": p[1], "nom_en": p[2], "wikidata": p[3], "playlist": nom_pl,
+                               "uri": uri, "maj": JOUR, "titres": titres}
+        elif p[0] in ancien:
             resultats[p[0]] = ancien[p[0]]
 
     await asyncio.gather(*(un(p) for p in pays))
-    ordre = [p[0] for p in pays]
-    journal.durees["classements_s"] = round(time.time() - t0, 1)
-    return {k: resultats[k] for k in ordre if k in resultats}
+    journal.phase("classements_s" if prefixe == "top 50" else "viral_s", t0)
+    return {p[0]: resultats[p[0]] for p in pays if p[0] in resultats}
 
 
 # ---------------------------------------------------------------------------
-# Artistes
+# Fiches d'artistes
 # ---------------------------------------------------------------------------
-
-async def resoudre_perso(appel, perso, journal):
-    """Transforme la liste perso (noms et/ou uri) en uri Spotify."""
-    uris = []
-    for entree in perso:
-        if isinstance(entree, str):
-            entree = {"nom": entree}
-        if not isinstance(entree, dict):
-            continue
-        uri = entree.get("uri")
-        if uri and not uri.startswith("spotify:"):
-            uri = "spotify:artist:" + uri
-        nom = entree.get("nom")
-        if not uri and nom:
-            try:
-                res = await appel(f"recherche artiste {nom}", lambda n=nom: appel.spotify.search(n, types="artist", limit=5))
-                voulu = normaliser(nom)
-                candidats = list(res.artists)
-                exact = [a for a in candidats if normaliser(a.profile.name) == voulu]
-                choix = (exact or candidats or [None])[0]
-                uri = choix.uri if choix else None
-                if not uri:
-                    journal.erreur(f"Artiste perso « {nom} » introuvable")
-            except Exception as e:
-                journal.erreur(f"Recherche de l'artiste perso « {nom} » : {type(e).__name__}: {e}")
-        if uri:
-            uris.append(uri)
-    return list(dict.fromkeys(uris))
-
 
 def sortie_depuis_brut(r):
     if not isinstance(r, dict):
         return None
-    uri = champ(r, "uri")
-    nom = champ(r, "name")
+    uri, nom = champ(r, "uri"), champ(r, "name")
     if not uri or not nom:
         return None
-    return {
-        "nom": nom,
-        "uri": uri,
-        "type": (champ(r, "type") or "").lower() or None,
-        "date": date_sortie(champ(r, "date")),
-        "pochette": petite_image(chemin(r, "coverArt", "sources") or chemin(r, "cover_art", "sources"), 60),
-    }
+    return {"nom": nom, "uri": uri, "type": (champ(r, "type") or "").lower() or None,
+            "date": date_sortie(champ(r, "date")),
+            "pochette": petite_image(chemin(r, "coverArt", "sources"), 60)}
 
 
 def recente(date_txt, jours):
-    if not date_txt or len(date_txt) < 10:
-        return False
-    try:
-        return (AUJOURDHUI - date.fromisoformat(date_txt[:10])).days <= jours
-    except ValueError:
-        return False
+    return bool(date_txt) and len(date_txt) >= 10 and age_jours(date_txt) <= jours
 
 
-def fiche_depuis_brut(d, uri, jours_sorties):
-    """Construit la fiche d'un artiste à partir de la réponse brute de queryArtistOverview."""
+def fiche_depuis_brut(d, aid, jours_sorties):
     profil = champ(d, "profile") or {}
     nom = champ(profil, "name")
     if not nom:
@@ -441,48 +249,60 @@ def fiche_depuis_brut(d, uri, jours_sorties):
     stats = champ(d, "stats") or {}
     disco = champ(d, "discography") or {}
 
-    villes = []
-    for v in (chemin(stats, "topCities", "items") or chemin(stats, "top_cities", "items") or [])[:3]:
-        villes.append([champ(v, "city"), champ(v, "country"), nombre(champ(v, "numberOfListeners", "number_of_listeners"))])
-
-    top = []
-    for item in (chemin(disco, "topTracks", "items") or chemin(disco, "top_tracks", "items") or [])[:10]:
-        t = champ(item, "track") or {}
-        if champ(t, "uri"):
-            top.append({"titre": champ(t, "name"), "uri": champ(t, "uri"), "ecoutes": nombre(champ(t, "playcount"))})
-
-    proches = []
-    rel = chemin(d, "relatedContent", "relatedArtists", "items") or chemin(d, "related_content", "related_artists", "items") or []
-    for a in rel:
-        u = champ(a, "uri")
-        n = chemin(a, "profile", "name")
-        if u and n:
-            proches.append([identifiant(u), n])
+    villes = [[champ(v, "city"), champ(v, "country"), nombre(champ(v, "numberOfListeners"))]
+              for v in (chemin(stats, "topCities", "items") or [])[:3]]
 
     sorties = {}
     derniere = sortie_depuis_brut(champ(disco, "latest"))
     if derniere:
         sorties[derniere["uri"]] = derniere
+    for r in chemin(disco, "popularReleasesAlbums", "items") or []:
+        s = sortie_depuis_brut(r)
+        if s:
+            sorties.setdefault(s["uri"], s)
     for groupe in ("albums", "singles", "compilations"):
         for g in chemin(disco, groupe, "items") or []:
             for r in chemin(g, "releases", "items") or []:
                 s = sortie_depuis_brut(r)
                 if s:
                     sorties.setdefault(s["uri"], s)
+
+    top = []
+    for item in (chemin(disco, "topTracks", "items") or [])[:10]:
+        t = champ(item, "track") or {}
+        if not champ(t, "uri"):
+            continue
+        album = champ(t, "albumOfTrack") or {}
+        s = sorties.get(champ(album, "uri"))
+        e = {"titre": champ(t, "name"), "id": identifiant(champ(t, "uri")), "ecoutes": nombre(champ(t, "playcount")),
+             "pochette": petite_image(chemin(album, "coverArt", "sources"), 60)}
+        if s and s.get("date"):
+            e["annee"] = nombre(s["date"][:4])
+            if s.get("type") == "compilation" or COMPIL.search(normaliser(s.get("nom"))):
+                e["compil"] = 1
+        autres = [[identifiant(champ(a, "uri")), chemin(a, "profile", "name")]
+                  for a in (chemin(t, "artists", "items") or []) if identifiant(champ(a, "uri")) != aid]
+        if autres:
+            e["avec"] = autres
+        top.append(e)
+
+    proches = []
+    for a in chemin(d, "relatedContent", "relatedArtists", "items") or []:
+        u, n = champ(a, "uri"), chemin(a, "profile", "name")
+        if u and n:
+            proches.append([identifiant(u), n])
+
     recentes = sorted((s for s in sorties.values() if recente(s["date"], jours_sorties)), key=lambda s: s["date"], reverse=True)
     if derniere is None and sorties:
         derniere = max(sorties.values(), key=lambda s: s["date"] or "")
-
     verif = chemin(d, "onPlatformReputationTrait", "verification", "isVerified")
     return {
         "nom": nom,
-        "uri": uri,
         "image": petite_image(chemin(d, "visuals", "avatarImage", "sources"), 150),
-        "auditeurs": nombre(champ(stats, "monthlyListeners", "monthly_listeners")),
+        "auditeurs": nombre(champ(stats, "monthlyListeners")),
         "abonnes": nombre(champ(stats, "followers")),
-        "rang_mondial": nombre(champ(stats, "worldRank", "world_rank")) or None,
+        "rang_mondial": nombre(champ(stats, "worldRank")) or None,
         "villes": villes,
-        "genres": [],  # Spotify ne fournit pas de genres sur la fiche publique (voir FORMAT.md)
         "verifie": verif if isinstance(verif, bool) else None,
         "proches": proches,
         "top": top,
@@ -491,363 +311,816 @@ def fiche_depuis_brut(d, uri, jours_sorties):
     }
 
 
-async def lire_artiste(appel, uri, jours_sorties, debug=None):
-    from spotapi.operations import Operations
-    from spotapi.queries import Queries
-
-    variables = {"uri": uri, "locale": "", "preReleaseV2": False, "includeMusicVideoPreviews": False}
-    rep = await appel(f"artiste {uri}", lambda: appel.spotify.queries.query(Operations.QUERY_ARTIST_OVERVIEW.value, variables))
-    d = Queries.resource_data(rep, Operations.QUERY_ARTIST_OVERVIEW, None, uri)
-    d = d if isinstance(d, dict) else dict(d)
-    if debug is not None and "artiste" not in debug:
-        debug["artiste"] = squelette(d)
-    return fiche_depuis_brut(d, uri, jours_sorties)
-
-
-async def sorties_detaillees(appel, uri, jours):
-    """Pour les artistes perso : première page de la discographie complète (plus fiable)."""
-    async def lecture():
-        out = []
-        async for page in appel.spotify.get_artist_releases(uri, kind="all", limit=20):
-            for r in page:
-                cover = getattr(getattr(r, "cover_art", None), "sources", None)
-                d = getattr(r, "date", None)
-                dd = {"year": getattr(d, "year", None), "month": getattr(d, "month", None), "day": getattr(d, "day", None)} if d else None
-                out.append({
-                    "nom": r.name, "uri": r.uri, "type": (r.type or "").lower() or None,
-                    "date": date_sortie(dd), "pochette": petite_image(cover, 60),
-                })
-            break
-        return out
-
-    toutes = await appel(f"sorties {uri}", lecture)
-    return [s for s in toutes if recente(s["date"], jours)]
-
-
 def tendance(fiche, ancienne):
-    """Garde la valeur de la veille (ou du dernier passage d'un autre jour) pour la tendance."""
     if ancienne:
         if ancienne.get("maj") and ancienne["maj"] < JOUR:
-            fiche["auditeurs_avant"] = ancienne.get("auditeurs")
-            fiche["date_avant"] = ancienne.get("maj")
-        else:  # nouveau passage le même jour : on garde la référence précédente
-            fiche["auditeurs_avant"] = ancienne.get("auditeurs_avant")
-            fiche["date_avant"] = ancienne.get("date_avant")
+            fiche["auditeurs_avant"], fiche["date_avant"] = ancienne.get("auditeurs"), ancienne.get("maj")
+        else:
+            fiche["auditeurs_avant"], fiche["date_avant"] = ancienne.get("auditeurs_avant"), ancienne.get("date_avant")
+        if ancienne.get("maj") == "2000-01-01":  # fiche migrée de la v2 : pas de vraie valeur précédente
+            fiche["auditeurs_avant"], fiche["date_avant"] = ancienne.get("auditeurs"), "2026-12-14"
     else:
-        fiche["auditeurs_avant"] = None
-        fiche["date_avant"] = None
+        fiche["auditeurs_avant"] = fiche["date_avant"] = None
     a, b = fiche.get("auditeurs"), fiche.get("auditeurs_avant")
     fiche["tendance"] = None if a is None or b is None else (1 if a > b else -1 if a < b else 0)
 
 
-def charger_anciens_artistes():
-    base = {}
-    for f in sorted(SORTIE.glob("artists-*.json")):
-        if f.name == "artists-index.json":
-            continue
-        contenu = lire_json(f, {})
-        for cle, fiche in (contenu.get("artistes") or {}).items():
-            if isinstance(fiche, dict) and fiche.get("uri"):
-                base[fiche["uri"]] = fiche
-    return base
+class Base:
+    """Toutes les fiches d'artistes (id → fiche), avec lecture polie et rafraîchissement."""
 
+    def __init__(self, appel, journal, fiches, jours_sorties):
+        self.appel = appel
+        self.journal = journal
+        self.fiches = fiches
+        self.jours = jours_sorties
+        self.echecs = {}
 
-async def phase_artistes(appel, conf, classements, perso_uris, anciens, journal, debug):
-    t0 = time.time()
-    jours = int(conf.get("jours_sorties", 60))
-    limite = float(conf.get("budget_minutes", 20)) * 60
-    base = dict(anciens)
-    sources: dict[str, set] = {}
+    async def lire(self, aid, detail_sorties=False):
+        from spotapi.operations import Operations
+        from spotapi.queries import Queries
 
-    def ajoute(uri, source):
-        if uri and uri.startswith("spotify:artist:"):
-            sources.setdefault(uri, set()).add(source)
-
-    for u in perso_uris:
-        ajoute(u, "perso")
-
-    async def traiter(uri, detail_sorties=False):
-        if journal.ecoule() > limite:
-            return False
+        uri = "spotify:artist:" + aid
+        variables = {"uri": uri, "locale": "", "preReleaseV2": False, "includeMusicVideoPreviews": False}
         try:
-            fiche = await lire_artiste(appel, uri, jours, debug)
-            if detail_sorties:
-                try:
-                    det = await sorties_detaillees(appel, uri, jours)
-                    connues = {s["uri"] for s in fiche["sorties_recentes"]}
-                    fiche["sorties_recentes"] += [s for s in det if s["uri"] not in connues]
-                    fiche["sorties_recentes"].sort(key=lambda s: s["date"] or "", reverse=True)
-                except Exception as e:
-                    journal.erreur(f"Sorties de {uri} : {type(e).__name__}: {e}")
+            rep = await self.appel(f"artiste {aid}", lambda: self.appel.spotify.queries.query(Operations.QUERY_ARTIST_OVERVIEW.value, variables))
+            d = Queries.resource_data(rep, Operations.QUERY_ARTIST_OVERVIEW, None, uri)
+            fiche = fiche_depuis_brut(d if isinstance(d, dict) else dict(d), aid, self.jours)
         except Exception as e:
-            journal.erreur(f"Artiste {uri} : {type(e).__name__}: {e}")
-            journal.compte("artistes_en_echec")
+            self.journal.compte("artistes_en_echec")
+            self.echecs[aid] = JOUR
+            if self.journal.compteurs.get("artistes_en_echec", 0) <= 20:
+                self.journal.erreur(f"Artiste {aid} : {type(e).__name__}: {e}")
             return False
+        if detail_sorties:
+            try:
+                det = await self.sorties_detaillees(uri)
+                connues = {s["uri"] for s in fiche["sorties_recentes"]}
+                fiche["sorties_recentes"] += [s for s in det if s["uri"] not in connues]
+                fiche["sorties_recentes"].sort(key=lambda s: s["date"] or "", reverse=True)
+            except Exception as e:
+                self.journal.erreur(f"Sorties de {aid} : {type(e).__name__}: {e}")
+        ancienne = self.fiches.get(aid)
+        for cle in ("wikidata", "pays", "debut", "fin", "deezer_artiste"):
+            if ancienne and ancienne.get(cle) is not None:
+                fiche[cle] = ancienne[cle]
         fiche["maj"] = JOUR
-        tendance(fiche, base.get(uri))
-        base[uri] = fiche
-        journal.compte("artistes_lus")
+        tendance(fiche, ancienne)
+        if not ancienne:
+            self.journal.compte("artistes_nouveaux")
+        self.fiches[aid] = fiche
+        self.journal.compte("artistes_lus")
         return True
 
-    # 1) artistes perso (chaque jour, avec sorties détaillées)
-    await asyncio.gather(*(traiter(u, True) for u in perso_uris))
-    journal.durees["artistes_perso_s"] = round(time.time() - t0, 1)
+    async def sorties_detaillees(self, uri):
+        async def lecture():
+            out = []
+            async for page in self.appel.spotify.get_artist_releases(uri, kind="all", limit=20):
+                for r in page:
+                    d = getattr(r, "date", None)
+                    dd = {"year": getattr(d, "year", None), "month": getattr(d, "month", None), "day": getattr(d, "day", None)} if d else None
+                    out.append({"nom": r.name, "uri": r.uri, "type": (r.type or "").lower() or None, "date": date_sortie(dd),
+                                "pochette": petite_image(getattr(getattr(r, "cover_art", None), "sources", None), 60)})
+                break
+            return out
 
-    # 2) leurs artistes proches (2e niveau, chaque jour : vivier des Pépites)
-    t1 = time.time()
-    nmax = int(conf.get("max_proches_perso", 20))
-    niveau2 = []
-    for u in perso_uris:
-        for pid, _nom in (base.get(u, {}).get("proches") or [])[:nmax]:
-            pu = "spotify:artist:" + pid
-            ajoute(pu, "proche:" + identifiant(u))
-            if pu not in perso_uris:
-                niveau2.append(pu)
-    niveau2 = list(dict.fromkeys(niveau2))
-    await asyncio.gather(*(traiter(u) for u in niveau2))
-    journal.durees["artistes_proches_s"] = round(time.time() - t1, 1)
+        toutes = await self.appel(f"sorties {uri}", lecture)
+        return [s for s in toutes if recente(s["date"], self.jours)]
 
-    # 3) artistes des classements (principaux puis invités) et 3e niveau (proches des proches,
-    #    pour trouver de petits artistes) ; rotation : jamais lus d'abord, puis les plus anciens
-    t2 = time.time()
-    niveau3 = []
-    if conf.get("niveau3", True):
-        n3 = int(conf.get("max_proches_niveau3", 10))
-        for u in niveau2:
-            for pid, _nom in (base.get(u, {}).get("proches") or [])[:n3]:
-                pu = "spotify:artist:" + pid
-                ajoute(pu, "proche2:" + identifiant(u))
-                niveau3.append(pu)
-    principaux, invites = [], []
-    for iso, c in classements.items():
-        for t in c.get("titres", []):
-            for i, a in enumerate(t.get("artistes", [])):
-                ajoute(a.get("uri"), "top:" + iso)
-                (principaux if i == 0 else invites).append(a.get("uri"))
-    deja = set(perso_uris) | set(niveau2)
-    file = []
-    vus = set()
-    for groupe, liste in ((0, principaux), (1, niveau3), (2, invites if conf.get("invites", True) else [])):
-        for u in liste:
-            if u and u not in vus and u not in deja:
-                vus.add(u)
-                connu = base.get(u)
-                if connu and connu.get("maj") == JOUR:
-                    continue
-                # jamais lu → d'abord ; sinon le plus ancien d'abord
-                age = connu.get("maj") if connu else "0000"
-                file.append((groupe, age, u))
-    file.sort()
-    journal.compte("artistes_a_rafraichir", len(file))
-    lot = 24
-    for i in range(0, len(file), lot):
-        if journal.ecoule() > limite:
-            journal.compte("artistes_reportes", len(file) - i)
-            break
-        await asyncio.gather(*(traiter(u) for _g, _a, u in file[i:i + lot]))
-    journal.durees["artistes_classements_s"] = round(time.time() - t2, 1)
+    def a_lire(self, aid, max_age):
+        if not aid or self.echecs.get(aid) == JOUR:
+            return False
+        f = self.fiches.get(aid)
+        return f is None or age_jours(f.get("maj")) >= max_age
 
-    # 4) sources à jour, oubli des artistes qui ne sont plus suivis depuis longtemps
-    oubli = int(conf.get("jours_oubli", 45))
-    finale = {}
-    for uri, fiche in base.items():
-        src = sorted(sources.get(uri, set()))
-        if not src:
-            try:
-                if (AUJOURDHUI - date.fromisoformat(fiche.get("maj", "2000-01-01"))).days > oubli:
-                    continue
-            except ValueError:
+    async def lire_lot(self, ids, part, lot=24, detail=False):
+        """Lit les fiches par lots jusqu'à la fraction `part` du budget ; renvoie le nombre de reports."""
+        ids = list(dict.fromkeys(i for i in ids if i))
+        for i in range(0, len(ids), lot):
+            if self.journal.reste(part) <= 0:
+                return len(ids) - i
+            await asyncio.gather(*(self.lire(a, detail) for a in ids[i:i + lot]))
+        return 0
+
+
+def appliquer_wikidata(fiches, wd_cache):
+    """Reporte sur les fiches les infos Wikidata (Q, pays, début/fin d'activité, id Deezer)."""
+    for iso, e in wd_cache.items():
+        for sp, info in (e.get("artistes") or {}).items():
+            f = fiches.get(sp)
+            if f is None:
                 continue
-            src = ["ancien"]
-        fiche["sources"] = src
-        finale[uri] = fiche
-    return finale
+            f["wikidata"] = info.get("q")
+            f["debut"], f["fin"] = info.get("debut"), info.get("fin")
+            if info.get("deezer"):
+                f["deezer_artiste"] = info["deezer"]
+            pays = set(f.get("pays") or [])
+            pays.add(iso)
+            f["pays"] = sorted(pays)
 
 
 # ---------------------------------------------------------------------------
-# Écriture des fichiers
+# Graphe (Demain)
 # ---------------------------------------------------------------------------
 
-def ecrire_sorties(classements, artistes, perso_uris, journal, meta):
-    tailles = {}
-    tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": meta["genere_le"], "pays": classements})
-
-    # fiches découpées par première lettre du nom normalisé
-    par_lettre: dict[str, dict] = {}
-    index_noms: dict[str, list] = {}
-    index_ids: dict[str, str] = {}
-    for uri, fiche in artistes.items():
-        n = normaliser(fiche["nom"])
-        fiche["nom_norm"] = n
-        lettre = lettre_fichier(n)
-        aid = identifiant(uri)
-        par_lettre.setdefault(lettre, {})[aid] = fiche
-        index_noms.setdefault(n, []).append([aid, fiche.get("auditeurs"), lettre])
-        index_ids[aid] = lettre
-    for n in index_noms:  # homonymes : le plus écouté d'abord
-        index_noms[n].sort(key=lambda x: -(x[1] or 0))
-    for ancien in SORTIE.glob("artists-*.json"):
-        if ancien.name != "artists-index.json" and ancien.stem.split("-", 1)[1] not in par_lettre:
-            ancien.unlink()
-    for lettre, contenu in sorted(par_lettre.items()):
-        tailles[f"artists-{lettre}.json"] = ecrire_json(
-            SORTIE / f"artists-{lettre}.json",
-            {"genere_le": meta["genere_le"], "lettre": lettre, "artistes": dict(sorted(contenu.items()))},
-        )
-    tailles["artists-index.json"] = ecrire_json(
-        SORTIE / "artists-index.json",
-        {"genere_le": meta["genere_le"], "noms": dict(sorted(index_noms.items())), "ids": index_ids,
-         "perso": [identifiant(u) for u in perso_uris]},
-    )
-
-    # toutes les sorties récentes, de la plus récente à la plus ancienne
-    sorties = []
-    for uri, fiche in artistes.items():
-        for s in fiche.get("sorties_recentes") or []:
-            sorties.append({**s, "artiste": [identifiant(uri), fiche["nom"]], "perso": "perso" in fiche.get("sources", [])})
-    sorties.sort(key=lambda s: (s["date"] or "", s["uri"]), reverse=True)
-    vus, uniques = set(), []
-    for s in sorties:  # un album à plusieurs artistes n'apparaît qu'une fois (artiste principal lu en premier)
-        if s["uri"] not in vus:
-            vus.add(s["uri"])
-            uniques.append(s)
-    tailles["releases.json"] = ecrire_json(SORTIE / "releases.json", {"genere_le": meta["genere_le"], "sorties": uniques[:3000]})
-    meta["compteurs"]["sorties_recentes"] = len(uniques)
-    return tailles
-
-
-def ecrire_robot_v1(classements, artistes, perso_uris, meta):
-    """Ancien fichier robot.json (Labo › Profil › Robot), dérivé des nouvelles données."""
-    anciens_pays = ["global", "fr", "us", "be", "gb"]
-    cls = []
-    for iso in anciens_pays:
-        c = classements.get(iso)
-        if c:
-            cls.append({
-                "cle": iso, "nom": c["nom"], "playlist": c.get("playlist"), "uri": c["uri"],
-                "titres": [{k: t.get(k) for k in ("rang", "titre", "uri", "artistes", "ecoutes", "pochette")} for t in c["titres"]],
-            })
-    uris = list(perso_uris)
-    for c in cls:
-        for t in c["titres"][:10]:
-            for a in t["artistes"][:1]:
-                if a.get("uri"):
-                    uris.append(a["uri"])
-    arts = []
-    for u in list(dict.fromkeys(uris)):
-        f = artistes.get(u)
-        if not f:
+def distances(fiches, perso_ids, max_dist=8):
+    dist = {a: 0 for a in perso_ids}
+    file = deque(perso_ids)
+    while file:
+        a = file.popleft()
+        if dist[a] >= max_dist:
             continue
-        arts.append({
-            "nom": f["nom"], "uri": u, "auditeurs": f.get("auditeurs"), "abonnes": f.get("abonnes"),
-            "rang_mondial": f.get("rang_mondial"),
-            "villes": [{"ville": v[0], "pays": v[1], "auditeurs": v[2]} for v in f.get("villes") or []],
-            "top": f.get("top") or [],
-        })
-        if len(arts) >= 40:
+        for pid, _n in (fiches.get(a) or {}).get("proches") or []:
+            if pid not in dist:
+                dist[pid] = dist[a] + 1
+                file.append(pid)
+    return dist
+
+
+# ---------------------------------------------------------------------------
+# Construction de Hier / Ailleurs
+# ---------------------------------------------------------------------------
+
+def construire_hier(pays54, wd_cache, fiches, etat_pays, conf):
+    max_case = int(conf.get("hier_titres_par_case", 100))
+    par_artiste = int(conf.get("hier_max_par_artiste", 4))
+    hier = {}
+    for p in pays54:
+        iso = p[0]
+        wd = wd_cache.get(iso) or {}
+        annees_titres, annees_chansons = {}, {}
+        for sp, cle, an, spt in wd.get("chansons") or []:
+            if spt:
+                spt = identifiant(spt)
+                annees_titres[spt] = min(an, annees_titres.get(spt, 9999))
+            if cle:
+                annees_chansons[(sp, cle)] = min(an, annees_chansons.get((sp, cle), 9999))
+        cases = {d: {} for d in DECENNIES}
+        approx = {d: {} for d in DECENNIES}
+        for sp, info in (wd.get("artistes") or {}).items():
+            f = fiches.get(sp)
+            if not f:
+                continue
+            debut, fin = info.get("debut"), info.get("fin")
+            for t in f.get("top") or []:
+                an = annees_titres.get(t["id"]) or annees_chansons.get((sp, cle_titre(t["titre"])))
+                source = "wikidata" if an else None
+                if not an and t.get("annee") and not t.get("compil"):
+                    a = t["annee"]
+                    if (debut is None or debut - 2 <= a <= debut + 45) and (fin is None or a <= fin + 3):
+                        an, source = a, "album"
+                base_t = {**t, "artistes": [[sp, f["nom"]]] + (t.get("avec") or [])}
+                if an:
+                    d = an // 10 * 10
+                    if d in cases:
+                        cases[d][t["id"]] = {**compact(base_t, source, an), "_a": sp}
+                elif debut:
+                    d = max(1950, min(2020, debut // 10 * 10))
+                    approx[d][t["id"]] = {**compact(base_t, "approx"), "_a": sp}
+                    approx[d][t["id"]].pop("annee", None)
+        for dec, entree in ((etat_pays.get(iso) or {}).get("retro") or {}).items():
+            d = int(dec)
+            if d not in cases:
+                continue
+            for pl in entree.get("playlists") or []:
+                for t in pl.get("titres") or []:
+                    if t.get("id") and t["id"] not in cases[d]:
+                        cases[d][t["id"]] = {**t, "source": "playlist", "_a": t["artistes"][0][0] if t.get("artistes") else ""}
+        sortie = {}
+        for d in DECENNIES:
+            choisis, compte, ids = [], {}, set()
+            for liste, plafond in ((sorted(cases[d].values(), key=lambda t: -(t.get("ecoutes") or 0)), max_case),
+                                   (sorted(approx[d].values(), key=lambda t: -(t.get("ecoutes") or 0)), 50)):
+                for t in liste:
+                    if len(choisis) >= plafond:
+                        break
+                    a = t.get("_a")
+                    if t["id"] in ids or compte.get(a, 0) >= par_artiste:
+                        continue
+                    compte[a] = compte.get(a, 0) + 1
+                    ids.add(t["id"])
+                    choisis.append({k: v for k, v in t.items() if k != "_a"})
+            sortie[d] = choisis
+        hier[iso] = sortie
+    return hier
+
+
+def locaux_par_pays(fiches):
+    out = {}
+    for aid, f in fiches.items():
+        isos = set(f.get("pays") or [])
+        v = f.get("villes") or []
+        if v and v[0][1]:
+            isos.add(str(v[0][1]).lower())
+        for iso in isos:
+            out.setdefault(iso, []).append(aid)
+    for iso in out:
+        out[iso].sort(key=lambda a: -(fiches[a].get("auditeurs") or 0))
+    return out
+
+
+def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf):
+    maximum = int(conf.get("ailleurs_titres_max", 800))
+    ailleurs = {}
+    locaux = locaux_par_pays(fiches)
+    for p in pays_tous:
+        iso = p[0]
+        if iso == "global":
+            continue
+        titres = {}
+
+        def ajoute(t, source):
+            if t.get("id") and t["id"] not in titres:
+                titres[t["id"]] = {**t, "source": source}
+
+        for t in (classements.get(iso) or {}).get("titres") or []:
+            ajoute(compact(t), "top50")
+        for t in (viraux.get(iso) or {}).get("titres") or []:
+            ajoute(compact(t), "viral50")
+        reste = []
+        e = etat_pays.get(iso) or {}
+        for pl in (e.get("playlists") or {}).values():
+            for t in pl.get("titres") or []:
+                reste.append((t, pl.get("source") or "playlist"))
+        for aid in locaux.get(iso, [])[:300]:
+            f = fiches[aid]
+            for t in (f.get("top") or [])[:5]:
+                reste.append((compact({**t, "artistes": [[aid, f["nom"]]] + (t.get("avec") or [])}), "artiste"))
+        reste.sort(key=lambda x: -(x[0].get("ecoutes") or 0))
+        for t, s in reste:
+            if len(titres) >= maximum:
+                break
+            ajoute(t, s)
+        ailleurs[iso] = {"nom": p[1], "wikidata": p[3],
+                         "playlists": [[k, v.get("nom"), v.get("source")] for k, v in (e.get("playlists") or {}).items()],
+                         "maj_playlists": e.get("maj"), "titres": list(titres.values())}
+    return ailleurs
+
+
+# ---------------------------------------------------------------------------
+# Ailleurs et Hier : recherche de playlists Spotify par pays / décennie
+# ---------------------------------------------------------------------------
+
+async def playlists_pays(appel, p, etat, locaux, journal, conf):
+    """Playlists officielles Spotify liées au pays + « découvert sur » de ses artistes locaux."""
+    iso = p[0]
+    e = etat.setdefault(iso, {})
+    nouvelles = {}
+    mots = mots_pays(p)
+    nmax = int(conf.get("ailleurs_playlists", 6))
+    for requete in (p[1], f"{p[2]} hits", f"{p[2]} music"):
+        try:
+            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=30))
+        except Exception as ex:
+            journal.erreur(f"Ailleurs {iso} : recherche « {requete} » : {type(ex).__name__}: {ex}")
+            continue
+        for pl in res.playlists:
+            n = normaliser(pl.name)
+            if proprio_de(pl).lower() != "spotify" or n.startswith("top 50") or n.startswith("viral 50"):
+                continue
+            if not contient_mot(n, mots) and len(nouvelles) >= 3:
+                continue  # au-delà de 3, on ne garde que les playlists qui nomment le pays
+            nouvelles.setdefault(identifiant(pl.uri), {"nom": pl.name, "source": "playlist"})
+        if len(nouvelles) >= nmax:
             break
-    arts.sort(key=lambda a: -(a.get("auditeurs") or 0))
-    return ecrire_json(SORTIE / "robot.json", {
-        "genere_le": meta["genere_le"], "spotapi": meta.get("spotapi"), "ok": meta["ok"],
-        "erreurs": meta["erreurs"][:30], "classements": cls, "artistes": arts, "duree_s": meta["duree_s"],
-        "remarque": "Format v1 conservé pour le Labo ; la base complète est décrite dans robot/FORMAT.md.",
-    }, lisible=True)
+    nouvelles = dict(list(nouvelles.items())[:nmax])
+    for aid in locaux[:3]:
+        try:
+            pls = await appel(f"découvert {aid}", lambda a=aid: appel.spotify.get_artist_discovered_on("spotify:artist:" + a))
+        except Exception as ex:
+            journal.compte("decouvert_erreurs")
+            if journal.compteurs.get("decouvert_erreurs", 0) <= 3:
+                journal.erreur(f"Découvert sur ({aid}) : {type(ex).__name__}: {ex}")
+            continue
+        pris = 0
+        for pl in pls:
+            if pl is None or pris >= 2 or proprio_de(pl).lower() != "spotify":
+                continue
+            if identifiant(pl.uri) not in nouvelles:
+                nouvelles[identifiant(pl.uri)] = {"nom": pl.name, "source": "decouvert"}
+                pris += 1
+    playlists = {}
+    for pid, info in nouvelles.items():
+        try:
+            titres = await lire_titres(appel, "spotify:playlist:" + pid, 100)
+            playlists[pid] = {**info, "lu_le": JOUR, "titres": convertir_titres(titres)}
+        except Exception as ex:
+            journal.erreur(f"Ailleurs {iso} : playlist {pid} : {type(ex).__name__}: {ex}")
+    if playlists or not e.get("playlists"):
+        e["playlists"] = playlists
+    e["maj"] = JOUR
+    journal.compte("ailleurs_pays_explores")
+
+
+def mots_decennie(d):
+    court = str(d)[2:]
+    return [f"{court}s", f"annees {court}", f"{d}s", f"{d}", f"{court}"]
+
+
+async def playlists_retro(appel, p, d, etat, journal):
+    """Playlists rétro officielles Spotify pour (pays, décennie)."""
+    iso = p[0]
+    e = etat.setdefault(iso, {}).setdefault("retro", {})
+    court = str(d)[2:]
+    mots = mots_pays(p)
+    trouvees = {}
+    for requete in (f"{court}s {p[2]}", f"années {court} {p[1]}"):
+        try:
+            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=20))
+        except Exception as ex:
+            journal.erreur(f"Hier {iso} {d} : recherche « {requete} » : {type(ex).__name__}: {ex}")
+            continue
+        for pl in res.playlists:
+            n = normaliser(pl.name)
+            if proprio_de(pl).lower() == "spotify" and contient_mot(n, mots_decennie(d)) and contient_mot(n, mots):
+                trouvees.setdefault(identifiant(pl.uri), pl.name)
+        if len(trouvees) >= 2:
+            break
+    playlists = []
+    for pid, nom in list(trouvees.items())[:2]:
+        try:
+            titres = await lire_titres(appel, "spotify:playlist:" + pid, 100)
+            playlists.append({"id": pid, "nom": nom, "titres": convertir_titres(titres)})
+        except Exception as ex:
+            journal.erreur(f"Hier {iso} {d} : playlist {pid} : {type(ex).__name__}: {ex}")
+    e[str(d)] = {"lu_le": JOUR, "playlists": playlists}
+    journal.compte("hier_retro_cherchees")
+    if playlists:
+        journal.compte("hier_retro_trouvees")
+
+
+# ---------------------------------------------------------------------------
+# Chargement de l'état précédent
+# ---------------------------------------------------------------------------
+
+def charger_fiches():
+    fiches = {}
+    for f in sorted((ETAT_IN / "artistes").glob("[0-9][0-9].json")):
+        for aid, fiche in (lire_json(f, {}).get("artistes") or {}).items():
+            fiches[aid] = fiche
+    if fiches:
+        return fiches, "branche donnees"
+    # migration depuis la v2 (fichiers data/spotify/artists-*.json de la branche main)
+    for f in sorted(MAIN_DATA.glob("artists-*.json")):
+        if f.name == "artists-index.json":
+            continue
+        for aid, fiche in (lire_json(f, {}).get("artistes") or {}).items():
+            fiche = {k: v for k, v in fiche.items() if k not in ("uri", "nom_norm", "genres", "sources")}
+            fiche["top"] = [{"titre": t.get("titre"), "id": identifiant(t.get("uri")), "ecoutes": t.get("ecoutes")}
+                            for t in fiche.get("top") or []]
+            fiche["maj"] = "2000-01-01"  # format v2 : à relire en priorité (années et pochettes des titres)
+            fiches[aid] = fiche
+    return fiches, "migration v2" if fiches else "vide"
+
+
+def charger_dossier(nom):
+    return {f.stem: lire_json(f, {}) for f in (ETAT_IN / "etat" / nom).glob("*.json")}
 
 
 # ---------------------------------------------------------------------------
 # Programme principal
 # ---------------------------------------------------------------------------
 
-async def principal(journal, meta):
-    conf = lire_json(CONFIG, {})
+async def resoudre_perso(appel, perso, journal):
+    ids = []
+    for entree in perso:
+        if isinstance(entree, str):
+            entree = {"nom": entree}
+        if not isinstance(entree, dict):
+            continue
+        aid = identifiant(entree.get("uri")) if entree.get("uri") else None
+        nom = entree.get("nom")
+        if not aid and nom:
+            try:
+                res = await appel(f"recherche artiste {nom}", lambda n=nom: appel.spotify.search(n, types="artist", limit=5))
+                voulu = normaliser(nom)
+                candidats = list(res.artists)
+                exact = [a for a in candidats if normaliser(a.profile.name) == voulu]
+                choix = (exact or candidats or [None])[0]
+                aid = identifiant(choix.uri) if choix else None
+                if not aid:
+                    journal.erreur(f"Artiste perso « {nom} » introuvable")
+            except Exception as e:
+                journal.erreur(f"Recherche de l'artiste perso « {nom} » : {type(e).__name__}: {e}")
+        if aid:
+            ids.append(aid)
+    return list(dict.fromkeys(ids))
+
+
+async def principal(journal, meta, conf):
     memo = lire_json(IDS_CLASSEMENTS, {})
     memo.pop("_aide", None)
     perso_brut = lire_json(PERSO, {})
     perso = perso_brut.get("artistes", []) if isinstance(perso_brut, dict) else (perso_brut if isinstance(perso_brut, list) else [])
-    ancien_charts = (lire_json(SORTIE / "charts.json", {}) or {}).get("pays", {}) or {}
-    anciens_artistes = charger_anciens_artistes()
-    debug = {} if conf.get("debug") else None
-    classements, artistes, perso_uris = ancien_charts, anciens_artistes, []
+    charts_prec = lire_json(ETAT_IN / "charts.json", None) or lire_json(MAIN_DATA / "charts.json", {}) or {}
+    fiches, origine = charger_fiches()
+    meta["etat_precedent"] = origine
+    meta["artistes_au_depart"] = len(fiches)
+    etat_pays = charger_dossier("pays")
+    wd_cache = charger_dossier("wikidata")
+    deezer_cache = lire_json(ETAT_IN / "etat" / "deezer.json", {})
+    radios = lire_json(ETAT_IN / "demain" / "radios.json", {}).get("radios", {})
+    pays_top = list(conf["pays"])
+    pays_tous = pays_top + list(conf.get("pays_sans_top50_spotify", {}).get("liste", []))
+    pays54 = [p for p in pays_tous if p[3]]
+    appliquer_wikidata(fiches, wd_cache)
+    R = {"classements": charts_prec.get("pays", {}), "viraux": charts_prec.get("viral", {}), "fiches": fiches,
+         "perso_ids": [], "memo": memo, "etat_pays": etat_pays, "wd": wd_cache, "deezer": deezer_cache,
+         "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None}
 
     try:
         from importlib.metadata import version
         from spotapi import Catalogue
-
         meta["spotapi"] = version("spotapi")
     except Exception as e:
         journal.erreur(f"Import de SpotAPI impossible : {type(e).__name__}: {e}")
-        return classements, artistes, perso_uris, memo, debug
+        return R
+
+    http_wd = HttpPoli("wikidata", journal, par_seconde=float(conf.get("wikidata_par_seconde", 0.5)), concurrence=1, timeout=70)
+    http_dz = HttpPoli("deezer", journal, par_seconde=float(conf.get("deezer_par_seconde", 7)), concurrence=3, timeout=20)
+    dz = Deezer(http_dz, deezer_cache, journal)
+    R["dz"] = dz
+    fin_spotify = {"ok": False}
+
+    # titres déjà publiés sans id Deezer : dans la file dès le début
+    for c in (charts_prec.get("pays") or {}).values():
+        for t in c.get("titres") or []:
+            dz.ajouter(0, identifiant(t.get("uri")), t.get("titre"), [a.get("nom") for a in t.get("artistes") or []])
+    for f in (ETAT_IN / "hier").glob("*/*.json"):
+        for t in lire_json(f, {}).get("titres") or []:
+            dz.ajouter(3, t.get("id"), t.get("titre"), [a[1] for a in t.get("artistes") or []])
+    for f in (ETAT_IN / "ailleurs").glob("[a-z][a-z].json"):
+        for t in (lire_json(f, {}).get("titres") or [])[:400]:
+            dz.ajouter(4, t.get("id"), t.get("titre"), [a[1] for a in t.get("artistes") or []])
+
+    def deezer_continue():
+        if journal.reste(0.96) <= 0:
+            return False
+        return not (fin_spotify["ok"] and not dz.file)
+
+    tache_dz = asyncio.create_task(dz.travailler(deezer_continue))
+    tache_wd = asyncio.create_task(wikidata.tache_wikidata(http_wd, pays54, wd_cache, journal, lambda: journal.reste(0.6) > 0))
 
     try:
         async with Catalogue(language="fr-FR") as spotify:
-            appel = Appels(spotify, journal, int(conf.get("concurrence", 4)), float(conf.get("pause_s", 0.15)))
-            classements = await phase_classements(appel, conf, memo, ancien_charts, journal)
-            t = time.time()
-            perso_uris = await resoudre_perso(appel, perso, journal)
-            journal.durees["perso_resolution_s"] = round(time.time() - t, 1)
-            artistes = await phase_artistes(appel, conf, classements, perso_uris, anciens_artistes, journal, debug)
-            if debug is not None:
+            appel = Appels(spotify, journal, int(conf.get("concurrence", 4)), float(conf.get("pause_s", 0.2)))
+            base = Base(appel, journal, fiches, int(conf.get("jours_sorties", 60)))
+
+            # 1) classements
+            R["classements"] = await phase_classements(appel, conf, pays_tous, memo, R["classements"], journal, "top 50")
+            for c in R["classements"].values():
+                for t in c["titres"]:
+                    dz.ajouter(0, identifiant(t["uri"]), t["titre"], [a["nom"] for a in t["artistes"]])
+            if conf.get("viral", True):
+                R["viraux"] = await phase_classements(appel, conf, pays_top, memo, R["viraux"], journal, "viral 50")
+
+            # 2) artistes perso (chaque jour), leurs radios, leurs proches
+            t0 = time.time()
+            perso_ids = await resoudre_perso(appel, perso, journal)
+            R["perso_ids"] = perso_ids
+            await base.lire_lot([a for a in perso_ids if base.a_lire(a, 1)], 0.9, detail=True)
+            for aid in perso_ids:
+                if age_jours((radios.get(aid) or {}).get("maj")) < 1:
+                    continue
                 try:
-                    async for page in spotify.get_playlist_items("spotify:playlist:37i9dQZEVXbMDoHDwVN2tF", limit=1):
-                        debug["titre_playlist"] = repr(page[0])[:500]
-                        break
+                    res = await appel(f"radio {aid}", lambda a=aid: spotify.get_radio("spotify:artist:" + a))
+                    if res:
+                        titres = await lire_titres(appel, res.uri, 50)
+                        radios[aid] = {"nom": (fiches.get(aid) or {}).get("nom"), "playlist": res.uri, "maj": JOUR,
+                                       "titres": convertir_titres(titres)}
+                        journal.compte("radios_lues")
                 except Exception as e:
-                    debug["titre_playlist"] = f"{type(e).__name__}: {e}"
+                    journal.erreur(f"Radio {aid} : {type(e).__name__}: {e}")
+            for r in radios.values():
+                for t in r.get("titres") or []:
+                    dz.ajouter(1, t["id"], t["titre"], [a[1] for a in t["artistes"]])
+            niveau1 = [pid for a in perso_ids for pid, _n in (fiches.get(a) or {}).get("proches") or []]
+            await base.lire_lot([a for a in niveau1 if base.a_lire(a, 1)], 0.9)
+            for a in perso_ids + niveau1:
+                for t in (fiches.get(a) or {}).get("top") or []:
+                    dz.ajouter(1 if a in perso_ids else 2, t["id"], t["titre"], [fiches[a]["nom"]])
+            journal.phase("perso_s", t0)
+
+            # 3) artistes des classements : principaux (3 jours), invités (7 jours)
+            t0 = time.time()
+            principaux, invites = [], []
+            for c in R["classements"].values():
+                for t in c["titres"]:
+                    for i, a in enumerate(t["artistes"]):
+                        (principaux if i == 0 else invites).append(identifiant(a.get("uri")))
+            a_lire = [a for a in principaux if base.a_lire(a, 3)] + [a for a in invites if base.a_lire(a, 7)]
+            a_lire = sorted(dict.fromkeys(a_lire), key=lambda a: (fiches.get(a) or {}).get("maj") or "")
+            journal.compte("classements_artistes_reportes", await base.lire_lot(a_lire, 0.35))
+            journal.phase("artistes_classements_s", t0)
+
+            # 4) Hier : artistes Wikidata des 54 pays, case par case (rang 0 de chaque case, puis rang 1…)
+            t0 = time.time()
+            files = []
+            for p in pays54:
+                wart = (wd_cache.get(p[0]) or {}).get("artistes") or {}
+                par_dec = {d: [] for d in DECENNIES}
+                for sp, info in wart.items():
+                    deb = info.get("debut")
+                    if not deb:
+                        continue
+                    for d in DECENNIES:
+                        if d - 10 <= deb < d + 10 and (info.get("fin") is None or info["fin"] >= d):
+                            par_dec[d].append((info.get("liens") or 0, sp))
+                for d in DECENNIES:
+                    files.append([sp for _l, sp in sorted(par_dec[d], reverse=True)[:int(conf.get("hier_artistes_par_case", 40))]])
+            ordre = []
+            for rang in range(max((len(f) for f in files), default=0)):
+                for f in files:
+                    if rang < len(f):
+                        ordre.append(f[rang])
+            a_lire = [a for a in dict.fromkeys(ordre) if base.a_lire(a, 60)]
+            journal.compte("hier_artistes_a_lire", len(a_lire))
+            journal.compte("hier_artistes_reportes", await base.lire_lot(a_lire, 0.55))
+            appliquer_wikidata(fiches, wd_cache)
+            journal.phase("hier_artistes_s", t0)
+
+            # 5) Ailleurs (playlists par pays, hebdomadaire) et playlists rétro de Hier (mensuel)
+            t0 = time.time()
+            locaux = locaux_par_pays(fiches)
+            pays_ordre = sorted((p for p in pays_tous if p[0] != "global"), key=lambda p: (etat_pays.get(p[0]) or {}).get("maj") or "")
+            a_explorer = [p for p in pays_ordre if age_jours((etat_pays.get(p[0]) or {}).get("maj")) >= 7]
+            for i in range(0, len(a_explorer), 3):
+                if journal.reste(0.7) <= 0:
+                    break
+                await asyncio.gather(*(playlists_pays(appel, p, etat_pays, locaux.get(p[0], []), journal, conf) for p in a_explorer[i:i + 3]))
+            retro = []
+            for p in pays54:
+                for d in DECENNIES:
+                    lu = ((etat_pays.get(p[0]) or {}).get("retro") or {}).get(str(d), {}).get("lu_le")
+                    if age_jours(lu) >= 30:
+                        retro.append((lu or "", p, d))
+            retro.sort(key=lambda x: x[0])
+            for i in range(0, len(retro), 4):
+                if journal.reste(0.78) <= 0:
+                    break
+                await asyncio.gather(*(playlists_retro(appel, p, d, etat_pays, journal) for _l, p, d in retro[i:i + 4]))
+            journal.phase("ailleurs_retro_s", t0)
+
+            # 6) Demain : exploration en largeur depuis les artistes perso, puis rafraîchissement tournant
+            t0 = time.time()
+            for _tour in range(8):
+                if journal.reste(0.88) <= 0:
+                    break
+                dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
+                frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30))
+                if not frontiere:
+                    break
+                await base.lire_lot([a for _d, a in frontiere[:1500]], 0.88)
+            if journal.reste(0.9) > 0:
+                vieilles = sorted((f.get("maj") or "", a) for a, f in fiches.items() if age_jours(f.get("maj")) >= 14)
+                journal.compte("rotation_reportes", await base.lire_lot([a for _m, a in vieilles[:3000]], 0.9))
+            journal.phase("exploration_s", t0)
     except Exception as e:
         journal.erreur(f"Session Spotify : {type(e).__name__}: {e}")
-    return classements, artistes, perso_uris, memo, debug
+
+    # 7) construction de Hier / Ailleurs (leurs titres vont à Deezer), puis fin de Deezer
+    t0 = time.time()
+    try:
+        await asyncio.wait_for(asyncio.shield(tache_wd), timeout=max(1, journal.reste(0.62)))
+    except Exception:
+        pass
+    if not tache_wd.done():
+        tache_wd.cancel()
+    appliquer_wikidata(fiches, wd_cache)
+    R["hier"] = construire_hier(pays54, wd_cache, fiches, etat_pays, conf)
+    R["ailleurs"] = construire_ailleurs(pays_tous, R["classements"], R["viraux"], etat_pays, fiches, conf)
+    for cases in R["hier"].values():
+        for titres in cases.values():
+            for t in titres:
+                dz.ajouter(3, t["id"], t["titre"], [a[1] for a in t["artistes"]])
+    for a in R["ailleurs"].values():
+        for t in a["titres"][:400]:
+            dz.ajouter(4, t["id"], t["titre"], [x[1] for x in t["artistes"]])
+    for aid, f in fiches.items():
+        for t in (f.get("top") or [])[:3]:
+            dz.ajouter(6, t["id"], t["titre"], [f["nom"]])
+    journal.compteurs["deezer_file_avant_fin"] = len(dz.file)
+    fin_spotify["ok"] = True
+    try:
+        await asyncio.wait_for(tache_dz, timeout=max(1, journal.reste(0.97)))
+    except Exception:
+        pass
+    journal.compteurs["deezer_file_restante"] = len(dz.file)
+    journal.phase("construction_deezer_s", t0)
+    return R
+
+
+# ---------------------------------------------------------------------------
+# Écriture
+# ---------------------------------------------------------------------------
+
+def avec_deezer(t, dz):
+    if dz:
+        i = dz.id_de(t.get("id") or identifiant(t.get("uri")))
+        if i:
+            t["deezer"] = i
+    return t
+
+
+def ecrire_tout(R, journal, meta, conf):
+    dz = R.get("dz")
+    fiches, perso_ids = R["fiches"], R["perso_ids"]
+    tailles = {}
+    gen = meta["genere_le"]
+    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
+    dans_classements = {}
+    for iso, c in R["classements"].items():
+        for t in c.get("titres") or []:
+            for a in t.get("artistes") or []:
+                dans_classements.setdefault(identifiant(a.get("uri")), set()).add(iso)
+
+    # classements
+    for c in list(R["classements"].values()) + list(R["viraux"].values()):
+        for t in c.get("titres") or []:
+            avec_deezer(t, dz)
+    tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": gen, "pays": R["classements"], "viral": R["viraux"]})
+
+    # fiches d'artistes, par seau (id → seau)
+    par_seau, noms = {}, {}
+    for aid, f in fiches.items():
+        f["distance"] = dist.get(aid)
+        f["classements"] = sorted(dans_classements.get(aid, []))
+        for t in f.get("top") or []:
+            avec_deezer(t, dz)
+        s = seau(aid)
+        par_seau.setdefault(s, {})[aid] = f
+        noms.setdefault(normaliser(f.get("nom")), []).append([aid, f.get("auditeurs"), s])
+    for n in noms:
+        noms[n].sort(key=lambda x: -(x[1] or 0))
+    for s, contenu in sorted(par_seau.items()):
+        tailles[f"artistes/{s}.json"] = ecrire_json(SORTIE / "artistes" / f"{s}.json", {"genere_le": gen, "seau": s, "artistes": contenu})
+    tailles["artistes/index.json"] = ecrire_json(SORTIE / "artistes" / "index.json",
+                                                 {"genere_le": gen, "noms": dict(sorted(noms.items())), "perso": perso_ids})
+
+    # sorties récentes (perso d'abord pour le plafond, puis tri par date)
+    sorties, vus, uniques = [], set(), []
+    jours = int(conf.get("jours_sorties", 60))
+    for aid, f in fiches.items():
+        for s in f.get("sorties_recentes") or []:
+            if recente(s.get("date"), jours):
+                sorties.append({**s, "artiste": [aid, f["nom"]], "perso": aid in perso_ids})
+    sorties.sort(key=lambda s: (s["perso"], s["date"] or "", s["uri"]), reverse=True)
+    for s in sorties:
+        if s["uri"] not in vus:
+            vus.add(s["uri"])
+            uniques.append(s)
+    uniques = sorted(uniques[:4000], key=lambda s: (s["date"] or "", s["uri"]), reverse=True)
+    tailles["releases.json"] = ecrire_json(SORTIE / "releases.json", {"genere_le": gen, "sorties": uniques})
+
+    # Hier
+    index_hier, pleines, pauvres = {}, 0, []
+    noms_pays = {p[0]: p for p in R["pays_tous"]}
+    for iso, cases in (R.get("hier") or {}).items():
+        index_hier[iso] = {"nom": noms_pays[iso][1], "wikidata": noms_pays[iso][3], "cases": {}}
+        for d, titres in cases.items():
+            for t in titres:
+                avec_deezer(t, dz)
+            ecrire_json(SORTIE / "hier" / iso / f"{d}.json", {"genere_le": gen, "pays": iso, "decennie": d, "titres": titres})
+            index_hier[iso]["cases"][str(d)] = len(titres)
+            if len(titres) >= 30:
+                pleines += 1
+            else:
+                pauvres.append(f"{iso}-{d}:{len(titres)}")
+    tailles["hier/index.json"] = ecrire_json(SORTIE / "hier" / "index.json", {"genere_le": gen, "decennies": DECENNIES, "pays": index_hier})
+    meta["hier"] = {"cases": sum(len(v["cases"]) for v in index_hier.values()), "cases_30_titres_ou_plus": pleines,
+                    "cases_non_vides": sum(1 for v in index_hier.values() for n in v["cases"].values() if n),
+                    "titres": sum(n for v in index_hier.values() for n in v["cases"].values()), "cases_pauvres": pauvres}
+
+    # Ailleurs
+    index_ailleurs = {}
+    for iso, a in (R.get("ailleurs") or {}).items():
+        for t in a["titres"]:
+            avec_deezer(t, dz)
+        ecrire_json(SORTIE / "ailleurs" / f"{iso}.json", {"genere_le": gen, "pays": iso, **a})
+        index_ailleurs[iso] = {"nom": a["nom"], "wikidata": a["wikidata"], "titres": len(a["titres"]), "maj_playlists": a.get("maj_playlists")}
+    tailles["ailleurs/index.json"] = ecrire_json(SORTIE / "ailleurs" / "index.json", {"genere_le": gen, "pays": index_ailleurs})
+    nb = sorted(v["titres"] for v in index_ailleurs.values())
+    meta["ailleurs"] = {"pays": len(nb), "titres": sum(nb), "min": nb[0] if nb else 0, "mediane": nb[len(nb) // 2] if nb else 0,
+                        "pays_moins_de_200": sorted(k for k, v in index_ailleurs.items() if v["titres"] < 200)}
+
+    # Demain
+    reseau = sorted(([aid, f.get("nom"), f.get("auditeurs"), f.get("abonnes"), dist.get(aid), seau(aid)]
+                     for aid, f in fiches.items() if dist.get(aid) is not None), key=lambda x: (x[4], -(x[2] or 0)))
+    non_lus = sum(1 for a in dist if a not in fiches)
+    tailles["demain/reseau.json"] = ecrire_json(SORTIE / "demain" / "reseau.json",
+                                                {"genere_le": gen, "perso": perso_ids, "artistes": reseau, "non_lus": non_lus})
+    for r in R["radios"].values():
+        for t in r.get("titres") or []:
+            avec_deezer(t, dz)
+    tailles["demain/radios.json"] = ecrire_json(SORTIE / "demain" / "radios.json", {"genere_le": gen, "radios": R["radios"]})
+    par_dist = {}
+    for x in reseau:
+        par_dist[str(x[4])] = par_dist.get(str(x[4]), 0) + 1
+    meta["demain"] = {"artistes_relies": len(reseau), "par_distance": par_dist, "non_lus_dans_le_graphe": non_lus,
+                      "radios": len(R["radios"]),
+                      "relies_moins_de_30k_abonnes": sum(1 for x in reseau if (x[3] or 0) < 30000)}
+
+    # état du robot
+    for iso, e in R["etat_pays"].items():
+        ecrire_json(SORTIE / "etat" / "pays" / f"{iso}.json", e)
+    for iso, e in R["wd"].items():
+        ecrire_json(SORTIE / "etat" / "wikidata" / f"{iso}.json", e)
+    tailles["etat/deezer.json"] = ecrire_json(SORTIE / "etat" / "deezer.json", R["deezer"])
+    meta["deezer"] = {"titres_testes": len(R["deezer"]), "titres_avec_id": sum(1 for v in R["deezer"].values() if v and v[0])}
+    meta["wikidata"] = {"pays_en_cache": len(R["wd"]),
+                        "artistes": sum(len(e.get("artistes") or {}) for e in R["wd"].values()),
+                        "chansons": sum(len(e.get("chansons") or []) for e in R["wd"].values())}
+    fichiers = list(SORTIE.rglob("*.json"))
+    meta["taille_totale_octets"] = sum(f.stat().st_size for f in fichiers)
+    meta["nombre_de_fichiers"] = len(fichiers)
+    meta["plus_gros_fichiers_mo"] = sorted(((round(f.stat().st_size / 1e6, 2), str(f.relative_to(SORTIE))) for f in fichiers), reverse=True)[:8]
+    meta["tailles_octets"] = tailles
+
+
+def ecrire_robot_v1(R, meta):
+    """Ancien fichier data/spotify/robot.json (Labo › Profil › Robot), sur la branche main."""
+    fiches = R["fiches"]
+    cls = []
+    for iso in ["global", "fr", "us", "be", "gb"]:
+        c = R["classements"].get(iso)
+        if c:
+            cls.append({"cle": iso, "nom": c["nom"], "playlist": c.get("playlist"), "uri": c["uri"],
+                        "titres": [{k: t.get(k) for k in ("rang", "titre", "uri", "artistes", "ecoutes", "pochette")} for t in c["titres"]]})
+    ids = list(R["perso_ids"])
+    for c in cls:
+        for t in c["titres"][:10]:
+            for a in t["artistes"][:1]:
+                ids.append(identifiant(a.get("uri")))
+    arts = []
+    for aid in dict.fromkeys(ids):
+        f = fiches.get(aid)
+        if f:
+            arts.append({"nom": f["nom"], "uri": "spotify:artist:" + aid, "auditeurs": f.get("auditeurs"), "abonnes": f.get("abonnes"),
+                         "rang_mondial": f.get("rang_mondial"),
+                         "villes": [{"ville": v[0], "pays": v[1], "auditeurs": v[2]} for v in f.get("villes") or []],
+                         "top": [{"titre": t["titre"], "uri": "spotify:track:" + t["id"], "ecoutes": t.get("ecoutes")} for t in f.get("top") or []]})
+        if len(arts) >= 40:
+            break
+    arts.sort(key=lambda a: -(a.get("auditeurs") or 0))
+    return ecrire_json(MAIN_DATA / "robot.json", {
+        "genere_le": meta["genere_le"], "spotapi": meta.get("spotapi"), "ok": meta["ok"], "erreurs": meta["erreurs"][:30],
+        "classements": cls, "artistes": arts, "duree_s": meta.get("duree_s"),
+        "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md).",
+    }, lisible=True)
 
 
 def main():
-    journal = Journal()
-    meta = {
-        "genere_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "date": JOUR,
-        "version": VERSION,
-        "spotapi": None,
-        "ok": False,
-        "erreurs": journal.erreurs,
-    }
-    classements, artistes, perso_uris, memo = {}, {}, [], {}
-    debug = None
+    conf = lire_json(CONFIG, {})
+    budget = float(os.environ.get("BUDGET_MINUTES") or conf.get("budget_minutes", 45)) * 60
+    journal = Journal(budget)
+    meta = {"genere_le": datetime.now(timezone.utc).isoformat(timespec="seconds"), "date": JOUR, "version": VERSION,
+            "spotapi": None, "ok": False, "budget_s": budget, "erreurs": journal.erreurs}
+    if SORTIE.exists() and SORTIE.resolve() != ETAT_IN.resolve():
+        shutil.rmtree(SORTIE)
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    R = None
     try:
-        classements, artistes, perso_uris, memo, debug = asyncio.run(principal(journal, meta))
+        R = asyncio.run(principal(journal, meta, conf))
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         journal.erreur(f"Robot : {type(e).__name__}: {e}")
-
-    try:
-        frais = [k for k, c in classements.items() if c.get("maj") == JOUR]
-        meta["ok"] = bool(frais)
+    if R is None or not R.get("fiches"):
         meta["duree_s"] = round(journal.ecoule(), 1)
-        meta["durees"] = journal.durees
-        meta["compteurs"] = {
-            **journal.compteurs,
-            "classements": len(classements),
-            "classements_du_jour": len(frais),
-            "artistes": len(artistes),
-            "artistes_du_jour": sum(1 for a in artistes.values() if a.get("maj") == JOUR),
-            "artistes_perso": len(perso_uris),
-            "erreurs": journal.nb_erreurs,
-        }
-        meta["classements_absents"] = sorted(k for k, v in memo.items() if isinstance(v, dict) and v.get("absent_le"))
-        t = time.time()
-        meta["tailles_octets"] = ecrire_sorties(classements, artistes, perso_uris, journal, meta)
-        meta["tailles_octets"]["robot.json"] = ecrire_robot_v1(classements, artistes, perso_uris, meta)
-        meta["durees"]["ecriture_s"] = round(time.time() - t, 1)
-        memo_ecrit = {"_aide": "Identifiants des playlists « Top 50 » officielles, trouvés et mis à jour par le robot. "
-                               "« absent_le » : pas de Top 50 trouvé ce jour-là (nouvel essai 7 jours plus tard).",
-                      **dict(sorted(memo.items()))}
-        ecrire_json(IDS_CLASSEMENTS, memo_ecrit, lisible=True)
-        if debug:
-            ecrire_json(SORTIE / "debug.json", debug, lisible=True)
+        ecrire_json(MAIN_DATA / "meta.json", meta, lisible=True)
+        (SORTIE / "ECHEC").write_text("échec : rien n'est publié sur la branche donnees\n")
+        print("Robot : échec avant toute donnée ; la branche donnees n'est pas modifiée.")
+        sys.exit(0)
+    t0 = time.time()
+    try:
+        frais = [k for k, c in R["classements"].items() if c.get("maj") == JOUR]
+        meta["ok"] = bool(frais)
+        ecrire_tout(R, journal, meta, conf)
+        memo = {"_aide": "Identifiants des playlists « Top 50 » / « Viral 50 » officielles, trouvés et mis à jour par le robot. "
+                         "« absent_le » : rien trouvé ce jour-là (nouvel essai 7 jours plus tard).", **dict(sorted(R["memo"].items()))}
+        ecrire_json(IDS_CLASSEMENTS, memo, lisible=True)
+        meta["compteurs"] = {**journal.compteurs, "classements": len(R["classements"]), "classements_du_jour": len(frais),
+                             "viraux": len(R["viraux"]), "artistes": len(R["fiches"]),
+                             "artistes_du_jour": sum(1 for f in R["fiches"].values() if f.get("maj") == JOUR),
+                             "artistes_perso": len(R["perso_ids"]), "erreurs": journal.nb_erreurs}
+        meta["classements_absents"] = sorted(k for k, v in R["memo"].items() if isinstance(v, dict) and v.get("absent_le"))
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         journal.erreur(f"Écriture : {type(e).__name__}: {e}")
+        (SORTIE / "ECHEC").write_text(f"échec d'écriture : {e}\n")
+    journal.durees["ecriture_s"] = round(time.time() - t0, 1)
+    meta["durees"] = journal.durees
     meta["duree_s"] = round(journal.ecoule(), 1)
-    ecrire_json(SORTIE / "meta.json", meta, lisible=True)
-
+    try:
+        ecrire_json(SORTIE / "meta.json", meta, lisible=True)
+        ecrire_json(MAIN_DATA / "meta.json", meta, lisible=True)
+        ecrire_robot_v1(R, meta)
+    except Exception as e:
+        print("Écriture de meta/robot.json impossible :", e)
     print(f"Robot v{VERSION} : {meta.get('compteurs')}")
     print(f"Durées : {journal.durees}")
-    # on ne fait jamais échouer le job : meta.json garde la trace des erreurs
+    print(f"Hier : {meta.get('hier', {}).get('cases_30_titres_ou_plus')} cases ≥ 30 titres ; Ailleurs : {meta.get('ailleurs')} ; "
+          f"Demain : {meta.get('demain')} ; Deezer : {meta.get('deezer')} ; Wikidata : {meta.get('wikidata')}")
     sys.exit(0)
 
 
