@@ -1,4 +1,4 @@
-name: Robot Spotify (Labo)
+name: Robot Spotify (base v2)
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}     # bouton « Run workflow » dans l'onglet Actions de GitHub
   push:
     paths:
-      - "robot/**"
+      - "robot/**"            # y compris robot/artistes-perso.json (écrit par le Labo)
       - ".github/workflows/robot-spotify.yml"
 
 permissions:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   robot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -31,17 +31,18 @@ jobs:
         run: python -m pip install "spotapi==2.1.3"
 
       - name: Lancer le robot
-        run: python robot/spotify_robot.py
+        # le robot ne renvoie jamais d'erreur ; « || true » protège quand même la publication
+        run: python robot/spotify_robot.py || true
 
       - name: Publier les données
         run: |
           git config user.name "robot-sillons"
           git config user.email "robot-sillons@users.noreply.github.com"
-          git add data/spotify/robot.json
+          git add -A data/spotify robot/charts_ids.json
           if git diff --cached --quiet; then
             echo "Rien de nouveau."
           else
             git commit -m "Robot Spotify : données du $(date -u +%Y-%m-%d)"
-            git pull --rebase
+            git pull --rebase -X theirs
             git push
           fi

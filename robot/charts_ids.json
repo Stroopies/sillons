@@ -1,0 +1,7 @@
+{
+ "global": {"uri": "spotify:playlist:37i9dQZEVXbMDoHDwVN2tF", "playlist": "Top 50 - Global", "pays": "Monde", "trouve_le": "2026-12-14"},
+ "fr": {"uri": "spotify:playlist:37i9dQZEVXbIPWwFssbupI", "playlist": "Top 50 France", "pays": "France", "trouve_le": "2026-12-14"},
+ "us": {"uri": "spotify:playlist:37i9dQZEVXbLRQDuF5jeBp", "playlist": "Top 50 - USA", "pays": "États-Unis", "trouve_le": "2026-12-14"},
+ "be": {"uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB", "playlist": "Top 50 Belgique", "pays": "Belgique", "trouve_le": "2026-12-14"},
+ "gb": {"uri": "spotify:playlist:37i9dQZEVXbLnolsZ8PSNw", "playlist": "Top 50 Royaume-Uni", "pays": "Royaume-Uni", "trouve_le": "2026-12-14"}
+}

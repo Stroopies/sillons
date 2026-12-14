@@ -1,0 +1,14 @@
+{
+  "_aide": "Liste personnelle du fondateur (écrite par le Labo via l'API GitHub, ou à la main). Chaque entrée est soit un nom (texte), soit un objet {\"nom\": ..., \"uri\": \"spotify:artist:...\" (facultatif, prioritaire sur le nom), \"ajoute_le\": \"AAAA-MM-JJ\" (facultatif)}. 'maj' : date de la dernière modification. Voir robot/FORMAT.md.",
+  "maj": "2026-12-14",
+  "artistes": [
+    {"nom": "Jul", "ajoute_le": "2026-12-14"},
+    {"nom": "Laylow", "ajoute_le": "2026-12-14"},
+    {"nom": "Akhenaton", "ajoute_le": "2026-12-14"},
+    {"nom": "IAM", "ajoute_le": "2026-12-14"},
+    {"nom": "Damso", "ajoute_le": "2026-12-14"},
+    {"nom": "PNL", "ajoute_le": "2026-12-14"},
+    {"nom": "Orelsan", "ajoute_le": "2026-12-14"},
+    {"nom": "Booba", "ajoute_le": "2026-12-14"}
+  ]
+}
