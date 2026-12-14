@@ -592,7 +592,9 @@ async function baseChart(cc){return (await baseCharts())?.pays?.[cc]||null}
 // case Hier d'un pays de l'ancienne appli (Q Wikidata) : {iso, nombre de titres par décennie}
 async function baseHierPays(q){const H=await baseGet('hier/index.json');const e=Object.entries(H?.pays||{}).find(([,p])=>p.wikidata===q);return e?{iso:e[0],cases:e[1].cases||{}}:null}
 const baseHier=(iso,dec)=>baseGet(`hier/${iso}/${dec}.json`);
-const baseAilleurs=iso=>baseGet(`ailleurs/${iso}.json`); // stock d'une station « Ailleurs »
+// stock d'une station « Ailleurs » : titres d'artistes du pays (origine « pays ») d'abord, puis « audience », « inconnu », « etranger »
+const ORIG_RANG={pays:0,audience:1,inconnu:2,etranger:3};
+const baseAilleurs=iso=>baseGet(`ailleurs/${iso}.json`).then(f=>f&&{...f,titres:(f.titres||[]).map((t,i)=>[t,i]).sort((a,b)=>(ORIG_RANG[a[0].origine]??2)-(ORIG_RANG[b[0].origine]??2)||a[1]-b[1]).map(x=>x[0])});
 const baseReseau=()=>baseGet('demain/reseau.json');
 // titres de la base → éléments de liste du Labo (clé Deezer si l'id est connu : les notes existantes collent)
 const dzLink=id=>id?'https://www.deezer.com/track/'+id:'';
@@ -769,7 +771,8 @@ async function archBase(gen,c,from,to){
   status('a',`Lecture de la base Spotify (${state.arch.label}, ${from}–${to})…`);
   const files=await Promise.all(decs.map(d=>baseHier(P.iso,d)));if(gen!==state.gen)return 0;
   let n=0;files.forEach((f,i)=>{const d=decs[i],full=from<=d&&(to>=d+9||(d===2020&&to>=Y));
-    for(const t of f?.titres||[]){const y=t.annee;if(y?(y<from||y>to):!full)continue; // sans année exacte (« approx ») : seulement si toute la décennie est demandée
+    for(const t of f?.titres||[]){if(t.origine==='etranger')continue; // « Pays de l'artiste » : on écarte les artistes d'un autre pays (champ origine, FORMAT.md)
+      const y=t.annee;if(y?(y<from||y>to):!full)continue; // sans année exacte (« approx ») : seulement si toute la décennie est demandée
       const it=fromBaseT(t);if(DEBUG)it.why=`HIER ${P.iso}-${d} · ${t.source}`;if(addTrack(it))n++}});
   if(n){state.arch.baseAt=BASE.meta?.date||'';scheduleRender()}
   return n}
@@ -1827,11 +1830,52 @@ async function buildForYouDz(){
 async function dzRelatedByName(name,n,limit,loose){const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(name)}`);const L=d.data||[];const hit=L.find(x=>norm(x.name)===n)||(loose?L[0]:null);if(!hit)return[];return (await dz(`/artist/${hit.id}/related?limit=${limit}`)).data||[]}
 async function dzTopByName(o,limit){let id=o.dz;if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(o.name)}`);id=(d.data||[]).find(x=>norm(x.name)===norm(o.name))?.id}
   if(!id)return[];const d=await dz(`/artist/${id}/top?limit=${limit}`);return (d.data||[]).filter(t=>String(t.artist?.id)===String(id)).map(t=>({...fromDz(t),key:'dz'+t.id}))}
+// Deux façons de parcourir le graphe des artistes de la base, avec la même interface :
+//  - compact/ (§ 7 bis de FORMAT.md) : 5 tranches par abonnés, proches donnés par numéro k, 3 titres phares par artiste ;
+//    on charge les 5 petites tranches (~2 Mo compressés en tout) et seulement les fichiers de titres utiles ;
+//  - seaux artistes/ (~140 Ko compressés par fiche), si compact/ est absent.
+// Un nœud : {ref, nom, aud, dist, tranche, proches:[[ref, nom]]}. « ref » = numéro k (compact) ou id Spotify (seaux) :
+// il change d'un passage à l'autre en mode compact, il n'est donc jamais enregistré.
+const CP={p:null,ver:null};
+async function compactLoad(){
+  const ix=await baseGet('compact/index.json');if(!ix?.tranches||!ix.genere_le)return null;
+  const T=Object.keys(ix.tranches),files=await Promise.all(T.map(t=>baseGet(`compact/${t}.json`)));
+  if(files.some(f=>!f?.artistes||f.genere_le!==ix.genere_le))return null; // tranches de passages différents : les k ne collent plus
+  const byK=new Map(),byNorm=new Map();
+  files.forEach((f,i)=>{for(const r of f.artistes){byK.set(r[0],{r,t:T[i]});const L=byNorm.get(r[2]);L?L.push(r):byNorm.set(r[2],[r])}});
+  return{ix,byK,byNorm,tit:new Map()}}
+async function compactBase(){await baseMeta();if(!CP.p||CP.ver!==BASE.ver){CP.ver=BASE.ver;CP.p=compactLoad().catch(()=>null)}const C=await CP.p;if(!C)CP.p=null;return C}
+function graphCompact(C){
+  const pre=C.ix.prefixe_image||'',node=e=>e&&{ref:e.r[0],nom:e.r[1],aud:e.r[3],trend:e.r[4],dist:e.r[6],tranche:e.t,img:e.r[7]?pre+e.r[7]:'',
+    proches:(e.r[8]||[]).map(k=>[k,C.byK.get(k)?.r[1]]).filter(x=>x[1])};
+  const titres=async t=>{if(!C.tit.has(t))C.tit.set(t,baseGet(`compact/${t}-titres.json`).then(f=>f?.titres&&f.genere_le===C.ix.genere_le?new Map(f.titres):null));return C.tit.get(t)};
+  return{kind:'compact',
+    find:async name=>{const L=C.byNorm.get(baseNorm(name));return L?node(C.byK.get(L.reduce((a,b)=>(b[3]||0)>(a[3]||0)?b:a)[0])):null},
+    node:async ref=>node(C.byK.get(ref)),
+    aud:(name,ref)=>C.byK.get(ref)?.r[3]??null,
+    // tranches dont les artistes peuvent avoir moins de « max » auditeurs (bornes en abonnés)
+    okRef:(ref,max)=>{const t=C.byK.get(ref)?.t;return !t||(C.ix.tranches[t]?.abonnes_min??0)<max},
+    // fichiers de titres : seulement ceux des tranches où au moins 3 artistes en ont besoin (sinon repli Deezer pour ceux-là)
+    prefetch:async nodes=>{const cnt=new Map();for(const n of nodes)if(n?.tranche)cnt.set(n.tranche,(cnt.get(n.tranche)||0)+1);
+      await Promise.all([...cnt].filter(([t,c])=>c>=3||C.tit.has(t)).map(([t])=>titres(t)))},
+    tracks:async(n,k)=>{if(!C.tit.has(n.tranche))return null;const M=await titres(n.tranche),L=M?.get(n.ref);if(!L)return null;
+      return L.slice(0,k).map(([titre,id,ec,dzid])=>({key:dzid?'dz'+dzid:'sp'+id,dz:dzid||null,sp:id,spUri:'spotify:track:'+id,title:titre||'',artists:[n.nom],spArtist:'',cover:n.img,preview:'',link:dzLink(dzid),rank:0,plays:ec??null,aud:n.aud??null,src:'base'}))},
+    net:async(max,min,d1,d2)=>{const out=[];for(const e of C.byK.values()){const r=e.r;if(r[6]!=null&&r[6]>=d1&&r[6]<=d2&&r[3]!=null&&r[3]<=max&&r[3]>=min&&(C.ix.tranches[e.t]?.abonnes_min??0)<max)out.push(node(e))}return out}}}
+function graphSeaux(idx){
+  const node=f=>f&&{ref:f.id,nom:f.nom,aud:f.auditeurs,trend:f.tendance,dist:f.distance,proches:f.proches||[],f};
+  return{kind:'seaux',
+    find:async name=>{const h=baseHit(idx,name);return h?node(await baseFiche(h.id,h.seau)):null},
+    node:async ref=>node(await baseFiche(ref)),
+    aud:(name,ref)=>baseAudOf(idx,name,ref),okRef:()=>true,prefetch:async()=>{},
+    tracks:async(n,k)=>{const f=n.f||(await baseFiche(n.ref));return f?.top?.length?f.top.slice(0,k).map(t=>fromFicheT(t,f)):null},
+    net:async(max,min,d1,d2)=>{const R=await baseReseau();return (R?.artistes||[]).filter(a=>a[4]>=d1&&a[4]<=d2&&a[2]!=null&&a[2]<=max&&a[2]>=min).map(a=>({ref:a[0],nom:a[1],aud:a[2],dist:a[4],proches:[]}))}}}
+// graphe disponible : compact/ d'abord, sinon seaux + index, sinon null (tout Deezer)
+async function baseGraph(){const C=await compactBase();if(C)return graphCompact(C);const idx=await baseIndex();return idx?graphSeaux(idx):null}
 async function buildForYou(){
   const gen=++state.fyGen,now=Date.now(),Y2=2*365.25*864e5;
   state.foryou=[];render();status('fy','Lecture de la base Spotify du robot…');
-  const idx=await baseIndex();if(gen!==state.fyGen)return;
-  if(!idx)return buildForYouDz(); // base injoignable : ancien calcul, tout Deezer
+  const G=await baseGraph();if(gen!==state.fyGen)return;
+  if(!G)return buildForYouDz(); // base injoignable : ancien calcul, tout Deezer
   const w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5}; // like récent : jusqu'à x3, plus de 2 ans : x0,5
   const score=new Map(),label=new Map();
   const add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
@@ -1841,29 +1885,29 @@ async function buildForYou(){
   for(const o of FA)add(o.name,(o.score-3)*Math.min(o.n,8)*1.5);
   const starKeys=new Set(starTracks().map(t=>norm(t.title)+'|'+norm(t.artists[0])));
   if(!liked.length&&!FA.length){state.foryou=[];status('fy','Note des morceaux « j\'aime » ou synchronise tes likes Spotify (bouton Spotify en haut) pour avoir des suggestions.');render();return}
-  const seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,14); // chaque fiche lue = un fichier de ~140 Ko compressés : on en lit une quarantaine au plus (gardés 24 h)
+  const seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,G.kind==='compact'?20:14); // mode seaux : chaque fiche = ~140 Ko compressés
   status('fy',`Artistes proches de tes ${seeds.length} artistes préférés (base Spotify)${dig.length?` et titres de ${dig.length} artistes à creuser`:''}…`);
   const skip=it=>getRate(it)||isSpLiked(it)||starKeys.has(norm(it.title)+'|'+norm(it.artists[0]));
-  const digOut=[];const digP=Promise.all(dig.map(async(o,k)=>{try{const why=`tu as noté ${o.n>1?`ses ${o.n} titres`:'un de ses titres'} ${avgTxt(o.avg)}${o.n>1?' en moyenne':''}`;
-    const h=baseHit(idx,o.name),f=h&&await baseFiche(h.id,h.seau);
-    const L=f?.top?.length?f.top.map(t=>fromFicheT(t,f)):await dzTopByName({name:o.name},15);
-    digOut[k]=L.map(it=>({...it,fyk:'dig',fyWhy:why})).filter(it=>!skip(it)).slice(0,3)}catch{}}));
+  const digN=await Promise.all(dig.map(o=>G.find(o.name).catch(()=>null)));
   const rec=new Map();let nb=0,nd=0;
   const put=(name,ids,val,from)=>{const rn=norm(name);if(!rn||(score.get(rn)||0)<0)return;let o=rec.get(rn);if(!o){o={name,score:0,because:new Map()};rec.set(rn,o)}
-    if(ids.sp&&!o.sp)o.sp=ids.sp;if(ids.dz&&!o.dz)o.dz=ids.dz;const v=val*(score.has(rn)?.25:1); // un artiste que tu connais déjà compte moins : on veut découvrir
+    if(ids.ref!=null&&o.ref==null)o.ref=ids.ref;if(ids.dz&&!o.dz)o.dz=ids.dz;const v=val*(score.has(rn)?.25:1); // un artiste que tu connais déjà compte moins : on veut découvrir
     o.score+=v;o.because.set(from,(o.because.get(from)||0)+v)};
-  await Promise.all(seeds.map(async([n,v])=>{const name=label.get(n);try{const h=baseHit(idx,name),f=h&&await baseFiche(h.id,h.seau);
-    if(f?.proches?.length){nb++;f.proches.forEach(([id,nm],i)=>put(nm,{sp:id},v*(1-i/25),name));return}
+  await Promise.all(seeds.map(async([n,v])=>{const name=label.get(n);try{const s=await G.find(name);
+    if(s?.proches?.length){nb++;const P=s.proches;P.forEach(([ref,nm],i)=>put(nm,{ref},v*(1-i/(P.length+5)),name));return}
     nd++;(await dzRelatedByName(name,n,20)).forEach((ra,i)=>put(ra.name,{dz:ra.id},v*(1-i/25),name))}catch{}}));
   if(gen!==state.fyGen)return;
-  const top=[...rec.values()].sort((a,b)=>b.score-a.score).slice(0,24);
+  const top=[...rec.values()].sort((a,b)=>b.score-a.score).slice(0,G.kind==='compact'?30:24);
   status('fy',`Récupération des titres phares de ${top.length} artistes…`);
+  const nodes=await Promise.all(top.map(o=>o.ref!=null?G.node(o.ref).catch(()=>null):null));
+  await G.prefetch([...nodes,...digN]);if(gen!==state.fyGen)return;
+  const digOut=await Promise.all(dig.map(async(o,k)=>{try{const why=`tu as noté ${o.n>1?`ses ${o.n} titres`:'un de ses titres'} ${avgTxt(o.avg)}${o.n>1?' en moyenne':''}`;
+    const L=(digN[k]&&await G.tracks(digN[k],15))||await dzTopByName({name:o.name},15);
+    return L.map(it=>({...it,fyk:'dig',fyWhy:why})).filter(it=>!skip(it)).slice(0,3)}catch{return[]}}));
   const out=[];
-  await Promise.all(top.map(async o=>{try{const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
-    const f=o.sp?await baseFiche(o.sp):null;
-    const L=f?.top?.length?f.top.slice(0,5).map(t=>fromFicheT(t,f)):(await dzTopByName(o,5));
+  await Promise.all(top.map(async(o,j)=>{try{const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
+    const L=(nodes[j]&&await G.tracks(nodes[j],5))||await dzTopByName(o,5);
     L.forEach((it,i)=>{Object.assign(it,{because:bec,fy:o.score*(1-i*.12)});if(!getRate(it)&&!isSpLiked(it))out.push(it)})}catch{}}));
-  await digP;
   if(gen!==state.fyGen)return;
   const D=[],L=digOut.filter(Boolean);for(let r=0;L.some(l=>l[r]);r++)for(const l of L)if(l[r])D.push(l[r]);
   const rel=out.sort((a,b)=>b.fy-a.fy),mix=[];let di=0;rel.forEach((x,i)=>{if(i%3===1&&di<D.length)mix.push(D[di++]);mix.push(x)});mix.push(...D.slice(di));
@@ -1878,8 +1922,8 @@ const PZ_DZ={10000:5000,50000:30000,250000:150000};
 async function buildPepites(){
   const max=+$('pzSize').value,dzMax=PZ_DZ[max]||max,mode=$('pzSeed').value;
   const gen=++state.pzGen;state.pzBusy=true;state.pepites=[];render();status('pz','Lecture de la base Spotify du robot…');
-  const idx=await baseIndex();if(gen!==state.pzGen)return;
-  if(!idx){state.pzBusy=false;if(mode==='net'){status('pz','Base Spotify du robot injoignable : choisis une autre source.',true);render();return}return buildPepitesDz(dzMax)}
+  const G=await baseGraph();if(gen!==state.pzGen)return;
+  if(!G){state.pzBusy=false;if(mode==='net'){status('pz','Base Spotify du robot injoignable : choisis une autre source.',true);render();return}return buildPepitesDz(dzMax)}
   try{
   const min=Math.min(500,max/20),dzMin=Math.min(300,dzMax/20),now=Date.now(),Y2=2*365.25*864e5,w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5};
   const score=new Map(),label=new Map(),add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
@@ -1887,56 +1931,56 @@ async function buildPepites(){
   for(const f of Object.values(state.follows))add(f.name,2);
   const known=n=>score.has(n)&&score.get(n)!==0,folN=new Set(Object.values(state.follows).map(f=>norm(f.name)));
   const sizeOk=o=>o.aud!=null?o.aud<=max&&o.aud>=min:o.fans!=null&&o.fans<=dzMax&&o.fans>=dzMin;
+  const cheap=G.kind==='compact'; // graphe compact déjà en mémoire : on peut creuser plus large
   let picks,seedTxt;
+  const fromNet=async(d1,d2,n,skipN)=>(await G.net(max,min,d1,d2)).filter(x=>!skipN.has(norm(x.nom))&&!known(norm(x.nom))&&!folN.has(norm(x.nom))&&(score.get(norm(x.nom))||0)>=0)
+    .map(x=>({ref:x.ref,name:x.nom,aud:x.aud,dist:x.dist,node:x.proches?.length||x.tranche?x:null,r:Math.random()/x.dist,because:new Map([['réseau du robot',1]]),net:1})).sort((a,b)=>b.r-a.r).slice(0,n);
   if(mode==='net'){ // réseau « Demain » : artistes à 2 ou 3 pas des artistes envoyés au robot
-    status('pz','Lecture du réseau du robot…');const R=await baseReseau();if(gen!==state.pzGen)return;
-    if(!R?.artistes?.length){status('pz','Le réseau du robot n\'est pas disponible pour l\'instant : choisis une autre source.');return}
-    const C=R.artistes.filter(a=>a[4]>=2&&a[4]<=3&&a[2]!=null&&a[2]<=max&&a[2]>=min&&!known(norm(a[1]))&&!folN.has(norm(a[1])));
-    picks=C.map(a=>({sp:a[0],name:a[1],aud:a[2],dist:a[4],seau:a[5],r:Math.random()/a[4]})).sort((a,b)=>b.r-a.r).slice(0,24);
-    for(const o of picks)o.because=new Map([['réseau du robot',1]]);seedTxt='tes artistes envoyés au robot (réseau « Demain », 2 à 3 pas)';
+    status('pz','Lecture du réseau du robot…');picks=await fromNet(2,3,24,new Set());if(gen!==state.pzGen)return;
+    if(!picks.length){status('pz','Le réseau du robot n\'est pas disponible pour l\'instant : choisis une autre source.');return}
+    seedTxt='tes artistes envoyés au robot (réseau « Demain », 2 à 3 pas)';
   }else{
     let seeds;
     if(mode==='artist'){const q=$('pzArt').value.trim();if(!q){status('pz','Tape le nom d\'un artiste puis Entrée.');return}seeds=[[norm(q),5,q]]}
-    else{seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>[n,v,label.get(n)]);
+    else{seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,cheap?20:10).map(([n,v])=>[n,v,label.get(n)]);
       if(!seeds.length){status('pz','Note quelques morceaux « j\'aime », suis des artistes ou choisis « Un artiste précis » pour trouver des pépites.');return}}
     seedTxt=mode==='artist'?'« '+seeds[0][2]+' »':'tes goûts';
     status('pz',`Exploration autour de ${seeds.length>1?seeds.length+' de tes artistes':'« '+seeds[0][2]+' »'} (base Spotify)…`);
     const cand=new Map();
     const visit=(name,ids,val,from,depth)=>{const rn=norm(name);if(!rn||(score.get(rn)||0)<0)return;
       let o=cand.get(rn);if(!o){o={name,score:0,depth,because:new Map()};cand.set(rn,o)}
-      if(ids.sp&&!o.sp)o.sp=ids.sp;if(ids.dz&&!o.dz)o.dz=ids.dz;if(ids.fans!=null&&o.fans==null)o.fans=ids.fans;
+      if(ids.ref!=null&&o.ref==null)o.ref=ids.ref;if(ids.dz&&!o.dz)o.dz=ids.dz;if(ids.fans!=null&&o.fans==null)o.fans=ids.fans;
       o.score+=val;o.depth=Math.min(o.depth,depth);o.because.set(from,(o.because.get(from)||0)+val)};
-    await Promise.all(seeds.map(async([n,v,name])=>{try{const h=baseHit(idx,name),f=h&&await baseFiche(h.id,h.seau);
-      if(f?.proches?.length){f.proches.forEach(([id,nm],i)=>visit(nm,{sp:id},v*(1-i/30),name,1));return}
+    await Promise.all(seeds.map(async([n,v,name])=>{try{const s=await G.find(name);
+      if(s?.proches?.length){s.proches.forEach(([ref,nm],i)=>visit(nm,{ref},v*(1-i/30),name,1));return}
       (await dzRelatedByName(name,n,25,seeds.length===1)).forEach((ra,i)=>visit(ra.name,{dz:ra.id,fans:ra.nb_fan??null},v*(1-i/30),name,1))}catch{}}));
     if(gen!==state.pzGen)return;
     // niveaux suivants : les proches des artistes trouvés les plus proches de toi, en descendant vers les plus petits
     // (sur Spotify, les « proches » ont souvent une audience voisine : il faut 2 ou 3 sauts pour arriver aux confidentiels)
-    const explored=new Set(),pickL=()=>[...cand.entries()].filter(([n,o])=>sizeOk(o)&&!known(n)&&!folN.has(n)).map(([,o])=>o);
-    for(let depth=2;depth<=3;depth++){
-      for(const o of cand.values())if(o.sp&&o.aud===undefined)o.aud=baseAudOf(idx,o.name,o.sp);
-      if(depth===3&&pickL().length>=20)break;
-      const mids=[...cand.values()].filter(o=>o.sp&&!explored.has(o.sp)&&o.aud!=null).sort((a,b)=>b.score*(b.aud<=10*max?1:.3)-a.score*(a.aud<=10*max?1:.3)).slice(0,depth===2?10:8);
+    const explored=new Set(),pickL=()=>[...cand.entries()].filter(([n,o])=>sizeOk(o)&&(o.ref==null||G.okRef(o.ref,max))&&!known(n)&&!folN.has(n)).map(([,o])=>o);
+    const fill=o=>{if(o.ref!=null&&o.aud===undefined)o.aud=G.aud(o.name,o.ref)};
+    for(let depth=2;depth<=(cheap?4:3);depth++){
+      for(const o of cand.values())fill(o);
+      if(depth>=3&&pickL().length>=(cheap?40:20))break;
+      const mids=[...cand.values()].filter(o=>o.ref!=null&&!explored.has(o.ref)&&o.aud!=null).sort((a,b)=>b.score*(b.aud<=10*max?1:.3)-a.score*(a.aud<=10*max?1:.3)).slice(0,cheap?40:depth===2?10:8);
       if(!mids.length)break;
       status('pz',`On creuse plus loin (${depth}e niveau, ${mids.length} artistes)…`);
-      await Promise.all(mids.map(async m=>{explored.add(m.sp);try{const f=await baseFiche(m.sp);if(!f?.proches)return;const from=[...m.because].sort((a,b)=>b[1]-a[1])[0][0];
-        f.proches.forEach(([id,nm],i)=>visit(nm,{sp:id},m.score*.45*(1-i/30),from,depth))}catch{}}));
+      await Promise.all(mids.map(async m=>{explored.add(m.ref);try{const f=await G.node(m.ref);if(!f?.proches)return;m.node=f;const from=[...m.because].sort((a,b)=>b[1]-a[1])[0][0];
+        f.proches.forEach(([ref,nm],i)=>visit(nm,{ref},m.score*.45*(1-i/30),from,depth))}catch{}}));
       if(gen!==state.pzGen)return}
-    for(const o of cand.values())if(o.sp&&o.aud===undefined)o.aud=baseAudOf(idx,o.name,o.sp);
+    for(const o of cand.values())fill(o);
     picks=pickL().sort((a,b)=>b.score-a.score).slice(0,24);
     // pas assez de petits artistes sur ce chemin : on complète avec le réseau du robot (construit autour des artistes qui lui sont envoyés)
-    if(mode==='me'&&picks.length<24){const R=await baseReseau();if(gen!==state.pzGen)return;const have=new Set(picks.map(o=>norm(o.name)));
-      const extra=(R?.artistes||[]).filter(a=>a[4]>=2&&a[4]<=4&&a[2]!=null&&a[2]<=max&&a[2]>=min&&!have.has(norm(a[1]))&&!known(norm(a[1]))&&!folN.has(norm(a[1]))&&(score.get(norm(a[1]))||0)>=0)
-        .map(a=>({sp:a[0],name:a[1],aud:a[2],dist:a[4],seau:a[5],r:Math.random()/a[4],because:new Map([['réseau du robot',1]]),net:1})).sort((a,b)=>b.r-a.r).slice(0,24-picks.length);
-      picks.push(...extra)}
+    if(mode==='me'&&picks.length<24){const extra=await fromNet(2,4,24-picks.length,new Set(picks.map(o=>norm(o.name))));if(gen!==state.pzGen)return;picks.push(...extra)}
   }
   if(!picks.length){status('pz',`Aucun artiste de moins de ${audTxt(max)} trouvé autour de ${seedTxt} : essaie une taille plus grande ou une autre source.`);return}
   status('pz',`Récupération des titres phares de ${picks.length} artistes…`);
+  for(const o of picks)if(!o.node&&o.ref!=null)o.node=await G.node(o.ref).catch(()=>null);
+  await G.prefetch(picks.map(o=>o.node));if(gen!==state.pzGen)return;
   const per=[];
   await Promise.all(picks.map(async(o,k)=>{try{const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
-    const f=o.sp?await baseFiche(o.sp,o.seau):null;
-    const L=f?.top?.length?f.top.slice(0,3).map(t=>fromFicheT(t,f)):(await dzTopByName(o,3)).map(it=>({...it,nbfan:o.fans??null}));
-    const dist=o.dist??f?.distance??null;
+    const L=(o.node&&await G.tracks(o.node,3))||(await dzTopByName(o,3)).map(it=>({...it,nbfan:o.fans??null}));
+    const dist=o.dist??o.node?.dist??null;
     per[k]=L.map(it=>({...it,because:mode==='net'||o.net?'':bec,fyWhy:mode==='net'||o.net?'découvert dans le réseau du robot':'',dist:dist>0?dist:null,aud:it.aud??o.aud??null})).filter(it=>!known(norm(it.artists[0]))&&!getRate(it)&&!isSpLiked(it))}catch{per[k]=[]}}));
   if(gen!==state.pzGen)return;
   const out=[],seen=new Set();for(let r=0;r<3;r++)for(const L of per){const it=L?.[r];if(!it)continue;const k=keysOf(it)[0];if(seen.has(k))continue;seen.add(k);out.push(it)}
@@ -2475,7 +2519,7 @@ function drawRobotBase(m){
   const abs=(m.classements_absents||[]).filter(x=>!/^viral:/.test(x));
   const st=[[C.artistes,'artistes en base'],[C.classements,'Top 50 Spotify (pays)'],[H.cases_30_titres_ou_plus!=null?`${n(H.cases_30_titres_ou_plus)}/${n(H.cases)}`:null,'cases Hier ≥ 30 titres'],[H.titres,'titres Hier'],[A.pays,'pays Ailleurs'],[A.titres,'titres Ailleurs'],[D.artistes_relies,'artistes reliés à tes goûts'],[Z.titres_testes?Math.round(Z.titres_avec_id/Z.titres_testes*100)+' %':null,'titres avec extrait Deezer']];
   return `<div class="rbt-head"><h3 class="atitle">Base Spotify du robot</h3><button class="chip" data-a="rbtReload">Recharger</button></div>
-  <p class="rbt-ok">Dernier passage : <b>${esc(quand)}</b>${BASE.stale?' (copie gardée : la base ne répond pas)':''} · durée ${fmtDur(m.duree_s)} sur ${fmtDur(m.budget_s)} · ${m.ok?'classements à jour':'<b>aucun classement rafraîchi</b>'} · v${esc(m.version||'?')} · SpotAPI ${esc(m.spotapi||'?')} · ${n(C.spotify_requetes)} requêtes Spotify${C.spotify_429?` (${n(C.spotify_429)} refus 429)`:''} · ${n(C.artistes_nouveaux)} nouveaux artistes · lancer à la main : ${lien}</p>
+  <p class="rbt-ok">Dernier passage : <b>${esc(quand)}</b>${BASE.stale?' (copie gardée : la base ne répond pas)':''} · durée ${fmtDur(m.duree_s)} sur ${fmtDur(m.budget_s)} · ${m.ok?'classements à jour':'<b>aucun classement rafraîchi</b>'} · v${esc(m.version||'?')} · SpotAPI ${esc(m.spotapi||'?')} · ${n(C.spotify_requetes)} requêtes Spotify${C.spotify_429?` (${n(C.spotify_429)} refus 429)`:''}${C.artistes_nouveaux!=null?` · ${n(C.artistes_nouveaux)} nouveaux artistes`:''} · lancer à la main : ${lien}</p>
   <div class="pstats" style="margin-top:10px">${st.filter(x=>x[0]!=null).map(([v,l])=>`<div class="pstat"><b>${typeof v==='number'?fmtBig(v):esc(v)}</b><span>${l}</span></div>`).join('')}</div>
   ${err}${abs.length?`<p class="pnote">Pas de Top 50 Spotify pour : ${esc(abs.join(', ').toUpperCase())} (repli Deezer dans « En ce moment »).</p>`:''}
   <p class="pnote">Le Labo lit cette base à la demande (classements, cases Hier, fiches d'artistes, réseau), gardée dans le navigateur ; Deezer ne sert plus qu'aux extraits de 30 s, à la recherche en direct et aux artistes absents de la base.</p>`}
