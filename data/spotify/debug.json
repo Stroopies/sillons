@@ -1,0 +1,506 @@
+{
+ "artiste": {
+  "__typename": "Artist",
+  "discography": {
+   "albums": {
+    "items": [
+     {
+      "releases": {
+       "items": [
+        "…",
+        "(1 éléments)"
+       ]
+      }
+     },
+     "(4 éléments)"
+    ],
+    "totalCount": 4
+   },
+   "compilations": {
+    "items": [],
+    "totalCount": 0
+   },
+   "latest": {
+    "copyright": {
+     "items": [
+      {
+       "text": "2026 Claire Wright under exclusive license to Ineffable Reco",
+       "type": "C"
+      },
+      "(2 éléments)"
+     ]
+    },
+    "coverArt": {
+     "sources": [
+      {
+       "height": 300,
+       "url": "https://i.scdn.co/image/ab67616d00001e02bb449fddf26fa80fc7e0",
+       "width": 300
+      },
+      "(3 éléments)"
+     ]
+    },
+    "date": {
+     "day": 9,
+     "month": 10,
+     "precision": "DAY",
+     "year": 2026
+    },
+    "id": "3I5ETar1A65rfM5Zs0VaLD",
+    "label": "Ineffable Records",
+    "name": "Never Get There (with Iam Tongi)",
+    "playability": {
+     "playable": true,
+     "reason": "PLAYABLE"
+    },
+    "sharingInfo": {
+     "shareId": "Zcx9PmK8TpqpMv-dGPLslA",
+     "shareUrl": "https://open.spotify.com/album/3I5ETar1A65rfM5Zs0VaLD?si=Zcx"
+    },
+    "tracks": {
+     "totalCount": 2
+    },
+    "type": "SINGLE",
+    "uri": "spotify:album:3I5ETar1A65rfM5Zs0VaLD"
+   },
+   "popularReleasesAlbums": {
+    "items": [
+     {
+      "copyright": {
+       "items": [
+        "…",
+        "(2 éléments)"
+       ]
+      },
+      "coverArt": {
+       "sources": [
+        "…",
+        "(3 éléments)"
+       ]
+      },
+      "date": {
+       "day": 21,
+       "month": 5,
+       "precision": "DAY",
+       "year": 2025
+      },
+      "id": "682Q92eLz5C2AjMv5oYt4V",
+      "label": "Walt Disney Records",
+      "name": "Lilo & Stitch (Original Motion Picture Soundtrack)",
+      "playability": {
+       "playable": true,
+       "reason": "PLAYABLE"
+      },
+      "sharingInfo": {
+       "shareId": "bJk0U12_RxyDRzFmAfxntA",
+       "shareUrl": "https://open.spotify.com/album/682Q92eLz5C2AjMv5oYt4V?si=bJk"
+      },
+      "tracks": {
+       "totalCount": 29
+      },
+      "type": "ALBUM",
+      "uri": "spotify:album:682Q92eLz5C2AjMv5oYt4V"
+     },
+     "(10 éléments)"
+    ],
+    "totalCount": 20
+   },
+   "singles": {
+    "items": [
+     {
+      "releases": {
+       "items": [
+        "…",
+        "(1 éléments)"
+       ]
+      }
+     },
+     "(10 éléments)"
+    ],
+    "totalCount": 28
+   },
+   "topTracks": {
+    "items": [
+     {
+      "track": {
+       "albumOfTrack": {
+        "coverArt": "…",
+        "uri": "…"
+       },
+       "artists": {
+        "items": "…"
+       },
+       "associationsV3": {
+        "videoAssociations": "…"
+       },
+       "contentRating": {
+        "label": "…"
+       },
+       "discNumber": 1,
+       "duration": {
+        "totalMilliseconds": "…"
+       },
+       "id": "5coZgMb9D2sypM21bwEOAq",
+       "name": "Hawaiian Roller Coaster Ride",
+       "playability": {
+        "playable": "…",
+        "reason": "…"
+       },
+       "playcount": "55427824",
+       "uri": "spotify:track:5coZgMb9D2sypM21bwEOAq"
+      },
+      "uid": "cfb918e786d207c1c67c"
+     },
+     "(10 éléments)"
+    ]
+   }
+  },
+  "goods": {
+   "concerts": {
+    "items": [],
+    "totalCount": 0
+   },
+   "merch": {
+    "items": []
+   }
+  },
+  "headerImage": {
+   "data": {
+    "__typename": "ImageV2",
+    "sources": [
+     {
+      "maxHeight": 640,
+      "maxWidth": 1494,
+      "url": "https://image-cdn-fa.spotifycdn.com/image/ab6761860000019401"
+     },
+     "(5 éléments)"
+    ]
+   }
+  },
+  "id": "4HRMz0O4zNGfvgpDWYNiS3",
+  "onPlatformReputationTrait": {
+   "verification": {
+    "aiPersona": null,
+    "isRegistered": true,
+    "isVerified": true
+   }
+  },
+  "preRelease": null,
+  "profile": {
+   "biography": {
+    "text": "For Iam Tongi, music is about transformation – and it always",
+    "type": "AUTOBIOGRAPHY"
+   },
+   "externalLinks": {
+    "items": [
+     {
+      "name": "FACEBOOK",
+      "url": "https://facebook.com/wtongi/"
+     },
+     "(5 éléments)"
+    ]
+   },
+   "name": "Iam Tongi",
+   "pinnedItem": null,
+   "playlistsV2": {
+    "items": [
+     {
+      "data": {
+       "__typename": "Playlist",
+       "description": "This playlist is a collection of my favorite holiday songs, ",
+       "images": {
+        "items": "…"
+       },
+       "name": "An Iam Tongi Holiday Playlist",
+       "ownerV2": {
+        "data": "…"
+       },
+       "uri": "spotify:playlist:3i1Eo8y7sEdzdyVlauDFbv"
+      }
+     },
+     "(5 éléments)"
+    ],
+    "totalCount": 5
+   }
+  },
+  "relatedContent": {
+   "appearsOn": {
+    "items": [
+     {
+      "releases": {
+       "items": [
+        "…",
+        "(1 éléments)"
+       ],
+       "totalCount": 1
+      }
+     },
+     "(5 éléments)"
+    ],
+    "totalCount": 5
+   },
+   "discoveredOnV2": {
+    "items": [
+     {
+      "data": {
+       "__typename": "GenericError"
+      }
+     },
+     "(20 éléments)"
+    ],
+    "totalCount": 100
+   },
+   "featuringV2": {
+    "items": [
+     {
+      "data": {
+       "__typename": "Playlist",
+       "description": "Les titres incontournables, réunis dans une playlist.",
+       "id": "37i9dQZF1DZ06evO2L8MV4",
+       "images": {
+        "items": "…",
+        "totalCount": "…"
+       },
+       "name": "This Is Iam Tongi",
+       "ownerV2": {
+        "data": "…"
+       },
+       "uri": "spotify:playlist:37i9dQZF1DZ06evO2L8MV4"
+      }
+     },
+     "(8 éléments)"
+    ],
+    "totalCount": 8
+   },
+   "relatedArtists": {
+    "items": [
+     {
+      "id": "5uOO6CI45847UsjUQsd2iS",
+      "profile": {
+       "name": "Kamehameha Schools Children's Chorus"
+      },
+      "uri": "spotify:artist:5uOO6CI45847UsjUQsd2iS",
+      "visuals": {
+       "avatarImage": {
+        "sources": "…"
+       }
+      }
+     },
+     "(20 éléments)"
+    ],
+    "totalCount": 40
+   }
+  },
+  "relatedMusicVideos": {
+   "__typename": "MusicVideosPage",
+   "items": [
+    {
+     "_uri": "spotify:track:7pAjbjJ6S63006O8O2KnLR",
+     "data": {
+      "__typename": "Track",
+      "albumOfTrack": {
+       "coverArt": {
+        "sources": "…"
+       },
+       "uri": "spotify:album:3TFcd3cww4maDydvOn4tvr"
+      },
+      "artists": {
+       "items": [
+        "…",
+        "(2 éléments)"
+       ]
+      },
+      "associationsV3": {
+       "audioAssociations": {
+        "items": "…"
+       }
+      },
+      "contentRating": {
+       "label": "NONE"
+      },
+      "contentRatingV2": null,
+      "name": "In The Waves - From \"Moana: Voices Across The Ocean\"",
+      "uri": "spotify:track:7pAjbjJ6S63006O8O2KnLR"
+     }
+    },
+    "(4 éléments)"
+   ],
+   "pagingInfo": {
+    "nextOffset": null
+   },
+   "totalCount": 4
+  },
+  "saved": false,
+  "sharingInfo": {
+   "shareId": "BmG17fxeSJaKL1pA8lICUA",
+   "shareUrl": "https://open.spotify.com/artist/4HRMz0O4zNGfvgpDWYNiS3?si=Bm"
+  },
+  "stats": {
+   "followers": 349190,
+   "monthlyListeners": 1414607,
+   "topCities": {
+    "items": [
+     {
+      "city": "Sydney",
+      "country": "AU",
+      "numberOfListeners": 29330,
+      "region": "NSW"
+     },
+     "(5 éléments)"
+    ]
+   },
+   "worldRank": 0
+  },
+  "unmappedMusicVideosV2": {
+   "items": [],
+   "pagingInfo": {
+    "nextOffset": null
+   },
+   "totalCount": 0
+  },
+  "uri": "spotify:artist:4HRMz0O4zNGfvgpDWYNiS3",
+  "visualIdentity": {
+   "wideFullBleedImage": {
+    "__typename": "VisualIdentityImage",
+    "extractedColorSet": {
+     "encoreBaseSetTextColor": {
+      "alpha": 255,
+      "blue": 169,
+      "green": 188,
+      "red": 188
+     },
+     "highContrast": {
+      "backgroundBase": {
+       "alpha": 255,
+       "blue": 40,
+       "green": 56,
+       "red": 56
+      },
+      "backgroundTintedBase": {
+       "alpha": 255,
+       "blue": 71,
+       "green": 88,
+       "red": 88
+      },
+      "textBase": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      },
+      "textBrightAccent": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      },
+      "textSubdued": {
+       "alpha": 255,
+       "blue": 187,
+       "green": 207,
+       "red": 206
+      }
+     },
+     "higherContrast": {
+      "backgroundBase": {
+       "alpha": 255,
+       "blue": 38,
+       "green": 54,
+       "red": 54
+      },
+      "backgroundTintedBase": {
+       "alpha": 255,
+       "blue": 70,
+       "green": 87,
+       "red": 87
+      },
+      "textBase": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      },
+      "textBrightAccent": {
+       "alpha": 255,
+       "blue": 96,
+       "green": 215,
+       "red": 30
+      },
+      "textSubdued": {
+       "alpha": 255,
+       "blue": 187,
+       "green": 207,
+       "red": 206
+      }
+     },
+     "minContrast": {
+      "backgroundBase": {
+       "alpha": 255,
+       "blue": 40,
+       "green": 56,
+       "red": 56
+      },
+      "backgroundTintedBase": {
+       "alpha": 255,
+       "blue": 71,
+       "green": 88,
+       "red": 88
+      },
+      "textBase": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      },
+      "textBrightAccent": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      },
+      "textSubdued": {
+       "alpha": 255,
+       "blue": 255,
+       "green": 255,
+       "red": 255
+      }
+     }
+    }
+   }
+  },
+  "visuals": {
+   "avatarImage": {
+    "extractedColors": {
+     "colorRaw": {
+      "hex": "#585040"
+     }
+    },
+    "sources": [
+     {
+      "height": 640,
+      "url": "https://i.scdn.co/image/ab6761610000e5eb1ae142455762925a2c8f",
+      "width": 640
+     },
+     "(3 éléments)"
+    ]
+   },
+   "gallery": {
+    "items": [
+     {
+      "sources": [
+       {
+        "height": "…",
+        "url": "…",
+        "width": "…"
+       },
+       "(1 éléments)"
+      ]
+     },
+     "(4 éléments)"
+    ]
+   }
+  },
+  "watchFeedEntrypoint": null
+ },
+ "titre_playlist": "PlaylistEntry(item=<PlaylistTrack id='2FRnf9qhLbvw8fu4IBXx78' name='Last Christmas' artists='Wham!'>, uid='5594ded1085fc517', added_at='2026-12-13T14:20:07Z')"
+}

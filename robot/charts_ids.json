@@ -1,7 +1,399 @@
 {
- "global": {"uri": "spotify:playlist:37i9dQZEVXbMDoHDwVN2tF", "playlist": "Top 50 - Global", "pays": "Monde", "trouve_le": "2026-12-14"},
- "fr": {"uri": "spotify:playlist:37i9dQZEVXbIPWwFssbupI", "playlist": "Top 50 France", "pays": "France", "trouve_le": "2026-12-14"},
- "us": {"uri": "spotify:playlist:37i9dQZEVXbLRQDuF5jeBp", "playlist": "Top 50 - USA", "pays": "États-Unis", "trouve_le": "2026-12-14"},
- "be": {"uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB", "playlist": "Top 50 Belgique", "pays": "Belgique", "trouve_le": "2026-12-14"},
- "gb": {"uri": "spotify:playlist:37i9dQZEVXbLnolsZ8PSNw", "playlist": "Top 50 Royaume-Uni", "pays": "Royaume-Uni", "trouve_le": "2026-12-14"}
+ "_aide": "Identifiants des playlists « Top 50 » officielles, trouvés et mis à jour par le robot. « absent_le » : pas de Top 50 trouvé ce jour-là (nouvel essai 7 jours plus tard).",
+ "ae": {
+  "absent_le": "2026-12-14",
+  "pays": "Émirats arabes unis"
+ },
+ "ar": {
+  "absent_le": "2026-12-14",
+  "pays": "Argentine"
+ },
+ "at": {
+  "absent_le": "2026-12-14",
+  "pays": "Autriche"
+ },
+ "au": {
+  "absent_le": "2026-12-14",
+  "pays": "Australie"
+ },
+ "be": {
+  "uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB",
+  "playlist": "Top 50 Belgique",
+  "pays": "Belgique",
+  "trouve_le": "2026-12-14"
+ },
+ "bg": {
+  "absent_le": "2026-12-14",
+  "pays": "Bulgarie"
+ },
+ "bo": {
+  "absent_le": "2026-12-14",
+  "pays": "Bolivie"
+ },
+ "br": {
+  "absent_le": "2026-12-14",
+  "pays": "Brésil"
+ },
+ "by": {
+  "absent_le": "2026-12-14",
+  "pays": "Biélorussie"
+ },
+ "ca": {
+  "uri": "spotify:playlist:37i9dQZEVXbKj23U1GF4IR",
+  "playlist": "Top 50 : Canada",
+  "pays": "Canada",
+  "trouve_le": "2026-12-14"
+ },
+ "cd": {
+  "absent_le": "2026-12-14",
+  "pays": "RD Congo"
+ },
+ "ch": {
+  "absent_le": "2026-12-14",
+  "pays": "Suisse"
+ },
+ "ci": {
+  "absent_le": "2026-12-14",
+  "pays": "Côte d'Ivoire"
+ },
+ "cl": {
+  "absent_le": "2026-12-14",
+  "pays": "Chili"
+ },
+ "cm": {
+  "absent_le": "2026-12-14",
+  "pays": "Cameroun"
+ },
+ "cn": {
+  "absent_le": "2026-12-14",
+  "pays": "Chine"
+ },
+ "co": {
+  "absent_le": "2026-12-14",
+  "pays": "Colombie"
+ },
+ "cr": {
+  "uri": "spotify:playlist:37i9dQZEVXbMZAjGMynsQX",
+  "playlist": "Top 50 : Costa Rica",
+  "pays": "Costa Rica",
+  "trouve_le": "2026-12-14"
+ },
+ "cu": {
+  "absent_le": "2026-12-14",
+  "pays": "Cuba"
+ },
+ "cz": {
+  "absent_le": "2026-12-14",
+  "pays": "Tchéquie"
+ },
+ "de": {
+  "absent_le": "2026-12-14",
+  "pays": "Allemagne"
+ },
+ "dk": {
+  "absent_le": "2026-12-14",
+  "pays": "Danemark"
+ },
+ "do": {
+  "absent_le": "2026-12-14",
+  "pays": "République dominicaine"
+ },
+ "dz": {
+  "absent_le": "2026-12-14",
+  "pays": "Algérie"
+ },
+ "ec": {
+  "absent_le": "2026-12-14",
+  "pays": "Équateur"
+ },
+ "ee": {
+  "absent_le": "2026-12-14",
+  "pays": "Estonie"
+ },
+ "eg": {
+  "absent_le": "2026-12-14",
+  "pays": "Égypte"
+ },
+ "es": {
+  "absent_le": "2026-12-14",
+  "pays": "Espagne"
+ },
+ "fi": {
+  "absent_le": "2026-12-14",
+  "pays": "Finlande"
+ },
+ "fr": {
+  "uri": "spotify:playlist:37i9dQZEVXbIPWwFssbupI",
+  "playlist": "Top 50 France",
+  "pays": "France",
+  "trouve_le": "2026-12-14"
+ },
+ "gb": {
+  "uri": "spotify:playlist:37i9dQZEVXbLnolsZ8PSNw",
+  "playlist": "Top 50 Royaume-Uni",
+  "pays": "Royaume-Uni",
+  "trouve_le": "2026-12-14"
+ },
+ "gh": {
+  "absent_le": "2026-12-14",
+  "pays": "Ghana"
+ },
+ "global": {
+  "uri": "spotify:playlist:37i9dQZEVXbMDoHDwVN2tF",
+  "playlist": "Top 50 - Global",
+  "pays": "Monde",
+  "trouve_le": "2026-12-14"
+ },
+ "gr": {
+  "absent_le": "2026-12-14",
+  "pays": "Grèce"
+ },
+ "gt": {
+  "uri": "spotify:playlist:37i9dQZEVXbLy5tBFyQvd4",
+  "playlist": "Top 50 : Guatemala",
+  "pays": "Guatemala",
+  "trouve_le": "2026-12-14"
+ },
+ "hk": {
+  "uri": "spotify:playlist:37i9dQZEVXbLwpL8TjsxOG",
+  "playlist": "Top 50 : Hong-Kong",
+  "pays": "Hong Kong",
+  "trouve_le": "2026-12-14"
+ },
+ "hn": {
+  "uri": "spotify:playlist:37i9dQZEVXbJp9wcIM9Eo5",
+  "playlist": "Top 50 : Honduras",
+  "pays": "Honduras",
+  "trouve_le": "2026-12-14"
+ },
+ "hu": {
+  "absent_le": "2026-12-14",
+  "pays": "Hongrie"
+ },
+ "id": {
+  "absent_le": "2026-12-14",
+  "pays": "Indonésie"
+ },
+ "ie": {
+  "absent_le": "2026-12-14",
+  "pays": "Irlande"
+ },
+ "il": {
+  "uri": "spotify:playlist:37i9dQZEVXbJ6IpvItkve3",
+  "playlist": "Top 50 : Israël",
+  "pays": "Israël",
+  "trouve_le": "2026-12-14"
+ },
+ "in": {
+  "uri": "spotify:playlist:37i9dQZEVXbLZ52XmnySJg",
+  "playlist": "Top 50 : Inde",
+  "pays": "Inde",
+  "trouve_le": "2026-12-14"
+ },
+ "is": {
+  "absent_le": "2026-12-14",
+  "pays": "Islande"
+ },
+ "it": {
+  "absent_le": "2026-12-14",
+  "pays": "Italie"
+ },
+ "jm": {
+  "absent_le": "2026-12-14",
+  "pays": "Jamaïque"
+ },
+ "jp": {
+  "uri": "spotify:playlist:37i9dQZEVXbKXQ4mDTEBXq",
+  "playlist": "Top 50 : Japon",
+  "pays": "Japon",
+  "trouve_le": "2026-12-14"
+ },
+ "kr": {
+  "absent_le": "2026-12-14",
+  "pays": "Corée du Sud"
+ },
+ "kz": {
+  "absent_le": "2026-12-14",
+  "pays": "Kazakhstan"
+ },
+ "lb": {
+  "absent_le": "2026-12-14",
+  "pays": "Liban"
+ },
+ "lt": {
+  "absent_le": "2026-12-14",
+  "pays": "Lituanie"
+ },
+ "lu": {
+  "absent_le": "2026-12-14",
+  "pays": "Luxembourg"
+ },
+ "lv": {
+  "absent_le": "2026-12-14",
+  "pays": "Lettonie"
+ },
+ "ma": {
+  "uri": "spotify:playlist:37i9dQZEVXbJU9eQpX8gPT",
+  "playlist": "Top 50 : Maroc",
+  "pays": "Maroc",
+  "trouve_le": "2026-12-14"
+ },
+ "mx": {
+  "absent_le": "2026-12-14",
+  "pays": "Mexique"
+ },
+ "my": {
+  "uri": "spotify:playlist:7sY4az4hqvW0MLWAsO08YX",
+  "playlist": "Top 50 - Malaysia",
+  "pays": "Malaisie",
+  "trouve_le": "2026-12-14"
+ },
+ "ng": {
+  "uri": "spotify:playlist:37i9dQZEVXbKY7jLzlJ11V",
+  "playlist": "Top 50 : Nigeria",
+  "pays": "Nigeria",
+  "trouve_le": "2026-12-14"
+ },
+ "ni": {
+  "absent_le": "2026-12-14",
+  "pays": "Nicaragua"
+ },
+ "nl": {
+  "absent_le": "2026-12-14",
+  "pays": "Pays-Bas"
+ },
+ "no": {
+  "absent_le": "2026-12-14",
+  "pays": "Norvège"
+ },
+ "nz": {
+  "absent_le": "2026-12-14",
+  "pays": "Nouvelle-Zélande"
+ },
+ "pa": {
+  "uri": "spotify:playlist:37i9dQZEVXbKypXHVwk1f0",
+  "playlist": "Top 50 : Panama",
+  "pays": "Panama",
+  "trouve_le": "2026-12-14"
+ },
+ "pe": {
+  "absent_le": "2026-12-14",
+  "pays": "Pérou"
+ },
+ "ph": {
+  "uri": "spotify:playlist:37i9dQZEVXbNBz9cRCSFkY",
+  "playlist": "Top 50 : Philippines",
+  "pays": "Philippines",
+  "trouve_le": "2026-12-14"
+ },
+ "pk": {
+  "uri": "spotify:playlist:37i9dQZEVXbJkgIdfsJyTw",
+  "playlist": "Top 50 : Pakistan",
+  "pays": "Pakistan",
+  "trouve_le": "2026-12-14"
+ },
+ "pl": {
+  "uri": "spotify:playlist:2Qcmkqg3IklXV5OfbGLeJ4",
+  "playlist": "Top 50 - Poland",
+  "pays": "Pologne",
+  "trouve_le": "2026-12-14"
+ },
+ "pr": {
+  "absent_le": "2026-12-14",
+  "pays": "Porto Rico"
+ },
+ "pt": {
+  "uri": "spotify:playlist:37i9dQZEVXbKyJS56d1pgi",
+  "playlist": "Top 50 : Portugal",
+  "pays": "Portugal",
+  "trouve_le": "2026-12-14"
+ },
+ "py": {
+  "uri": "spotify:playlist:37i9dQZEVXbNOUPGj7tW6T",
+  "playlist": "Top 50 : Paraguay",
+  "pays": "Paraguay",
+  "trouve_le": "2026-12-14"
+ },
+ "ro": {
+  "absent_le": "2026-12-14",
+  "pays": "Roumanie"
+ },
+ "ru": {
+  "absent_le": "2026-12-14",
+  "pays": "Russie"
+ },
+ "sa": {
+  "absent_le": "2026-12-14",
+  "pays": "Arabie saoudite"
+ },
+ "se": {
+  "absent_le": "2026-12-14",
+  "pays": "Suède"
+ },
+ "sg": {
+  "absent_le": "2026-12-14",
+  "pays": "Singapour"
+ },
+ "sk": {
+  "absent_le": "2026-12-14",
+  "pays": "Slovaquie"
+ },
+ "sn": {
+  "absent_le": "2026-12-14",
+  "pays": "Sénégal"
+ },
+ "sv": {
+  "absent_le": "2026-12-14",
+  "pays": "Salvador"
+ },
+ "th": {
+  "absent_le": "2026-12-14",
+  "pays": "Thaïlande"
+ },
+ "tn": {
+  "absent_le": "2026-12-14",
+  "pays": "Tunisie"
+ },
+ "tr": {
+  "absent_le": "2026-12-14",
+  "pays": "Turquie"
+ },
+ "tw": {
+  "uri": "spotify:playlist:37i9dQZEVXbMnZEatlMSiu",
+  "playlist": "Top 50 : Taïwan",
+  "pays": "Taïwan",
+  "trouve_le": "2026-12-14"
+ },
+ "ua": {
+  "uri": "spotify:playlist:37i9dQZEVXbKkidEfWYRuD",
+  "playlist": "Top 50 : Ukraine",
+  "pays": "Ukraine",
+  "trouve_le": "2026-12-14"
+ },
+ "us": {
+  "uri": "spotify:playlist:37i9dQZEVXbLRQDuF5jeBp",
+  "playlist": "Top 50 - USA",
+  "pays": "États-Unis",
+  "trouve_le": "2026-12-14"
+ },
+ "uy": {
+  "uri": "spotify:playlist:37i9dQZEVXbMJJi3wgRbAy",
+  "playlist": "Top 50 : Uruguay",
+  "pays": "Uruguay",
+  "trouve_le": "2026-12-14"
+ },
+ "ve": {
+  "uri": "spotify:playlist:37i9dQZEVXbNLrliB10ZnX",
+  "playlist": "Top 50 : Venezuela",
+  "pays": "Venezuela",
+  "trouve_le": "2026-12-14"
+ },
+ "vn": {
+  "absent_le": "2026-12-14",
+  "pays": "Viêt Nam"
+ },
+ "za": {
+  "absent_le": "2026-12-14",
+  "pays": "Afrique du Sud"
+ }
 }
