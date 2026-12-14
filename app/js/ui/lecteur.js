@@ -1,15 +1,15 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js';
-import { on } from '../events.js';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl } from '../player.js';
-import { getRate, profile } from '../rates.js';
-import { spOn, spDevices, spErrMsg } from '../spotify.js';
-import { session } from '../store.js';
-import { themeOf, MONDE } from '../mondes/index.js';
-import { love, nope, rate, openNuance } from './gestes.js';
-import { toast } from './toast.js';
-import { openLayer, closeLayer } from './couches.js';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.14-2';
+import { on } from '../events.js?v=2026.12.14-2';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl } from '../player.js?v=2026.12.14-2';
+import { getRate, profile } from '../rates.js?v=2026.12.14-2';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.14-2';
+import { session } from '../store.js?v=2026.12.14-2';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.14-2';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.14-2';
+import { toast } from './toast.js?v=2026.12.14-2';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.14-2';
 
 /** Disque d'un titre : l'étiquette porte la pochette (ou le motif du monde). */
 export function discHtml(it, cls = '') {

@@ -2,12 +2,12 @@
 // ♥ = J'aime ; un 2e toucher sur un ♥ plein → Mitigé (avec « Nuancer › ») ; sur Mitigé → la feuille de nuance.
 // ⊘ = J'aime pas : le titre passe aussitôt, et un bandeau propose de préciser (ce titre, l'artiste, le genre) ou d'annuler.
 // Passer (⏭) n'est jamais une note.
-import { $, esc, ic } from '../util.js';
-import { getRate, setRate, exclude, profile } from '../rates.js';
-import { genreOf } from '../deezer.js';
-import { P, next, play, current } from '../player.js';
-import { toast, hide } from './toast.js';
-import { themeOf } from '../mondes/index.js';
+import { $, esc, ic } from '../util.js?v=2026.12.14-2';
+import { getRate, setRate, exclude, profile } from '../rates.js?v=2026.12.14-2';
+import { genreOf } from '../deezer.js?v=2026.12.14-2';
+import { P, next, play, current } from '../player.js?v=2026.12.14-2';
+import { toast, hide } from './toast.js?v=2026.12.14-2';
+import { themeOf } from '../mondes/index.js?v=2026.12.14-2';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const paused = () => { if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est noté.'); return true; } return false; };

@@ -11,6 +11,7 @@
   --or:#FF6A3D; --or-txt:#B33E1B;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --bar-h:74px;
+  --safe-b-px:env(safe-area-inset-bottom,0px); /* lu en JS pour la mise en page d'Hier */
 }
 /* habillage par monde (barre du bas, plein écran, écrans) — repris de ux-v5 */
 .w-acc{--bg:#121016;--fg:#F3ECDF;--mut:#CFC6D8;--ac:#FF6A3D;--acfg:#1A0D08;--bar:#1C1922;--barfg:#F3ECDF;--bd:#3A3442;--love:#FF6A3D;--panel:#221D27;--ft:var(--f-serif);--ftw:600;--line:rgba(243,236,223,.22)}
@@ -101,3 +102,11 @@ html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition-d
 .w-e4{--bar:#111111;--barfg:#E4E3DC;--bd:#111;--ac:#C6F432;--acfg:#111111;--love:#C6F432;--bg:#E4E3DC;--fg:#111111;--mut:#3E3E3B;--panel:#F4F4F0;--line:rgba(17,17,17,.35);--ft:'Anton',Impact,sans-serif;--ftw:400}
 .w-e5{--bar:#0B3B66;--barfg:#FFFFFF;--bd:#0B3B66;--ac:#8EDB4C;--acfg:#0B3B66;--love:#8EDB4C;--bg:#D3EEFF;--fg:#0B3B66;--mut:#3A6283;--panel:#F1FAFF;--line:rgba(11,59,102,.3);--ft:'Nunito','Arial Rounded MT Bold',sans-serif;--ftw:900}
 .w-e6{--bar:#141414;--barfg:#FFFFFF;--bd:#141414;--ac:#FF6B57;--acfg:#141414;--love:#FF6B57;--bg:#F3F0EA;--fg:#141414;--mut:#555049;--panel:#FFFFFF;--line:rgba(20,20,20,.25);--ft:var(--f-trip);--ftw:800}
+/* bandeaux discrets : nouvelle version, installation */
+.majbar{position:fixed;left:50%;top:calc(8px + var(--safe-t));transform:translateX(-50%);z-index:135;display:flex;align-items:center;gap:6px;width:min(460px,calc(100% - 20px));box-sizing:border-box;line-height:1.25;padding:4px 4px 4px 14px;border-radius:99px;background:#F3ECDF;color:#121016;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;font-weight:600}
+.majbar span{flex:1;min-width:0}
+.majbar button{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:#121016;color:#F3ECDF;font-weight:700;font-size:14px;flex:none}
+.majbar .x{background:none;color:#121016;min-width:40px;padding:0}
+.majbar.inst{top:auto;bottom:calc(16px + var(--safe-b));background:#221D27;color:#F3ECDF;border:1px solid #4A4352}
+.majbar.inst button{background:#FF6A3D;color:#1A0D08}.majbar.inst .x{background:none;color:#F3ECDF}
+body:not([data-route="accueil"]) .majbar.inst{display:none}

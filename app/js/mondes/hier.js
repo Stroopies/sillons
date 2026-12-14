@@ -3,16 +3,16 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js';
-import { store } from '../store.js';
-import { on } from '../events.js';
-import { P, current, setQueue, extend } from '../player.js';
-import { header } from '../ui/header.js';
-import { toast } from '../ui/toast.js';
-import { openLayer, closeLayer } from '../ui/couches.js';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js';
-import { want as wantAnalyse, level as audioLevel } from '../analyse.js';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-2';
+import { store } from '../store.js?v=2026.12.14-2';
+import { on } from '../events.js?v=2026.12.14-2';
+import { P, current, setQueue, extend } from '../player.js?v=2026.12.14-2';
+import { header } from '../ui/header.js?v=2026.12.14-2';
+import { toast } from '../ui/toast.js?v=2026.12.14-2';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-2';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-2';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-2';
+import { want as wantAnalyse, level as audioLevel } from '../analyse.js?v=2026.12.14-2';
 
 const DPY = 12; // degrés par année
 const MID = [1956, 1966, 1978, 1984, 1994, 2004, 2018];
@@ -21,8 +21,10 @@ const nf = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 // ---------------- état (gardé entre deux visites) ----------------
 const H = (() => {
   const s = store.get('app.hier', null), old = store.get('arch', null); // l'ancienne app mémorisait {c, from, to}
-  const c = s?.c || (old?.c && NAME[old.c] ? old.c : 'Q142');
-  const y = s?.y || (old?.from ? Math.round((old.from + old.to) / 2) : 1978);
+  const num = x => { const n = Math.round(+x); return Number.isFinite(n) && n >= 1000 ? n : null; };
+  const c = NAME[s?.c] ? s.c : old?.c && NAME[old.c] ? old.c : 'Q142';
+  const of = num(old?.from), ot = num(old?.to);
+  const y = num(s?.y) ?? (of && ot ? Math.round((of + ot) / 2) : of ?? 1978);
   return { c, year: Math.max(Y_MIN, Math.min(Y_MAX, y)), recent: store.get('app.hier.recent', []), view: null, busy: false, ac: null, meta: null };
 })();
 H.rot = (H.year - Y_MIN) * DPY; H.era = eraOf(H.year); H.shown = H.era;
@@ -46,6 +48,15 @@ function loadFonts() {
 
 // ---------------- rendu ----------------
 export function renderHier(view) {
+  try { drawHier(view); }
+  catch (e) {
+    // jamais d'écran vide : on dit ce qui se passe et on propose de recharger
+    console.error('Hier', e);
+    view.className = 'view hier w-hier'; view.dataset.c = 2; view.dataset.e = 2;
+    view.innerHTML = `${header({ titre: 'Hier', monde: 'hier' })}<div class="h-err"><h1>Hier n’a pas pu s’afficher</h1><p>${esc(e.message || e)}</p><button type="button" onclick="localStorage.removeItem('sillons.app.hier');location.reload()">Réinitialiser Hier et recharger</button></div>`;
+  }
+}
+function drawHier(view) {
   loadFonts();
   H.view = view; DIAL = dialList();
   view.className = 'view hier w-hier';
@@ -85,16 +96,46 @@ function buildStrip() {
   st.innerHTML = DIAL.map((q, i) => `<button type="button" data-i="${i}" class="${NAME[q].length > 10 ? 'lg' : ''}">${esc(NAME[q])}</button>`).join('');
 }
 
-/** Échelle de la scène : remplit l'écran sans jamais rogner (et un peu plus grande sur ordinateur). */
+/**
+ * Mise en page de la scène (unités de la maquette, 390 de large) :
+ *  - portrait : la scène prend toute la largeur (k = largeur / 390), puis le disque (--d) grandit ou rétrécit
+ *    pour remplir la hauteur visible (barre d'adresse comprise, via visualViewport), barre du bas réservée ;
+ *    s'il reste de la place, les commandes s'espacent (--g) ;
+ *  - paysage (téléphone couché) : disque à gauche, commandes à droite (scène de 760 de large) ;
+ *  - ordinateur : même calcul que le portrait, au centre, sans barre du bas (la platine est à droite).
+ */
 function fit() {
-  const v = H.view; if (!v?.isConnected) return;
+  const v = H.view, hs = v && $('#hs', v); if (!v?.isConnected || !hs) return;
   const desk = matchMedia('(min-width:1100px)').matches;
-  const W = v.clientWidth || innerWidth, Hh = innerHeight - (desk ? 0 : 24);
-  const k = Math.min(desk ? 1.12 : 1.18, W / 390, Hh / (desk ? 794 : 794 + 40));
-  v.style.setProperty('--k', Math.max(.72, k).toFixed(3));
-  $('#hs', v)?.style.setProperty('--k', Math.max(.72, k).toFixed(3));
+  const vv = window.visualViewport, W = v.clientWidth || innerWidth, VH = Math.round(vv ? vv.height : innerHeight);
+  const safeB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b-px')) || 0;
+  const reserve = desk ? 8 : 74 + 14 + 14 + safeB;            // barre du bas (mini-lecteur) + marges
+  const Hav = Math.max(220, VH - reserve);
+  const land = !desk && W > VH * 1.15;
+  let k, d, sy, g = 0, sw = 390, sx, cx = 195, sh, by;
+  if (land) {
+    sw = 760; k = Math.min(W / 760, Hav / 376, 1.3);
+    const Hu = Hav / k; d = Math.max(.6, Math.min(1.1, (Hu - 72) / 300));
+    sy = Math.max(58, (Hu - 300 * d) / 2 + 20); cx = 195; sx = 195 - 150 * d; by = sy + 300 * d; sh = Math.max(Hu, 380, by + 10);
+  } else {
+    k = Math.min(W / 390, desk ? 1.15 : 1.4);
+    let Hu = Hav / k;
+    const need = d0 => 130 + 300 * d0 + 262;                    // haut (en-tête, titre) + disque + commandes
+    d = Math.max(.6, Math.min(1.2, (Hu - 392) / 300));
+    if (need(d) > Hu) { k = Math.max(.6, Hav / need(d)); Hu = Hav / k; }   // écran très bas : on réduit tout
+    const e = Math.max(0, Hu - need(d));
+    g = Math.min(18, e / 5); const top = Math.min(36, (e - 3 * g) * .45);
+    sy = 130 + top; sx = 195 - 150 * d; by = sy + 300 * d; sh = Math.max(Hu, by + 262 + 3 * g);
+  }
+  hs.classList.toggle('land', land); hs.classList.toggle('shrunk', !land && d < .97);
+  const set = (n, val) => hs.style.setProperty(n, val);
+  set('--k', k.toFixed(4)); set('--d', d.toFixed(4)); set('--sx', sx.toFixed(1) + 'px'); set('--sy', sy.toFixed(1) + 'px');
+  set('--by', by.toFixed(1) + 'px'); set('--g', g.toFixed(1) + 'px'); set('--sw', sw + 'px'); set('--sh', sh.toFixed(1) + 'px'); set('--cx', cx + 'px');
+  v.style.setProperty('--k', k.toFixed(4)); v.style.setProperty('--sh', sh.toFixed(1) + 'px');
 }
 addEventListener('resize', fit);
+window.visualViewport?.addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 250));
 
 function render() {
   const v = H.view; if (!v?.isConnected) return;
@@ -310,7 +351,7 @@ function loop() {
     if (!H.view?.isConnected || H.view.hidden) return;
     if (H.shown === 6 && !document.hidden) {
       if (motion.reduced) { if (!still) { drawViz(cv, 3, false); still = true; } }
-      else { still = false; const it = current(), playing = P.playing && !!it, lv = playing ? audioLevel() : null; drawViz(cv, ts / 1000, playing, lv); }
+      else { still = false; const it = current(), playing = P.playing && !!it && P.src === 'preview', lv = playing ? audioLevel() : null; drawViz(cv, ts / 1000, P.playing && !!it, lv); H.view.classList.toggle('live', lv != null); }
     }
     raf = requestAnimationFrame(tick);
   };

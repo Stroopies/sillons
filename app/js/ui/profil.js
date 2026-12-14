@@ -1,16 +1,17 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js';
-import { on, emit } from '../events.js';
-import { store, session } from '../store.js';
-import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js';
-import { P, setSource, defaultSource } from '../player.js';
-import { header, meDisc } from './header.js';
-import { toast } from './toast.js';
-import { openGuide } from './guide.js';
-import { discHtml } from './lecteur.js';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-2';
+import { on, emit } from '../events.js?v=2026.12.14-2';
+import { store, session } from '../store.js?v=2026.12.14-2';
+import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-2';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-2';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-2';
+import { header, meDisc } from './header.js?v=2026.12.14-2';
+import { toast } from './toast.js?v=2026.12.14-2';
+import { openGuide } from './guide.js?v=2026.12.14-2';
+import { discHtml } from './lecteur.js?v=2026.12.14-2';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-2';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -82,6 +83,10 @@ function draw() {
     <div class="card">
       <div class="li"><div>Réduire les animations<small>Disques fixes, pas de transitions. Suit aussi le réglage du téléphone.</small></div>${tg('tgMotion', store.get('app.reduceMotion', false), 'Réduire les animations')}</div>
       <div class="li"><div>Le guide du premier lancement</div><button type="button" class="pill" id="reGuide">Revoir le guide</button></div>
+      <div class="li col"><div class="li-in"><div>Installer l’appli<small>${inst.installed ? 'Sillons tourne en appli installée sur cet appareil.' : inst.prompt ? 'Sur ' + (platform === 'desktop' ? 'cet ordinateur' : 'ton écran d’accueil') + ', comme une vraie appli.' : 'Une icône Sillons sur ' + (platform === 'desktop' ? 'ton ordinateur' : 'ton écran d’accueil') + '.'}</small></div>
+        <button type="button" class="pill dark" id="instBtn" ${inst.installed ? 'disabled' : ''}>${inst.installed ? 'Installée' : 'Installer l’appli'}</button></div>
+        ${ui.instMsg ? `<p class="inst-msg" role="status">${esc(ui.instMsg)}</p>` : ''}</div>
+      <div class="li"><div>Version<small>${esc(VERSION)} · vérifiée à chaque ouverture</small></div><button type="button" class="pill" id="majBtn">Chercher une mise à jour</button></div>
     </div>
 
     <details class="labo"><summary>Le Labo <small>RÉSERVÉ AU FONDATEUR</small></summary>
@@ -112,6 +117,8 @@ function bind() {
     else if (t.id === 'tgAutoLike') { store.set('autoLike', !store.get('autoLike', true)); draw(); }
     else if (t.id === 'tgMotion') { const v = !store.get('app.reduceMotion', false); store.set('app.reduceMotion', v); motion.apply(v); draw(); }
     else if (t.id === 'reGuide') openGuide();
+    else if (t.id === 'instBtn') { const r = await install(); ui.instMsg = r.msg; draw(); }
+    else if (t.id === 'majBtn') { t.disabled = true; const v = await checkUpdate(true); toast(v == null ? 'Impossible de vérifier (réseau ?).' : v === VERSION ? 'Sillons est à jour.' : 'Nouvelle version trouvée : touche « Recharger » en haut.'); draw(); }
   });
   // onglets : flèches gauche / droite
   document.addEventListener('keydown', e => {
@@ -123,3 +130,4 @@ function bind() {
 bind();
 on('rates', () => { if (view?.isConnected) draw(); });
 on('spotify', () => { if (view?.isConnected) draw(); });
+on('install', () => { if (view?.isConnected) draw(); });

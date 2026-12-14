@@ -34,7 +34,7 @@ export function gesture() {
 export function attach(audio) {
   if (A.src || !corsLoad() || audio.crossOrigin !== 'anonymous') return;
   try {
-    A.src = A.ctx.createMediaElementSource(audio); A.an = A.ctx.createAnalyser(); A.an.fftSize = 512; A.an.smoothingTimeConstant = .75;
+    A.src = A.ctx.createMediaElementSource(audio); A.an = A.ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .25; // faible latence : petite fenêtre, peu de lissage
     A.src.connect(A.an); A.an.connect(A.ctx.destination); A.buf = new Uint8Array(A.an.frequencyBinCount); A.el = audio;
   } catch (e) { console.warn('Analyse audio indisponible', e.message); }
 }
@@ -42,8 +42,8 @@ export function attach(audio) {
 export function level() {
   if (!A.an || A.ctx.state !== 'running' || A.el?.paused) return null;
   A.an.getByteFrequencyData(A.buf);
-  let s = 0; const n = Math.min(48, A.buf.length); for (let i = 2; i < n; i++) s += A.buf[i];
-  return Math.min(1, Math.pow(s / (n - 2) / 255, 1.4) * 1.8);
+  let s = 0; const n = Math.min(24, A.buf.length); for (let i = 1; i < n; i++) s += A.buf[i]; // basses et bas-médiums
+  return Math.min(1, Math.pow(s / (n - 1) / 255, 1.4) * 1.8);
 }
 export const live = () => !!A.an;
 document.addEventListener('pointerdown', gesture, true);

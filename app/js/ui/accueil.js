@@ -2,17 +2,17 @@
 // Le bac reprend la maquette moodboard-v5 : pochettes en profondeur (Hier au fond, Demain devant), décalées et
 // inclinées ; au toucher, la pochette s'éclaire et son disque va se poser debout derrière le bac (« EN ÉCOUTE ») ;
 // un second toucher, le disque ou « Entrer » ouvre le monde. Clavier : flèches + Entrée. Glisser : pochette voisine.
-import { $, $$, esc, ic, motion } from '../util.js';
-import { on } from '../events.js';
-import { P, current, toggle, next } from '../player.js';
-import { getRate } from '../rates.js';
-import { store } from '../store.js';
-import { MONDES } from '../mondes/index.js';
-import { discNav, meLink } from './header.js';
-import { love, nope } from './gestes.js';
-import { discHtml, openFull } from './lecteur.js';
-import { entrerMonde } from './transition.js';
-import { openGuide } from './guide.js';
+import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.14-2';
+import { on } from '../events.js?v=2026.12.14-2';
+import { P, current, toggle, next } from '../player.js?v=2026.12.14-2';
+import { getRate } from '../rates.js?v=2026.12.14-2';
+import { store } from '../store.js?v=2026.12.14-2';
+import { MONDES } from '../mondes/index.js?v=2026.12.14-2';
+import { discNav, meLink } from './header.js?v=2026.12.14-2';
+import { love, nope } from './gestes.js?v=2026.12.14-2';
+import { discHtml, openFull } from './lecteur.js?v=2026.12.14-2';
+import { entrerMonde } from './transition.js?v=2026.12.14-2';
+import { openGuide } from './guide.js?v=2026.12.14-2';
 
 export const home = { state: 'loading', rel: null, sel: 2, out: false, touched: !!store.get('app.bacTouche', false) };
 

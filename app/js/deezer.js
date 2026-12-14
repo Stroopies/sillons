@@ -3,7 +3,7 @@
 // - priorité 0 avant 1 puis 2 (le premier titre passe avant le préchauffage) ;
 // - nouvelles tentatives avec attente croissante, ralentissement si quota dépassé ;
 // - cache mémoire + cache localStorage « sillons.dz2.<chemin> » (même format que l'ancienne app : partagé).
-import { emit } from './events.js';
+import { emit } from './events.js?v=2026.12.14-2';
 
 export const DZ = 'https://api.deezer.com';
 /** Vrai top mondial Deezer (playlist éditoriale). /chart/0 dépend du pays d'où part la requête. */

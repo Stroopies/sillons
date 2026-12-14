@@ -1,10 +1,10 @@
 // Nouvelles sorties chez les artistes que tu suis (liste « follows » de l'ancienne app).
 // On compte les sorties (albums, singles, EP) parues depuis ta dernière visite de l'onglet Artistes de l'ancienne
 // app (sillons.relSeen), ou depuis 14 jours. Requêtes en basse priorité, résultat gardé 6 h. Sans artiste suivi : rien.
-import { store } from './store.js';
-import { dz } from './deezer.js';
-import { R } from './rates.js';
-import { emit } from './events.js';
+import { store } from './store.js?v=2026.12.14-2';
+import { dz } from './deezer.js?v=2026.12.14-2';
+import { R } from './rates.js?v=2026.12.14-2';
+import { emit } from './events.js?v=2026.12.14-2';
 
 const KEY = 'app.newRel';
 export function cachedCount() {

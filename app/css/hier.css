@@ -8,9 +8,9 @@
   --f-memphis:'Rubik Mono One','Archivo Black','Arial Black',sans-serif;--f-marker:'Permanent Marker','Marker Felt','Comic Sans MS',cursive;
   --f-xerox:'Anton','Impact','Arial Narrow',sans-serif;--f-lcd:'VT323','DejaVu Sans Mono',monospace;--f-bubble:'Nunito','Arial Rounded MT Bold','Poppins',sans-serif;--f-now:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;}
 .hier{position:relative;min-height:100vh;min-height:100dvh;background-color:var(--base);color:var(--ink);transition:background-color .45s,color .45s;overflow:hidden;user-select:none;-webkit-user-select:none}
-.hs{--k:1;position:relative;width:390px;height:794px;margin:0 auto;transform:scale(var(--k));transform-origin:50% 0}
-.hier .hs-w{height:calc(794px * var(--k) + var(--bar-h) + 24px)}
-.hier .h-bgs{top:-50px;height:844px;bottom:auto}
+.hs{--k:1;--d:1;--sx:45px;--sy:130px;--by:430px;--g:0px;--sh:794px;--cx:195px;position:relative;left:50%;width:var(--sw,390px);height:var(--sh);margin-left:calc(var(--sw,390px) * var(--k) / -2);transform:scale(var(--k));transform-origin:0 0}
+.hier .hs-w{overflow:hidden;height:calc(var(--sh) * var(--k) + var(--bar-h) + 24px + var(--safe-b))}
+.hier .h-bgs{top:-50px;left:0;width:390px;height:844px;bottom:auto;transform-origin:195px 330px;transform:translate(calc(var(--cx) - 195px),calc(var(--sy) + 150px * var(--d) - 280px)) scale(var(--d))}
 
 /* en-tête commun, transparent, dans la scène */
 .hier .mbar{position:absolute;left:0;right:0;top:4px;background:transparent;color:var(--ink);padding:0 10px 0 8px;min-height:52px;z-index:30;transition:color .45s}
@@ -29,7 +29,7 @@
 .h-find svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* le disque : toujours 252 px, centre (195, 280), dans une lunette graduée de 300 px */
-.h-stage{position:absolute;left:45px;top:130px;width:300px;height:300px;z-index:8;--r:0deg}
+.h-stage{position:absolute;left:var(--sx);top:var(--sy);width:300px;height:300px;z-index:8;--r:0deg;transform:scale(var(--d));transform-origin:0 0}
 .h-bezel{position:absolute;inset:0;border-radius:50%;background-color:var(--bz);transition:background-color .45s;
   -webkit-mask:radial-gradient(circle,transparent 0 127px,#000 127.5px);mask:radial-gradient(circle,transparent 0 127px,#000 127.5px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .h-bezel:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -30deg,rgba(255,255,255,.35),transparent 18%,rgba(0,0,0,.06) 50%,transparent 70%,rgba(255,255,255,.25))}
@@ -55,7 +55,7 @@
 .hier[data-e="3"],.hier-vars[data-e="3"]{--h-f:var(--f-memphis);--h-w:400;--h-s:27px;--h-st:normal;--h-tt:uppercase;--h-ls:-.01em;--h-sh:3px 3px 0 #FF8FB8;--c-f:var(--f-mono);--c-w:500;--c-ls:.16em;--go-r:16px;--go-f:var(--f-memphis);--go-w:400;--go-ls:0;--go-fs:13px;--go-sh:5px 5px 0 #151515;--dl-r:14px;--dl-f:var(--f-mono);--dl-w:500;--dl-fs:11.5px;--dl-bw:2px}
 .hier[data-e="4"],.hier-vars[data-e="4"]{--h-f:var(--f-xerox);--h-w:400;--h-s:42px;--h-st:normal;--h-tt:uppercase;--h-ls:.005em;--h-sh:none;--c-f:var(--f-mono);--c-w:500;--c-ls:.14em;--go-r:2px;--go-f:var(--f-xerox);--go-w:400;--go-ls:.06em;--go-fs:19px;--go-sh:none;--dl-r:6px;--dl-f:var(--f-lcd);--dl-w:400;--dl-fs:18px;--dl-bw:3px}
 .hier[data-e="5"],.hier-vars[data-e="5"]{--h-f:var(--f-bubble);--h-w:900;--h-s:36px;--h-st:normal;--h-tt:none;--h-ls:-.02em;--h-sh:0 2px 0 #fff,0 6px 14px rgba(16,119,190,.25);--c-f:var(--f-bubble);--c-w:800;--c-ls:.12em;--go-r:99px;--go-f:var(--f-bubble);--go-w:900;--go-ls:.01em;--go-fs:16px;--go-sh:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 10px rgba(0,0,0,.12),0 6px 14px rgba(14,100,168,.3);--dl-r:31px;--dl-f:var(--f-bubble);--dl-w:800;--dl-fs:12.5px;--dl-bw:2px}
-.hier[data-e="6"],.hier-vars[data-e="6"]{--h-f:var(--f-now);--h-w:800;--h-s:38px;--h-st:normal;--h-tt:lowercase;--h-ls:-.045em;--h-sh:none;--c-f:var(--f-now);--c-w:600;--c-ls:.04em;--go-r:99px;--go-f:var(--f-now);--go-w:700;--go-ls:0;--go-fs:16px;--go-sh:none;--dl-r:18px;--dl-f:var(--f-now);--dl-w:700;--dl-fs:12.5px;--dl-bw:1.5px}
+.hier[data-e="6"],.hier-vars[data-e="6"]{--h-f:var(--f-now);--h-w:800;--h-s:38px;--h-st:normal;--h-tt:none;--h-ls:-.045em;--h-sh:none;--c-f:var(--f-now);--c-w:600;--c-ls:.04em;--go-r:99px;--go-f:var(--f-now);--go-w:700;--go-ls:0;--go-fs:16px;--go-sh:none;--dl-r:18px;--dl-f:var(--f-now);--dl-w:700;--dl-fs:12.5px;--dl-bw:1.5px}
 
 .h-bgs{position:absolute;inset:0;z-index:0;pointer-events:none}
 .h-bg{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .45s ease}
@@ -116,11 +116,11 @@ html.rm .h-bg.b6 .halo{animation:none}
 /* 2010-26 : disque-onde */
 .h-sup.s6 canvas{position:absolute;left:0;top:0;width:252px;height:252px;border-radius:50%}
 .h-sup.s6 .vin{background:radial-gradient(circle,#1b1b1b,#0d0d0d);box-shadow:0 0 0 1px #000,0 16px 34px rgba(30,20,60,.3)}
-.h-cap{position:absolute;left:50%;top:434px;z-index:9;transform:translateX(-50%);white-space:nowrap;padding:5px 10px 4px;border-radius:99px;background-color:var(--base);font:var(--c-w) 11px/1 var(--c-f);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);transition:color .45s,background-color .45s}
+.h-cap{position:absolute;left:50%;top:calc(var(--by) + 4px);z-index:9;transform:translateX(-50%);white-space:nowrap;padding:5px 10px 4px;border-radius:99px;background-color:var(--base);font:var(--c-w) 11px/1 var(--c-f);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);transition:color .45s,background-color .45s}
 .h-cap b{color:var(--ink);font-weight:inherit}
 
 /* ---------- commandes, à place fixe ---------- */
-.h-yr{position:absolute;left:18px;right:18px;top:456px;z-index:10;display:flex;align-items:center;gap:8px}
+.h-yr{position:absolute;left:18px;right:18px;top:calc(var(--by) + 26px + var(--g));z-index:10;display:flex;align-items:center;gap:8px}
 .h-yr>button,.h-dial>button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background-color:var(--base);color:var(--ink);display:grid;place-items:center;flex:none;font-size:20px;line-height:1;transition:background-color .45s,color .45s,border-color .45s}
 .h-fr{flex:1;position:relative;height:44px}
 .h-fr input{position:absolute;inset:0;width:100%;margin:0;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer}
@@ -132,7 +132,7 @@ html.rm .h-bg.b6 .halo{animation:none}
 .h-dl{position:absolute;left:12px;right:12px;top:31px;height:10px;pointer-events:none}
 .h-dl span{position:absolute;transform:translateX(-50%);font:500 9px/1 var(--f-mono);color:var(--mut);letter-spacing:.02em}
 
-.h-dial{position:absolute;left:18px;right:18px;top:508px;z-index:10;display:flex;align-items:center;gap:6px}
+.h-dial{position:absolute;left:18px;right:18px;top:calc(var(--by) + 78px + 2 * var(--g));z-index:10;display:flex;align-items:center;gap:6px}
 .h-glass{flex:1;height:58px;position:relative;overflow:hidden;border-radius:var(--dl-r);border:var(--dl-bw) solid var(--dl-bdc);background-color:var(--dl-bg);box-shadow:inset 0 2px 10px rgba(0,0,0,.2);touch-action:pan-y;cursor:grab;transition:background-color .45s,border-color .45s}
 .h-glass:before{content:"";position:absolute;left:0;right:0;top:8px;height:7px;background:repeating-linear-gradient(90deg,var(--dl-ink) 0 1px,transparent 1px 12px);opacity:.45}
 .hier[data-e="0"] .h-glass{box-shadow:inset 0 5px 0 #C8202F,inset 0 2px 10px rgba(0,0,0,.15)}
@@ -145,7 +145,7 @@ html.rm .h-bg.b6 .halo{animation:none}
 .hier[data-e="2"] .h-strip button[aria-pressed="true"]{text-shadow:0 0 10px rgba(255,180,80,.7)}
 .h-needle{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background-color:var(--dl-n);z-index:2;pointer-events:none}
 
-.h-go{position:absolute;left:18px;right:18px;top:578px;z-index:10;height:52px;border:0;border-radius:var(--go-r);background-color:var(--go-bg);color:var(--go-fg);font:var(--go-w) var(--go-fs)/1 var(--go-f);letter-spacing:var(--go-ls);box-shadow:var(--go-sh);display:flex;align-items:center;justify-content:center;gap:10px;transition:background-color .45s,color .45s;overflow:hidden;padding:0 12px}
+.h-go{position:absolute;left:18px;right:18px;top:calc(var(--by) + 148px + 3 * var(--g));z-index:10;height:52px;border:0;border-radius:var(--go-r);background-color:var(--go-bg);color:var(--go-fg);font:var(--go-w) var(--go-fs)/1 var(--go-f);letter-spacing:var(--go-ls);box-shadow:var(--go-sh);display:flex;align-items:center;justify-content:center;gap:10px;transition:background-color .45s,color .45s;overflow:hidden;padding:0 12px}
 .h-go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hier[data-e="4"] .h-go{text-transform:uppercase}
 .hier[data-e="5"] .h-go{background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 50%,rgba(0,0,0,.08))}
@@ -154,7 +154,7 @@ html.rm .h-bg.b6 .halo{animation:none}
 .h-go.busy:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:220% 100%;animation:hgo 1.3s linear infinite}
 .h-go.busy svg{animation:spin 1.2s linear infinite}
 @keyframes hgo{from{background-position:120% 0}to{background-position:-120% 0}}
-.h-meta{position:absolute;left:18px;right:18px;top:640px;z-index:10;text-align:center;font:italic 400 14px/1.3 var(--f-serif);color:var(--mut);transition:color .45s;min-height:40px}
+.h-meta{position:absolute;left:18px;right:18px;top:calc(var(--by) + 210px + 3 * var(--g));z-index:10;text-align:center;font:italic 400 14px/1.3 var(--f-serif);color:var(--mut);transition:color .45s;min-height:40px}
 .h-meta button{font:600 13.5px/1 var(--f-ui);font-style:normal;min-height:40px;padding:0 14px;margin:6px 4px 0;border-radius:99px;border:1.5px solid var(--ink);background:var(--base);color:var(--ink)}
 
 /* ---------- annuaire des stations (fenêtre, aux couleurs de l'époque) ---------- */
@@ -181,10 +181,33 @@ html.rm .h-bg,html.rm .h-sup{transition:opacity .3s!important}
 
 /* ordinateur : la scène au centre, agrandie ; la platine reste à droite */
 @media (min-width:1100px){
-  .hier .hs-w{height:calc(794px * var(--k))}
+  .hier .hs-w{overflow:hidden;height:calc(var(--sh) * var(--k))}
   .hier .mbar{padding-left:10px}
 }
 /* écran plus large que la scène (tablette, ordinateur) : le décor se fond dans la couleur de l'époque */
 @media (min-width:600px){
   .hier .h-bgs{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) intersect,linear-gradient(#000 80%,transparent)}
 }
+
+/* paysage (téléphone couché, tablette) : disque à gauche, commandes à droite. La scène fait 760 × --sh. */
+.hs.land .h-ttop{left:390px;right:0}
+.hs.land .h-cap{left:575px;top:122px}
+.hs.land .h-yr,.hs.land .h-dial,.hs.land .h-go,.hs.land .h-meta{left:400px;right:16px}
+.hs.land .h-yr{top:144px}.hs.land .h-dial{top:196px}.hs.land .h-go{top:266px}.hs.land .h-meta{top:328px}
+.hs.land .h-bgs{-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}
+.h-err{position:relative;z-index:5;max-width:420px;margin:120px auto 0;padding:0 24px;text-align:center}
+.h-err h1{font:600 26px/1.2 var(--f-serif)}
+.h-err button{min-height:48px;padding:0 18px;margin-top:12px;border-radius:99px;border:1.5px solid currentColor;background:none;color:inherit;font-weight:700}
+/* témoin « son analysé » : visible seulement quand le disque suit vraiment l'extrait (Web Audio) */
+.hier .h-live{opacity:0;transition:opacity .3s}
+.hier.live .h-live{opacity:1}
+/* fond de page de chaque époque : prolonge le décor au-delà de la scène (écrans larges, disque réduit) */
+.hier[data-e="0"]{background:linear-gradient(#FBE9DA,#F4E2CC)}
+.hier[data-e="1"]{background:linear-gradient(#F7E3C4,#F2D7B4)}
+.hier[data-e="2"]{background:repeating-linear-gradient(97deg,transparent 0 7px,rgba(0,0,0,.12) 7px 9px,rgba(255,220,170,.03) 9px 15px),linear-gradient(#3A2416,#2B1A10 40%,#24160D)}
+.hier[data-e="3"]{background:#F6EFE2}
+.hier[data-e="4"]{background:linear-gradient(#DCDBD2,#CFCEC3)}
+.hier[data-e="5"]{background:linear-gradient(#6CC8FF,#B6E5FF 34%,#E3F5FF 62%,#A9DEFF)}
+.hier[data-e="6"]{background:linear-gradient(160deg,#F1ECFF,#F6EFE8 45%,#FFE9E2)}
+/* disque réduit (écran bas) : le décor, réduit avec lui, se fond sur ses bords dans le fond de l'époque */
+.hs.shrunk .h-bgs{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) intersect,linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%)}

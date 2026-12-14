@@ -68,3 +68,5 @@ details.labo summary{min-height:56px;display:flex;align-items:center;justify-con
 details.labo summary::-webkit-details-marker{display:none}
 details.labo summary small{font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:#5B544B}
 details.labo p{font-size:14px;line-height:1.5;color:#36312B}
+.li-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inst-msg{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#EFE6D6;font-size:14px;line-height:1.45}

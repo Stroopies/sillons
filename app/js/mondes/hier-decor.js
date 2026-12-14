@@ -17,7 +17,8 @@ export const ERAS = [
   { from: 2010, to: 2026, nm: 'Depuis 2010', short: 'depuis 2010', sup: 'le disque à courbes de niveau', cap: 'Depuis 2010 · <b>courbes de niveau</b> du streaming', go: 'Les courbes se mettent à respirer',
     sw: ['#F3F0EA', '#141414', '#FF6B57', '#C9B8FF', '#3D5AFE'], font: 'var(--f-now)', fs: '30px', typo: 'Bricolage Grotesque, minuscules', mat: 'disque noir mat, courbes de niveau qui respirent en rythme, centre lumineux', motif: 'halo dégradé, ondes concentriques, trame de points, égaliseur' },
 ];
-export const eraOf = y => ERAS.findIndex(e => y >= e.from && y <= e.to);
+/** Époque d'une année (toujours un indice valide : avant 1950 → 0, après la dernière → la plus récente). */
+export const eraOf = y => { y = +y || 1978; if (y < 1960) return 0; if (y >= 2010) return 6; return Math.floor((y - 1950) / 10); };
 
 let uid = 0; // identifiants uniques des chemins de texte SVG
 const ringText = (txt, r, size, fill, font, ls = 2, w = 400) => { const id = 'tp' + (++uid); return `<svg width="252" height="252" viewBox="-126 -126 252 252"><defs><path id="${id}" d="M0,${-r}a${r},${r} 0 1,1 0,${2 * r}a${r},${r} 0 1,1 0,${-2 * r}"/></defs><text font-family="${font}" font-size="${size}" font-weight="${w}" fill="${fill}" letter-spacing="${ls}"><textPath href="#${id}">${txt}</textPath></text></svg>`; };
@@ -108,7 +109,7 @@ export const BG = [
   `<div class="grid"></div><div class="halo"></div><div class="waves"></div>` +
     SVG(`<defs><linearGradient id="eqg" x1="0" x2="1"><stop offset="0" stop-color="#FF6B57"/><stop offset=".5" stop-color="#9B7BFF"/><stop offset="1" stop-color="#3D5AFE"/></linearGradient></defs>
     <g fill="url(#eqg)">${Array.from({ length: 58 }, (_, i) => { const h = 5 + Math.abs(Math.sin(i * .7) * 11 + Math.sin(i * 1.9) * 6); return `<rect x="${22 + i * 6}" y="${732 - h / 2}" width="3" height="${h.toFixed(1)}" rx="1.5"/>`; }).join('')}</g>
-    <g font-family="DM Mono, Anonymous Pro, monospace" font-size="9" fill="#141414" letter-spacing="1.5" opacity=".7"><text x="20" y="196">● LIVE</text><text x="370" y="196" text-anchor="end">118 BPM</text><text x="20" y="470">44,1 kHz</text><text x="370" y="470" text-anchor="end">STÉRÉO</text></g>
+    <g font-family="DM Mono, Anonymous Pro, monospace" font-size="9" fill="#141414" letter-spacing="1.5" opacity=".7"><text x="20" y="196" class="h-live">● SON ANALYSÉ</text><text x="370" y="196" text-anchor="end">EXTRAIT 30 S</text><text x="20" y="470">44,1 kHz</text><text x="370" y="470" text-anchor="end">STÉRÉO</text></g>
     <g stroke="#141414" stroke-width="1" opacity=".35"><path d="M20,202 h40 M330,202 h40 M20,476 h40 M330,476 h40"/></g>`),
 ];
 
@@ -122,11 +123,15 @@ export function drawViz(cv, t, playing, level) {
   x.fillStyle = '#0f0f11'; x.beginPath(); x.arc(0, 0, 126, 0, 7); x.fill();
   const col = a => { const cs = [[255, 107, 87], [201, 184, 255], [61, 90, 254], [255, 107, 87]], u = ((a / (2 * Math.PI)) % 1 + 1) % 1 * 3, j = Math.min(2, Math.floor(u)), f = u - j; return cs[j].map((v, n) => Math.round(v + (cs[j + 1][n] - v) * f)); };
   // courbes de niveau : elles dérivent lentement en pause et respirent en rythme quand ça joue
-  const bpm = playing ? (level != null ? level : Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 118 / 60)), 8)) : 0, sp = playing ? 3.2 : 1;
+  // live = niveau réellement mesuré sur l'extrait (Web Audio) : le disque suit le son.
+  // Sinon, en lecture : une respiration lente et régulière (période 7 s) qui ne prétend pas suivre le rythme.
+  const live = playing && level != null;
+  const breath = playing && !live ? .18 * (.5 + .5 * Math.sin(t * Math.PI * 2 / 7)) : 0;
+  const bpm = live ? level : breath, sp = live ? 3.2 : playing ? 1.4 : 1;
   x.lineWidth = playing ? 1.6 : 1.4;
   for (let r = 0; r < 7; r++) {
     x.beginPath();
-    const amp = playing ? 1 + bpm * (1.2 - r * .1) + .35 * Math.sin(t * 2.3 + r) : 1;
+    const amp = live ? 1 + bpm * (1.2 - r * .1) + .35 * Math.sin(t * 2.3 + r) : 1 + bpm;
     for (let q = 0; q <= 180; q++) {
       const a = q / 180 * Math.PI * 2, rr = 54 + r * 10 + bpm * 3 * (1 - r / 7) + amp * (5 * Math.sin(3 * a + t * .25 * sp + r) + 3.5 * Math.sin(5 * a - t * .17 * sp * (r + 1)) + 2 * Math.sin(9 * a + t * .4 * sp));
       q ? x.lineTo(Math.sin(a) * rr, -Math.cos(a) * rr) : x.moveTo(Math.sin(a) * rr, -Math.cos(a) * rr);
@@ -142,10 +147,10 @@ export function drawViz(cv, t, playing, level) {
   x.strokeStyle = rg || '#C9B8FF'; x.lineWidth = 2.4; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.stroke();
   x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 1;
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r1 = i % 6 ? 38 : 35; x.beginPath(); x.moveTo(Math.sin(a) * r1, -Math.cos(a) * r1); x.lineTo(Math.sin(a) * 40.5, -Math.cos(a) * 40.5); x.stroke(); }
-  const lvl = playing ? .55 + .45 * (level != null ? level : Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 118 / 60)), 6)) : .35;
+  const lvl = live ? .55 + .45 * level : .35 + bpm;
   x.lineWidth = 1.6; x.shadowColor = 'rgba(160,200,255,.9)'; x.shadowBlur = 6; x.strokeStyle = '#EAF2FF'; x.beginPath();
   for (let s2 = 0; s2 <= 160; s2++) {
-    const a = s2 / 160 * Math.PI * 2, w = playing ? Math.sin(6 * a + t * 4) * .5 + Math.sin(11 * a - t * 7) * .3 + Math.sin(17 * a + t * 2) * .2 : Math.sin(3 * a + t * .3) * .6 + Math.sin(5 * a - t * .2) * .4;
+    const a = s2 / 160 * Math.PI * 2, w = live ? Math.sin(6 * a + t * 4) * .5 + Math.sin(11 * a - t * 7) * .3 + Math.sin(17 * a + t * 2) * .2 : Math.sin(3 * a + t * .3) * .6 + Math.sin(5 * a - t * .2) * .4;
     const rr = 22 + w * 8 * lvl; s2 ? x.lineTo(Math.sin(a) * rr, -Math.cos(a) * rr) : x.moveTo(Math.sin(a) * rr, -Math.cos(a) * rr);
   }
   x.stroke(); x.shadowBlur = 0;
