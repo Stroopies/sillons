@@ -1,28 +1,28 @@
 {
- "genere_le": "2026-12-14T02:42:02+00:00",
+ "genere_le": "2026-12-14T08:38:49+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
+  "Artiste 3z3CWBD3KSYbz118jWOGN0 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
  ],
  "classements": [
   {
@@ -624,7 +624,7 @@
     {
      "rang": 39,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -632,7 +632,7 @@
       }
      ],
      "ecoutes": 1629944331,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     },
     {
      "rang": 40,
@@ -1779,7 +1779,7 @@
     {
      "rang": 18,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -1787,7 +1787,7 @@
       }
      ],
      "ecoutes": 1154272616,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 19,
@@ -2457,7 +2457,7 @@
     {
      "rang": 14,
      "titre": "It's Beginning to Look a Lot like Christmas",
-     "uri": "spotify:track:3it2BvJfyhPEWF3kD2TZJ1",
+     "uri": "spotify:track:1rv46mRwDqMEhOBZ7vODg3",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -2465,7 +2465,7 @@
       }
      ],
      "ecoutes": 1448240965,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b601df2f604eabf6f1302337"
     },
     {
      "rang": 15,
@@ -2513,7 +2513,7 @@
     {
      "rang": 18,
      "titre": "Holly Jolly Christmas",
-     "uri": "spotify:track:6rqn19AqjcM5wgI1hCYciJ",
+     "uri": "spotify:track:6tjituizSxwSmBB5vtgHZE",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -2521,7 +2521,7 @@
       }
      ],
      "ecoutes": 973835695,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851811d5066c4493519176fb687"
     },
     {
      "rang": 19,
@@ -2952,7 +2952,7 @@
     {
      "rang": 49,
      "titre": "Iris",
-     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
+     "uri": "spotify:track:3zslQ5Mhpez7nivcOs3dXn",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -2960,7 +2960,7 @@
       }
      ],
      "ecoutes": 3932978739,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
+     "pochette": "https://i.scdn.co/image/ab67616d000048512748f509e64e6a5267fbe923"
     },
     {
      "rang": 50,
@@ -3319,7 +3319,7 @@
     {
      "rang": 26,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3327,7 +3327,7 @@
       }
      ],
      "ecoutes": 1154272616,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 27,
@@ -5966,78 +5966,78 @@
    ]
   },
   {
-   "nom": "Iam Tongi",
-   "uri": "spotify:artist:4HRMz0O4zNGfvgpDWYNiS3",
-   "auditeurs": 1414607,
-   "abonnes": 349190,
+   "nom": "IAM",
+   "uri": "spotify:artist:56Q6weEROZ1RsVrTak8Bm7",
+   "auditeurs": 1085254,
+   "abonnes": 787639,
    "rang_mondial": null,
    "villes": [
     {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 29330
+     "ville": "Paris",
+     "pays": "FR",
+     "auditeurs": 61859
     },
     {
-     "ville": "Brisbane",
-     "pays": "AU",
-     "auditeurs": 22174
+     "ville": "Marseille",
+     "pays": "FR",
+     "auditeurs": 31344
     },
     {
-     "ville": "Melbourne",
-     "pays": "AU",
-     "auditeurs": 20816
+     "ville": "Lyon",
+     "pays": "FR",
+     "auditeurs": 30874
     }
    ],
    "top": [
     {
-     "titre": "Hawaiian Roller Coaster Ride",
-     "uri": "spotify:track:5coZgMb9D2sypM21bwEOAq",
-     "ecoutes": 55427824
+     "titre": "Petit frère",
+     "uri": "spotify:track:3jqBLwtTiUYismDiZgAgPE",
+     "ecoutes": 63718273
     },
     {
-     "titre": "Monsters",
-     "uri": "spotify:track:2uKiB5SnwSs7yrGN2pbXbO",
-     "ecoutes": 29779268
+     "titre": "Je danse le Mia",
+     "uri": "spotify:track:3174ZvyMdj3iaMHBHgVvE9",
+     "ecoutes": 64242142
     },
     {
-     "titre": "Why Kiki?",
-     "uri": "spotify:track:4SeYYBJHiO5WOs2gyGI8p8",
-     "ecoutes": 12683455
+     "titre": "L'empire du côté obscur",
+     "uri": "spotify:track:2I5S4UqzgMdooPBc31EmgX",
+     "ecoutes": 37018953
     },
     {
-     "titre": "I'll Be Seeing You",
-     "uri": "spotify:track:0yyFpden41F1GBOjst2KkZ",
-     "ecoutes": 12381618
+     "titre": "Nés sous la même étoile",
+     "uri": "spotify:track:66ZtqKhYSA8XyPr0aAUFsm",
+     "ecoutes": 33485878
     },
     {
-     "titre": "Road to Hana",
-     "uri": "spotify:track:4All51X8XlgKwh63JJnT6Q",
-     "ecoutes": 3886930
+     "titre": "Demain, c'est loin",
+     "uri": "spotify:track:0QtKyWOrV5Vhw2n5Yf7LcF",
+     "ecoutes": 26132711
     },
     {
-     "titre": "Good For My Soul",
-     "uri": "spotify:track:61oSczZGPDT1WJLIqAu4zk",
-     "ecoutes": 1108010
+     "titre": "Elle donne son corps avant son nom",
+     "uri": "spotify:track:0BdZEQpJDKgj0DWBfiG1DH",
+     "ecoutes": 12916822
     },
     {
-     "titre": "Cool Down",
-     "uri": "spotify:track:5juWvQg6zV2dMIVRGE7mHI",
-     "ecoutes": 2265570
+     "titre": "La saga",
+     "uri": "spotify:track:3mFHyDEPrWnc29OlWUBtPI",
+     "ecoutes": 16564887
     },
     {
-     "titre": "Never Get There (with Iam Tongi)",
-     "uri": "spotify:track:4XtVX9ziLrgVkrhapNiXk5",
-     "ecoutes": 109036
+     "titre": "L'école du micro d'argent",
+     "uri": "spotify:track:1Y1lbYkWGFBZSgQmF5TXaU",
+     "ecoutes": 12874631
     },
     {
-     "titre": "The Winner Takes It All",
-     "uri": "spotify:track:7c6VtehepRyyctIK4jOBmu",
-     "ecoutes": 3599272
+     "titre": "Marseille la nuit",
+     "uri": "spotify:track:17tN6ru4kPXZhAIR36MG7f",
+     "ecoutes": 7720552
     },
     {
-     "titre": "Sunshine",
-     "uri": "spotify:track:3bRnrpK5Upnm8647G36ZHy",
-     "ecoutes": 1405156
+     "titre": "La fin de leur monde",
+     "uri": "spotify:track:1UtOrXBNeZTJlFTlehGmB1",
+     "ecoutes": 10169279
     }
    ]
   },
@@ -6118,6 +6118,6 @@
    ]
   }
  ],
- "duree_s": 2882.8,
+ "duree_s": 2883.9,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
