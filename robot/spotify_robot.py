@@ -248,9 +248,9 @@ def est_top50_du_pays(nom_playlist, proprio, mots):
 async def chercher_top50(appel, p, journal):
     """Cherche la playlist officielle « Top 50 » d'un pays (nom localisé ou anglais)."""
     mots = mots_pays(p)
-    for requete in (f"Top 50 {p[1]}", f"Top 50 - {p[2]}"):
+    for requete in (f"Top 50 {p[1]}", f"Top 50 - {p[2]}", f"Top 50 {p[2]}"):
         try:
-            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=20))
+            res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=30))
         except Exception as e:
             journal.erreur(f"Classement {p[0]} : recherche « {requete} » : {type(e).__name__}: {e}")
             continue
@@ -295,11 +295,34 @@ async def lire_titres(appel, uri, maximum):
     return await appel(f"playlist {uri}", lecture)
 
 
+async def verifier_candidat(appel, p, uri, journal):
+    """Vérifie qu'un identifiant proposé (config « ids_connus ») est bien le Top 50 du pays."""
+    try:
+        det = await appel(f"playlist {uri}", lambda: appel.spotify.get_playlist(uri))
+    except Exception as e:
+        journal.erreur(f"Classement {p[0]} : identifiant proposé {uri} illisible ({type(e).__name__})")
+        return None
+    proprio = getattr(getattr(getattr(det, "owner_v2", None), "data", None), "name", None) or "Spotify"
+    if est_top50_du_pays(det.name, proprio, mots_pays(p)):
+        return det.name
+    journal.erreur(f"Classement {p[0]} : identifiant proposé {uri} = « {det.name} » ({proprio}), refusé")
+    return None
+
+
 async def lire_classement(appel, p, memo, conf, journal):
     iso = p[0]
     connu = memo.get(iso) or {}
+    candidat = (conf.get("ids_connus") or {}).get(iso)
+    if candidat and not candidat.startswith("spotify:"):
+        candidat = "spotify:playlist:" + candidat
+    if candidat and not connu.get("uri") and connu.get("candidat_teste") != candidat:
+        nom = await verifier_candidat(appel, p, candidat, journal)
+        if nom:
+            connu = memo[iso] = {"uri": candidat, "playlist": nom, "pays": p[1], "trouve_le": JOUR}
+        else:
+            connu = memo[iso] = {**connu, "candidat_teste": candidat}
     # pays sans Top 50 connu : on ne réessaie qu'une fois par semaine
-    if connu.get("absent_le"):
+    if connu.get("absent_le") and not connu.get("uri"):
         try:
             if (AUJOURDHUI - date.fromisoformat(connu["absent_le"])).days < 7:
                 return None
@@ -318,7 +341,7 @@ async def lire_classement(appel, p, memo, conf, journal):
             journal.erreur(f"Classement {iso} : playlist mémorisée {uri} illisible ({type(e).__name__}: {e}), on recherche")
     uri, nom_pl = await chercher_top50(appel, p, journal)
     if not uri:
-        memo[iso] = {"absent_le": JOUR, "pays": p[1]}
+        memo[iso] = {**{k: v for k, v in connu.items() if k == "candidat_teste"}, "absent_le": JOUR, "pays": p[1]}
         return None
     titres = await lire_titres(appel, uri, maximum)
     memo[iso] = {"uri": uri, "playlist": nom_pl, "pays": p[1], "trouve_le": JOUR}
@@ -584,8 +607,17 @@ async def phase_artistes(appel, conf, classements, perso_uris, anciens, journal,
     await asyncio.gather(*(traiter(u) for u in niveau2))
     journal.durees["artistes_proches_s"] = round(time.time() - t1, 1)
 
-    # 3) artistes des classements : principaux d'abord, puis invités ; rotation par ancienneté
+    # 3) artistes des classements (principaux puis invités) et 3e niveau (proches des proches,
+    #    pour trouver de petits artistes) ; rotation : jamais lus d'abord, puis les plus anciens
     t2 = time.time()
+    niveau3 = []
+    if conf.get("niveau3", True):
+        n3 = int(conf.get("max_proches_niveau3", 10))
+        for u in niveau2:
+            for pid, _nom in (base.get(u, {}).get("proches") or [])[:n3]:
+                pu = "spotify:artist:" + pid
+                ajoute(pu, "proche2:" + identifiant(u))
+                niveau3.append(pu)
     principaux, invites = [], []
     for iso, c in classements.items():
         for t in c.get("titres", []):
@@ -595,7 +627,7 @@ async def phase_artistes(appel, conf, classements, perso_uris, anciens, journal,
     deja = set(perso_uris) | set(niveau2)
     file = []
     vus = set()
-    for groupe, liste in ((0, principaux), (1, invites if conf.get("invites", True) else [])):
+    for groupe, liste in ((0, principaux), (1, niveau3), (2, invites if conf.get("invites", True) else [])):
         for u in liste:
             if u and u not in vus and u not in deja:
                 vus.add(u)
@@ -679,7 +711,7 @@ def ecrire_sorties(classements, artistes, perso_uris, journal, meta):
         if s["uri"] not in vus:
             vus.add(s["uri"])
             uniques.append(s)
-    tailles["releases.json"] = ecrire_json(SORTIE / "releases.json", {"genere_le": meta["genere_le"], "sorties": uniques[:4000]})
+    tailles["releases.json"] = ecrire_json(SORTIE / "releases.json", {"genere_le": meta["genere_le"], "sorties": uniques[:3000]})
     meta["compteurs"]["sorties_recentes"] = len(uniques)
     return tailles
 
