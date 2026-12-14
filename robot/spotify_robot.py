@@ -494,10 +494,12 @@ def construire_hier(pays54, wd_cache, fiches, etat_pays, conf):
                     if len(choisis) >= plafond:
                         break
                     a = t.get("_a")
-                    if t["id"] in ids or compte.get(a, 0) >= par_artiste:
+                    double = (cle_titre(t["titre"]), t.get("ecoutes"))
+                    if t["id"] in ids or double in ids or compte.get(a, 0) >= par_artiste:
                         continue
                     compte[a] = compte.get(a, 0) + 1
                     ids.add(t["id"])
+                    ids.add(double)
                     choisis.append({k: v for k, v in t.items() if k != "_a"})
             sortie[d] = choisis
         hier[iso] = sortie
@@ -528,8 +530,12 @@ def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf)
             continue
         titres = {}
 
+        doubles = set()
+
         def ajoute(t, source):
-            if t.get("id") and t["id"] not in titres:
+            double = (cle_titre(t.get("titre")), t.get("ecoutes"))
+            if t.get("id") and t["id"] not in titres and double not in doubles:
+                doubles.add(double)
                 titres[t["id"]] = {**t, "source": source}
 
         for t in (classements.get(iso) or {}).get("titres") or []:
@@ -560,14 +566,30 @@ def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf)
 # Ailleurs et Hier : recherche de playlists Spotify par pays / décennie
 # ---------------------------------------------------------------------------
 
+VERSION_AILLEURS = 2  # à augmenter pour forcer une nouvelle exploration de tous les pays
+
+
+def mots_scene(p, conf):
+    """Noms du pays + adjectifs / scènes locales (config « adjectifs »), normalisés."""
+    return mots_pays(p) | {normaliser(m) for m in (conf.get("adjectifs") or {}).get(p[0], [])} - {""}
+
+
+def playlist_generique(n):
+    return n.startswith(("top 50", "viral 50", "radio ", "this is ", "daily mix")) or n.endswith(" radio")
+
+
 async def playlists_pays(appel, p, etat, locaux, journal, conf):
-    """Playlists officielles Spotify liées au pays + « découvert sur » de ses artistes locaux."""
+    """Playlists officielles Spotify liées au pays (nom du pays, adjectif ou scène locale dans le titre)
+    + playlists « découvert sur » de ses artistes locaux, si elles nomment aussi le pays."""
     iso = p[0]
     e = etat.setdefault(iso, {})
     nouvelles = {}
-    mots = mots_pays(p)
-    nmax = int(conf.get("ailleurs_playlists", 6))
-    for requete in (p[1], f"{p[2]} hits", f"{p[2]} music"):
+    mots = mots_scene(p, conf)
+    adjs = (conf.get("adjectifs") or {}).get(iso, [])
+    nmax = int(conf.get("ailleurs_playlists", 8))
+    requetes = [f"{adjs[1]} hits" if len(adjs) > 1 else f"{p[2]} hits", adjs[0] if adjs else p[1], p[1], f"{p[2]} music"]
+    requetes += [a for a in adjs[2:4]]
+    for requete in dict.fromkeys(requetes):
         try:
             res = await appel(f"recherche {requete}", lambda q=requete: appel.spotify.search(q, types="playlist", limit=30))
         except Exception as ex:
@@ -575,10 +597,8 @@ async def playlists_pays(appel, p, etat, locaux, journal, conf):
             continue
         for pl in res.playlists:
             n = normaliser(pl.name)
-            if proprio_de(pl).lower() != "spotify" or n.startswith("top 50") or n.startswith("viral 50"):
+            if proprio_de(pl).lower() != "spotify" or playlist_generique(n) or not contient_mot(n, mots):
                 continue
-            if not contient_mot(n, mots) and len(nouvelles) >= 3:
-                continue  # au-delà de 3, on ne garde que les playlists qui nomment le pays
             nouvelles.setdefault(identifiant(pl.uri), {"nom": pl.name, "source": "playlist"})
         if len(nouvelles) >= nmax:
             break
@@ -595,6 +615,9 @@ async def playlists_pays(appel, p, etat, locaux, journal, conf):
         for pl in pls:
             if pl is None or pris >= 2 or proprio_de(pl).lower() != "spotify":
                 continue
+            n = normaliser(pl.name)
+            if playlist_generique(n) or not contient_mot(n, mots):
+                continue
             if identifiant(pl.uri) not in nouvelles:
                 nouvelles[identifiant(pl.uri)] = {"nom": pl.name, "source": "decouvert"}
                 pris += 1
@@ -605,9 +628,9 @@ async def playlists_pays(appel, p, etat, locaux, journal, conf):
             playlists[pid] = {**info, "lu_le": JOUR, "titres": convertir_titres(titres)}
         except Exception as ex:
             journal.erreur(f"Ailleurs {iso} : playlist {pid} : {type(ex).__name__}: {ex}")
-    if playlists or not e.get("playlists"):
-        e["playlists"] = playlists
+    e["playlists"] = playlists
     e["maj"] = JOUR
+    e["v"] = VERSION_AILLEURS
     journal.compte("ailleurs_pays_explores")
 
 
@@ -842,11 +865,13 @@ async def principal(journal, meta, conf):
             t0 = time.time()
             locaux = locaux_par_pays(fiches)
             pays_ordre = sorted((p for p in pays_tous if p[0] != "global"), key=lambda p: (etat_pays.get(p[0]) or {}).get("maj") or "")
-            a_explorer = [p for p in pays_ordre if age_jours((etat_pays.get(p[0]) or {}).get("maj")) >= 7]
+            a_explorer = [p for p in pays_ordre if age_jours((etat_pays.get(p[0]) or {}).get("maj")) >= 7
+                          or (etat_pays.get(p[0]) or {}).get("v") != VERSION_AILLEURS]
             for i in range(0, len(a_explorer), 3):
                 if journal.reste(0.7) <= 0:
                     break
                 await asyncio.gather(*(playlists_pays(appel, p, etat_pays, locaux.get(p[0], []), journal, conf) for p in a_explorer[i:i + 3]))
+                await asyncio.sleep(0)
             retro = []
             for p in pays54:
                 for d in DECENNIES:

@@ -1,0 +1,336 @@
+# Base Spotify de Sillons — format des fichiers (robot v3)
+
+Le robot `robot/spotify_robot.py` (avec `outils.py`, `wikidata.py`, `deezer.py`) tourne sur
+GitHub Actions (`.github/workflows/robot-spotify.yml`) : **3 passages par jour** (5 h 17,
+13 h 17, 21 h 17 UTC), bouton « Run workflow », et à chaque push sur `main` touchant
+`robot/**` (donc aussi quand le Labo modifie `robot/artistes-perso.json`).
+
+Il lit des données **publiques** de Spotify (bibliothèque SpotAPI : adresses internes du
+lecteur web, sans compte ni clé), les complète avec **Wikidata** (pays et époques des
+artistes) et **Deezer** (identifiant de l'extrait de 30 s de chaque titre), et publie une
+base JSON **cumulative** : chaque passage repart de la base précédente, la rafraîchit et
+l'agrandit, puis s'arrête proprement avant la fin de son budget de temps.
+
+## 0. Où lire les données
+
+La base est sur la branche git **`donnees`** (branche orpheline : un seul commit, remplacé
+à chaque passage, pour ne pas gonfler l'historique de `main`). URL de base :
+
+```
+https://raw.githubusercontent.com/Stroopies/sillons/donnees/
+```
+
+ex. `…/donnees/meta.json`, `…/donnees/hier/fr/1980.json`. Ce serveur envoie
+`Access-Control-Allow-Origin: *` (lecture par `fetch` depuis GitHub Pages possible) et un
+cache de 5 minutes (`Cache-Control: max-age=300`). Conseil : lire `meta.json` d'abord, puis
+ajouter `?v=<meta.genere_le>` aux autres URL pour obtenir la version du passage.
+
+Sur `main` ne restent que :
+- `data/spotify/robot.json` — ancien format v1 lu par le Labo (Profil › Robot), voir § 9 ;
+- `data/spotify/meta.json` — copie du `meta.json` du dernier passage (débogage).
+
+Les anciens fichiers v2 de `main` (`data/spotify/charts.json`, `artists-*.json`,
+`releases.json`) sont supprimés par le robot dès que la branche `donnees` est publiée.
+
+| Fichier (branche `donnees`) | Contenu |
+|---|---|
+| `meta.json` | état du dernier passage : date, durées, compteurs, erreurs, tailles |
+| `charts.json` | Top 50 et Viral 50 officiels de tous les pays trouvés + Monde |
+| `artistes/index.json` | nom normalisé → artistes (id, auditeurs, seau) + liste perso |
+| `artistes/<00…63>.json` | fiches d'artistes, réparties en 64 « seaux » selon l'id |
+| `releases.json` | sorties des 60 derniers jours (au plus 4 000) |
+| `hier/index.json` | nombre de titres de chaque case pays × décennie |
+| `hier/<pays>/<décennie>.json` | titres d'un pays pour une décennie (Hier) |
+| `ailleurs/index.json` | nombre de titres par pays |
+| `ailleurs/<pays>.json` | stock de titres d'un pays (une « station » d'Ailleurs) |
+| `demain/reseau.json` | réseau d'artistes reliés aux goûts perso, avec distance et notoriété |
+| `demain/radios.json` | radios Spotify des artistes perso |
+| `etat/…` | mémoire interne du robot (Wikidata, playlists, cache Deezer) — ne pas lire depuis l'appli |
+
+## 1. Conventions
+
+- JSON UTF-8 compact (`meta.json` indenté). Dates UTC : `AAAA-MM-JJ` ou ISO complet.
+- Codes pays : ISO 3166-1 alpha-2 en minuscules (`fr`, `be`, `us`…) ; `global` = Monde.
+  Chaque pays porte aussi son identifiant **Wikidata** (`Q142` = France) pour faire le lien
+  avec la liste `COUNTRIES` de l'ancienne appli.
+- Identifiants Spotify : **id seul** (`3IW7ScrzXmPvZhB27hmfgy`) dans les fichiers v3 ;
+  l'uri complète est `spotify:artist:<id>` / `spotify:track:<id>` ; le lien web
+  `https://open.spotify.com/track/<id>`. Seul `charts.json` garde des uri complètes.
+- **Titre compact** (Hier, Ailleurs, radios) :
+  ```json
+  {"titre": "Dedans", "id": "76afFB8dlUYFhW1INRfi01",
+   "artistes": [["4hYxvgmTzS29XAXlo5adgM", "L2B"]],   // [id, nom], le 1er est l'artiste principal
+   "ecoutes": 11343765,          // écoutes Spotify totales (tous pays), null si inconnu
+   "pochette": "https://i.scdn.co/image/…",          // petite pochette (~64 px) ou null
+   "annee": 2025,                // année de sortie si connue (voir Hier)
+   "deezer": 3135556,            // id du titre Deezer s'il a été trouvé (sinon absent)
+   "source": "top50"}            // d'où vient le titre (voir chaque fichier)
+  ```
+- **Extrait Deezer** : `deezer` est l'id du titre sur Deezer. L'URL de l'extrait expire ;
+  la récupérer au moment de jouer : `https://api.deezer.com/track/<deezer>` → champ `preview`
+  (en JSONP depuis le navigateur, comme l'appli le fait déjà pour Deezer). Absent = pas encore
+  cherché ou pas de correspondance sûre : chercher en direct comme aujourd'hui.
+
+### Normalisation des noms
+
+Pour retrouver un artiste Spotify à partir d'un nom Deezer (ou saisi) :
+
+```js
+function normaliser(s) {
+  return (s || '').normalize('NFKD').replace(/\p{M}/gu, '').normalize('NFC')
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+// « Beyoncé » → « beyonce » ; « A$AP Rocky » → « a ap rocky » ; « Heuss L'enfoiré » → « heuss l enfoire »
+```
+
+(NFKD, sans accents, NFC, minuscules, tout ce qui n'est ni lettre ni chiffre devient une
+espace, espaces réduites, bords retirés. `ø`, `ß`… restent tels quels.)
+
+Pour comparer des **titres** (correspondance Deezer), le robot enlève d'abord « (feat. …) »,
+« [ … ] », « - Remastered 2011 » et les parenthèses, puis normalise : c'est la fonction `norm`
+de l'ancienne appli.
+
+### Seau d'un artiste
+
+Les fiches sont réparties dans `artistes/<seau>.json`, où le seau se calcule depuis l'id :
+
+```js
+const seau = id => String([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 64).padStart(2, '0');
+// seau('3IW7ScrzXmPvZhB27hmfgy') → « 27 » par ex.
+```
+
+## 2. `meta.json`
+
+```json
+{
+ "genere_le": "2026-12-14T05:17:40+00:00", "date": "2026-12-14", "version": "3.0", "spotapi": "2.1.3",
+ "ok": true,                      // au moins un classement rafraîchi aujourd'hui
+ "budget_s": 3000, "duree_s": 2950,
+ "etat_precedent": "branche donnees",   // ou « migration v2 », « vide »
+ "artistes_au_depart": 12000,
+ "erreurs": ["…"],                // 200 premières erreurs ; total dans compteurs.erreurs
+ "durees": {"classements_s": …, "viral_s": …, "perso_s": …, "artistes_classements_s": …, "hier_artistes_s": …,
+            "ailleurs_retro_s": …, "exploration_s": …, "construction_deezer_s": …, "wikidata_s": …, "ecriture_s": …},
+ "compteurs": {"spotify_requetes": …, "spotify_429": …, "spotify_reessais": …, "artistes_lus": …, "artistes_nouveaux": …,
+               "deezer_requetes": …, "deezer_trouves": …, "deezer_absents": …, "wikidata_requetes": …,
+               "classements": 74, "viraux": …, "artistes": …, "artistes_du_jour": …, "erreurs": …},
+ "classements_absents": ["dz", "lb", …, "viral:xx"],
+ "hier":    {"cases": 432, "cases_non_vides": …, "cases_30_titres_ou_plus": …, "titres": …, "cases_pauvres": ["cu-1950:3", …]},
+ "ailleurs":{"pays": 85, "titres": …, "min": …, "mediane": …, "pays_moins_de_200": […]},
+ "demain":  {"artistes_relies": …, "par_distance": {"0": 8, "1": 150, …}, "non_lus_dans_le_graphe": …,
+             "radios": 8, "relies_moins_de_30k_abonnes": …},
+ "deezer":  {"titres_testes": …, "titres_avec_id": …},
+ "wikidata":{"pays_en_cache": 54, "artistes": …, "chansons": …},
+ "taille_totale_octets": …, "nombre_de_fichiers": …, "plus_gros_fichiers_mo": [[1.2, "charts.json"], …],
+ "tailles_octets": {"charts.json": …, …}
+}
+```
+
+## 3. `charts.json` — classements
+
+```json
+{
+ "genere_le": "…",
+ "pays":  { "global": {…}, "fr": {…}, … },     // Top 50
+ "viral": { "fr": {…}, … }                      // Viral 50 (quand Spotify en publie)
+}
+```
+Chaque classement :
+```json
+{"nom": "France", "nom_en": "France", "wikidata": "Q142", "playlist": "Top 50 France",
+ "uri": "spotify:playlist:37i9dQZEVXbIPWwFssbupI", "maj": "2026-12-14",
+ "titres": [{"rang": 1, "titre": "Dedans", "uri": "spotify:track:76af…",
+             "artistes": [{"nom": "L2B", "uri": "spotify:artist:4hYx…"}],
+             "ecoutes": 11343765, "pochette": "https://…", "album": "spotify:album:…", "album_nom": "FAST LIFE",
+             "duree_ms": 173800, "deezer": 3135556}]}
+```
+- `maj` < `meta.date` : Spotify n'a pas répondu, on garde le classement précédent.
+- Pas de Top 50 Spotify pour : Russie, Liban, Algérie, Tunisie, Sénégal, Côte d'Ivoire,
+  Cameroun, RD Congo, Ghana, Jamaïque, Cuba, Porto Rico, Chine (`meta.classements_absents`,
+  nouvel essai chaque semaine). Ces pays ont quand même Hier et Ailleurs.
+- Trouver le classement d'un pays de l'ancienne appli :
+  `Object.values(charts.pays).find(p => p.wikidata === 'Q142')`.
+
+## 4. Artistes
+
+### `artistes/index.json`
+```json
+{"genere_le": "…",
+ "noms": {"jul": [["3IW7ScrzXmPvZhB27hmfgy", 10798809, "27"]], "<nom normalisé>": [[id, auditeurs, seau], …]},
+ "perso": ["3IW7ScrzXmPvZhB27hmfgy", …]}
+```
+Homonymes : le plus écouté d'abord. **Depuis un nom Deezer** :
+`const [id, , s] = idx.noms[normaliser(nom)]?.[0] ?? []` puis `artistes/${s}.json` → `.artistes[id]`.
+**Depuis un id** : `artistes/${seau(id)}.json` → `.artistes[id]` (absent = pas encore dans la base).
+
+### `artistes/<seau>.json`
+```json
+{"genere_le": "…", "seau": "27", "artistes": {
+ "3IW7ScrzXmPvZhB27hmfgy": {
+  "nom": "Jul",
+  "image": "https://i.scdn.co/image/…",     // petite photo (~160 px) ou null
+  "auditeurs": 10798809,                      // auditeurs mensuels
+  "abonnes": 15238076,                        // abonnés (≈ « fans » Deezer)
+  "rang_mondial": null,                       // rang mondial Spotify (top ~500 seulement)
+  "villes": [["Paris", "FR", 524071], …],      // 3 premières villes [ville, pays ISO, auditeurs]
+  "verifie": true,
+  "proches": [["6W5uA6CNMf3hd2j4a2XWCx", "Naps"], …],  // jusqu'à 20 artistes proches [id, nom], ordre Spotify
+  "top": [{"titre": "La bandite", "id": "0goe…", "ecoutes": 276790008, "pochette": "https://…",
+           "annee": 2015,                     // année de l'album du titre si connue
+           "compil": 1,                       // présent si cet album est une compilation / un live / un « best of »
+           "avec": [["id", "Invité"]],        // autres artistes du titre (si présents)
+           "deezer": 123456}],                // 10 titres phares
+  "derniere_sortie": {"nom": "Rien à prouver", "uri": "spotify:album:…", "type": "album", "date": "2026-12-04", "pochette": "…"},
+  "sorties_recentes": [ {même format}, … ],    // 60 derniers jours, la plus récente d'abord
+  "maj": "2026-12-14",                        // dernière lecture réussie de la fiche
+  "auditeurs_avant": 10750000, "date_avant": "2026-12-13",   // valeur du passage d'un jour précédent
+  "tendance": 1,                              // 1 hausse, -1 baisse, 0 stable, null inconnu
+  "distance": 1,                              // distance aux goûts perso (0 = perso, 1 = proche d'un perso…), null si non relié
+  "classements": ["fr", "be"],                // pays dont le Top 50 contient l'artiste aujourd'hui
+  "wikidata": "Q3188557", "pays": ["fr"],     // si l'artiste est dans Wikidata (pays d'origine / nationalité)
+  "debut": 2014, "fin": null,                 // début / fin d'activité (Wikidata)
+  "deezer_artiste": 5409                      // id de l'artiste sur Deezer (Wikidata P2722), si connu
+ }}}
+```
+Champs absents = inconnus. Pas de genres : Spotify ne les publie pas sur la fiche publique.
+
+### `releases.json`
+```json
+{"genere_le": "…", "sorties": [
+ {"nom": "Rien à prouver", "uri": "spotify:album:…", "type": "album", "date": "2026-12-04", "pochette": "…",
+  "artiste": ["3IW7ScrzXmPvZhB27hmfgy", "Jul"], "perso": true}]}
+```
+Plus récente d'abord, sans doublon. Les sorties des artistes perso viennent de leur
+discographie complète ; pour les autres, de l'aperçu de l'artiste (peut en manquer).
+
+## 5. Hier — `hier/index.json` et `hier/<pays>/<décennie>.json`
+
+Décennies : `1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020`. Pays : les 54 pays de
+l'ancienne appli (ceux qui ont un identifiant Wikidata).
+
+```json
+// hier/index.json
+{"decennies": [1950, …, 2020],
+ "pays": {"fr": {"nom": "France", "wikidata": "Q142", "cases": {"1950": 42, "1960": 100, …}}, …}}
+
+// hier/fr/1980.json
+{"pays": "fr", "decennie": 1980, "titres": [ titre compact, … ]}   // au plus 100, les plus écoutés d'abord
+```
+**Trouver une case** : `fetch(BASE + 'hier/' + iso + '/' + decennie + '.json')` (réponse
+immédiate, fichier de quelques dizaines de Ko). Pour un pays de l'ancienne appli, passer
+du Q Wikidata à l'ISO avec `hier/index.json`.
+
+Comment les cases sont remplies :
+1. Wikidata donne, par pays, les artistes (nationalité P27, pays d'origine P495 ou lieu de
+   formation P740) qui ont un **identifiant Spotify** (P1902), avec leur début d'activité
+   (P2031, sinon création du groupe P571, sinon naissance + 20 ans) ; et les dates de
+   sortie (P577) de leurs chansons.
+2. Le robot lit la fiche Spotify des ~40 artistes les plus notables (nombre de liens
+   Wikipédia) de chaque case, et range leurs 10 titres phares par **année de sortie** :
+   année Wikidata de la chanson si connue (`source: "wikidata"`), sinon année de l'album
+   Spotify si ce n'est pas une compilation et qu'elle est cohérente avec la carrière
+   (`source: "album"`).
+3. S'y ajoutent les titres des playlists rétro officielles Spotify du pays (« 80s France »,
+   « Années 80 … », `source: "playlist"`).
+4. Tri par **écoutes Spotify réelles**, au plus 4 titres par artiste, 100 par case.
+5. Si la case a moins de 50 titres, on complète avec des titres d'artistes ayant débuté
+   dans la décennie mais dont l'année exacte est inconnue (`source: "approx"`, pas d'`annee`).
+
+Les cases pauvres sont listées dans `meta.hier.cases_pauvres` (`"cu-1950:3"` = Cuba,
+années 1950, 3 titres). Elles s'enrichissent au fil des passages (artistes lus, nouvelles
+playlists). Pour une case vide, garder la recherche Wikidata/Deezer en direct de l'appli.
+
+## 6. Ailleurs — `ailleurs/index.json` et `ailleurs/<pays>.json`
+
+Pays : tous ceux de `charts.json` + les pays de l'ancienne appli sans Top 50.
+
+```json
+// ailleurs/fr.json
+{"pays": "fr", "nom": "France", "wikidata": "Q142",
+ "playlists": [["37i9dQZF1DX…", "Rap Français", "playlist"], ["…", "…", "decouvert"]],
+ "maj_playlists": "2026-12-14",
+ "titres": [ titre compact (source = top50 | viral50 | playlist | decouvert | artiste), … ]}   // au plus 800
+```
+**Une station** = `ailleurs/<pays>.json` → `titres` (à mélanger côté appli ; les premiers
+sont les Top 50 / Viral 50, puis les autres triés par écoutes). Sources :
+- `top50`, `viral50` : classements officiels du pays ;
+- `playlist` : playlists officielles Spotify trouvées en cherchant le pays (rafraîchies chaque semaine) ;
+- `decouvert` : playlists Spotify où l'on découvre les 3 artistes locaux les plus écoutés ;
+- `artiste` : 5 titres phares de chaque artiste local (pays Wikidata, ou première ville d'écoute dans le pays).
+
+## 7. Demain — `demain/reseau.json` et `demain/radios.json`
+
+Le robot explore en largeur le graphe des **artistes proches** à partir des artistes perso
+(distance 0), jusqu'à la distance 6, en agrandissant le réseau à chaque passage.
+
+```json
+// demain/reseau.json
+{"perso": ["3IW7…", …],
+ "artistes": [[id, nom, auditeurs, abonnes, distance, seau], …],   // trié par distance puis auditeurs décroissants
+ "non_lus": 1234}                                                  // artistes connus du graphe mais pas encore lus
+
+// demain/radios.json
+{"radios": {"3IW7…": {"nom": "Jul", "playlist": "spotify:playlist:…", "maj": "2026-12-14",
+                      "titres": [ titre compact, … ]}}}          // radio Spotify de chaque artiste perso (50 titres)
+```
+**Recos à une distance / notoriété donnée** : filtrer `reseau.artistes`, par ex.
+`a => a[4] >= 2 && a[4] <= 3 && a[3] < 30000` (distance 2 à 3, moins de 30 000 abonnés =
+« Pépites »), puis ouvrir la fiche (`artistes/<a[5]>.json`) pour ses titres phares.
+Les liens complets sont dans `fiche.proches` (pour calculer d'autres distances, ex. le
+nombre de chemins vers les goûts perso).
+
+## 8. Fraîcheur et ordre de travail d'un passage
+
+Budget : `budget_minutes` (robot/config.json). Ordre :
+1. classements Top 50 + Viral 50 (chaque passage) ;
+2. artistes perso (1 fois par jour, sorties détaillées) + leurs radios + leurs proches ;
+3. artistes des Top 50 (principaux tous les 3 jours, invités tous les 7 jours), jusqu'à 35 % du budget ;
+4. Hier : artistes Wikidata case par case (relus tous les 60 jours), jusqu'à 55 % ;
+5. Ailleurs : playlists de chaque pays (chaque semaine) puis playlists rétro (chaque mois), jusqu'à 78 % ;
+6. Demain : exploration du graphe (artistes jamais lus ou lus il y a plus de 30 jours), puis
+   rafraîchissement des fiches les plus anciennes (plus de 14 jours), jusqu'à 90 % ;
+7. construction de Hier / Ailleurs, fin de la recherche Deezer, écriture.
+
+En parallèle pendant tout le passage : Wikidata (une requête à la fois, ~1 toutes les 2 s,
+User-Agent explicite, cache de 30 jours par pays) et Deezer (≤ 7 requêtes/s ; un titre non
+trouvé est réessayé après 30 jours). Spotify : 4 requêtes simultanées au plus, 0,2 s de pause,
+réessais à 3 s / 10 s / 30 s sur 429 et 5xx.
+
+Chaque fiche, classement et playlist porte sa date (`maj`, `lu_le`) : comparer à `meta.date`.
+
+## 9. `data/spotify/robot.json` (branche main) — ancien format pour le Labo
+
+`classements` (Monde, France, États-Unis, Belgique, Royaume-Uni ; champs `cle, nom, playlist,
+uri, titres[{rang, titre, uri, artistes[{nom, uri}], ecoutes, pochette}]`) et `artistes`
+(perso + 10 premiers des classements, 40 au plus : `nom, uri, auditeurs, abonnes,
+rang_mondial, villes[{ville, pays, auditeurs}], top[{titre, uri, ecoutes}]`). Dérivé de la
+base ; à supprimer quand le Labo lira la branche `donnees`.
+
+## 10. `robot/artistes-perso.json` — liste perso (écrite par le Labo)
+
+```json
+{"_aide": "…", "maj": "2026-12-14",
+ "artistes": ["Jul", {"nom": "Laylow"}, {"nom": "Damso", "uri": "spotify:artist:2UwqpfQtNuhBwviIC0f2ie", "ajoute_le": "2026-12-14"}]}
+```
+Entrée = nom (texte) ou objet `{nom, uri?, ajoute_le?}`. Avec `uri` (ou id seul), pas de
+recherche ; sinon le robot prend l'artiste Spotify au nom normalisé identique (sinon le
+premier résultat). Liste vide acceptée ; une simple liste JSON aussi. Modifier ce fichier sur
+`main` (API GitHub « create or update file contents ») relance le robot : la base est
+republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
+
+## 11. Réglages (`robot/config.json`)
+
+`budget_minutes`, `concurrence`, `pause_s` (Spotify), `titres_par_classement`, `jours_sorties`,
+`viral`, `distance_max`, `hier_artistes_par_case`, `hier_titres_par_case`,
+`hier_max_par_artiste`, `ailleurs_playlists`, `ailleurs_titres_max`, `wikidata_par_seconde`,
+`deezer_par_seconde`, `pays` ([iso, nom fr, nom en, Q Wikidata, mots-clés]),
+`pays_sans_top50_spotify`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).
+`robot/charts_ids.json` : identifiants de playlists trouvés (écrit par le robot).
+
+## 12. Limites connues
+
+- SpotAPI passe par les adresses internes du lecteur web : Spotify peut les changer ; la
+  base garde alors ses dernières données et `meta.erreurs` explique la panne.
+- Les années des titres anciens peuvent être fausses quand Spotify ne propose que des
+  rééditions : le robot privilégie Wikidata et écarte les compilations, sans garantie.
+- Recherche en direct et lecture des extraits restent sur Deezer (avec l'id pré-trouvé).
