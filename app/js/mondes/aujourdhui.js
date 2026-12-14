@@ -9,17 +9,18 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-23';
-import { store } from '../store.js?v=2026.12.14-23';
-import { on } from '../events.js?v=2026.12.14-23';
-import { current, setQueue } from '../player.js?v=2026.12.14-23';
-import { R, getRate } from '../rates.js?v=2026.12.14-23';
-import { header } from '../ui/header.js?v=2026.12.14-23';
-import { toast } from '../ui/toast.js?v=2026.12.14-23';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-23';
-import { dz, fromDz } from '../deezer.js?v=2026.12.14-23';
-import * as base from '../base.js?v=2026.12.14-23';
-import { VERSION } from '../version.js?v=2026.12.14-23';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-25';
+import { store } from '../store.js?v=2026.12.14-25';
+import { on } from '../events.js?v=2026.12.14-25';
+import { current, setQueue, source } from '../player.js?v=2026.12.14-25';
+import { R, getRate } from '../rates.js?v=2026.12.14-25';
+import { header } from '../ui/header.js?v=2026.12.14-25';
+import { toast } from '../ui/toast.js?v=2026.12.14-25';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
+import { dz, fromDz } from '../deezer.js?v=2026.12.14-25';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-25';
+import * as base from '../base.js?v=2026.12.14-25';
+import { VERSION } from '../version.js?v=2026.12.14-25';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -43,7 +44,8 @@ function quand(date) {
 const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
 
 // ---------------- état ----------------
-const J = { view: null, charts: null, rels: null, ctry: 'global', sCtry: 'global', une: null, read: new Set(store.get('app.auj.lus', [])), hist: null, pa: null, paBusy: false };
+const DUREES = [[7, '7 jours'], [30, '30 jours'], [90, '3 mois'], [180, '6 mois']];
+const J = { duree: store.get('app.auj.duree', 30), cacher: store.get('app.auj.cacher', false), reseau: null, dzRel: null, view: null, charts: null, rels: null, ctry: 'global', sCtry: 'global', une: null, read: new Set(store.get('app.auj.lus', [])), hist: null, pa: null, paBusy: false };
 const vis = () => !!J.view?.isConnected && !J.view.hidden && J.view.classList.contains('qj');
 // ton pays : la région de la langue du navigateur (fr-BE → be), sinon la France
 const pays0 = (() => { const r = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean); return r ? r.toLowerCase() : 'fr'; })();
@@ -76,38 +78,71 @@ function mouvement(code, t) {
 const mvHtml = m => !m ? '' : m === 'NOUV' ? '<span class="nw">NOUV.</span>' : `<span class="mv ${m[0] === '▲' ? 'up' : m[0] === '▼' ? 'dn' : 'eq'}">${m}</span>`;
 
 // ---------------- tes artistes ----------------
+/** Tes goûts par artiste : suivi, titres aimés, likes Spotify, titres rejetés. */
 function tesArtistes() {
-  const noms = new Map(), ids = new Set();
-  const add = (n, w, why) => { const k = base.normaliser(n); if (!k) return; const o = noms.get(k) || { w: 0, why }; o.w += w; noms.set(k, o); };
-  for (const f of Object.values(R.follows)) add(f.name, 5, `Tu suis ${f.name}.`);
-  const likes = new Map();
-  for (const e of Object.values(R.rates)) if (e.r === 'like') for (const a of (e.artists || []).slice(0, 1)) { const k = base.normaliser(a); likes.set(k, (likes.get(k) || 0) + 1); if (e.spArtist) ids.add(e.spArtist); }
-  for (const [k, n] of likes) { const o = noms.get(k) || { w: 0 }; o.w += n; o.why = o.why || `Tu as noté « J’aime » ${n > 1 ? n + ' de ses titres' : 'un de ses titres'}.`; noms.set(k, o); }
-  for (const l of R.likes) if (l.spArtist) ids.add(l.spArtist);
-  return { noms, ids };
+  const A = new Map(), ids = new Set();
+  const o = n => { const k = base.normaliser(n); if (!k) return null; if (!A.has(k)) A.set(k, { suivi: false, aime: 0, sp: 0, rejet: 0 }); return A.get(k); };
+  for (const f of Object.values(R.follows)) { const x = o(f.name); if (x) x.suivi = true; }
+  for (const e of Object.values(R.rates)) for (const a of (e.artists || []).slice(0, 1)) { const x = o(a); if (!x) continue; if (e.r === 'like') { x.aime++; if (e.spArtist) ids.add(e.spArtist); } else if (e.r === 'dislike') x.rejet++; }
+  for (const l of R.likes) { for (const a of (l.artists || []).slice(0, 1)) { const x = o(a); if (x) x.sp++; } if (l.spArtist) ids.add(l.spArtist); }
+  return { A, ids };
 }
 
 // ---------------- les sorties ----------------
+/**
+ * Sorties de la période choisie (7 j à 6 mois), de la plus cohérente avec ton profil à la moins cohérente :
+ * artiste suivi > titres aimés > likes Spotify > artistes perso > proximité dans le réseau d'artistes > présence
+ * dans les Top 50 du jour ; un artiste dont tu as rejeté des titres sans en aimer recule. La raison courte affichée
+ * est l'élément le plus fort. releases.json couvre 60 jours ; au-delà, les albums Deezer de tes artistes suivis.
+ */
 function sorties() {
-  const today = iso10(new Date()), lim = iso10(new Date(Date.now() - 14 * 864e5));
-  const L = (J.rels?.sorties || []).filter(x => x.date && x.date <= today && x.date >= lim);
-  const { noms, ids } = tesArtistes();
+  const today = iso10(new Date()), lim = iso10(new Date(Date.now() - J.duree * 864e5));
+  const L0 = (J.rels?.sorties || []).concat(J.duree > 60 ? J.dzRel || [] : []).filter(x => x.date && x.date <= today && x.date >= lim);
+  const { A, ids } = tesArtistes();
   const enTop = new Map();
   for (const [code, ch] of Object.entries(J.charts?.pays || {})) for (const t of ch.titres || []) for (const a of t.artistes || []) { const id = idOf(a.uri); if (!enTop.has(id)) enTop.set(id, []); if (enTop.get(id).length < 4) enTop.get(id).push(code); }
-  const out = [];
-  for (const x of L) {
-    const [aid, an] = x.artiste || []; const n = noms.get(base.normaliser(an));
-    const mien = n || ids.has(aid) || x.perso;
-    const pop = enTop.get(aid);
-    if (!mien && !pop) continue;
-    out.push({ ...x, aid, an, mien: !!mien, score: (n?.w || (ids.has(aid) ? 2 : 0) || (x.perso ? 3 : 0)) * 10 + (pop ? pop.length : 0) + (x.type === 'album' ? 2 : 0) - (Date.parse(today) - Date.parse(x.date)) / 864e5 * .3,
-      why: n?.why || (ids.has(aid) || x.perso ? `${an} fait partie de tes goûts.` : `${an} est dans le Top 50 ${pop.map(c => c === 'global' ? 'Monde' : J.charts.pays[c]?.nom).filter(Boolean).slice(0, 3).join(', ')} aujourd’hui.`),
-      tops: pop || [] });
+  const out = [], vu = new Set();
+  for (const x of L0) {
+    const [aid, an] = x.artiste || [], k = base.normaliser(an), cle = k + '|' + norm(x.nom); if (vu.has(cle)) continue; vu.add(cle);
+    const g = A.get(k), d = aid ? J.reseau?.get(aid) : null, pop = aid ? enTop.get(aid) : null, R2 = [];
+    if (g?.suivi) R2.push([60, `Tu suis ${an}.`]);
+    if (g?.aime) R2.push([12 * Math.min(g.aime, 5), `Tu as aimé ${g.aime > 1 ? g.aime + ' de ses titres' : 'un de ses titres'}.`]);
+    if (g?.sp || ids.has(aid)) R2.push([6 * Math.min(g?.sp || 1, 5), `Tu as liké ${an} sur Spotify.`]);
+    if (x.perso) R2.push([40, `${an} fait partie de tes artistes Spotify.`]);
+    if (d === 1) R2.push([25, `${an} est proche de tes artistes.`]); else if (d === 2) R2.push([12, `${an} est à deux pas de tes goûts.`]); else if (d === 3) R2.push([5, `${an} est à trois pas de tes goûts.`]);
+    if (pop) R2.push([Math.min(10, 2 * pop.length), `${an} est dans le Top 50 ${pop.map(c => c === 'global' ? 'Monde' : J.charts.pays[c]?.nom).filter(Boolean).slice(0, 3).join(', ')} aujourd’hui.`]);
+    if (!R2.length) continue;
+    let score = R2.reduce((s, r) => s + r[0], 0) + (x.type === 'album' ? 3 : 0) - (Date.parse(today) - Date.parse(x.date)) / 864e5 / J.duree * 5;
+    if (g?.rejet && !g.aime && !g.suivi) score -= 50;
+    const mien = R2.some(r => r[0] >= 12) && !(g?.rejet && !g.aime && !g.suivi);
+    out.push({ ...x, aid, an, mien, tes: !!(g?.suivi || g?.aime || g?.sp || ids.has(aid) || x.perso), score, why: R2.sort((a, b) => b[0] - a[0])[0][1], tops: pop || [] });
   }
   out.sort((a, b) => b.score - a.score);
   const mines = out.filter(x => x.mien);
-  return { toutes: (mines.length >= 3 ? mines : out).slice(0, 24), mines };
+  return { toutes: (mines.length >= 3 ? mines : out).slice(0, 40), mines };
 }
+/** Proximité réseau (distance aux goûts) des artistes des sorties : lignes compactes des tranches utiles. */
+async function chargerReseau() {
+  if (J.reseau || !(await base.compactDispo().catch(() => false))) return;
+  const ids = await base.compactIds(); if (!ids?.ids) return;
+  const rev = new Map(); ids.ids.forEach((v, k) => { if (v) rev.set(v[0], [k, v[1]]); });
+  const want = new Map();
+  for (const x of J.rels?.sorties || []) { const r = rev.get(x.artiste?.[0]); if (r) { if (!want.has(r[1])) want.set(r[1], new Set()); want.get(r[1]).add(r[0]); } }
+  const m = new Map();
+  for (const t of ['e', 'd', 'c', 'b', 'a']) if (want.has(t)) { const f = await base.compactTranche(t).catch(() => null); const S = want.get(t); for (const row of f?.artistes || []) if (S.has(row[0]) && row[6] != null) m.set(ids.ids[row[0]][0], row[6]); }
+  J.reseau = m;
+}
+/** Au-delà de 60 jours : albums Deezer de tes artistes suivis (la clé « follows » est indexée par id Deezer). */
+async function chargerDzRel() {
+  if (J.dzRel) return;
+  const F = Object.values(R.follows).slice(0, 30), out = [];
+  await Promise.all(F.map(async f => {
+    const d = await dz(`/artist/${f.id}/albums?limit=25`, { prio: 2 }).catch(() => null);
+    for (const al of d?.data || []) out.push({ nom: al.title, uri: 'dz:' + al.id, dzAlbum: al.id, type: al.record_type === 'compile' ? 'compilation' : al.record_type, date: al.release_date, pochette: al.cover_medium, artiste: ['', f.name] });
+  }));
+  J.dzRel = out;
+}
+function majSorties() { if (!vis() || !J.charts) return; J.S = sorties(); renderRels(); const n = $('.openAll', J.view); if (n) n.innerHTML = `Toutes les sorties (${J.S.toutes.length}) <em>›</em>`; }
 
 // ---------------- la une ----------------
 const BANK = {
@@ -120,7 +155,7 @@ function composerUne(S) {
   const day = Math.floor(Date.now() / 864e5), g = J.charts?.pays || {};
   const W = g.global;
   let une = null;
-  const s0 = S.mines.find(x => (Date.parse(iso10(new Date())) - Date.parse(x.date)) / 864e5 <= 2);
+  const s0 = S.mines.find(x => x.tes && (Date.parse(iso10(new Date())) - Date.parse(x.date)) / 864e5 <= 2);
   if (s0) une = { g: 'sortie', v: { A: s0.an, T: s0.nom, Q: quand(s0.date) }, rel: s0 };
   if (!une) { // plus forte montée (Monde, puis ton pays)
     let best = null;
@@ -189,9 +224,11 @@ function dessiner() {
       <button type="button" class="shb openTop" aria-label="Ouvrir la cote complète, le top 50"><span class="sh">La cote des titres <small>Top 50 Spotify</small></span><em>›</em></button>
       <div class="idx">${indice()}</div>
       <div class="ctabs cTabs" role="group" aria-label="Classement par pays"></div>
+      <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true"></i>Cacher les titres que j’ai déjà notés</button>
       <ol class="rows cRows"></ol>
       <button type="button" class="morel openTop">La cote complète : le top 50 <em>›</em></button>
       <div class="folio p3">Page 3 · ${S.mines.length ? 'Les sorties de tes artistes' : 'Les sorties du moment'}</div>
+      <div class="durees" role="group" aria-label="Période des sorties"><span>Sorties des</span>${DUREES.map(([n, l]) => `<button type="button" data-d="${n}" aria-pressed="${n === J.duree}">${l}</button>`).join('')}</div>
       <div class="rcols rCols"></div>
       <button type="button" class="morel openAll">Toutes les sorties (${S.toutes.length}) <em>›</em></button>
       <div class="folio p4">Page 4 · Météo des charts · Carnet</div>
@@ -207,9 +244,11 @@ function dessiner() {
     </div>
   </article>`;
   renderCote(); renderRels(); bind();
-  if (plie) { const p = $('.paper', v); if (!motion.reduced) p.classList.add('arrive'); setTimeout(() => { if ($('.paper.folded', v)) $('.hint', v).classList.add('on'); }, motion.reduced ? 0 : 600); }
+  if (plie) { const p = $('.paper', v); if (!motion.reduced) { p.classList.add('arrive'); $('.hl', v)?.classList.add('print'); $('.unehead .kick', v)?.classList.add('print'); } setTimeout(() => { if ($('.paper.folded', v)) $('.hint', v).classList.add('on'); }, motion.reduced ? 0 : 600); }
   requestAnimationFrame(fitHl); document.fonts?.ready.then(fitHl); setTimeout(fitHl, 400);
   annonces();
+  chargerReseau().then(majSorties).catch(() => { });
+  if (J.duree > 60) chargerDzRel().then(majSorties).catch(() => { });
 }
 function fitHl() {
   const h = J.view && $('.hl', J.view); if (!h || !h.offsetWidth) return;
@@ -249,7 +288,7 @@ function ongletsPays(sel) {
 }
 function ligne(code, t, i, grand) {
   const it = pisteDe(code, t), r = getRate(it)?.r, cur = current()?.key === it.key;
-  return `<li tabindex="0" data-c="${code}" data-i="${i}" class="${r ? 'rated-' + r : ''}${cur ? ' playing' : ''}" aria-label="${t.rang}, ${esc(t.titre)}, ${esc(it.artists.join(', '))}. Écouter"><span class="rk">${t.rang}</span>${grand ? img(t.pochette, 'cv cvimg') : ''}<div style="min-width:0"><b>${esc(base.titreLisible(t.titre))}</b><span class="ar">${esc(it.artists.join(', '))}</span></div><div style="text-align:right">${mvHtml(mouvement(code, t))}${grand && t.ecoutes ? `<span class="ec">${base.ecoutesTxt(t.ecoutes)}</span>` : ''}</div></li>`;
+  return `<li tabindex="0" data-c="${code}" data-i="${i}" class="${r ? 'rated-' + r : ''}${cur ? ' playing' : ''}" aria-label="${t.rang}, ${esc(t.titre)}, ${esc(it.artists.join(', '))}. Écouter"><span class="rk">${t.rang}</span>${grand ? img(t.pochette, 'cv cvimg') : ''}<div style="min-width:0"><b>${esc(base.titreLisible(t.titre))}</b><span class="ar">${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '' } : {})).join(', ')}</span></div><div style="text-align:right">${mvHtml(mouvement(code, t))}${grand && t.ecoutes ? `<span class="ec">${base.ecoutesTxt(t.ecoutes)}</span>` : ''}</div></li>`;
 }
 const nomC = code => code === 'global' ? 'Monde' : J.charts.pays[code]?.nom || code;
 function pisteDe(code, t) {
@@ -258,7 +297,9 @@ function pisteDe(code, t) {
 function renderCote() {
   const v = J.view; $('.cTabs', v).innerHTML = ongletsPays(J.ctry);
   const T = J.charts.pays[J.ctry]?.titres || [];
-  $('.cRows', v).innerHTML = T.slice(0, 5).map((t, i) => ligne(J.ctry, t, i)).join('');
+  const vis5 = T.map((t, i) => [t, i]).filter(([t]) => !J.cacher || !getRate(pisteDe(J.ctry, t))).slice(0, 5);
+  $('.cRows', v).innerHTML = vis5.map(([t, i]) => ligne(J.ctry, t, i)).join('') || '<li class="empty">Tu as déjà noté tous ces titres.</li>';
+  $('.cacher', v)?.setAttribute('aria-checked', J.cacher);
 }
 function indice() {
   const W = J.charts.pays.global; const tot = (W?.titres || []).reduce((s, t) => s + (t.ecoutes || 0), 0);
@@ -283,33 +324,37 @@ function ouvrirSupp(from) {
     <div class="kicker" style="text-align:center;color:#5a4334;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">Supplément · pages saumon</div>
     <h2>La Cote des Titres</h2><div class="sub">Les 50 valeurs du jour, ${esc(nomC(J.sCtry))}${J.charts.pays[J.sCtry]?.maj ? ' · Spotify, ' + esc(J.charts.pays[J.sCtry].maj) : ''}</div>
     <div class="ctabs sTabs" role="group" aria-label="Pays">${ongletsPays(J.sCtry)}</div>
-    <ol class="rows sRows">${(J.charts.pays[J.sCtry]?.titres || []).map((t, i) => ligne(J.sCtry, t, i, true)).join('')}</ol></div></div>
+    <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true"></i>Cacher les titres que j’ai déjà notés</button>
+    <ol class="rows sRows">${(J.charts.pays[J.sCtry]?.titres || []).map((t, i) => J.cacher && getRate(pisteDe(J.sCtry, t)) ? '' : ligne(J.sCtry, t, i, true)).join('')}</ol></div></div>
     <button type="button" class="x" aria-label="Fermer le supplément">✕</button></div>`);
   if (!w.hidden && w.classList.contains('on')) { $('.x', w).onclick = () => fermer(w); $('.dim', w).onclick = () => fermer(w); $('.ov', w).classList.add('on'); }
   else ouvrir(w, from);
   w.onclick = e => { if (e.target.closest('.x,.dim')) return; clicCote(e, true); }; w.onchange = e => { if (e.target.matches('select') && e.target.value) { J.sCtry = e.target.value; memoire(J.charts); ouvrirSupp(); $('.sTabs select', w)?.focus(); } };
   w.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('li[data-i]')) clicCote(e, true); };
 }
+function basculerCacher() { J.cacher = !J.cacher; store.set('app.auj.cacher', J.cacher); renderCote(); if (wraps.supp && !wraps.supp.hidden) { ouvrirSupp(); wraps.supp.querySelector('.cacher')?.focus(); } }
 function clicCote(e, supp) {
+  if (e.target.closest('.cacher')) { basculerCacher(); if (!supp) J.view.querySelector('.cacher')?.focus(); return; }
   const tab = e.target.closest('.ctabs button[data-c]');
   if (tab) { if (supp) { J.sCtry = tab.dataset.c; memoire(J.charts); ouvrirSupp(); wraps.supp.querySelector(`.sTabs [data-c="${J.sCtry}"]`)?.focus(); } else { J.ctry = tab.dataset.c; memoire(J.charts); renderCote(); J.view.querySelector(`.cTabs [data-c="${J.ctry}"]`)?.focus(); } return; }
   const li = e.target.closest('li[data-i]'); if (!li) return;
-  const code = li.dataset.c, T = J.charts.pays[code].titres;
-  setQueue(T.map(t => pisteDe(code, t)), { ctx: { label: `Aujourd’hui · Top 50 ${nomC(code)}`, world: 'aujourdhui' }, start: +li.dataset.i, autoplay: true });
+  const code = li.dataset.c, T0 = J.charts.pays[code].titres, i0 = +li.dataset.i;
+  const T = T0.filter((t, i) => i === i0 || !J.cacher || !getRate(pisteDe(code, t)));
+  setQueue(T.map(t => pisteDe(code, t)), { ctx: { label: `Aujourd’hui · Top 50 ${nomC(code)}`, world: 'aujourdhui', kind: 'chart', code }, start: T.indexOf(T0[i0]), autoplay: true });
 }
 
 // p. 3 : les sorties
 function carteSortie(r, lead) {
-  return `<button type="button" class="rart ${lead ? 'lead' : ''} ${J.read.has(r.uri) ? 'read' : ''}" data-u="${esc(r.uri)}">${img(r.pochette, 'cvimg', '')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<span class="stamp">EXCLUSIF</span>' : ''}<small>${TYPE[r.type] || 'Sortie'} · ${quand(r.date)}</small><b>${lead ? esc(r.an) + ' : «\u00a0' + esc(r.nom) + '\u00a0»' : '«\u00a0' + esc(r.nom) + '\u00a0»'}</b><p>${lead ? '' : '<i>' + esc(r.an) + '.</i> '}${esc(r.why)}</p></button>`;
+  return `<button type="button" class="rart ${lead ? 'lead' : ''} ${J.read.has(r.uri) ? 'read' : ''}" data-u="${esc(r.uri)}">${img(r.pochette, 'cvimg', '')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<span class="stamp">EXCLUSIF</span>' : ''}<small>${TYPE[r.type] || 'Sortie'} · ${quand(r.date)}</small><b>${lead ? esc(r.an) + ' : «\u00a0' + esc(r.nom) + '\u00a0»' : '«\u00a0' + esc(r.nom) + '\u00a0»'}</b><p>${lead || r.why.includes(r.an) ? '' : '<i>' + esc(r.an) + '.</i> '}${esc(r.why)}</p></button>`;
 }
 function renderRels() {
   const v = J.view, S = J.S;
-  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, 3).map((r, i) => carteSortie(r, i === 0)).join('') : '<p class="empty">Pas de sortie récente chez tes artistes ni dans les classements cette quinzaine.</p>';
+  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, 3).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
 }
 function ouvrirToutes(from) {
   const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="scroll"><div class="sheetx">
     <div style="text-align:center;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">Page spéciale</div><h2>Toutes les sorties</h2>
-    <div class="sub">${J.S.mines.length ? `${J.S.toutes.length} nouveautés de tes artistes ces deux semaines` : `${J.S.toutes.length} nouveautés d’artistes des classements`}</div>
+    <div class="sub">${J.S.mines.length ? `${J.S.toutes.length} nouveautés de tes artistes, ${(DUREES.find(d => d[0] === J.duree)?.[1] || '').replace(/^/, 'sur ')}, de la plus proche de tes goûts à la moins proche` : `${J.S.toutes.length} nouveautés d’artistes des classements`}</div>
     <div class="rcols">${J.S.toutes.map((r, i) => carteSortie(r, i === 0)).join('')}</div></div></div>
     <button type="button" class="x" aria-label="Fermer la page des sorties">✕</button></div>`);
   ouvrir(w, from);
@@ -318,8 +363,8 @@ function ouvrirToutes(from) {
 async function titresSortie(r) {
   // 1) l'album sur Deezer (extraits) ; 2) sinon les titres phares de l'artiste dans la base
   try {
-    const q = `artist:"${r.an}" album:"${r.nom}"`, d = await dz(`/search/album?limit=5&q=${encodeURIComponent(q)}`, { prio: 0 });
-    const al = (d.data || []).find(a => norm(a.title) === norm(r.nom) && norm(a.artist?.name || '') === norm(r.an));
+    let al = r.dzAlbum ? { id: r.dzAlbum } : null;
+    if (!al) { const q = `artist:"${r.an}" album:"${r.nom}"`, d = await dz(`/search/album?limit=5&q=${encodeURIComponent(q)}`, { prio: 0 }); al = (d.data || []).find(a => norm(a.title) === norm(r.nom) && norm(a.artist?.name || '') === norm(r.an)); }
     if (al) {
       const t = await dz(`/album/${al.id}/tracks?limit=40`, { prio: 0 });
       const L = (t.data || []).map(x => ({ ...fromDz(x), artists: [x.artist?.name || r.an], cover: r.pochette ? big(r.pochette) : '', world: 'aujourdhui', why: `${TYPE[r.type] || 'Sortie'} « ${r.nom} » · sorti ${quand(r.date)}`, dur: x.duration }));
@@ -449,7 +494,7 @@ function bind() {
     fw.style.height = '0px'; paper.classList.remove('folded', 'arrive');
     const h = flap.scrollHeight; void fw.offsetWidth; fw.style.height = h + 'px'; flap.classList.add('unf');
     const st = $('.ustamp', v); if (st && !st.hidden) { st.classList.add('slam'); }
-    setTimeout(() => { fw.style.height = ''; paper.classList.add('open'); fitHl(); }, 800);
+    setTimeout(() => { fw.style.height = ''; paper.classList.add('open'); fitHl(); }, 1000);
   };
   top.addEventListener('click', e => { if (paper.classList.contains('folded')) deplier(); else if (e.target.closest('.unehead')) ouvrirUne(e.target); });
   top.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && paper.classList.contains('folded')) { e.preventDefault(); deplier(); } });
@@ -463,11 +508,25 @@ function bind() {
     const d = b.closest('[data-dead]'); if (d) { const t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: 'Nécrologie · un dernier tour' }], { ctx: { label: 'Aujourd’hui · un dernier tour', world: 'aujourdhui' }, autoplay: true }); toast(`Recueillement : un dernier tour pour « ${t.titre} »`); } return; }
     const pa = b.closest('[data-pa]'); if (pa) { setQueue(pistesPA(), { ctx: { label: 'Aujourd’hui · petites annonces', world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
     if (b.closest('.coupon')) { toast('Découpé ! Sillons reste gratuit, et tes données restent chez toi.'); return; }
+    if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
+    const du = b.closest('.durees [data-d]'); if (du) { J.duree = +du.dataset.d; store.set('app.auj.duree', J.duree); $$('.durees [data-d]', J.view).forEach(x => x.setAttribute('aria-pressed', x === du)); majSorties(); if (J.duree > 60 && !J.dzRel) chargerDzRel().then(majSorties); return; }
     if (b.closest('.cTabs, .cRows')) clicCote(e, false);
   };
   v.onchange = e => { if (e.target.matches('.cTabs select') && e.target.value) { J.ctry = e.target.value; memoire(J.charts); renderCote(); } };
   v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.cRows li[data-i]')) clicCote(e, false); };
 }
+
+// suite d'un classement : le Viral 50 du pays s'il existe, puis les Top 50 des autres pays (Monde, ton pays, voisins…)
+source('aujourdhui', async (ctx, { neuf }) => {
+  if (ctx.kind !== 'chart' || !J.charts) return [];
+  const g = J.charts.pays, vir = J.charts.viral?.[ctx.code];
+  const listes = [];
+  if (vir?.titres?.length) listes.push(vir.titres.map(t => ({ ...base.pisteClassement(t), world: 'aujourdhui', why: `Viral 50 ${nomC(ctx.code)} · n° ${t.rang}` })));
+  const ordre = [...new Set(['global', pays0, 'fr', ...Object.keys(g)])].filter(c => c !== ctx.code && g[c]);
+  for (const c of ordre) listes.push(g[c].titres.map(t => pisteDe(c, t)));
+  for (const L of listes) { const ok = L.filter(neuf); if (ok.length >= 5) return ok; }
+  return [];
+});
 
 // la ligne qui joue et les notes se mettent à jour sans tout redessiner
 on('player', () => { if (!vis()) return; const k = current()?.key; $$('.rows li[data-i]').forEach(li => { const T = J.charts.pays[li.dataset.c]?.titres?.[+li.dataset.i]; li.classList.toggle('playing', !!T && base.pisteClassement(T).key === k); }); });

@@ -3,11 +3,11 @@
 // Deezer seulement pour les autres (ou si la base est injoignable).
 // On compte les sorties (albums, singles, EP) parues depuis ta dernière visite de l'onglet Artistes de l'ancienne
 // app (sillons.relSeen), ou depuis 14 jours. Requêtes en basse priorité, résultat gardé 6 h. Sans artiste suivi : rien.
-import { store } from './store.js?v=2026.12.14-23';
-import { dz } from './deezer.js?v=2026.12.14-23';
-import { R } from './rates.js?v=2026.12.14-23';
-import * as base from './base.js?v=2026.12.14-23';
-import { emit } from './events.js?v=2026.12.14-23';
+import { store } from './store.js?v=2026.12.14-25';
+import { dz } from './deezer.js?v=2026.12.14-25';
+import { R } from './rates.js?v=2026.12.14-25';
+import * as base from './base.js?v=2026.12.14-25';
+import { emit } from './events.js?v=2026.12.14-25';
 
 const KEY = 'app.newRel';
 export function cachedCount() {

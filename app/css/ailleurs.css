@@ -240,3 +240,40 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
   .flight{margin-top:6px}
   .face.f .ttl{top:40px;bottom:60px}
 }
+/* carte postale photo : la vraie pochette du titre (retour fondateur) */
+.face.f.photo{background:#FFFDF8}
+.face.f.photo .scene{background:#1d2b44;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.face.f.photo .scene img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.08) contrast(1.03) sepia(.06)}
+.face.f.photo .scene:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(40,20,0,.28);background:radial-gradient(circle,rgba(0,0,0,.05) .6px,transparent 1px) 0 0/3px 3px}
+.face.f.photo .cap{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;padding:34px 14px 10px;border-radius:0 0 3px 3px;background:linear-gradient(transparent,rgba(8,16,34,.82) 55%);color:#fff;pointer-events:none}
+.face.f.photo .cap .gr{display:block;font:700 22px/1 var(--f-hand);color:#FFE7B0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.face.f.photo .ttl2{margin-top:4px;font:800 26px/.98 var(--f-trip);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.face.f.photo .pm{border-color:rgba(255,255,255,.9)}
+/* passeport enrichi : couverture, compteurs, derniers voyages, tampons datés (retour fondateur) */
+.pass-sh{overflow-y:auto}
+.pass-sh .pp-cov{padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,#0E2547,#1B3E6E);box-shadow:inset 0 0 0 1.5px rgba(242,217,160,.5),inset 0 0 0 5px #14315C,inset 0 0 0 6px rgba(242,217,160,.35)}
+.pass-sh .pp-cov h2{font:700 15px/1.3 var(--f-stamp);letter-spacing:.24em;color:#F2D9A0}
+.pass-sh .pp-cov p{margin:4px 0 0;font:700 10.5px/1.4 var(--f-stamp);letter-spacing:.12em;color:#C9B98E}
+.pass-sh .pp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0}
+.pass-sh .pp-st div{background:rgba(242,217,160,.1);border:1px solid rgba(242,217,160,.3);border-radius:10px;padding:8px 6px;text-align:center}
+.pass-sh .pp-st dt{font:700 9.5px/1.2 var(--f-stamp);letter-spacing:.08em;text-transform:uppercase;color:#E8DCC0}
+.pass-sh .pp-st dd{margin:4px 0 0;font:800 24px/1 var(--f-trip);color:#fff}
+.pass-sh .pp-h{margin:18px 0 0;font:700 12px/1.3 var(--f-stamp);letter-spacing:.18em;text-transform:uppercase;color:#F2D9A0}
+.pass-sh .pp-rec{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.pass-sh .pp-rec li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.pass-sh .pp-rec b{font:800 17px/1.1 var(--f-trip);color:#fff}
+.pass-sh .pp-rec span{grid-column:1;font-size:13px;color:#E8DCC0}
+.pass-sh .pp-rec button{grid-column:2;grid-row:1/3;min-height:44px;padding:0 12px;border-radius:99px;border:1.5px solid #F2D9A0;background:none;color:#F2D9A0;display:inline-flex;align-items:center;gap:6px;font:700 13px/1 var(--f-ui)}
+.pass-sh .pp-rec button svg{width:16px;height:16px}
+.pass-sh .page{grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 12px;background:repeating-radial-gradient(circle at 50% 120%,transparent 0 9px,rgba(20,49,92,.05) 9px 10px),linear-gradient(#F6EEDB,#EFE3C6)}
+.pass-sh .page .tp{position:relative;min-height:92px;border:0;background:none;color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;transform:rotate(var(--r));font-family:var(--f-stamp);cursor:pointer}
+.pass-sh .page .tp:before{content:"";position:absolute;inset:4px;border:2.5px solid currentColor;border-radius:50%;opacity:.9}
+.pass-sh .page .tp.rect:before{border-radius:4px;box-shadow:inset 0 0 0 3px #F3E9D2,inset 0 0 0 4.5px currentColor}
+.pass-sh .page .tp.ovale:before{border-radius:50%/36%;inset:10px 0}
+.pass-sh .page .tp.hexa:before{border-radius:14px;border-style:double;border-width:5px}
+.pass-sh .page .tp small{font-size:9.5px;font-weight:700;letter-spacing:.06em;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pass-sh .page .tp b{font-size:20px;line-height:1;letter-spacing:.06em}
+.pass-sh .page .tp em{font-style:normal;font-size:9.5px}
+.pass-sh .page .tp span{font-size:9.5px;font-weight:700}
+.pass-sh .page .tp:focus-visible{outline:3px solid #B8402A;outline-offset:2px}
+.pass-sh .page i.empty{min-height:92px;aspect-ratio:auto;border-radius:10px;font:700 11px/1 var(--f-stamp);letter-spacing:.2em;color:#B5AE9C;border:1.5px dashed #C9BFA6;display:grid;place-items:center}

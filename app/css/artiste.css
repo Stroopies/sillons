@@ -1,0 +1,44 @@
+/* Profil d'artiste (couche) et boutons « Suivre » / noms d'artistes cliquables */
+.a-lnk{display:inline;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer}
+.a-lnk:hover{text-decoration-color:currentColor}
+/* cible tactile de 44 px sans déformer la ligne */
+.a-lnk{position:relative}.a-lnk:after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;margin-top:-22px}
+.fol{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;display:inline-flex;align-items:center;gap:8px;font:650 14.5px/1 var(--f-ui);cursor:pointer}
+.fol i{font-style:normal;font-weight:800}
+.fol[aria-pressed="true"]{background:currentColor}
+.fol[aria-pressed="true"] i,.fol[aria-pressed="true"] span{color:#121016}
+.full .fol-row{display:flex;justify-content:center;margin:8px 0 2px}
+@media (min-width:1100px){.full .fol-row{justify-content:flex-start}}
+
+.art-sh{max-width:620px;max-height:92vh;padding-top:8px;z-index:95}
+.art-sh .ah{display:flex;justify-content:space-between;position:sticky;top:-10px;z-index:2;margin:0 -6px}
+.art-sh .ah .x{width:44px;height:44px;border-radius:50%;border:1.5px solid #4a4252;background:#221D27;color:#F3ECDF;font-size:20px;margin-left:auto}
+.art-sh .ah .x[data-back]{margin-left:0;margin-right:auto}
+.art-sh .hero{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;margin-top:4px}
+.art-sh .ph{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #2f2936,0 10px 24px rgba(0,0,0,.4)}
+.art-sh .ph.none{display:grid;place-items:center;background:#3a3244;font:700 44px/1 var(--f-serif)}
+.art-sh h2{margin:0;font:600 28px/1.05 var(--f-serif);overflow-wrap:anywhere}
+.art-sh .tnd{margin:6px 0 10px;font-size:14px;color:#CFC6D8}
+.art-sh .tnd .up{color:#7BE3A7}.art-sh .tnd .dn{color:#FF9C8A}
+.art-sh .stt{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:16px 0 4px}
+.art-sh .stt div{padding:10px;border-radius:14px;background:#2b2531;text-align:center}
+.art-sh .stt b{display:block;font:700 22px/1.1 var(--f-ui)}
+.art-sh .stt small{font-size:12.5px;color:#CFC6D8}
+.art-sh .vil{margin:8px 0 0;font-size:14px;color:#DCD3E4}
+.art-sh h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 6px;font:600 17px/1.2 var(--f-serif)}
+.art-sh .tout{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:#FF6A3D;color:#160F0B;font:700 14px/1 var(--f-ui)}
+.art-sh .tops{list-style:none;margin:0;padding:0}
+.art-sh .tops button{width:100%;min-height:52px;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;border:0;border-bottom:1px solid #332c3a;background:none;color:inherit;text-align:left;padding:4px 0}
+.art-sh .tops i{width:36px;height:36px;border-radius:50%;background:#3a3244;display:grid;place-items:center}
+.art-sh .tops i svg{width:14px;height:14px;margin-left:2px}
+.art-sh .tops b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-sh .tops small{font-size:13px;color:#CFC6D8}
+.art-sh .tops .vide{padding:10px 0;color:#CFC6D8}
+.art-sh .srt{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.art-sh .srt li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}
+.art-sh .srt img,.art-sh .srt .cv{width:52px;height:52px;border-radius:6px;object-fit:cover;background:#3a3244}
+.art-sh .srt b{display:block}.art-sh .srt small{font-size:13px;color:#CFC6D8}
+.art-sh .prc{display:flex;flex-wrap:wrap;gap:8px}
+.art-sh .prc button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #4a4252;background:#2b2531;color:#F3ECDF;font:600 14px/1 var(--f-ui)}
+.art-sh .src{margin:18px 0 0;font-size:12.5px;color:#B9B0C3}
+.art-sh .fol{color:#F3ECDF}

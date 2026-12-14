@@ -8,15 +8,16 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.14-23';
-import { store } from '../store.js?v=2026.12.14-23';
-import { on } from '../events.js?v=2026.12.14-23';
-import { P, current, setQueue, extend, next } from '../player.js?v=2026.12.14-23';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.14-23';
-import { header } from '../ui/header.js?v=2026.12.14-23';
-import { toast } from '../ui/toast.js?v=2026.12.14-23';
-import * as base from '../base.js?v=2026.12.14-23';
-import { VERSION } from '../version.js?v=2026.12.14-23';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.14-25';
+import { store } from '../store.js?v=2026.12.14-25';
+import { on } from '../events.js?v=2026.12.14-25';
+import { P, current, setQueue, next, source } from '../player.js?v=2026.12.14-25';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.14-25';
+import { header } from '../ui/header.js?v=2026.12.14-25';
+import { toast } from '../ui/toast.js?v=2026.12.14-25';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-25';
+import * as base from '../base.js?v=2026.12.14-25';
+import { VERSION } from '../version.js?v=2026.12.14-25';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -488,7 +489,7 @@ function paintRadio() {
   if (D.busy) now.textContent = 'La radio cherche la station…';
   else if (st && !st.items.length) now.textContent = 'Rien à capter ici pour l’instant : essaie un autre niveau ou un autre soleil.';
   else if (D.panne) now.textContent = 'La radio ne capte rien : le réseau d’artistes ne répond pas (réseau ?). Touche ▶ pour réessayer.';
-  else if (on && cur) now.textContent = `À l’antenne : ${cur.title}, ${cur.artists.join(', ')}. ${cur.why || ''}`;
+  else if (on && cur) now.innerHTML = `À l’antenne : ${esc(cur.title)}, ${lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' })}. ${esc(cur.why || '')}`;
   else now.textContent = `${DIST[D.slot][0]} : ${DIST[D.slot][1]}. Touche ▶ pour écouter.`;
 }
 
@@ -521,13 +522,11 @@ function retenir(items) {
 }
 // chaque titre joué rejoint les « derniers artistes » (pas de répétition d'une station à l'autre)
 on('player', () => { const it = current(); if (it?.world === 'demain' && it.demain && it.demain.id !== D.lastId) { D.lastId = it.demain.id; retenir([it]); } });
-// la station ne s'arrête pas : à la fin de la file, une nouvelle sélection sans doublon
-on('queue-end', async () => {
-  if (P.ctx.world !== 'demain') return;
-  const [l, s] = (P.ctx.station || key()).split('-').map(Number);
+// la station ne s'arrête pas : le lecteur redemande des titres avant la fin (sans doublons ni artistes déjà passés)
+source('demain', async ctx => {
+  const [l, s] = (ctx.station || key()).split('-').map(Number);
   const st = await construire(l, s, { exclure: new Set(P.queue.map(x => x.key)), sansArtistes: new Set(P.queue.flatMap(x => [x.demain?.id, base.normaliser(x.artists[0])]).filter(Boolean)) }).catch(() => null);
-  const n = st?.items.length ? extend(st.items.filter(it => !alreadyKnown(it))) : 0;
-  if (n) next(); else toast('La station n’a plus rien de neuf : change de niveau ou couche le soleil.');
+  return st?.items || [];
 });
 
 // ---------------- gestes ----------------
@@ -537,7 +536,23 @@ function setSlot(n, { jouer = true } = {}) {
 }
 function bind() {
   const v = D.view, cv = D.cv, dial = $('.dial', v), win = $('.win', dial);
-  $$('.d-rail button', v).forEach(b => b.addEventListener('click', () => setSun(+b.dataset.l)));
+  $$('.d-rail button', v).forEach(b => b.addEventListener('click', e => { if (e.detail === 0 || !railMoved) setSun(+b.dataset.l); }));
+  // la graduation se glisse aussi (doigt ou souris) : la perle suit, et se cale sur le cran le plus proche au lâcher
+  const rail = $('.d-rail', v); let railY = null, railMoved = false, railS0 = 0;
+  const sOf = e => { const r = rail.getBoundingClientRect(); return clamp((e.clientY - r.top - 22) / (D.sp || 51), 0, 4); };
+  rail.addEventListener('pointerdown', e => { if (e.button) return; railY = e.clientY; railMoved = false; railS0 = D.s; rail.setPointerCapture(e.pointerId); });
+  rail.addEventListener('pointermove', e => {
+    if (railY === null) return;
+    if (!railMoved && Math.abs(e.clientY - railY) < 5) return;
+    railMoved = true; D.dragging = true; vu(); D.s = sOf(e); D.target = D.s; kick();
+  });
+  const railUp = e => {
+    if (railY === null) return; railY = null;
+    if (railMoved) { D.dragging = false; setSun(D.s); }
+    else { const b = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.matches?.('.d-rail button')); if (b) setSun(+b.dataset.l); }
+    setTimeout(() => { railMoved = false; }, 0);
+  };
+  rail.addEventListener('pointerup', railUp); rail.addEventListener('pointercancel', e => { if (railY === null) return; railY = null; D.dragging = false; setSun(D.s); railMoved = false; });
   let y0 = 0, s0 = 0;
   cv.addEventListener('pointerdown', e => { D.dragging = true; y0 = e.clientY; s0 = D.s; cv.setPointerCapture(e.pointerId); vu(); kick(); });
   cv.addEventListener('pointermove', e => { if (!D.dragging) return; D.s = clamp(s0 + (e.clientY - y0) / D.k / STEP, 0, 4); D.target = D.s; kick(); });

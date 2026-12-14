@@ -9,18 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-23';
-import { store } from '../store.js?v=2026.12.14-23';
-import { on } from '../events.js?v=2026.12.14-23';
-import { P, current, upcoming, setQueue, extend, next, play } from '../player.js?v=2026.12.14-23';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-23';
-import { header } from '../ui/header.js?v=2026.12.14-23';
-import { toast } from '../ui/toast.js?v=2026.12.14-23';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-23';
-import * as base from '../base.js?v=2026.12.14-23';
-import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-23';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-23';
-import { VERSION } from '../version.js?v=2026.12.14-23';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-25';
+import { store } from '../store.js?v=2026.12.14-25';
+import { on } from '../events.js?v=2026.12.14-25';
+import { P, current, upcoming, setQueue, next, source } from '../player.js?v=2026.12.14-25';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-25';
+import { header } from '../ui/header.js?v=2026.12.14-25';
+import { toast } from '../ui/toast.js?v=2026.12.14-25';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-25';
+import * as base from '../base.js?v=2026.12.14-25';
+import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-25';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-25';
+import { VERSION } from '../version.js?v=2026.12.14-25';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -32,12 +33,15 @@ const SCENES = ['sunset', 'night', 'sea', 'city', 'desert', 'rain'];
 const SRC = { top50: 'Top 50 du pays', viral50: 'Viral 50 du pays', playlist: 'playlist du pays', decouvert: 'découvert sur place', artiste: 'artiste du pays' };
 const STAMP_C = ['#14315C', '#B8402A', '#0F5F6E', '#7A1F2B', '#1F4FA0'];
 const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
+/** Pochette en grand (Spotify : 640 px ; Deezer : 500 px). */
+const coverUrl = u => !u || !/^https:/.test(u) ? '' : u.replace(/ab67616d0000(4851|1e02)/, 'ab67616d0000b273').replace(/\/(56x56|120x120|250x250)-/, '/500x500-');
 const MOIS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const today = () => { const d = new Date(); return `${d.getDate()}·${MOIS[d.getMonth()]}`; };
 
 // ---------------- état ----------------
+const SAVED = store.get('app.ailleurs', null) || {};
 const A = {
-  iso: store.get('app.ailleurs', null)?.iso || null, pick: null,
+  iso: SAVED.iso || null, pick: null,
   ix: null, pool: [], pi: 0, name: '', view: null, num: 1, loading: false, flipped: false, topKey: null, wx: null,
 };
 const passeport = () => store.get('app.passeport', {});
@@ -106,28 +110,34 @@ async function charger(iso) {
   A.loading = false;
   if (A.iso !== iso) return false;
   A.pool = melange(titres).map(decorer); A.pi = 0;
+  // la station reprend où on l'avait laissée (carte courante et cartes suivantes), même après un rechargement
+  const sv = store.get('app.ailleurs', null);
+  if (sv?.iso === iso && sv.file?.length) {
+    const file = sv.file.filter(x => x && x.key && getRate(x)?.r !== 'dislike').map(x => ({ ...x, preview: '', world: 'ailleurs', iso }));
+    const k = new Set(file.map(x => x.key)); A.pool = file.concat(A.pool.filter(x => !k.has(x.key))); A.num = sv.num || 1; A.reprise = file.length;
+  }
   return A.pool.length > 0;
 }
 const stationJoue = () => { const c = current(); return !!c && P.ctx.world === 'ailleurs' && c.iso === A.iso; };
 function lancer() {
   if (!A.pool.length) return;
+  A.reprise = null;
   if (!passeport()[A.iso]) { tamponner(A.iso, 'visites'); paintTicket(); }
   const items = A.pool.slice(0, 30); A.pi = items.length;
   setQueue(items, { ctx: { label: `Ailleurs · ${ville(A.iso)}`, world: 'ailleurs' }, autoplay: true });
 }
-/** La pile ne se vide jamais : on recharge la file avant la fin, en remélangeant le stock. */
-function nourrir() {
-  if (P.ctx.world !== 'ailleurs' || upcoming(99).length > 6 || !A.pool.length) return;
-  if (A.pi >= A.pool.length) { const recents = new Set(P.queue.slice(-40).map(x => x.key)); A.pool = melange(A.pool, recents).map(decorer); A.pi = 0; if (!A.pool.length) return; }
-  const more = A.pool.slice(A.pi, A.pi + 20); A.pi += more.length; extend(more);
-}
-on('player', nourrir);
-on('queue-end', () => { if (P.ctx.world === 'ailleurs') { nourrir(); next(); } });
+/** La pile ne se vide jamais : player.js redemande des titres avant la fin ; une fois le stock passé, on le
+ *  remélange (les titres déjà joués dans la session sont écartés par le lecteur), puis les voisins prennent le relais. */
+source('ailleurs', async ctx => {
+  if (!A.pool.length || !ctx.label?.includes(ville(A.iso))) return [];
+  if (A.pi >= A.pool.length) { A.pool = melange(A.pool.map(x => ({ titre: x.title, id: (x.spUri || '').split(':').pop(), artistes: (x.artists || []).map(n => ['', n]), ecoutes: x.ecoutes, pochette: x.cover, deezer: x.dz, origine: x.origine, source: x.src }))).map(decorer); A.pi = 0; }
+  const more = A.pool.slice(A.pi, A.pi + 30); A.pi += more.length; return more;
+});
 
 // ---------------- embarquer ----------------
 async function embarquer(iso) {
   if (!GEO[iso]) return;
-  A.iso = iso; store.set('app.ailleurs', { iso }); A.num = 1; A.topKey = null; A.wx = null;
+  if (iso !== A.iso) store.set('app.ailleurs', { iso }); A.iso = iso; A.num = 1; A.topKey = null; A.wx = null;
   tamponner(iso, 'visites');
   const ok = await charger(iso);
   if (A.iso !== iso) return;
@@ -154,7 +164,7 @@ async function meteo(iso) {
 
 // ---------------- rendu ----------------
 export function renderAilleurs(view) {
-  A.view = view; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e; view.className = 'view ail w-ail';
+  A.view = view; A.topKey = null; A.prevKey = null; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e; view.className = 'view ail w-ail';
   view.innerHTML = `${header({ titre: 'Ailleurs', monde: 'ailleurs' })}
   <div class="a-stamps" aria-hidden="true"><i class="s1">VANNES<br>${today()}<br>✦</i><i class="s3">PAR<br>AVION</i></div>
   <div class="a-grid">
@@ -219,12 +229,21 @@ function carte(it, n) {
   const an = it.year || '', col = STAMP_C[hash(A.iso) % STAMP_C.length], gard = getRate(it)?.r === 'like';
   const lieu = esc(ville(A.iso)) + (an ? ', ' + an : '');
   const src = ORIG[it.origine] || (it.src && SRC[it.src] ? SRC[it.src] : 'station du pays');
+  // la vraie pochette du titre, habillée en carte postale (motif de scène seulement si la pochette manque)
+  const cov = coverUrl(it.cover);
+  if (cov) return `<div class="face f photo"><div class="scene"><img src="${esc(cov)}" alt="Pochette de « ${esc(T)} »" loading="lazy" decoding="async"></div>
+      <div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="wv"></div><div class="pm">${g[3]}<br>${an || today()}</div>
+      <div class="cap"><span class="gr">Bons baisers ${/^[AEIOUÉÈÂ]/i.test(ville(A.iso)) ? 'd’' : 'de '}${esc(ville(A.iso))}${an ? ', ' + an : ''}</span><div class="ttl2" style="font-size:${Math.round(fs * .62)}px">${esc(T)}</div></div>
+      <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes · ' : ''}carte n° ${n}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
+      <div class="kept-stamp${gard ? ' on' : ''}">GARDÉ</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
   return `<div class="face f"><div class="scene sc-${sc}"></div><span class="place">${lieu}</span><div class="ttl" style="font-size:${fs}px">${esc(T)}</div>
       <div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="wv"></div><div class="pm">${g[3]}<br>${an || today()}</div>
       <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes · ' : ''}carte n° ${n}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
-      <div class="kept-stamp${gard ? ' on' : ''}">GARDÉ</div><div class="pcprog"></div></div>
-    <div class="face r"><div><div class="note">${esc(it.artists[0])}, ${esc(src)}.</div>
-      <div class="info"><b>« ${esc(T)} »</b><br>${esc(it.artists.join(', '))}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
+      <div class="kept-stamp${gard ? ' on' : ''}">GARDÉ</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
+}
+function verso(it, T, an, col, src) {
+  return `<div class="face r"><div><div class="note">${esc(it.artists[0])}, ${esc(src)}.</div>
+      <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
       <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>Vannes</div><div>France</div></div></div>`;
 }
 function paintDeck() {
@@ -241,7 +260,7 @@ function paintDeck() {
   A.prevKey = joue ? list[0].key : null;
   const nb = $('#aTicket .stub b'); if (nb && A.iso) nb.textContent = A.num;
   deck.innerHTML = list.slice(0, 3).reverse().map((it, k, arr) => { const pos = arr.length - 1 - k; return `<div class="pc ${pos === 0 ? 'top' : 'b' + pos}${drop && pos === 0 ? ' drop' : ''}" ${pos === 0 ? `role="group" aria-label="Carte postale : ${esc(it.title)}, ${esc(it.artists[0])}"` : 'aria-hidden="true"'}>${carte(it, A.num + pos)}</div>`; }).join('')
-    + (joue ? '' : `<button type="button" class="a-go" id="aGo">${ic('play')}<span>Écouter la station ${esc(ville(A.iso))}</span></button>`);
+    + (joue ? '' : `<button type="button" class="a-go" id="aGo">${ic('play')}<span>${A.reprise ? 'Reprendre' : 'Écouter'} la station ${esc(ville(A.iso))}</span></button>`);
   $('#aKeep').setAttribute('aria-pressed', getRate(list[0])?.r === 'like');
   const top = $('.pc.top', deck); top?.addEventListener('animationend', () => top.classList.remove('drop'));
   swipe(top);
@@ -267,14 +286,14 @@ function act(a) {
   if (a === 'keep') {
     if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est gardé.'); return; }
     const deja = getRate(it)?.r === 'like';
-    if (deja) { setRate(it, null); toast('Carte rendue : retirée de tes J’aime.'); $('.kept-stamp', top)?.classList.remove('on'); }
-    else { setRate(it, 'like'); tamponner(A.iso, 'gardes'); $('.kept-stamp', top)?.classList.add('on'); toast('Gardée · J’aime, tamponnée dans ton passeport.'); paintTicket(); }
+    if (deja) { setRate(it, null); garder(it, false); toast('Carte rendue : retirée de tes J’aime.'); $('.kept-stamp', top)?.classList.remove('on'); }
+    else { setRate(it, 'like'); garder(it, true); tamponner(A.iso, 'gardes'); $('.kept-stamp', top)?.classList.add('on'); toast('Gardée · J’aime, tamponnée dans ton passeport.'); paintTicket(); }
     $('#aKeep').setAttribute('aria-pressed', !deja);
   }
 }
 function swipe(top) {
   if (!top) return; let sx = null, dx = 0;
-  top.addEventListener('pointerdown', e => { if (e.button) return; sx = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); top.style.transition = 'none'; });
+  top.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-artiste]')) return; sx = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); top.style.transition = 'none'; });
   top.addEventListener('pointermove', e => { if (sx === null) return; dx = e.clientX - sx; top.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; });
   const end = () => { if (sx === null) return; sx = null; top.style.transition = ''; top.style.transform = ''; if (dx < -80) act('pass'); else if (dx > 80) act('keep'); else if (Math.abs(dx) < 6) act('flip'); };
   top.addEventListener('pointerup', end); top.addEventListener('pointercancel', () => { sx = null; top.style.transition = ''; top.style.transform = ''; });
@@ -392,14 +411,43 @@ function openPasseport(from) {
     pass.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(pass); const b = e.target.closest('[data-go]'); if (b) { closeLayer(pass); A.pick = b.dataset.go; embarquer(b.dataset.go); } });
   }
   const P0 = passeport(), L = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (a[1].premier || 0) - (b[1].premier || 0));
-  const g = L.reduce((s, [, e]) => s + (e.gardes || 0), 0), vides = Math.max(4, Math.ceil((L.length + 1) / 4) * 4) - L.length;
+  const g = L.reduce((s, [, e]) => s + (e.gardes || 0), 0), v = L.reduce((s, [, e]) => s + (e.visites || 0), 0);
+  const kmTot = L.reduce((s, [i, e]) => s + km(GEO[i][1], GEO[i][2]) * (e.visites || 1), 0);
+  const vides = Math.max(6, Math.ceil((L.length + 2) / 3) * 3) - L.length;
   const blanc = destinations().filter(i => !P0[i]); const sug = blanc[hash(new Date().toDateString()) % (blanc.length || 1)];
+  const dt = t => { if (!t) return '—'; const d = new Date(t); return `${d.getDate()}·${MOIS[d.getMonth()]}·${String(d.getFullYear()).slice(2)}`; };
+  const depuis = t => { const j = Math.floor((Date.now() - t) / 864e5); return j <= 0 ? 'aujourd’hui' : j === 1 ? 'hier' : `il y a ${j} jours`; };
+  const recents = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (b[1].dernier || 0) - (a[1].dernier || 0)).slice(0, 3);
+  const FORMES = ['rond', 'rect', 'ovale', 'hexa'];
+  const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
   pass.innerHTML = `<button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button>
-    <h2 id="aPassH">PASSEPORT MUSICAL</h2><h3>${L.length} pays visité${L.length > 1 ? 's' : ''}</h3>
-    <div class="page" role="list">${L.map(([i, e], k) => `<i role="listitem" style="color:${STAMP_C[k % STAMP_C.length]}" title="${esc(nomPays(i))}">${esc(GEO[i][3])}<small>${e.gardes ? e.gardes + ' ♥' : '·'}</small><span class="sr">${esc(nomPays(i))}, ${e.visites} visite${e.visites > 1 ? 's' : ''}, ${e.gardes || 0} carte${(e.gardes || 0) > 1 ? 's' : ''} gardée${(e.gardes || 0) > 1 ? 's' : ''}</span></i>`).join('')}${'<i class="empty" aria-hidden="true">?</i>'.repeat(vides)}</div>
-    <div class="visa">${L.length ? `<b>Cartes gardées</b> : ${g}.<br>` : '<b>Pas encore de tampon.</b> Embarque pour une destination : elle se tamponne ici.<br>'}${sug ? `<b>Page blanche</b> : ${esc(nomPays(sug))}. <button type="button" class="lnk2" data-go="${sug}">Embarquer pour ${esc(ville(sug))} ›</button>` : ''}</div>`;
+    <div class="pp-cov"><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · TITULAIRE : TOI · PORT D’ATTACHE : VANNES</p></div>
+    <dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}</dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Cartes gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + ' k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>
+    ${recents.length ? `<h3 class="pp-h">Derniers voyages</h3><ul class="pp-rec">${recents.map(([i, e]) => `<li><b>${esc(ville(i))}</b><span>${esc(nomPays(i))} · ${depuis(e.dernier || e.premier)} · ${pl(e.gardes || 0, 'carte')} gardée${(e.gardes || 0) > 1 ? 's' : ''}</span><button type="button" data-go="${i}" aria-label="Retourner à ${esc(ville(i))}">${PLANE}Y retourner</button></li>`).join('')}</ul>` : ''}
+    <h3 class="pp-h">Visas et tampons</h3>
+    <div class="page" role="list">${L.map(([i, e], k) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
+      return `<button type="button" role="listitem" class="tp ${f}" data-go="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte')} gardée${(e.gardes || 0) > 1 ? 's' : ''}. Y retourner">
+        <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dt(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }).join('')}${'<i class="empty" aria-hidden="true">VISA</i>'.repeat(vides)}</div>
+    <div class="visa">${L.length ? '' : '<b>Pas encore de tampon.</b> Embarque pour une destination : elle se tamponne ici, avec la date et les cartes gardées.<br>'}${sug ? `<b>Page blanche</b> : ${esc(nomPays(sug))}. <button type="button" class="lnk2" data-go="${sug}">Embarquer pour ${esc(ville(sug))} ›</button>` : ''}</div>`;
   openLayer(pass, from);
 }
+
+// ---------------- mémoire de la station (sillons.app.ailleurs) ----------------
+const slim = it => ({ key: it.key, title: it.title, artists: it.artists, cover: it.cover || '', dz: it.dz, spUri: it.spUri, spArtist: it.spArtist, year: it.year, ecoutes: it.ecoutes, origine: it.origine, src: it.src, why: it.why });
+let saveT = 0;
+function sauver() {
+  if (P.ctx.world !== 'ailleurs' || !A.iso || P.i < 0) return;
+  clearTimeout(saveT); saveT = setTimeout(() => {
+    const sv = store.get('app.ailleurs', null) || {};
+    store.set('app.ailleurs', { iso: A.iso, num: A.num, file: P.queue.slice(P.i, P.i + 30).filter(x => x.iso === A.iso).map(slim), gardees: (sv.iso === A.iso ? sv.gardees || [] : []), at: Date.now() });
+  }, 400);
+}
+function garder(it, on) {
+  const sv = store.get('app.ailleurs', null) || { iso: A.iso }; if (sv.iso !== A.iso) return;
+  const g = (sv.gardees || []).filter(x => x.key !== it.key); if (on) g.push({ key: it.key, title: it.title, artists: it.artists, cover: it.cover || '', at: Date.now() });
+  sv.gardees = g.slice(-60); store.set('app.ailleurs', sv);
+}
+on('player', sauver);
 
 // ---------------- suivi du lecteur ----------------
 on('player', () => { if (vis()) { paintDeck(); paintFlight(); const nx = $('#aInfo .nx'); if (nx) nx.textContent = stationJoue() ? 'PROCHAINE CARTE : SURPRISE' : 'STATION PRÊTE · TOUCHE ▶'; } });

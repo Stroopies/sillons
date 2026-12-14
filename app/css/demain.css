@@ -17,7 +17,7 @@
   -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 60%,#000 60% 70%,transparent 70% 78%,#000 78%);mask:linear-gradient(#000 0 52%,transparent 52% 60%,#000 60% 70%,transparent 70% 78%,#000 78%)}
 @keyframes dmSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 /* graduation du soleil : autocollant sur le pare-brise */
-.dem .d-rail{position:absolute;right:max(26px,calc(50% - 420px));top:152px;width:64px;height:250px;z-index:20}
+.dem .d-rail{position:absolute;right:max(26px,calc(50% - 420px));top:152px;width:64px;height:250px;z-index:20;touch-action:none;cursor:ns-resize}
 .dem .d-rail:before{content:"";position:absolute;right:12px;top:22px;bottom:22px;width:2px;border-radius:2px;background:linear-gradient(#FFE66B,#FF9A3D 25%,#FF2A6D 50%,#6A3A8C 75%,#2a2a5a)}
 .dem .d-rail button{position:absolute;right:0;width:64px;height:44px;margin-top:-22px;border:0;background:none;padding:0 22px 0 0;display:flex;align-items:center;justify-content:flex-end;font:700 11.5px/1 var(--f-mono);color:#fff}
 .dem .d-rail button span{padding:4px 6px;border-radius:6px;background:rgba(7,6,12,.72);transition:.3s}

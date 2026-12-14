@@ -2,13 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.14-23';
-import { emit, on } from './events.js?v=2026.12.14-23';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.14-23';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre } from './rates.js?v=2026.12.14-23';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg } from './spotify.js?v=2026.12.14-23';
-import { safeImg } from './util.js?v=2026.12.14-23';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.14-23';
+import { store, session } from './store.js?v=2026.12.14-25';
+import { emit, on } from './events.js?v=2026.12.14-25';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.14-25';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.14-25';
+import { keysOf } from './util.js?v=2026.12.14-25';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg } from './spotify.js?v=2026.12.14-25';
+import { safeImg } from './util.js?v=2026.12.14-25';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.14-25';
 
 export const P = {
   queue: [], i: -1,
@@ -47,7 +48,9 @@ export function setSource(src, persist) {
 // ---------- file ----------
 /** Remplace la file. ctx = { label, world } : le monde du titre habille la barre du bas. */
 export function setQueue(items, { ctx, start = 0, autoplay = false } = {}) {
-  P.queue = items.slice(); P.i = Math.min(start, items.length - 1); if (ctx) P.ctx = ctx; P.ext = null;
+  const cible = items[start], vu = new Set();
+  P.queue = items.filter(x => x && !vu.has(x.key) && vu.add(x.key));   // jamais deux fois le même titre dans la file
+  P.i = !P.queue.length ? -1 : Math.max(0, cible ? P.queue.findIndex(x => x.key === cible.key) : 0); if (ctx) P.ctx = ctx; P.ext = null;
   if (autoplay && P.i >= 0) play(P.i, { auto: true }); else changed();
 }
 /** Ajoute des titres en fin de file (sans doublons). */
@@ -56,6 +59,35 @@ export function extend(items) {
   for (const it of items) if (!have.has(it.key)) { P.queue.push(it); have.add(it.key); n++; }
   if (n) { if (P.i < 0) P.i = 0; changed(); }
   return n;
+}
+
+// ---------- une file qui se renouvelle sans fin ----------
+// Chaque monde déclare sa source de titres (source('hier', fn)) ; quand il reste moins de 8 titres à venir, on
+// en redemande à la source du contexte en cours, puis à la source de secours ('*' : voisins des derniers artistes
+// écoutés, puis Surprends-moi). Jamais un titre déjà joué dans la session, déjà dans la file, ni déjà noté.
+const SRCS = new Map();
+export const source = (world, fn) => SRCS.set(world, fn);
+const joues = new Set(), jouesK = new Set();
+export const dejaJoue = it => joues.has(it.key) || keysOf(it).some(k => jouesK.has(k));
+function marquer(it) { if (!it) return; joues.add(it.key); for (const k of keysOf(it)) jouesK.add(k); }
+let remplir = null;
+export function refill({ min = 8 } = {}) {
+  if (remplir) return remplir;
+  if (P.queue.length - P.i - 1 >= min || !P.queue.length) return Promise.resolve(0);
+  const ctx = P.ctx, dans = new Set(P.queue.map(x => x.key)), dansK = new Set(P.queue.flatMap(keysOf));
+  const neuf = it => it && it.key && !dans.has(it.key) && !keysOf(it).some(k => dansK.has(k)) && !dejaJoue(it) && !alreadyKnown(it) && !isExcludedArtist(it);
+  remplir = (async () => {
+    for (const w of [ctx.world, '*']) {
+      const fn = SRCS.get(w); if (!fn) continue;
+      let L = []; try { L = (await fn(ctx, { neuf, recents: P.queue.slice(Math.max(0, P.i - 12), P.i + 1) })) || []; } catch (e) { console.warn('[suite ' + w + ']', e.message || e); }
+      if (P.ctx !== ctx) return 0;          // la file a changé entre-temps
+      const ok = []; const vu = new Set();
+      for (const it of L) if (neuf(it) && !vu.has(it.key)) { vu.add(it.key); ok.push(it); }
+      if (ok.length) return extend(ok);
+    }
+    return 0;
+  })().finally(() => { remplir = null; });
+  return remplir;
 }
 
 // ---------- lecture ----------
@@ -70,9 +102,14 @@ async function playable(it) {
 export async function play(i, { auto = false } = {}) {
   const g = ++gen;
   while (i < P.queue.length && !(await playable(P.queue[i]))) { if (g !== gen) return; i++; }
-  if (i >= P.queue.length) { P.playing = false; changed(); emit('queue-end'); return; }
+  if (i >= P.queue.length) {
+    const n = await refill({ min: 1 }); if (g !== gen) return;
+    if (n && i < P.queue.length) return play(i, { auto });
+    P.playing = false; changed(); emit('queue-end'); return;
+  }
   P.i = i; P.ext = null; P.t = 0; P.loading = true; P.blocked = false; changed();
-  const it = P.queue[i];
+  const it = P.queue[i]; marquer(it);
+  setTimeout(() => refill(), 1500);
   return P.src === 'spotify' ? playSpotify(it, g) : playPreview(it, g, auto);
 }
 async function playPreview(it, g, auto) {
@@ -122,7 +159,7 @@ export async function toggle() {
   if (!audio.src || P.blocked) return play(Math.max(0, P.i));
   audio.paused ? audio.play().catch(() => play(P.i)) : audio.pause();
 }
-export const next = () => P.i + 1 < P.queue.length ? play(P.i + 1) : (emit('queue-end'), undefined);
+export const next = () => play(P.i + 1);
 export const prev = () => { if (P.src === 'preview' && audio.currentTime > 4) { audio.currentTime = 0; return; } return play(Math.max(0, P.i - 1)); };
 export const pause = () => { if (P.src === 'spotify') { if (P.playing) toggle(); } else audio.pause(); };
 

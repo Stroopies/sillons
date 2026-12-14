@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-23';
-import { store } from '../store.js?v=2026.12.14-23';
-import { on } from '../events.js?v=2026.12.14-23';
-import { P, current, setQueue, extend } from '../player.js?v=2026.12.14-23';
-import { header } from '../ui/header.js?v=2026.12.14-23';
-import { toast } from '../ui/toast.js?v=2026.12.14-23';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-23';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-23';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-23';
-import * as base from '../base.js?v=2026.12.14-23';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.14-23';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-25';
+import { store } from '../store.js?v=2026.12.14-25';
+import { on } from '../events.js?v=2026.12.14-25';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.14-25';
+import { header } from '../ui/header.js?v=2026.12.14-25';
+import { toast } from '../ui/toast.js?v=2026.12.14-25';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-25';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-25';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-25';
+import * as base from '../base.js?v=2026.12.14-25';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.14-25';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -67,7 +67,6 @@ function drawHier(view) {
   view.innerHTML = `<div class="hs-w"><div class="hs" id="hs">
     <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
     ${header({ titre: 'Hier', monde: 'hier' }).replace('<span class="ttl">Hier</span>', '<span class="ttl"><b>Hier</b> · <span id="hEra"></span></span>')}
-    <button type="button" class="h-find" id="hFind" aria-label="Chercher un pays (annuaire des stations)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     <div class="h-ttop"><div class="h-eyb">Remonter le temps</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
     <div class="h-stage" id="hStage">
       <div class="h-bezel"></div>
@@ -84,6 +83,7 @@ function drawHier(view) {
       <button type="button" id="hCPrev" aria-label="Pays précédent">‹</button>
       <div class="h-glass" id="hGlass"><div class="h-needle"></div><div class="fade"></div><div class="h-strip" id="hStrip" role="group" aria-label="Pays"></div></div>
       <button type="button" id="hCNext" aria-label="Pays suivant">›</button>
+      <button type="button" class="h-find" id="hFind" aria-label="Chercher un pays (annuaire des stations)" title="Chercher un pays"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </div>
     <button type="button" class="h-go" id="hGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="hGoTx"></span></button>
     <div class="h-meta" id="hMeta" aria-live="polite"></div>
@@ -323,13 +323,24 @@ async function baseTitles(c, y) {
   const items = [...inWin, ...rest].map(o => { const it = base.piste(o.x); if (!o.x.annee) it.approxDec = o.d; return it; });
   return { items, nWin: inWin.length, f, t, dm };
 }
+/** Suite de la file Hier : le même pays, décennies voisines de plus en plus loin (puis les voisins, via player.js). */
+source('hier', async (ctx, { neuf }) => {
+  if (!ctx.c) return [];
+  const iso = await base.isoDe(ctx.c).catch(() => null); if (!iso) return [];
+  const dm = decOf(ctx.y), decs = [0, 10, -10, 20, -20, 30, -30].map(d => dm + d).filter(d => d >= 1950 && d <= 2020);
+  for (const d of decs) {
+    const L = (await base.hierCase(iso, d).catch(() => [])).map(x => { const it = base.piste(x); if (!x.annee) it.approxDec = d; return it; }).filter(neuf);
+    if (L.length >= 5) return toItems(L.slice(0, 40), NAME[ctx.c] || '', ctx.y);
+  }
+  return [];
+});
 async function ecouter({ from = 0 } = {}) {
   const c = H.c, y = H.year, name = NAME[c], W = windows(y);
   H.ac?.abort(); const ac = H.ac = new AbortController();
   H.busy = true; H.meta = null; render();
   setMeta('On cherche les titres connus de l’époque…');
   let started = false, total = [];
-  const ctx = { label: `${name}, ${y}`, world: 'hier' };
+  const ctx = { label: `${name}, ${y}`, world: 'hier', c, y };
   const start = L => { if (ac.signal.aborted || !L.length) return; started = true; setQueue(toItems(L, name, y), { ctx, autoplay: true }); toast(`${ERAS[eraOf(y)].go} : ${name}, ${y}`); };
   try {
     if (!from) {
