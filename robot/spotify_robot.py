@@ -35,6 +35,7 @@ from outils import (  # noqa: E402
     JOUR, Appels, HttpPoli, Journal, age_jours, champ, chemin, cle_titre, date_sortie,
     ecrire_json, identifiant, lire_json, nombre, normaliser, petite_image, seau,
 )
+import ia  # noqa: E402
 import wikidata  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -296,7 +297,9 @@ def fiche_depuis_brut(d, aid, jours_sorties):
     if derniere is None and sorties:
         derniere = max(sorties.values(), key=lambda s: s["date"] or "")
     verif = chemin(d, "onPlatformReputationTrait", "verification", "isVerified")
+    bio_ia = ia.analyser_bio(chemin(profil, "biography", "text"))
     return {
+        **({"bio_ia": bio_ia} if bio_ia else {}),
         "nom": nom,
         "image": petite_image(chemin(d, "visuals", "avatarImage", "sources"), 150),
         "auditeurs": nombre(champ(stats, "monthlyListeners")),
@@ -422,7 +425,8 @@ def appliquer_wikidata(fiches, wd_cache):
 # Graphe (Demain)
 # ---------------------------------------------------------------------------
 
-def distances(fiches, perso_ids, max_dist=8):
+def distances(fiches, perso_ids, max_dist=8, exclus=frozenset()):
+    """Distance aux goûts perso (parcours en largeur des proches) ; les artistes IA sont sautés."""
     dist = {a: 0 for a in perso_ids}
     file = deque(perso_ids)
     while file:
@@ -430,7 +434,7 @@ def distances(fiches, perso_ids, max_dist=8):
         if dist[a] >= max_dist:
             continue
         for pid, _n in (fiches.get(a) or {}).get("proches") or []:
-            if pid not in dist:
+            if pid not in dist and pid not in exclus:
                 dist[pid] = dist[a] + 1
                 file.append(pid)
     return dist
@@ -440,7 +444,7 @@ def distances(fiches, perso_ids, max_dist=8):
 # Construction de Hier / Ailleurs
 # ---------------------------------------------------------------------------
 
-def construire_hier(pays54, wd_cache, fiches, etat_pays, conf):
+def construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus=frozenset()):
     max_case = int(conf.get("hier_titres_par_case", 100))
     par_artiste = int(conf.get("hier_max_par_artiste", 4))
     hier = {}
@@ -458,7 +462,7 @@ def construire_hier(pays54, wd_cache, fiches, etat_pays, conf):
         approx = {d: {} for d in DECENNIES}
         for sp, info in (wd.get("artistes") or {}).items():
             f = fiches.get(sp)
-            if not f:
+            if not f or sp in exclus:
                 continue
             debut, fin = info.get("debut"), info.get("fin")
             for t in f.get("top") or []:
@@ -483,6 +487,8 @@ def construire_hier(pays54, wd_cache, fiches, etat_pays, conf):
                 continue
             for pl in entree.get("playlists") or []:
                 for t in pl.get("titres") or []:
+                    if any(a[0] in exclus for a in t.get("artistes") or []):
+                        continue
                     if t.get("id") and t["id"] not in cases[d]:
                         cases[d][t["id"]] = {**t, "source": "playlist", "_a": t["artistes"][0][0] if t.get("artistes") else ""}
         sortie = {}
@@ -542,7 +548,7 @@ def origine_artiste(f, iso, ailleurs_dans_top50):
     return "inconnu"
 
 
-def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf):
+def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf, exclus=frozenset()):
     maximum = int(conf.get("ailleurs_titres_max", 800))
     ailleurs = {}
     locaux = locaux_par_pays(fiches)
@@ -583,6 +589,8 @@ def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf)
         for t, source in candidats:
             if not t.get("id") or not t.get("artistes"):
                 continue
+            if any(a[0] in exclus for a in t["artistes"]):
+                continue  # titre d'un artiste classé IA
             o = origine(t["artistes"][0][0])
             lignes.append((ORDRE_ORIGINE[o], ORDRE_SOURCE.get(source, 5), -(t.get("ecoutes") or 0), t, source, o))
         lignes.sort(key=lambda x: x[:3])
@@ -770,6 +778,27 @@ async def resoudre_perso(appel, perso, journal):
     return list(dict.fromkeys(ids))
 
 
+async def resoudre_ia_connus(appel, conf, journal):
+    """ia_connus : noms (correspondance EXACTE du nom normalisé, sinon ignoré) ou uri / id Spotify."""
+    out = {}
+    for x in conf.get("ia_connus") or []:
+        if not isinstance(x, str) or not x.strip():
+            continue
+        if x.startswith("spotify:artist:") or re.fullmatch(r"[0-9A-Za-z]{22}", x):
+            out[identifiant(x)] = x
+            continue
+        try:
+            res = await appel(f"recherche IA {x}", lambda n=x: appel.spotify.search(n, types="artist", limit=10))
+            exact = [a for a in res.artists if normaliser(a.profile.name) == normaliser(x)]
+            if exact:
+                out[identifiant(exact[0].uri)] = x
+            else:
+                journal.erreur(f"IA connu « {x} » : aucun artiste Spotify au nom exact")
+        except Exception as e:
+            journal.erreur(f"IA connu « {x} » : {type(e).__name__}: {e}")
+    return out
+
+
 async def principal(journal, meta, conf):
     memo = lire_json(IDS_CLASSEMENTS, {})
     memo.pop("_aide", None)
@@ -847,6 +876,17 @@ async def principal(journal, meta, conf):
                     dz.ajouter(0, identifiant(t["uri"]), t["titre"], [a["nom"] for a in t["artistes"]])
             if conf.get("viral", True):
                 R["viraux"] = await phase_classements(appel, conf, pays_top, memo, R["viraux"], journal, "viral 50")
+
+            # 1 bis) artistes IA connus (liste ia_connus) : résolus par nom exact, lus ; sonde des marqueurs
+            t0 = time.time()
+            R["ia_connus"] = await resoudre_ia_connus(appel, conf, journal)
+            await base.lire_lot([a for a in R["ia_connus"] if base.a_lire(a, 7)], 0.9)
+            if conf.get("ia_sonde", True) and not leger:
+                try:
+                    R["ia_sonde"] = await ia.sonder(appel, http_dz, conf.get("ia_sonde_noms") or [], journal)
+                except Exception as e:
+                    journal.erreur(f"Sonde IA : {type(e).__name__}: {e}")
+            journal.phase("ia_s", t0)
 
             # 2) artistes perso (chaque jour), leurs radios, leurs proches
             t0 = time.time()
@@ -965,8 +1005,10 @@ async def principal(journal, meta, conf):
     if not tache_wd.done():
         tache_wd.cancel()
     appliquer_wikidata(fiches, wd_cache)
-    R["hier"] = construire_hier(pays54, wd_cache, fiches, etat_pays, conf)
-    R["ailleurs"] = construire_ailleurs(pays_tous, R["classements"], R["viraux"], etat_pays, fiches, conf)
+    R["ia"] = ia.classer(fiches, conf, R.get("ia_connus") or {}, {})
+    exclus = frozenset(R["ia"])
+    R["hier"] = construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus)
+    R["ailleurs"] = construire_ailleurs(pays_tous, R["classements"], R["viraux"], etat_pays, fiches, conf, exclus)
     for cases in R["hier"].values():
         for titres in cases.values():
             for t in titres:
@@ -1005,17 +1047,23 @@ def ecrire_tout(R, journal, meta, conf):
     fiches, perso_ids = R["fiches"], R["perso_ids"]
     tailles = {}
     gen = meta["genere_le"]
-    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
+    ia_liste = R.get("ia") or {}
+    exclus = frozenset(ia_liste)
+    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)), exclus)
     dans_classements = {}
     for iso, c in R["classements"].items():
         for t in c.get("titres") or []:
             for a in t.get("artistes") or []:
                 dans_classements.setdefault(identifiant(a.get("uri")), set()).add(iso)
 
-    # classements
+    # classements (les titres IA restent, marqués « ia »: 1, car ce sont les vrais classements)
     for c in list(R["classements"].values()) + list(R["viraux"].values()):
         for t in c.get("titres") or []:
             avec_deezer(t, dz)
+            if any(identifiant(a.get("uri")) in exclus for a in t.get("artistes") or []):
+                t["ia"] = 1
+            else:
+                t.pop("ia", None)
     tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": gen, "pays": R["classements"], "viral": R["viraux"]})
 
     # fiches d'artistes, par seau (id → seau)
@@ -1023,6 +1071,10 @@ def ecrire_tout(R, journal, meta, conf):
     for aid, f in fiches.items():
         f["distance"] = dist.get(aid)
         f["classements"] = sorted(dans_classements.get(aid, []))
+        if aid in exclus:
+            f["ia"] = ia_liste[aid][1]
+        else:
+            f.pop("ia", None)
         for t in f.get("top") or []:
             avec_deezer(t, dz)
         s = seau(aid)
@@ -1039,6 +1091,8 @@ def ecrire_tout(R, journal, meta, conf):
     sorties, vus, uniques = [], set(), []
     jours = int(conf.get("jours_sorties", 60))
     for aid, f in fiches.items():
+        if aid in exclus:
+            continue
         for s in f.get("sorties_recentes") or []:
             if recente(s.get("date"), jours):
                 sorties.append({**s, "artiste": [aid, f["nom"]], "perso": aid in perso_ids})
@@ -1085,13 +1139,14 @@ def ecrire_tout(R, journal, meta, conf):
 
     # Demain
     reseau = sorted(([aid, f.get("nom"), f.get("auditeurs"), f.get("abonnes"), dist.get(aid), seau(aid)]
-                     for aid, f in fiches.items() if dist.get(aid) is not None), key=lambda x: (x[4], -(x[2] or 0)))
+                     for aid, f in fiches.items() if dist.get(aid) is not None and aid not in exclus), key=lambda x: (x[4], -(x[2] or 0)))
     non_lus = sum(1 for a in dist if a not in fiches)
     tailles["demain/reseau.json"] = ecrire_json(SORTIE / "demain" / "reseau.json",
                                                 {"genere_le": gen, "perso": perso_ids, "artistes": reseau, "non_lus": non_lus})
     if perso_ids:  # on ne garde que les radios des artistes perso actuels
         R["radios"] = {a: r for a, r in R["radios"].items() if a in perso_ids}
     for r in R["radios"].values():
+        r["titres"] = [t for t in r.get("titres") or [] if not any(a[0] in exclus for a in t.get("artistes") or [])]
         for t in r.get("titres") or []:
             avec_deezer(t, dz)
     tailles["demain/radios.json"] = ecrire_json(SORTIE / "demain" / "radios.json", {"genere_le": gen, "radios": R["radios"]})
@@ -1109,7 +1164,20 @@ def ecrire_tout(R, journal, meta, conf):
         ecrire_json(SORTIE / "etat" / "wikidata" / f"{iso}.json", e)
     tailles["etat/deezer.json"] = ecrire_json(SORTIE / "etat" / "deezer.json", R["deezer"])
     ecrire_json(SORTIE / "etat" / "rythme.json", R.get("rythme") or {})
-    ecrire_compacts(fiches, dist, dz, gen, tailles, meta)
+    ecrire_compacts({a: f for a, f in fiches.items() if a not in exclus}, dist, dz, gen, tailles, meta)
+    tailles["ia/liste.json"] = ecrire_json(SORTIE / "ia" / "liste.json", {
+        "genere_le": gen, "artistes": sorted(([a, v[0], v[1]] for a, v in ia_liste.items()), key=lambda x: x[1].lower())})
+    if R.get("ia_sonde"):
+        ecrire_json(SORTIE / "ia" / "sonde.json", {"genere_le": gen, "artistes": R["ia_sonde"]}, lisible=True)
+    elif (ETAT_IN / "ia" / "sonde.json").exists():
+        shutil.copy(ETAT_IN / "ia" / "sonde.json", SORTIE / "ia" / "sonde.json")
+    meta["ia"] = "ia/liste.json"
+    raisons = {}
+    for _n, r_ in ia_liste.values():
+        cle = "declare" if r_.startswith("a:") else "signaux"
+        raisons[cle] = raisons.get(cle, 0) + 1
+    meta["ia_artistes"] = {"total": len(ia_liste), **raisons,
+                           "exemples": [[a, v[0], v[1]] for a, v in list(ia_liste.items())[:15]]}
     meta["deezer"] = {"titres_testes": len(R["deezer"]), "titres_avec_id": sum(1 for v in R["deezer"].values() if v and v[0])}
     meta["wikidata"] = {"pays_en_cache": len(R["wd"]),
                         "artistes": sum(len(e.get("artistes") or {}) for e in R["wd"].values()),

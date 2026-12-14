@@ -48,6 +48,8 @@ Les anciens fichiers v2 de `main` (`data/spotify/charts.json`, `artists-*.json`,
 | `ailleurs/<pays>.json` | stock de titres d'un pays (une « station » d'Ailleurs) |
 | `demain/reseau.json` | réseau d'artistes reliés aux goûts perso, avec distance et notoriété |
 | `demain/radios.json` | radios Spotify des artistes perso |
+| `ia/liste.json` | artistes classés « musique générée par IA », avec la raison (exclus de Hier, Ailleurs, Demain, compact, sorties) |
+| `ia/sonde.json` | relevé des éventuels marqueurs IA dans les réponses Spotify / Deezer (débogage) |
 | `etat/…` | mémoire interne du robot (Wikidata, playlists, cache Deezer) — ne pas lire depuis l'appli |
 
 ## 1. Conventions
@@ -355,6 +357,43 @@ Retrouver un artiste depuis un nom Deezer sans seau : chercher `nom_norm === nor
 dans les tranches chargées (ou `artistes/index.json`, qui donne aussi la tranche via l'id).
 Fiche détaillée (toutes les sorties, 10 titres, villes…) : seulement à l'ouverture, via le seau.
 
+## 7 ter. Musique générée par IA — `ia/liste.json`
+
+`meta.json` contient `"ia": "ia/liste.json"` (l'appli ne lit le fichier que si ce champ existe).
+
+```json
+// ia/liste.json
+{"genere_le": "…", "artistes": [["<id Spotify>", "The Velvet Sundown", "a:liste ia_connus"],
+                                ["<id>", "Nom", "c:sans historique (…) ; d:199498 auditeurs pour 2950 abonnés ; e:image identique à d'autres artistes"]]}
+```
+
+**Règle prudente** : un artiste est classé IA seulement
+- **(a) sur déclaration** : liste `ia_connus` de `robot/config.json` (nom Spotify exact, ou uri / id),
+  biographie Spotify qui le déclare explicitement (« AI-generated », « artificial intelligence »,
+  « généré par IA », « virtual artist », « Suno »…), ou marqueur IA dans les métadonnées ;
+- **ou s'il réunit au moins 3 signaux faibles différents** parmi :
+  - `b` catalogue massif : ≥ 15 sorties en 60 jours, dont ≥ 80 % de singles (approximation du
+    critère « > 40 titres en 90 jours » : la base ne voit que les sorties des 60 derniers jours, sans les durées) ;
+  - `c` pas d'historique : ni entrée Wikidata, ni compte vérifié, et tous ses titres phares datent de l'an dernier ou de cette année ;
+  - `d` audience anormale : plus de 100 000 auditeurs mensuels et plus de 50 fois ses abonnés ;
+  - `e` image absente ou identique à celle d'autres artistes ;
+  - `bio` simple mention de « AI » dans la biographie (compte comme un signal faible) ;
+- **jamais** s'il figure dans `ia_faux_positifs` (nom, uri ou id) : c'est là qu'on corrige une erreur.
+
+La raison est gardée (`a:…` = déclaration, sinon la liste des signaux), aussi dans la fiche
+d'artiste (champ `ia`) et dans `meta.ia_artistes` (total, déclarés, par signaux, exemples).
+
+**Exclusions** : les artistes classés IA (et tout titre dont un des artistes l'est) sont retirés de
+`hier/`, `ailleurs/`, `demain/reseau.json` (le parcours des proches ne passe pas par eux),
+`demain/radios.json`, `compact/` (donc des Pépites) et `releases.json`. Leurs fiches restent dans
+les seaux avec le champ `ia`. Dans `charts.json`, les titres restent (ce sont les vrais classements)
+mais portent `"ia": 1`.
+
+**Marqueurs officiels** : la sonde (`ia/sonde.json`, sur `ia_sonde_noms`) relève tout champ des
+réponses Spotify (aperçu d'artiste, crédits, album) et Deezer (artiste, album, piste) dont le nom
+ou la valeur évoque l'IA. Le résultat du 2026-12-14 est résumé dans `meta.json` et le rapport ; si
+un marqueur fiable apparaît, il sera ajouté comme déclaration (a).
+
 ## 8. Fraîcheur et ordre de travail d'un passage
 
 **Rythme** : tant que la base n'a pas atteint `max_artistes` (40 000 fiches), chacun des
@@ -407,7 +446,7 @@ republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
 `viral`, `distance_max`, `max_artistes`, `budget_leger_minutes`, `hier_artistes_par_case`, `hier_titres_par_case`,
 `hier_max_par_artiste`, `ailleurs_playlists`, `ailleurs_titres_max`, `wikidata_par_seconde`,
 `deezer_par_seconde`, `pays` ([iso, nom fr, nom en, Q Wikidata, mots-clés]),
-`pays_sans_top50_spotify`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).
+`pays_sans_top50_spotify`, `ia_connus`, `ia_faux_positifs`, `ia_sonde`, `ia_sonde_noms`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).
 `robot/charts_ids.json` : identifiants de playlists trouvés (écrit par le robot).
 
 ## 12. Limites connues
