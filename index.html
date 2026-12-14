@@ -141,7 +141,7 @@ input[type=number]{width:96px}
     <div class="field"><label for="yTo">À</label><input type="number" id="yTo" min="1900" max="2100"></div>
     <button class="go" id="aGo">Chercher</button>
     <div class="field"><label for="aSort">Trier par</label>
-      <select id="aSort"><option value="rank">Popularité récente (Deezer)</option><option value="links">Notoriété (Wikipédia)</option><option value="year">Année</option></select></div>
+      <select id="aSort"><option value="rank">Popularité (écoutes Spotify)</option><option value="links">Notoriété (Wikipédia)</option><option value="year">Année</option></select></div>
     <div class="field"><label for="aFilter">Filtrer</label><input type="search" id="aFilter" placeholder="titre ou artiste"></div>
   </div>
   <div class="status" id="aStatus"></div>
@@ -188,12 +188,13 @@ input[type=number]{width:96px}
 </section>
 <section id="p-pepites" hidden>
   <div class="controls">
-    <div class="field"><label for="pzSize">Taille des artistes</label><select id="pzSize"><option value="5000">Confidentiels (moins de 5 k fans)</option><option value="30000" selected>Petits (moins de 30 k fans)</option><option value="150000">En devenir (moins de 150 k fans)</option></select></div>
-    <div class="field"><label for="pzSeed">Inspiré de</label><select id="pzSeed"><option value="me">Mes « j'aime » et artistes suivis</option><option value="artist">Un artiste précis…</option></select></div>
+    <div class="field"><label for="pzSize">Taille des artistes</label><select id="pzSize" title="Auditeurs mensuels sur Spotify (base du robot)"><option value="10000">Confidentiels (moins de 10 k auditeurs/mois)</option><option value="50000" selected>Petits (moins de 50 k auditeurs/mois)</option><option value="250000">En devenir (moins de 250 k auditeurs/mois)</option></select></div>
+    <div class="field"><label for="pzSeed">Inspiré de</label><select id="pzSeed"><option value="me">Mes « j'aime » et artistes suivis</option><option value="artist">Un artiste précis…</option><option value="net">Le réseau du robot (2 à 3 pas de mes artistes)</option></select></div>
     <div class="field" id="pzArtWrap" hidden><label for="pzArt">Artiste</label><input type="search" id="pzArt" placeholder="nom de l'artiste, puis Entrée"></div>
     <button class="go" id="pzGo">Chercher des pépites</button>
     <div class="field"><label for="pzFilter">Filtrer</label><input type="search" id="pzFilter" placeholder="titre ou artiste"></div>
   </div>
+  <p class="status" id="pzNote" style="margin-top:6px;font-size:13px">Taille = auditeurs mensuels sur Spotify (base du robot, mise à jour chaque jour), et non plus fans Deezer : un artiste a en général bien plus d'auditeurs mensuels que de fans. Repères : moins de 10 k (confidentiel), 50 k (petit), 250 k (en devenir). Un artiste absent de la base est jugé sur ses fans Deezer (5 k / 30 k / 150 k).</p>
   <div class="status" id="pzStatus"></div>
 </section>
 <section id="p-profile" hidden>
@@ -521,6 +522,102 @@ const DEBUG=new URLSearchParams(location.search).has('debug');
 const pcs=id=>{const p=primCache.get(id);return p?`cand ${[...p.cand].join('/')} prim ${[...p.prim].join('/')}`:'pays ?'};
 const fromDz=t=>({dz:t.id,aid:t.artist?.id,title:t.title,artists:[t.artist?.name||''],cover:t.album?.cover_medium||'',preview:t.preview||'',link:t.link||'',rank:t.rank||0,isrc:t.isrc||''});
 
+// ================= Base Spotify du robot (branche « donnees », voir robot/FORMAT.md) =================
+// Le robot (GitHub Actions + SpotAPI) publie 3 fois par jour une base JSON publique : classements, fiches d'artistes,
+// Hier pays × décennie, Ailleurs, réseau Demain, ids Deezer pré-trouvés. On ne lit que les fichiers utiles, à la demande :
+//  - mémoire (session) : les derniers fichiers lus ;
+//  - IndexedDB « sillons-base » : chaque fichier avec la version du passage (meta.genere_le) et sa date de lecture.
+// Si la base ne répond pas ou ne connaît pas un artiste / un titre, les appelants se rabattent sans bruit sur Deezer.
+const BASE_URL='https://raw.githubusercontent.com/Stroopies/sillons/donnees/';
+// normalisation documentée dans FORMAT.md (« Beyoncé » → « beyonce », « A$AP Rocky » → « a ap rocky »)
+const baseNorm=s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const baseSeau=id=>String([...String(id)].reduce((s,c)=>s+c.charCodeAt(0),0)%256).padStart(3,'0');
+const BASE={meta:null,metaAt:0,metaFail:0,metaP:null,ver:'',stale:false,mem:new Map(),pend:new Map(),active:0,wait:[]};
+// fichiers qui bougent peu : une copie de moins de 24 h reste bonne même si un nouveau passage a eu lieu
+const baseMaxAge=p=>/^(artistes\/|hier\/|ailleurs\/|demain\/)/.test(p)?864e5:0;
+const BIDB={p:null,puts:0};
+function bidb(){if(!BIDB.p)BIDB.p=new Promise(res=>{try{const r=indexedDB.open('sillons-base',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}});return BIDB.p}
+async function bidbGet(k){const db=await bidb();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function bidbPut(k,v){const db=await bidb();if(!db)return;try{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(v,k);tx.onerror=e=>e.preventDefault()}catch(e){}
+  if(++BIDB.puts%20===0)bidbTrim()}
+// au plus 140 fichiers gardés (≈ 60 Mo au pire) : on retire les plus anciennement lus
+async function bidbTrim(){const db=await bidb();if(!db)return;try{const L=[];const tx=db.transaction('f','readwrite'),st=tx.objectStore('f');
+  st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){L.push([c.key,c.value?.t||0]);c.continue()}else if(L.length>140)L.sort((a,b)=>a[1]-b[1]).slice(0,L.length-140).forEach(([k])=>st.delete(k))}}catch(e){}}
+function baseFetch(url,ms=30000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);return fetch(url,{signal:ac.signal}).finally(()=>clearTimeout(t))}
+// 4 lectures simultanées au plus
+function baseLimit(fn){return new Promise((res,rej)=>{const go=()=>{BASE.active++;fn().then(res,rej).finally(()=>{BASE.active--;const n=BASE.wait.shift();if(n)n()})};BASE.active<4?go():BASE.wait.push(go)})}
+async function baseMeta(force){
+  if(!force&&BASE.meta&&Date.now()-BASE.metaAt<6e5)return BASE.meta;
+  if(!force&&!BASE.meta&&Date.now()-BASE.metaFail<12e4)return null;
+  if(BASE.metaP)return BASE.metaP;
+  BASE.metaP=(async()=>{let m=null;
+    try{const r=await baseFetch(BASE_URL+'meta.json?t='+Math.floor(Date.now()/3e5),15000);if(r.ok)m=await r.json()}catch(e){}
+    if(m&&m.genere_le){BASE.meta=m;BASE.ver=m.genere_le;BASE.stale=false;BASE.metaAt=Date.now();bidbPut('meta.json',{v:m.genere_le,t:Date.now(),d:m})}
+    else{const c=await bidbGet('meta.json');if(c){BASE.meta=c.d;BASE.ver=c.v;BASE.stale=true;BASE.metaAt=Date.now()}else BASE.metaFail=Date.now()}
+    BASE.metaP=null;return BASE.meta})();
+  return BASE.metaP}
+// fiches d'artistes : on ne garde que les champs utilisés par le Labo (moins de mémoire et de place dans IndexedDB)
+const BASE_KEEP=['nom','image','auditeurs','abonnes','tendance','proches','top','derniere_sortie','sorties_recentes','distance','pays','deezer_artiste','maj','classements'];
+function baseSlim(path,d){if(!/^artistes\/\d{3}\.json$/.test(path)||!d?.artistes)return d;const A={};
+  for(const[id,a]of Object.entries(d.artistes)){const o={};for(const k of BASE_KEEP)if(a[k]!=null)o[k]=a[k];A[id]=o}return{genere_le:d.genere_le,seau:d.seau,artistes:A}}
+function baseMemPut(path,d){BASE.mem.delete(path);BASE.mem.set(path,d);while(BASE.mem.size>70)BASE.mem.delete(BASE.mem.keys().next().value)}
+// lit un fichier de la base (null si absent ou injoignable, jamais d'exception)
+function baseGet(path){
+  if(BASE.mem.has(path)){const v=BASE.mem.get(path);baseMemPut(path,v);return Promise.resolve(v)}
+  if(BASE.pend.has(path))return BASE.pend.get(path);
+  const p=(async()=>{await baseMeta();const ver=BASE.ver,age=baseMaxAge(path),c=await bidbGet(path);
+    if(c&&((ver&&c.v===ver)||(age&&Date.now()-c.t<age)||(BASE.stale&&!ver)))return c.d;
+    if(!BASE.meta&&Date.now()-BASE.metaFail<12e4)return c?c.d:undefined; // base injoignable à l'instant : pas d'autre essai avant 2 min
+    let d=null;
+    try{d=await baseLimit(async()=>{const r=await baseFetch(BASE_URL+path+(ver?'?v='+encodeURIComponent(ver):''));if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+    catch(e){return c?c.d:undefined} // injoignable : ancienne copie si on en a une
+    if(d){d=baseSlim(path,d);bidbPut(path,{v:ver,t:Date.now(),d})}
+    return d})().catch(()=>undefined);
+  BASE.pend.set(path,p);
+  p.then(d=>{BASE.pend.delete(path);if(d!==undefined)baseMemPut(path,d)});
+  return p.then(d=>d??null)}
+const baseIndex=()=>baseGet('artistes/index.json');
+const baseIndexSync=()=>BASE.mem.get('artistes/index.json')||null;
+// artiste par nom (le plus écouté des homonymes) : {id, aud, seau}
+function baseHit(idx,name){const L=idx?.noms?.[baseNorm(name)];return L&&L.length?{id:L[0][0],aud:L[0][1],seau:L[0][2]}:null}
+async function baseFindName(name){return baseHit(await baseIndex(),name)}
+// auditeurs mensuels d'un artiste connu par son nom (et son id si on l'a), d'après l'index
+function baseAudOf(idx,name,id){const L=idx?.noms?.[baseNorm(name)];if(!L)return null;const e=id?L.find(x=>x[0]===id):L[0];return e?e[1]:null}
+async function baseFiche(id,seau){if(!id)return null;const f=await baseGet('artistes/'+(seau||baseSeau(id))+'.json');const a=f?.artistes?.[id];return a?{id,...a}:null}
+function baseFicheSync(id){const a=BASE.mem.get('artistes/'+baseSeau(id)+'.json')?.artistes?.[id];return a?{id,...a}:null}
+// artiste par nom, id ou uri Spotify
+async function baseArtist(q){const m=/^(?:spotify:artist:)?([0-9A-Za-z]{22})$/.exec(String(q||''));if(m)return baseFiche(m[1]);const h=await baseFindName(q);return h?baseFiche(h.id,h.seau):null}
+const baseCharts=()=>baseGet('charts.json');
+async function baseChart(cc){return (await baseCharts())?.pays?.[cc]||null}
+// case Hier d'un pays de l'ancienne appli (Q Wikidata) : {iso, nombre de titres par décennie}
+async function baseHierPays(q){const H=await baseGet('hier/index.json');const e=Object.entries(H?.pays||{}).find(([,p])=>p.wikidata===q);return e?{iso:e[0],cases:e[1].cases||{}}:null}
+const baseHier=(iso,dec)=>baseGet(`hier/${iso}/${dec}.json`);
+const baseAilleurs=iso=>baseGet(`ailleurs/${iso}.json`); // stock d'une station « Ailleurs »
+const baseReseau=()=>baseGet('demain/reseau.json');
+// titres de la base → éléments de liste du Labo (clé Deezer si l'id est connu : les notes existantes collent)
+const dzLink=id=>id?'https://www.deezer.com/track/'+id:'';
+function fromBaseT(t){const A=t.artistes||[];return{key:t.deezer?'dz'+t.deezer:'sp'+t.id,dz:t.deezer||null,sp:t.id,spUri:'spotify:track:'+t.id,title:t.titre||'',artists:A.map(a=>a[1]).filter(Boolean),spArtist:A[0]?.[0]||'',cover:t.pochette||'',preview:'',link:dzLink(t.deezer),rank:0,plays:t.ecoutes??null,year:t.annee||undefined,src:'base'}}
+function fromChartT(t){const id=String(t.uri||'').split(':').pop();return{key:t.deezer?'dz'+t.deezer:'sp'+id,dz:t.deezer||null,sp:id,spUri:t.uri,title:t.titre||'',artists:(t.artistes||[]).map(a=>a.nom).filter(Boolean),spArtist:String(t.artistes?.[0]?.uri||'').split(':').pop(),cover:t.pochette||'',preview:'',link:dzLink(t.deezer),rank:0,plays:t.ecoutes??null,pos:t.rang,src:'base'}}
+function fromFicheT(t,f){return{key:t.deezer?'dz'+t.deezer:'sp'+t.id,dz:t.deezer||null,sp:t.id,spUri:'spotify:track:'+t.id,title:t.titre||'',artists:[f.nom,...(t.avec||[]).map(a=>a[1])].filter(Boolean),spArtist:f.id,cover:t.pochette||'',preview:'',link:dzLink(t.deezer),rank:0,plays:t.ecoutes??null,year:t.annee||undefined,aud:f.auditeurs??null,src:'base'}}
+const fmtBig=n=>n==null?'–':n>=1e9?(n/1e9).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Md':n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':n>=1e4?Math.round(n/1e3).toLocaleString('fr-FR')+' k':n.toLocaleString('fr-FR');
+const audTxt=n=>n==null?'':fmtBig(n)+' auditeurs/mois';
+// le titre est-il déjà dans une fiche d'artiste chargée en mémoire ? (uri Spotify et id Deezer sans aucune requête)
+function baseTrackSync(it){const idx=baseIndexSync();if(!idx)return null;const h=baseHit(idx,it.artists?.[0]);if(!h)return null;const f=baseFicheSync(h.id);if(!f)return null;
+  const tk=titleKey(it.title);return (f.top||[]).find(t=>(it.dz&&t.deezer==it.dz)||titleKey(t.titre)===tk)||null}
+// lecture d'un extrait : id Deezer pré-trouvé par le robot, sinon recherche stricte en direct (artiste ET titre)
+const playable=x=>!!(x&&(x.preview||x.dz||(x.sp&&!x.dzTried)));
+async function dzResolve(it){
+  if(it.preview)return true;
+  if(!it.dz){const t=baseTrackSync(it);if(t?.deezer)it.dz=t.deezer}
+  if(it.dz){try{const t=await dz('/track/'+it.dz,{prio:0});if(t?.preview){it.preview=t.preview;it.link=it.link||t.link||'';it.isrc=it.isrc||t.isrc||'';if(!it.aid)it.aid=t.artist?.id;return true}}catch(e){}}
+  if(it.dzTried)return false;it.dzTried=true;
+  const a=it.artists[0]||'',t=it.title.replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/\s-\s.*$/,'').trim(),wt=titleKey(it.title),arts=it.artists.map(norm).filter(Boolean);
+  const ok=tr=>{const na=norm(tr.artist?.name||''),nt=titleKey(tr.title);return na&&nt&&wt&&arts.some(x=>x===na||x.includes(na)||na.includes(x))&&(nt===wt||nt.startsWith(wt)||wt.startsWith(nt))};
+  try{let d=await dz(`/search?limit=5&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`,{prio:0});let tr=(d.data||[]).find(ok);
+    if(!tr){d=await dz(`/search?limit=5&q=${encodeURIComponent(a+' '+t)}`,{prio:0});tr=(d.data||[]).find(ok)}
+    if(tr&&tr.preview){Object.assign(it,{dz:tr.id,preview:tr.preview,link:tr.link||'',isrc:tr.isrc||'',aid:it.aid||tr.artist?.id});return true}}catch(e){}
+  return false}
+
 // ================= Archives : Wikidata + Deezer =================
 // 1) titres datés dans Wikidata (bon pour les époques anciennes)
 // 2) artistes du pays en activité sur la période (Wikidata), puis leurs titres sortis pendant la période (Deezer)
@@ -659,8 +756,26 @@ async function loadArchives(){
   const gen=++state.gen;state.archives=[];state.arch={c,from,to,artists:[],done:0,label:c?COUNTRIES.find(x=>x[0]===c)[1]:'tous pays'};
   if(state.tab==='archives'){$('list').innerHTML='';$('empty').hidden=true}
   status('a',`Recherche des artistes et des titres (${state.arch.label}, ${from}–${to})…`);
-  const wait=m=>{if(gen===state.gen)status('a',m)};
   archSeen=new Set();shown=PAGE;
+  // 0) case Hier pays × décennie de la base Spotify : réponse immédiate, triée par écoutes Spotify réelles
+  if(c){const n=await archBase(gen,c,from,to);if(gen!==state.gen)return;
+    if(n>=30){state.arch.base=true;archStatus();render();return}
+    if(n)state.arch.basePart=n} // case pauvre : on complète avec Wikidata + Deezer
+  return archClassic(gen);
+}
+async function archBase(gen,c,from,to){
+  const P=await baseHierPays(c);if(!P||gen!==state.gen)return 0;
+  const Y=new Date().getFullYear(),decs=DECADES.filter(d=>d+9>=from&&d<=to&&(P.cases[d]||0)>0);if(!decs.length)return 0;
+  status('a',`Lecture de la base Spotify (${state.arch.label}, ${from}–${to})…`);
+  const files=await Promise.all(decs.map(d=>baseHier(P.iso,d)));if(gen!==state.gen)return 0;
+  let n=0;files.forEach((f,i)=>{const d=decs[i],full=from<=d&&(to>=d+9||(d===2020&&to>=Y));
+    for(const t of f?.titres||[]){const y=t.annee;if(y?(y<from||y>to):!full)continue; // sans année exacte (« approx ») : seulement si toute la décennie est demandée
+      const it=fromBaseT(t);if(DEBUG)it.why=`HIER ${P.iso}-${d} · ${t.source}`;if(addTrack(it))n++}});
+  if(n){state.arch.baseAt=BASE.meta?.date||'';scheduleRender()}
+  return n}
+async function archClassic(gen){
+  const {c,from,to}=state.arch;state.arch.classic=true;archStatus();
+  const wait=m=>{if(gen===state.gen)status('a',m)};
   // Branche 1 : les titres les plus connus sur Wikipédia — rapides, on les affiche dès qu'ils arrivent
   const songsB=(async()=>{
     let v;try{v=await wdq(songsQuery(c,from,to),`s:${c}:${from}:${to}`,wait)}catch(e){return e}
@@ -686,13 +801,16 @@ async function loadArchives(){
   })();
   const [e1,e2]=await Promise.all([songsB,artsB]);
   if(gen!==state.gen)return;
-  if(e1 instanceof Error&&e2 instanceof Error){status('a',e1.message+(c?'':' — essaie en choisissant un pays')+'.',true);return}
+  if(e1 instanceof Error&&e2 instanceof Error&&!state.archives.length){status('a',e1.message+(c?'':' — essaie en choisissant un pays')+'.',true);return}
   archStatus();render();
 }
 function archStatus(){
   const A=state.arch;if(!A)return;const left=A.artists.length-A.done;
-  const msg=`${state.archives.length} titres — ${A.label}, ${A.from}–${A.to} · ${A.done}/${A.artists.length} artistes explorés`+(A.busy?' (chargement…)':'');
-  status('a',msg);$('moreArt').hidden=A.busy||left<=0;
+  const sp=A.base||A.basePart?` · base Spotify du robot${A.baseAt?' du '+new Date(A.baseAt+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''} (écoutes Spotify réelles)`:'';
+  const msg=A.base&&!A.classic?`${state.archives.length} titres — ${A.label}, ${A.from}–${A.to}${sp}`
+    :`${state.archives.length} titres — ${A.label}, ${A.from}–${A.to}${sp}${A.basePart||A.base?' + Wikidata/Deezer':''} · ${A.done}/${A.artists.length} artistes explorés`+(A.busy?' (chargement…)':'');
+  status('a',msg);const mb=$('moreArt');
+  if(A.base&&!A.classic){mb.hidden=false;mb.textContent='Compléter avec Wikidata + Deezer'}else{mb.hidden=A.busy||left<=0;mb.textContent='Explorer plus d\'artistes'}
 }
 async function moreArtists(){
   const A=state.arch,gen=state.gen;if(!A||A.busy)return;
@@ -755,30 +873,58 @@ function enrich(list,gen){
   }
 }
 
-// ================= En ce moment : tops Deezer =================
+// ================= En ce moment : Top 50 Spotify (base du robot), repli Deezer =================
 // Vrai top mondial de Deezer. (/chart/0 n'est PAS mondial : Deezer le calcule pour le pays d'où part la requête, donc la France chez toi.)
 const WORLD='3155776842';
+// Liste des playlists « Top <pays> » de Deezer : sert aussi aux tops d'artistes et à « Tops de chaque pays »
 async function loadCharts(){
   try{
     let url='/user/637006841/playlists?limit=200',all=[];
     for(let i=0;i<3&&url;i++){const d=await dz(url);all=all.concat(d.data||[]);url=d.next?d.next.replace(DZ,'').replace(/&?(output|callback)=[^&]*/g,''):null}
     state.chartPls=all;
     const bad=/\d{4}|Femmes|Hommes|Rap|Hits|Songs|Artists|Tracks|Favorite|Viral|Podcast|Worldwide|Global|World/i;
-    const opts=all.filter(p=>/^Top [A-Z]/.test(p.title)&&!bad.test(p.title)&&FR[p.title.slice(4)]).map(p=>({id:p.id,name:FR[p.title.slice(4)]})).filter((o,i,arr)=>arr.findIndex(x=>x.name===o.name)===i).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-    $('nCountry').innerHTML=`<option value="${WORLD}">Monde</option>`+opts.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
-    const saved=store.get('now',null),fr=opts.find(o=>o.name==='France');
-    $('nCountry').value=saved&&saved!=='0'&&[...$('nCountry').options].some(o=>o.value==saved)?saved:fr?fr.id:WORLD;
-    state.chartsReady=true;
-  }catch(e){status('n','Impossible de récupérer la liste des classements Deezer : '+e.message,true);throw e}
+    state.dzChartOpts=all.filter(p=>/^Top [A-Z]/.test(p.title)&&!bad.test(p.title)&&FR[p.title.slice(4)]).map(p=>({id:p.id,name:FR[p.title.slice(4)]})).filter((o,i,arr)=>arr.findIndex(x=>x.name===o.name)===i);
+    if(state.nowOptsDone)nowBuildOpts();
+  }catch(e){state.dzChartOpts=state.dzChartOpts||[];throw e}
 }
-// Classements déjà chargés : gardés en mémoire (et dans le navigateur) jusqu'au lendemain
+// Menu des pays : Top 50 Spotify (74 pays, valeur « sp:<iso> ») + pays que seul Deezer classe (valeur = id de playlist Deezer)
+function nowBuildOpts(){
+  const P=state.spCharts?.pays||{},dzO=state.dzChartOpts||[];
+  const sp=Object.entries(P).filter(([k,p])=>k!=='global'&&p.titres?.length).map(([k,p])=>({v:'sp:'+k,name:p.nom}));
+  const have=new Set(sp.map(o=>o.name)),all=[...sp,...dzO.filter(o=>!have.has(o.name)).map(o=>({v:String(o.id),name:o.name}))].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  if(!all.length&&!P.global)return false;
+  const sel=$('nCountry'),cur=sel.value,world=P.global?.titres?.length?'sp:global':WORLD;
+  sel.innerHTML=`<option value="${world}">Monde</option>`+all.map(o=>`<option value="${esc(o.v)}">${esc(o.name)}</option>`).join('');
+  const has=v=>v&&[...sel.options].some(o=>o.value==v);
+  let saved=state.nowOptsDone?cur:store.get('now',null);
+  if(!has(saved)){ // ancienne valeur (id de playlist Deezer) : même pays côté Spotify s'il existe
+    const nm=dzO.find(o=>String(o.id)===String(saved))?.name||(saved===WORLD||saved==='sp:global'?'Monde':null);
+    saved=nm==='Monde'?world:all.find(o=>o.name===nm)?.v||all.find(o=>o.name==='France')?.v||world}
+  sel.value=saved;state.nowOptsDone=true;state.chartsReady=true;return true}
+function nowOptions(){
+  if(state.nowOptsP)return state.nowOptsP;
+  status('n','Chargement des classements…');
+  return state.nowOptsP=(async()=>{
+    state.spCharts=await baseCharts();
+    const sv=String(store.get('now','')||'');
+    if(!state.spCharts||(/^\d+$/.test(sv)&&sv!==WORLD&&!state.dzChartOpts))try{await state.chartsP}catch(e){} // base injoignable, ou pays que seul Deezer classe : on attend la liste Deezer
+    if(nowBuildOpts())return true;
+    try{await state.chartsP}catch(e){}
+    if(nowBuildOpts())return true;
+    state.nowOptsP=null;status('n','Impossible de récupérer les classements (base Spotify et Deezer injoignables).',true);return false})()}
+// Classements Deezer déjà chargés : gardés en mémoire (et dans le navigateur) jusqu'au lendemain
 const chartCache=new Map();
 const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 let nowReq=0;
+const frDay=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 async function loadNow(){
-  const id=$('nCountry').value,name=$('nCountry').selectedOptions[0]?.textContent||'';store.set('now',id);
+  const id=$('nCountry').value,name=$('nCountry').selectedOptions[0]?.textContent||'';if(!id)return;store.set('now',id);
   const req=++nowReq,today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const done=list=>{if(req!==nowReq)return;state.now=list;status('n',`Top du jour ${name} · Deezer · ${today}`);render()};
+  if(id.startsWith('sp:')){const p=state.spCharts?.pays?.[id.slice(3)];
+    if(p){state.now=p.titres.map(fromChartT);const old=BASE.meta?.date&&p.maj<BASE.meta.date;
+      status('n',`Top 50 Spotify ${name} · classement du ${frDay(p.maj)}${old?' (Spotify n\'a pas répondu depuis : dernier classement connu)':''} · « écoutes » = écoutes Spotify totales du titre, tous pays${BASE.stale?' · base hors ligne (copie gardée)':''}`);render();return}}
+  const why=!state.spCharts?' (base Spotify injoignable)':id===WORLD?'':' (pas de Top 50 Spotify pour ce pays)';
+  const done=list=>{if(req!==nowReq)return;state.now=list;status('n',`Top du jour ${name} · Deezer${why} · ${today}`);render()};
   let c=chartCache.get(id);
   if(!c){try{c=JSON.parse(sessionStorage.getItem('chart.'+id))}catch{}}
   if(c&&c.day===dayKey()){chartCache.set(id,c);done(c.list);return}
@@ -884,6 +1030,7 @@ function spGood(tr,it){
 async function spUri(it){
   if(it.spUri!==undefined)return it.spUri;
   if(sp.map[it.key]!==undefined){it.spUri=sp.map[it.key];return it.spUri}
+  {const t=baseTrackSync(it);if(t){it.spUri='spotify:track:'+t.id;it.sp=t.id;return it.spUri}} // titre déjà connu de la base : pas de recherche Spotify
   if(!it.isrc&&it.dz){try{const d=await dz('/track/'+it.dz,{prio:0});it.isrc=d?.isrc||''}catch(e){}} // l'ISRC identifie l'enregistrement exact
   const a=it.artists[0]||'',t=it.title.replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').trim();
   const tries=[it.isrc&&`isrc:${it.isrc}`,`track:"${t}" artist:"${a}"`,`${a} ${t}`].filter(Boolean);
@@ -1155,7 +1302,7 @@ $('artHead').addEventListener('change',e=>{if(e.target.id!=='artCC')return;const
   toast(v?`${a.name} est maintenant rangé dans le top ${artLab(v)}.`:`${a.name} : pays détecté automatiquement.`)});
 // ---- artistes suivis et nouvelles sorties ----
 function artFolStatus(){const n=Object.keys(state.follows).length;
-  artStatus(n?`${n} artiste${n>1?'s':''} suivi${n>1?'s':''}. Leurs sorties récentes (albums, singles, EP) d'après Deezer.`:"Tu ne suis encore aucun artiste : ouvre-en un (depuis le top ou la recherche) et appuie sur « ＋ Suivre ».")}
+  artStatus(n?`${n} artiste${n>1?'s':''} suivi${n>1?'s':''}. Leurs sorties récentes (albums, singles, EP) : base Spotify du robot pour les 60 derniers jours${ART.relBaseN?` (${ART.relBaseN} artiste${ART.relBaseN>1?'s':''} trouvé${ART.relBaseN>1?'s':''} dedans)`:''}, Deezer pour les autres et pour les sorties plus anciennes.`:"Tu ne suis encore aucun artiste : ouvre-en un (depuis le top ou la recherche) et appuie sur « ＋ Suivre ».")}
 function artToggleFollow(){const a=ART.cur;if(!a?.id)return;const k=String(a.id);
   if(state.follows[k]){delete state.follows[k];state.fdels[k]=Date.now();toast(`Tu ne suis plus ${a.name}.`)}
   else{state.follows[k]={id:a.id,name:a.name,pic:a.pic||'',fans:a.fans,at:Date.now()};delete state.fdels[k];toast(`Tu suis ${a.name} : ses nouvelles sorties apparaîtront dans « Mes artistes suivis ».`)}
@@ -1165,18 +1312,38 @@ function artSetMode(m){if(ART.mode===m&&ART.view==='list'&&!ART.search)return;AR
   if(ART.view!=='list')artLeave();
   artShow();renderArtGrid(true);artListStatus();if(m==='fol')loadReleases()}
 function artFolRefresh(){ART.rel=null;if(ART.mode==='fol'&&ART.view==='list'){renderArtGrid(true);artListStatus();artShow();loadReleases()}}
+// Sorties : base Spotify du robot quand l'artiste y est (sorties des 60 derniers jours, sans requête Deezer),
+// Deezer pour les autres, et pour tout le monde quand la période demandée remonte au-delà de 60 jours.
+const REL_BASE_DAYS=60,spType=t=>({compilation:'compile'})[t]||t||'album';
+const relNeedOld=()=>{const v=$('artPeriod').value;return v==='like'||(+v||91)>REL_BASE_DAYS};
+function relPush(a,r,seen){const k=a.id+'|'+norm(r.title);
+  if(r.sp){if(ART.rel.some(x=>x.sp===r.sp))return;seen.add(k+'|sp')}
+  else{if(seen.has(k+'|sp'))return;const key=k+'|'+r.type;if(seen.has(key))return;seen.add(key)} // même titre déjà vu dans la base : pas de doublon
+  ART.rel.push({...r,aid:a.id,artist:a.name})}
 async function loadReleases(){
-  const F=Object.values(state.follows);if(ART.rel&&ART.relFor===F.map(a=>a.id).join())return drawReleases();
+  const F=Object.values(state.follows);if(ART.rel&&ART.relFor===F.map(a=>a.id).join()){drawReleases();return relOld()}
   const g=++ART.relGen;ART.rel=[];ART.relFor=F.map(a=>a.id).join();ART.relDone=0;ART.relN=F.length;ART.likeRef=null;ART.likeLoading=false;
+  ART.relSeenK=new Set();ART.relDz=new Set();ART.relBaseN=0;ART.relOldBusy=0;
   if(!ART.relSeen)ART.relSeen=store.get('relSeen',0)||Date.now()-14*864e5; // « nouveau » = sorti depuis ta dernière visite
   drawReleases();if(!F.length)return;
-  const seen=new Set();let t=null;
-  await Promise.all(F.map(a=>dz(`/artist/${a.id}/albums?limit=100&index=0`,{prio:0}).then(d=>{if(g!==ART.relGen)return;
-    for(const x of d.data||[]){if(!x.release_date)continue;const key=a.id+'|'+norm(x.title)+'|'+x.record_type;if(seen.has(key))continue;seen.add(key);
-      ART.rel.push({id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date,aid:a.id,artist:a.name})}
-  }).catch(()=>{}).finally(()=>{ART.relDone++;if(!t)t=setTimeout(()=>{t=null;if(g===ART.relGen)drawReleases()},300)})));
+  const idx=await baseIndex();if(g!==ART.relGen)return;
+  let t=null;const soon=()=>{if(!t)t=setTimeout(()=>{t=null;if(g===ART.relGen)drawReleases()},300)};
+  await Promise.all(F.map(async a=>{
+    try{const h=idx&&baseHit(idx,a.name),f=h&&await baseFiche(h.id,h.seau);if(g!==ART.relGen)return;
+      if(f?.maj){ART.relBaseN++;a.spId=f.id;
+        for(const x of [...(f.sorties_recentes||[]),...(f.derniere_sortie?[f.derniere_sortie]:[])])if(x?.date&&x.uri)relPush(a,{id:x.uri,sp:x.uri,title:x.nom||'',cover:x.pochette||'',type:spType(x.type),date:x.date},ART.relSeenK);
+        if(!relNeedOld())return}
+      await relDzAlbums(a,g)}catch(e){}finally{if(g===ART.relGen){ART.relDone++;soon()}}}));
   if(g!==ART.relGen)return;clearTimeout(t);drawReleases();store.set('relSeen',Date.now());
+  if(ART.view==='list'&&ART.mode==='fol'&&!ART.search)artFolStatus();
 }
+async function relDzAlbums(a,g){if(ART.relDz.has(String(a.id)))return;ART.relDz.add(String(a.id));
+  const d=await dz(`/artist/${a.id}/albums?limit=100&index=0`,{prio:0});if(g!==ART.relGen)return;
+  for(const x of d.data||[]){if(!x.release_date)continue;relPush(a,{id:x.id,title:x.title||'',cover:x.cover_medium||'',type:x.record_type||'album',date:x.release_date},ART.relSeenK)}}
+// période de plus de 60 jours choisie après coup : on complète avec Deezer les artistes lus dans la base
+function relOld(){if(!relNeedOld()||ART.relDone<ART.relN)return;const g=ART.relGen,todo=Object.values(state.follows).filter(a=>!ART.relDz.has(String(a.id)));if(!todo.length)return;
+  ART.relOldBusy=todo.length;drawReleases();
+  Promise.all(todo.map(a=>relDzAlbums(a,g).catch(()=>{}).finally(()=>{if(g===ART.relGen)ART.relOldBusy--}))).then(()=>{if(g===ART.relGen)drawReleases()})}
 const REL_K=[['all','Tout'],['album','Albums'],['single','Singles & EP']];
 function folArtistOpts(){const el=$('artFolArtist'),v=el.value,F=Object.values(state.follows).sort((x,y)=>x.name.localeCompare(y.name,'fr'));
   el.innerHTML='<option value="">Tous</option>'+F.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');el.value=F.some(a=>String(a.id)===v)?v:''}
@@ -1209,9 +1376,15 @@ function relIsRated(r){const T=REL_TR.get(String(r.id));if(!T)return relRatedIds
   return done}
 let relTrT=null;function relFetchTracks(L){const g=ART.relGen;
   for(const r of L){const k=String(r.id);if(REL_TR.has(k)||relFetchTracks.busy.has(k))continue;relFetchTracks.busy.add(k);
-    dz(`/album/${r.id}/tracks?limit=100`,{prio:.3}).then(d=>{REL_TR.set(k,(d.data||[]).map(t=>({key:'dz'+t.id,title:t.title||'',artists:[t.artist?.name||r.artist]})))}).catch(()=>{})
+    (r.sp?relDzAlbum(r):Promise.resolve(r.id)).then(id=>id?dz(`/album/${id}/tracks?limit=100`,{prio:.3}):null).then(d=>{if(d)REL_TR.set(k,(d.data||[]).map(t=>({key:'dz'+t.id,title:t.title||'',artists:[t.artist?.name||r.artist]})))}).catch(()=>{})
       .finally(()=>{relFetchTracks.busy.delete(k);if(!relTrT)relTrT=setTimeout(()=>{relTrT=null;if(g===ART.relGen)drawReleases()},400)})}}
 relFetchTracks.busy=new Set();
+// sortie lue dans la base Spotify : l'album Deezer du même artiste et du même titre (pour ses titres et ses extraits)
+async function relDzAlbum(r){if(r.dzAlb!==undefined)return r.dzAlb;r.dzAlb=null;
+  try{const d=await dz(`/search/album?limit=10&q=${encodeURIComponent(`artist:"${r.artist}" album:"${r.title}"`)}`,{prio:.3});
+    const hit=(d.data||[]).find(x=>String(x.artist?.id)===String(r.aid)&&titleKey(x.title)===titleKey(r.title))||(d.data||[]).find(x=>norm(x.artist?.name)===norm(r.artist)&&titleKey(x.title)===titleKey(r.title));
+    r.dzAlb=hit?.id||null}catch(e){r.dzAlb=undefined}
+  return r.dzAlb}
 function drawReleases(){
   if(ART.mode!=='fol')return;const per=$('artPeriod').value,byLike=per==='like',fa=$('artFolArtist').value;
   const days=byLike?91:+per||91,since=new Date(Date.now()-days*864e5).toISOString().slice(0,10),today=new Date().toISOString().slice(0,10);
@@ -1219,9 +1392,9 @@ function drawReleases(){
   const ok=r=>{if(fa&&String(r.aid)!==fa)return false;const ref=byLike&&ART.likeRef?.[r.aid];return ref?r.date>ref.date:r.date>=since};
   const inPer=(ART.rel||[]).filter(ok);relFetchTracks(inPer);const nRated=inPer.filter(relIsRated).length;
   const all=inPer.filter(r=>ART.relShowRated||!relIsRated(r)).sort((x,y)=>y.date.localeCompare(x.date)||x.artist.localeCompare(y.artist));
-  const L=all.filter(r=>kindOk(r,ART.relKind));const loading=ART.relDone<ART.relN;
+  const L=all.filter(r=>kindOk(r,ART.relKind));const loading=ART.relDone<ART.relN||ART.relOldBusy>0;if(!loading)relOld();
   const fmtL=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-  let sub=loading?` · ${ART.relDone}/${ART.relN} artistes…`:'';
+  let sub=ART.relDone<ART.relN?` · ${ART.relDone}/${ART.relN} artistes…`:ART.relOldBusy>0?' · sorties plus anciennes (Deezer)…':'';
   if(byLike&&!loading){if(ART.likeLoading)sub=' · recherche de tes derniers likes…';
     else if(fa){const ref=ART.likeRef?.[fa];sub=ref?` · depuis « ${ref.title} » (${fmtL(ref.date)})`:' · aucun titre liké : 3 derniers mois'}
     else{const n=Object.values(state.follows).filter(a=>!ART.likeRef?.[a.id]).length;sub=' · depuis ton dernier titre liké de chaque artiste'+(n?` (3 derniers mois pour ${n} sans like)`:'')}}
@@ -1235,7 +1408,7 @@ function drawReleases(){
 }
 async function openRelease(r){
   await openArtist({id:r.aid,name:r.artist});if(String(ART.cur?.id)!==String(r.aid))return;
-  const al=ART.albums.find(x=>x.id==r.id)||ART.albums.find(x=>norm(x.title)===norm(r.title));if(!al)return;
+  const al=ART.albums.find(x=>x.id==(r.dzAlb||r.id))||ART.albums.find(x=>norm(x.title)===norm(r.title));if(!al){if(r.sp)toast(`« ${r.title} » n'est pas (encore) sur Deezer : ouvre-la dans Spotify.`,true);return}
   if(!kindOk(al,ART.kind)){ART.kind='all';drawAlbums()}openAlbum(al.id);
   $('albList').querySelector(`[data-id="${al.id}"]`)?.scrollIntoView({block:'nearest',inline:'center'});
 }
@@ -1348,11 +1521,14 @@ async function openArtist(a){
     const yr=new Map((alb.data||[]).map(x=>[x.id,+(x.release_date||'').slice(0,4)||0]));
     ART.top=(top.data||[]).map(t=>{const it={...fromDz(t),key:'dz'+t.id,year:yr.get(t.album?.id)||undefined};const cs=(t.contributors||[]).map(c=>c.name).filter(Boolean);if(cs.length>1)it.artists=[...new Set([it.artists[0],...cs])];return it});
     ART.kind=ART.albums.some(x=>x.type==='album')?'album':'all';
-    artHead();drawAlbums();artTop();artAllTracks(g);artDetectCC(g);
+    artHead();drawAlbums();artTop();artAllTracks(g);artDetectCC(g);artBaseInfo(g);
   }catch(e){if(g===ART.pg){$('artTracksTitle').textContent='Impossible de charger cet artiste : '+e.message}}
 }
+// auditeurs mensuels et tendance sur Spotify (base du robot), si l'artiste y est
+async function artBaseInfo(g){const a=ART.cur;if(!a?.name)return;try{const h=await baseFindName(a.name);if(!h||g!==ART.pg)return;
+  a.aud=h.aud;a.spId=h.id;artHead();const f=await baseFiche(h.id,h.seau);if(f&&g===ART.pg){a.aud=f.auditeurs??a.aud;a.trend=f.tendance;artHead()}}catch(e){}}
 function artHead(loading){const a=ART.cur;
-  $('artHead').innerHTML=`<button class="chip" id="artBackBtn">← Liste</button>${picHtml(a.pic)}<div style="flex:1 1 220px;min-width:0"><h2>${esc(a.name)}</h2><small>${[fans(a.fans),a.nbAlb?a.nbAlb+' sorties':'',a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Deezer</a>`:'',a.wd?`<a href="https://www.wikidata.org/wiki/${esc(a.wd)}" target="_blank" rel="noopener">fiche</a>`:''].filter(Boolean).join(' · ')||(loading?'Chargement…':'')}</small></div>${a.wd&&!loading?`<label class="artcc">Pays <select id="artCC"><option value="">${esc(a.ccAuto?'auto : '+a.ccAuto:'auto')}</option>${COUNTRIES.map(([q,n])=>`<option value="${q}"${state.ccov[a.wd]?.c===q?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}${loading?'':`<button class="chip" id="artFollow" aria-pressed="${!!state.follows[a.id]}">${state.follows[a.id]?'✓ Suivi':'＋ Suivre'}</button><button class="go" id="artPlay">▶ Écouter</button>`}`}
+  $('artHead').innerHTML=`<button class="chip" id="artBackBtn">← Liste</button>${picHtml(a.pic)}<div style="flex:1 1 220px;min-width:0"><h2>${esc(a.name)}</h2><small>${[fans(a.fans),a.aud!=null?`<span title="Auditeurs mensuels sur Spotify (base du robot)">${audTxt(a.aud)}${a.trend===1?' ↗':a.trend===-1?' ↘':''}</span>`:'',a.nbAlb?a.nbAlb+' sorties':'',a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Deezer</a>`:'',a.spId?`<a href="https://open.spotify.com/artist/${esc(a.spId)}" target="_blank" rel="noopener">Spotify</a>`:'',a.wd?`<a href="https://www.wikidata.org/wiki/${esc(a.wd)}" target="_blank" rel="noopener">fiche</a>`:''].filter(Boolean).join(' · ')||(loading?'Chargement…':'')}</small></div>${a.wd&&!loading?`<label class="artcc">Pays <select id="artCC"><option value="">${esc(a.ccAuto?'auto : '+a.ccAuto:'auto')}</option>${COUNTRIES.map(([q,n])=>`<option value="${q}"${state.ccov[a.wd]?.c===q?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}${loading?'':`<button class="chip" id="artFollow" aria-pressed="${!!state.follows[a.id]}">${state.follows[a.id]?'✓ Suivi':'＋ Suivre'}</button><button class="go" id="artPlay">▶ Écouter</button>`}`}
 const KINDS=[['album','Albums'],['single','Singles & EP'],['all','Tout']];
 const kindOk=(al,k)=>k==='all'||(k==='album'?al.type==='album'||al.type==='compile':al.type==='single'||al.type==='ep');
 function drawAlbums(){
@@ -1414,7 +1590,7 @@ $('relKinds').addEventListener('click',e=>{if(e.target.closest('[data-rated]')){
 $('relList').addEventListener('click',e=>{const b=e.target.closest('.rcard');if(b)openRelease(ART.relShown[+b.dataset.i])});
 {let t;$('artQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(artSearch,600)});$('artQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);artSearch();e.target.blur()}})}
 $('artGrid').addEventListener('click',e=>{const b=e.target.closest('.acard');if(b)openArtist(ART.shownList[+b.dataset.i])});
-$('artHead').addEventListener('click',e=>{if(e.target.closest('#artFollow'))artToggleFollow();else if(e.target.closest('#artBackBtn'))artLeave();else if(e.target.closest('#artPlay')){const l=visible();if(!l.length)return;if(state.mode==='spotify')spPlay(l[0]);else playPreview(l.find(x=>x.preview))}});
+$('artHead').addEventListener('click',e=>{if(e.target.closest('#artFollow'))artToggleFollow();else if(e.target.closest('#artBackBtn'))artLeave();else if(e.target.closest('#artPlay')){const l=visible();if(!l.length)return;if(state.mode==='spotify')spPlay(l[0]);else playPreview(l.find(playable))}});
 $('albKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ART.kind=b.dataset.k;drawAlbums()});
 $('albList').addEventListener('click',e=>{const b=e.target.closest('.alb');if(b)openAlbum(b.dataset.id)});
 $('artDeep').addEventListener('click',()=>{ART.topN=ART.top.length;artTop()});
@@ -1427,7 +1603,8 @@ const match=(x,q)=>(x.title+' '+x.artists.join(' ')).toLowerCase().includes(q);
 function visible(){
   if(state.tab==='profile')return [];
   if(state.tab==='archives'){const q=$('aFilter').value.toLowerCase(),s=$('aSort').value;const l=state.archives.filter(x=>match(x,q)&&keep(x));
-    if(s==='rank')l.sort((a,b)=>(b.rank||0)-(a.rank||0));else if(s==='year')l.sort((a,b)=>(a.year||0)-(b.year||0)||(b.rank||0)-(a.rank||0));else l.sort((a,b)=>(b.links||0)-(a.links||0)||(b.rank||0)-(a.rank||0));
+    const pop=(a,b)=>(b.plays??-1)-(a.plays??-1)||(b.rank||0)-(a.rank||0); // écoutes Spotify, sinon rang Deezer
+    if(s==='rank')l.sort(pop);else if(s==='year')l.sort((a,b)=>(a.year||0)-(b.year||0)||pop(a,b));else l.sort((a,b)=>(b.links||0)-(a.links||0)||(b.rank||0)-(a.rank||0));
     return l}
   if(state.tab==='artists')return ART.view==='artist'?ART.tracks:[]; // page artiste : tous les titres, même déjà notés (sinon ses tubes notés disparaissent du top)
   if(state.tab==='now'){const q=$('nFilter').value.toLowerCase();return state.now.filter(x=>match(x,q)&&keep(x))}
@@ -1546,8 +1723,8 @@ async function spSyncLikes(quiet){
 // ---- Pépites : artistes peu connus proches de tes goûts ----
 // Graine = tes artistes aimés/suivis (ou un artiste choisi). On suit les « artistes similaires » de Deezer sur deux niveaux
 // (les similaires des similaires sont souvent plus confidentiels) et on garde ceux qui ont peu de fans.
-async function buildPepites(){
-  const gen=++state.pzGen,max=+$('pzSize').value,min=Math.min(300,max/20);state.pzBusy=true;state.pepites=[];render();
+async function buildPepitesDz(maxFans){
+  const gen=++state.pzGen,max=maxFans,min=Math.min(300,max/20);state.pzBusy=true;state.pepites=[];render();
   try{
   const score=new Map(),label=new Map(),now=Date.now(),Y2=2*365.25*864e5,w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5};
   const add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
@@ -1557,7 +1734,7 @@ async function buildPepites(){
   if($('pzSeed').value==='artist'){const q=$('pzArt').value.trim();if(!q){status('pz','Tape le nom d\'un artiste puis Entrée.');return}seeds=[[norm(q),5,q]]}
   else{seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,25).map(([n,v])=>[n,v,label.get(n)]);
     if(!seeds.length){status('pz','Note quelques morceaux « j\'aime », suis des artistes ou choisis « Un artiste précis » pour trouver des pépites.');return}}
-  status('pz',`Exploration autour de ${seeds.length>1?seeds.length+' de tes artistes':'« '+seeds[0][2]+' »'}…`);
+  status('pz',`Base Spotify injoignable : exploration Deezer (moins de ${fans(max)}) autour de ${seeds.length>1?seeds.length+' de tes artistes':'« '+seeds[0][2]+' »'}…`);
   const cand=new Map(),known=n=>score.has(n)&&score.get(n)!==0;
   const visit=(ra,val,from,depth)=>{const rn=norm(ra.name);if((score.get(rn)||0)<0)return;
     let o=cand.get(rn);if(!o){o={id:ra.id,name:ra.name,fans:ra.nb_fan??null,score:0,depth,because:new Map()};cand.set(rn,o)}
@@ -1594,7 +1771,7 @@ function meUi(){const m=store.get('spMe',null),on=spOn(),img=on&&m?.img&&/^https
 async function meRefresh(){if(!spOn()){meUi();return}const m=store.get('spMe',null);meUi();if(m&&Date.now()-m.at<864e5)return;
   try{const j=await spApi('/me');store.set('spMe',{name:j?.display_name||j?.id||'',img:(j?.images||[]).sort((a,b)=>(b.width||0)-(a.width||0))[0]?.url||'',at:Date.now()});meUi()}catch(e){}}
 // ---- Pour toi ----
-async function buildForYou(){
+async function buildForYouDz(){
   const gen=++state.fyGen,now=Date.now(),Y2=2*365.25*864e5;
   const w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5}; // like récent : jusqu'à x3, plus de 2 ans : x0,5
   const score=new Map(),label=new Map();
@@ -1645,19 +1822,141 @@ async function buildForYou(){
   status('fy',`${state.foryou.length} suggestions${nd?`, dont ${nd} titres de tes artistes bien notés à creuser`:''}. Basées sur ${FA.length?`tes notes de 1 à 5 (tes artistes préférés comptent le plus)${liked.length?' et ':''}`:''}${liked.length?`tes ${liked.length} « j'aime » (ceux des 2 dernières années comptent jusqu'à 3 fois plus)`:''} ; les artistes que tu notes mal sont écartés et les morceaux déjà notés ou likés sont exclus.`);
   render();
 }
+// ---- Recommandations et Pépites depuis la base Spotify du robot (artistes proches, auditeurs mensuels, titres phares) ----
+// Un artiste absent de la base (ou une base injoignable) : on se rabat sur Deezer (artistes similaires, fans, top).
+async function dzRelatedByName(name,n,limit,loose){const d=await dz(`/search/artist?limit=5&q=${encodeURIComponent(name)}`);const L=d.data||[];const hit=L.find(x=>norm(x.name)===n)||(loose?L[0]:null);if(!hit)return[];return (await dz(`/artist/${hit.id}/related?limit=${limit}`)).data||[]}
+async function dzTopByName(o,limit){let id=o.dz;if(!id){const d=await dz(`/search/artist?limit=3&q=${encodeURIComponent(o.name)}`);id=(d.data||[]).find(x=>norm(x.name)===norm(o.name))?.id}
+  if(!id)return[];const d=await dz(`/artist/${id}/top?limit=${limit}`);return (d.data||[]).filter(t=>String(t.artist?.id)===String(id)).map(t=>({...fromDz(t),key:'dz'+t.id}))}
+async function buildForYou(){
+  const gen=++state.fyGen,now=Date.now(),Y2=2*365.25*864e5;
+  state.foryou=[];render();status('fy','Lecture de la base Spotify du robot…');
+  const idx=await baseIndex();if(gen!==state.fyGen)return;
+  if(!idx)return buildForYouDz(); // base injoignable : ancien calcul, tout Deezer
+  const w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5}; // like récent : jusqu'à x3, plus de 2 ans : x0,5
+  const score=new Map(),label=new Map();
+  const add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
+  const all=Object.values(state.rates),liked=all.filter(x=>x.r==='like');
+  for(const e of all){const k={like:1,meh:.2,dislike:-1.5}[e.r]*w(e.at);(e.artists||[]).forEach((a,i)=>add(a,i?k/2:k))}
+  const FA=favArtists(),dig=FA.filter(o=>o.avg>=4&&o.n<=3&&o.w>=1).sort((a,b)=>b.avg-a.avg||b.n-a.n).slice(0,15);
+  for(const o of FA)add(o.name,(o.score-3)*Math.min(o.n,8)*1.5);
+  const starKeys=new Set(starTracks().map(t=>norm(t.title)+'|'+norm(t.artists[0])));
+  if(!liked.length&&!FA.length){state.foryou=[];status('fy','Note des morceaux « j\'aime » ou synchronise tes likes Spotify (bouton Spotify en haut) pour avoir des suggestions.');render();return}
+  const seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,14); // chaque fiche lue = un fichier de ~140 Ko compressés : on en lit une quarantaine au plus (gardés 24 h)
+  status('fy',`Artistes proches de tes ${seeds.length} artistes préférés (base Spotify)${dig.length?` et titres de ${dig.length} artistes à creuser`:''}…`);
+  const skip=it=>getRate(it)||isSpLiked(it)||starKeys.has(norm(it.title)+'|'+norm(it.artists[0]));
+  const digOut=[];const digP=Promise.all(dig.map(async(o,k)=>{try{const why=`tu as noté ${o.n>1?`ses ${o.n} titres`:'un de ses titres'} ${avgTxt(o.avg)}${o.n>1?' en moyenne':''}`;
+    const h=baseHit(idx,o.name),f=h&&await baseFiche(h.id,h.seau);
+    const L=f?.top?.length?f.top.map(t=>fromFicheT(t,f)):await dzTopByName({name:o.name},15);
+    digOut[k]=L.map(it=>({...it,fyk:'dig',fyWhy:why})).filter(it=>!skip(it)).slice(0,3)}catch{}}));
+  const rec=new Map();let nb=0,nd=0;
+  const put=(name,ids,val,from)=>{const rn=norm(name);if(!rn||(score.get(rn)||0)<0)return;let o=rec.get(rn);if(!o){o={name,score:0,because:new Map()};rec.set(rn,o)}
+    if(ids.sp&&!o.sp)o.sp=ids.sp;if(ids.dz&&!o.dz)o.dz=ids.dz;const v=val*(score.has(rn)?.25:1); // un artiste que tu connais déjà compte moins : on veut découvrir
+    o.score+=v;o.because.set(from,(o.because.get(from)||0)+v)};
+  await Promise.all(seeds.map(async([n,v])=>{const name=label.get(n);try{const h=baseHit(idx,name),f=h&&await baseFiche(h.id,h.seau);
+    if(f?.proches?.length){nb++;f.proches.forEach(([id,nm],i)=>put(nm,{sp:id},v*(1-i/25),name));return}
+    nd++;(await dzRelatedByName(name,n,20)).forEach((ra,i)=>put(ra.name,{dz:ra.id},v*(1-i/25),name))}catch{}}));
+  if(gen!==state.fyGen)return;
+  const top=[...rec.values()].sort((a,b)=>b.score-a.score).slice(0,24);
+  status('fy',`Récupération des titres phares de ${top.length} artistes…`);
+  const out=[];
+  await Promise.all(top.map(async o=>{try{const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
+    const f=o.sp?await baseFiche(o.sp):null;
+    const L=f?.top?.length?f.top.slice(0,5).map(t=>fromFicheT(t,f)):(await dzTopByName(o,5));
+    L.forEach((it,i)=>{Object.assign(it,{because:bec,fy:o.score*(1-i*.12)});if(!getRate(it)&&!isSpLiked(it))out.push(it)})}catch{}}));
+  await digP;
+  if(gen!==state.fyGen)return;
+  const D=[],L=digOut.filter(Boolean);for(let r=0;L.some(l=>l[r]);r++)for(const l of L)if(l[r])D.push(l[r]);
+  const rel=out.sort((a,b)=>b.fy-a.fy),mix=[];let di=0;rel.forEach((x,i)=>{if(i%3===1&&di<D.length)mix.push(D[di++]);mix.push(x)});mix.push(...D.slice(di));
+  const seen=new Set();
+  state.foryou=mix.filter(x=>{const k=keysOf(x)[0];if(seen.has(k))return false;seen.add(k);return true});
+  const ndg=state.foryou.filter(x=>x.fyk==='dig').length;
+  status('fy',`${state.foryou.length} suggestions${ndg?`, dont ${ndg} titres de tes artistes bien notés à creuser`:''}. Basées sur ${FA.length?`tes notes de 1 à 5 (tes artistes préférés comptent le plus)${liked.length?' et ':''}`:''}${liked.length?`tes ${liked.length} « j'aime » (ceux des 2 dernières années comptent jusqu'à 3 fois plus)`:''}. Artistes proches, auditeurs mensuels et titres phares : base Spotify du robot (${nb} de tes artistes y sont${nd?`, ${nd} autres via Deezer`:''}). Les artistes que tu notes mal sont écartés et les morceaux déjà notés ou likés sont exclus.`);
+  render();
+}
+// Tailles en auditeurs mensuels Spotify ; équivalent en fans Deezer pour les artistes absents de la base
+const PZ_DZ={10000:5000,50000:30000,250000:150000};
+async function buildPepites(){
+  const max=+$('pzSize').value,dzMax=PZ_DZ[max]||max,mode=$('pzSeed').value;
+  const gen=++state.pzGen;state.pzBusy=true;state.pepites=[];render();status('pz','Lecture de la base Spotify du robot…');
+  const idx=await baseIndex();if(gen!==state.pzGen)return;
+  if(!idx){state.pzBusy=false;if(mode==='net'){status('pz','Base Spotify du robot injoignable : choisis une autre source.',true);render();return}return buildPepitesDz(dzMax)}
+  try{
+  const min=Math.min(500,max/20),dzMin=Math.min(300,dzMax/20),now=Date.now(),Y2=2*365.25*864e5,w=t=>{const age=now-(t||0);return age<Y2?1+2*(1-age/Y2):0.5};
+  const score=new Map(),label=new Map(),add=(name,v)=>{const n=norm(name);if(!n)return;score.set(n,(score.get(n)||0)+v);if(!label.has(n))label.set(n,name)};
+  for(const e of Object.values(state.rates)){const k={like:1,meh:.2,dislike:-1.5}[e.r]*w(e.at);(e.artists||[]).forEach((a,i)=>add(a,i?k/2:k))}
+  for(const f of Object.values(state.follows))add(f.name,2);
+  const known=n=>score.has(n)&&score.get(n)!==0,folN=new Set(Object.values(state.follows).map(f=>norm(f.name)));
+  const sizeOk=o=>o.aud!=null?o.aud<=max&&o.aud>=min:o.fans!=null&&o.fans<=dzMax&&o.fans>=dzMin;
+  let picks,seedTxt;
+  if(mode==='net'){ // réseau « Demain » : artistes à 2 ou 3 pas des artistes envoyés au robot
+    status('pz','Lecture du réseau du robot…');const R=await baseReseau();if(gen!==state.pzGen)return;
+    if(!R?.artistes?.length){status('pz','Le réseau du robot n\'est pas disponible pour l\'instant : choisis une autre source.');return}
+    const C=R.artistes.filter(a=>a[4]>=2&&a[4]<=3&&a[2]!=null&&a[2]<=max&&a[2]>=min&&!known(norm(a[1]))&&!folN.has(norm(a[1])));
+    picks=C.map(a=>({sp:a[0],name:a[1],aud:a[2],dist:a[4],seau:a[5],r:Math.random()/a[4]})).sort((a,b)=>b.r-a.r).slice(0,24);
+    for(const o of picks)o.because=new Map([['réseau du robot',1]]);seedTxt='tes artistes envoyés au robot (réseau « Demain », 2 à 3 pas)';
+  }else{
+    let seeds;
+    if(mode==='artist'){const q=$('pzArt').value.trim();if(!q){status('pz','Tape le nom d\'un artiste puis Entrée.');return}seeds=[[norm(q),5,q]]}
+    else{seeds=[...score].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>[n,v,label.get(n)]);
+      if(!seeds.length){status('pz','Note quelques morceaux « j\'aime », suis des artistes ou choisis « Un artiste précis » pour trouver des pépites.');return}}
+    seedTxt=mode==='artist'?'« '+seeds[0][2]+' »':'tes goûts';
+    status('pz',`Exploration autour de ${seeds.length>1?seeds.length+' de tes artistes':'« '+seeds[0][2]+' »'} (base Spotify)…`);
+    const cand=new Map();
+    const visit=(name,ids,val,from,depth)=>{const rn=norm(name);if(!rn||(score.get(rn)||0)<0)return;
+      let o=cand.get(rn);if(!o){o={name,score:0,depth,because:new Map()};cand.set(rn,o)}
+      if(ids.sp&&!o.sp)o.sp=ids.sp;if(ids.dz&&!o.dz)o.dz=ids.dz;if(ids.fans!=null&&o.fans==null)o.fans=ids.fans;
+      o.score+=val;o.depth=Math.min(o.depth,depth);o.because.set(from,(o.because.get(from)||0)+val)};
+    await Promise.all(seeds.map(async([n,v,name])=>{try{const h=baseHit(idx,name),f=h&&await baseFiche(h.id,h.seau);
+      if(f?.proches?.length){f.proches.forEach(([id,nm],i)=>visit(nm,{sp:id},v*(1-i/30),name,1));return}
+      (await dzRelatedByName(name,n,25,seeds.length===1)).forEach((ra,i)=>visit(ra.name,{dz:ra.id,fans:ra.nb_fan??null},v*(1-i/30),name,1))}catch{}}));
+    if(gen!==state.pzGen)return;
+    // niveaux suivants : les proches des artistes trouvés les plus proches de toi, en descendant vers les plus petits
+    // (sur Spotify, les « proches » ont souvent une audience voisine : il faut 2 ou 3 sauts pour arriver aux confidentiels)
+    const explored=new Set(),pickL=()=>[...cand.entries()].filter(([n,o])=>sizeOk(o)&&!known(n)&&!folN.has(n)).map(([,o])=>o);
+    for(let depth=2;depth<=3;depth++){
+      for(const o of cand.values())if(o.sp&&o.aud===undefined)o.aud=baseAudOf(idx,o.name,o.sp);
+      if(depth===3&&pickL().length>=20)break;
+      const mids=[...cand.values()].filter(o=>o.sp&&!explored.has(o.sp)&&o.aud!=null).sort((a,b)=>b.score*(b.aud<=10*max?1:.3)-a.score*(a.aud<=10*max?1:.3)).slice(0,depth===2?10:8);
+      if(!mids.length)break;
+      status('pz',`On creuse plus loin (${depth}e niveau, ${mids.length} artistes)…`);
+      await Promise.all(mids.map(async m=>{explored.add(m.sp);try{const f=await baseFiche(m.sp);if(!f?.proches)return;const from=[...m.because].sort((a,b)=>b[1]-a[1])[0][0];
+        f.proches.forEach(([id,nm],i)=>visit(nm,{sp:id},m.score*.45*(1-i/30),from,depth))}catch{}}));
+      if(gen!==state.pzGen)return}
+    for(const o of cand.values())if(o.sp&&o.aud===undefined)o.aud=baseAudOf(idx,o.name,o.sp);
+    picks=pickL().sort((a,b)=>b.score-a.score).slice(0,24);
+    // pas assez de petits artistes sur ce chemin : on complète avec le réseau du robot (construit autour des artistes qui lui sont envoyés)
+    if(mode==='me'&&picks.length<24){const R=await baseReseau();if(gen!==state.pzGen)return;const have=new Set(picks.map(o=>norm(o.name)));
+      const extra=(R?.artistes||[]).filter(a=>a[4]>=2&&a[4]<=4&&a[2]!=null&&a[2]<=max&&a[2]>=min&&!have.has(norm(a[1]))&&!known(norm(a[1]))&&!folN.has(norm(a[1]))&&(score.get(norm(a[1]))||0)>=0)
+        .map(a=>({sp:a[0],name:a[1],aud:a[2],dist:a[4],seau:a[5],r:Math.random()/a[4],because:new Map([['réseau du robot',1]]),net:1})).sort((a,b)=>b.r-a.r).slice(0,24-picks.length);
+      picks.push(...extra)}
+  }
+  if(!picks.length){status('pz',`Aucun artiste de moins de ${audTxt(max)} trouvé autour de ${seedTxt} : essaie une taille plus grande ou une autre source.`);return}
+  status('pz',`Récupération des titres phares de ${picks.length} artistes…`);
+  const per=[];
+  await Promise.all(picks.map(async(o,k)=>{try{const bec=[...o.because].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
+    const f=o.sp?await baseFiche(o.sp,o.seau):null;
+    const L=f?.top?.length?f.top.slice(0,3).map(t=>fromFicheT(t,f)):(await dzTopByName(o,3)).map(it=>({...it,nbfan:o.fans??null}));
+    const dist=o.dist??f?.distance??null;
+    per[k]=L.map(it=>({...it,because:mode==='net'||o.net?'':bec,fyWhy:mode==='net'||o.net?'découvert dans le réseau du robot':'',dist:dist>0?dist:null,aud:it.aud??o.aud??null})).filter(it=>!known(norm(it.artists[0]))&&!getRate(it)&&!isSpLiked(it))}catch{per[k]=[]}}));
+  if(gen!==state.pzGen)return;
+  const out=[],seen=new Set();for(let r=0;r<3;r++)for(const L of per){const it=L?.[r];if(!it)continue;const k=keysOf(it)[0];if(seen.has(k))continue;seen.add(k);out.push(it)}
+  state.pepites=out;
+  status('pz',`${out.length} titres de ${picks.length} artistes de moins de ${audTxt(max)}, proches de ${seedTxt}${picks.some(o=>o.net)&&mode!=='net'?` (dont ${picks.filter(o=>o.net).length} trouvés dans le réseau du robot)`:''}. Taille = auditeurs mensuels Spotify (base du robot) ; un artiste absent de la base est jugé sur ses fans Deezer (moins de ${fans(dzMax)}). Tes morceaux déjà notés ou likés sont exclus. « Chercher des pépites » relance une exploration.`);
+  }finally{if(gen===state.pzGen){state.pzBusy=false;render()}}
+}
 const keep=x=>{const r=getRate(x)?.r;return !r||state.show.includes(r)};
 const isPlaying=it=>state.mode==='spotify'?!!(state.spNow&&it.spUri&&state.spNow.uri===it.spUri):!!(state.cur&&state.cur.key===it.key);
 function rowHtml(it,i){
   const rate=getRate(it)?.r||'',playing=isPlaying(it),spm=state.mode==='spotify';
   const active=playing&&(spm?state.spNow?.playing:!$('audio').paused);
-  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.nbfan!=null?fans(it.nbfan):'',it.fyWhy?esc(it.fyWhy):it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
+  const tags=[it.year?String(it.year):'',it.links?`${it.links} Wikipédia`:'',it.wd?`<a href="https://www.wikidata.org/wiki/${esc(it.wd)}" target="_blank" rel="noopener">fiche</a>`:'',it.plays!=null?`<span title="Écoutes Spotify totales du titre (base du robot)">${fmtBig(it.plays)} écoutes</span>`:'',it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener">Deezer</a>`:'',it.sp?`<a href="https://open.spotify.com/track/${esc(it.sp)}" target="_blank" rel="noopener">Spotify</a>`:'',likes.list.length&&isSpLiked(it)?'liké sur Spotify':'',DEBUG&&it.why?`<span style="font:11px monospace;color:#c60">${esc(it.why)}</span>`:'',it.aud!=null?audTxt(it.aud):it.nbfan!=null?fans(it.nbfan):'',it.dist?`à ${it.dist} pas de tes artistes`:'',it.fyWhy?esc(it.fyWhy):it.because?`parce que tu aimes ${esc(it.because)}`:''].filter(Boolean).join(' · ');
   return `<li class="row${playing?' playing':''}${rate?' rated-'+rate:''}" data-k="${esc(it.key)}">
     <span class="num">${state.tab==='now'?(it.pos||i+1):i+1}</span>
     ${it.cover&&/^https:/.test(it.cover)?`<img class="sleeve" src="${esc(it.cover)}" alt="" loading="lazy">`:'<span class="sleeve"></span>'}
     <div class="meta"><b title="${esc(it.title)}">${esc(it.title)}</b><small>${it.artists.slice(0,3).map((a,j)=>`<button class="alink" data-a="artist" data-i="${j}">${esc(a)}</button>`).join(', ')}${it.artists.length>3?` et ${it.artists.length-3} autres`:''}</small><span class="tags">${tags}</span></div>
     <div class="acts"><div class="rate" role="group" aria-label="Ma note">${[['like','J\'aime'],['meh','Mitigé'],['dislike','Je n\'aime pas']].map(([r,l])=>`<button data-a="rate" data-r="${r}" aria-pressed="${rate===r}" aria-label="${l}" title="${l}">${ICON[r]}</button>`).join('')}</div>
     ${spOn()?`<button class="ib" data-a="more" aria-label="Plus d'actions Spotify" aria-expanded="${state.menuKey===it.key}">${ICON.more}</button>`:''}
-    <button class="ib play${spm?' sp':''}" data-a="play" aria-label="${spm?'Écouter sur Spotify':'Écouter l\'extrait'}" ${spm||it.preview?'':'disabled'}>${active?ICON.pause:ICON.play}</button></div>
+    <button class="ib play${spm?' sp':''}" data-a="play" aria-label="${spm?'Écouter sur Spotify':'Écouter l\'extrait'}" ${spm||playable(it)?'':'disabled'}>${active?ICON.pause:ICON.play}</button></div>
     ${state.menuKey===it.key?`<div class="menu" role="menu"><button data-a="queue">Ajouter à la file d'attente Spotify</button><button data-a="plist">Ajouter à ma playlist « Sillons »</button><button data-a="open">Ouvrir dans Spotify</button></div>`:''}</li>`}
 const PAGE=100;let shown=PAGE,lastRender=0;
 function render(){
@@ -1687,18 +1986,22 @@ function setMode(m){
   else{state.spNow=null;$('player').classList.remove('on');$('pToggle').innerHTML=audio.paused?ICON.play:ICON.pause;$('pTitle').textContent=state.cur?.title||'Rien en lecture';$('pSub').textContent=state.cur?state.cur.artists.join(', '):'Clique sur ▶ pour écouter un extrait de 30 s.'}
   render();
 }
-async function playPreview(it){
+async function playPreview(it,auto){
   if(!it)return;
   state.queue=visible();state.cur=it;updPRate();
   $('pTitle').textContent=it.title;$('pSub').textContent=it.artists.join(', ');
   $('pDisc').innerHTML=it.cover&&/^https:/.test(it.cover)?`<img src="${esc(it.cover)}" alt="">`:'';
-  if(!it.preview){nextPreview();return}
+  if(!it.preview){ // titre de la base : extrait via l'id Deezer pré-trouvé (sinon recherche stricte en direct)
+    $('pSub').textContent='Recherche de l\'extrait… — '+it.artists.join(', ');
+    const ok=await dzResolve(it);if(state.cur!==it)return;
+    if(!ok){if(auto)nextPreview();else{$('pSub').textContent='Pas d\'extrait Deezer pour ce titre — '+it.artists.join(', ');render()}return}
+    $('pSub').textContent=it.artists.join(', ')}
   audio.src=it.preview;
   try{await audio.play()}catch{
     try{const t=await dz('/track/'+it.dz);it.preview=t.preview;audio.src=it.preview;await audio.play()}catch{$('pSub').textContent='Lecture impossible — '+it.artists.join(', ')}}
   render();
 }
-function nextPreview(){const q=state.queue;if(!q.length)return;const i=q.findIndex(x=>x.key===state.cur?.key);for(let j=i+1;j<q.length;j++){if(q[j].preview){playPreview(q[j]);return}}}
+function nextPreview(){const q=state.queue;if(!q.length)return;const i=q.findIndex(x=>x.key===state.cur?.key);for(let j=i+1;j<q.length;j++){if(playable(q[j])){playPreview(q[j],true);return}}}
 audio.addEventListener('play',()=>{$('player').classList.add('on');$('pToggle').innerHTML=ICON.pause;render()});
 audio.addEventListener('pause',()=>{if(state.mode==='preview'){$('player').classList.remove('on');$('pToggle').innerHTML=ICON.play}render()});
 audio.addEventListener('ended',nextPreview);
@@ -1706,7 +2009,7 @@ audio.addEventListener('timeupdate',()=>{if(state.mode==='preview')$('pBar').sty
 $('pToggle').addEventListener('click',async()=>{
   if(state.mode==='spotify'){
     try{if(state.spNow?.playing)await spApi('/me/player/pause',{method:'PUT'});else if(state.spNow)await spApi('/me/player/play',{method:'PUT'});else{const f=visible()[0];if(f)return spPlay(f)}setTimeout(spPoll,500)}catch(e){spErr(e)}return}
-  if(!audio.src){const f=visible().find(x=>x.preview);f&&playPreview(f);return}
+  if(!audio.src){const f=visible().find(playable);f&&playPreview(f);return}
   audio.paused?audio.play().catch(()=>{}):audio.pause()});
 $('pNext').addEventListener('click',async()=>{if(state.mode==='spotify'){try{await spApi('/me/player/next',{method:'POST'});setTimeout(spPoll,600)}catch(e){spErr(e)}}else nextPreview()});
 $('mPrev').addEventListener('click',()=>setMode('preview'));
@@ -1784,7 +2087,7 @@ function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['arc
   const inP=t==='profile'||t==='favs',pv=t==='favs'?'notes':state.profView;$('profNav').hidden=!inP;$('meBtn').toggleAttribute('aria-current',inP);if(inP)$('meBtn').setAttribute('aria-current','page');
   for(const b of $('profNav').querySelectorAll('[data-pv]'))b.setAttribute('aria-pressed',b.dataset.pv===pv);for(const d of $('p-profile').querySelectorAll(':scope>.prof>[data-pv]'))d.hidden=d.dataset.pv!==pv;
   if(t==='pepites'&&!state.pepites.length&&!state.pzBusy)buildPepites();
-  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(state.profView==='robot')robotLoad();if(typeof drawRen==='function'){drawRen();if(state.profView==='ren'&&spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
+  if(t==='now'&&!state.now.length)nowOptions().then(ok=>{if(ok&&state.tab==='now'&&!state.now.length)loadNow()});if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(state.profView==='robot')robotLoad();if(typeof drawRen==='function'){drawRen();if(state.profView==='ren'&&spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
 $('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));$('t-pepites').addEventListener('click',()=>setTab('pepites'));$('meBtn').addEventListener('click',()=>setTab('profile'));
 $('profNav').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;if(b.dataset.pv==='notes')return setTab('favs');state.profView=b.dataset.pv;store.set('profView',state.profView);setTab('profile')});
 $('pzGo').addEventListener('click',()=>buildPepites());$('pzFilter').addEventListener('input',()=>render());
@@ -1797,7 +2100,7 @@ function markDecade(){const f=+$('yFrom').value,t=+$('yTo').value;for(const b of
 $('decades').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const Y=new Date().getFullYear();if(b.dataset.d==='all'){$('yFrom').value=1950;$('yTo').value=Y}else{const d=+b.dataset.d;$('yFrom').value=d;$('yTo').value=d===2020?Y:d+9}markDecade();loadArchives()});
 $('yFrom').addEventListener('input',markDecade);$('yTo').addEventListener('input',markDecade);
 $('aGo').addEventListener('click',loadArchives);
-$('moreArt').addEventListener('click',moreArtists);
+$('moreArt').addEventListener('click',()=>{const A=state.arch;if(A?.base&&!A.classic)archClassic(state.gen);else moreArtists()});
 $('aCountry').addEventListener('change',loadArchives);
 for(const id of['yFrom','yTo'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')loadArchives()});
 $('aSort').addEventListener('change',()=>{store.set('sort',$('aSort').value);render()});
@@ -1862,7 +2165,7 @@ spUi();
 loadNotes();
 spCallback().then(()=>{spUi();if(store.get('mode','preview')==='spotify'&&spOn()&&state.mode!=='spotify')setMode('spotify');if(spOn()&&Date.now()-likes.at>12*3600e3)spSyncLikes(true)});
 loadArchives();
-state.chartsP=loadCharts();state.chartsP.then(()=>{if(state.tab==='now')loadNow()}).catch(()=>{});
+state.chartsP=loadCharts();state.chartsP.catch(()=>{});
 // ================= Playlist « Renégat » : notes 1 à 5 et réordonnancement automatique =================
 // Notes 1-5 (state.stars, par URI Spotify) synchronisées avec les autres notes. La playlist est réécrite dans l'ordre calculé ;
 // l'ancien ordre est gardé (state.ren.backup) pour pouvoir revenir en arrière.
@@ -2155,26 +2458,103 @@ const ROBOT={data:null,at:0,cle:store.get('robotCle','global'),loading:false};
 const fmtN=n=>n==null?'–':n>=1e9?(n/1e9).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Md':n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':n>=1e4?Math.round(n/1e3).toLocaleString('fr-FR')+' k':n.toLocaleString('fr-FR');
 const spLink=uri=>{const m=/^spotify:(\w+):(\w+)$/.exec(uri||'');return m?`https://open.spotify.com/${m[1]}/${m[2]}`:'#'};
 async function robotLoad(force){
-  if(ROBOT.loading||(!force&&ROBOT.data&&Date.now()-ROBOT.at<6e5)){drawRobot();return}
+  if(ROBOT.loading||(!force&&(ROBOT.meta||ROBOT.data)&&Date.now()-ROBOT.at<6e5)){drawRobot();return}
   ROBOT.loading=true;drawRobot();
-  try{const r=await fetch('data/spotify/robot.json?t='+Date.now(),{cache:'no-store'});ROBOT.data=r.ok?await r.json():{absent:true};ROBOT.at=Date.now()}
-  catch(e){ROBOT.data={absent:true}}
-  ROBOT.loading=false;drawRobot()}
-function drawRobot(){
-  const el=$('pfRobot');if(!el)return;const d=ROBOT.data;
+  ROBOT.meta=await baseMeta(force);ROBOT.data=null;
+  if(!ROBOT.meta){ // base injoignable : ancien fichier du robot sur main
+    try{const r=await fetch('data/spotify/robot.json?t='+Date.now(),{cache:'no-store'});ROBOT.data=r.ok?await r.json():{absent:true}}catch(e){ROBOT.data={absent:true}}}
+  ROBOT.at=Date.now();ROBOT.loading=false;drawRobot();
+  baseIndex().then(()=>{if(state.tab==='profile'&&state.profView==='robot')drawRobot()}); // pour relier les noms à leur uri Spotify
+}
+const fmtDur=x=>x==null?'?':x>=60?Math.round(x/60)+' min':Math.round(x)+' s';
+function drawRobotBase(m){
   const lien='<a href="https://github.com/Stroopies/sillons/actions/workflows/robot-spotify.yml" target="_blank" rel="noopener">GitHub › Actions</a>';
-  if(ROBOT.loading&&!d){el.innerHTML='<p class="pnote">Chargement des données du robot…</p>';return}
-  if(!d||d.absent){el.innerHTML=`<h3 class="atitle">Robot Spotify</h3><p class="pnote">Le robot n'a pas encore publié de données. Il tourne chaque jour vers 6 h ; tu peux aussi le lancer à la main depuis ${lien} (« Run workflow »).</p>`;return}
+  const quand=m.genere_le?new Date(m.genere_le).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'?',C=m.compteurs||{},H=m.hier||{},A=m.ailleurs||{},D=m.demain||{},Z=m.deezer||{},n=x=>x==null?'–':Number(x).toLocaleString('fr-FR');
+  const tot=C.erreurs??(m.erreurs||[]).length,E=m.erreurs||[];
+  const err=E.length?`<details class="rbt-err"><summary>${n(tot)} erreur${tot>1?'s':''} lors du dernier passage${tot>E.length?` (${E.length} premières)`:''}</summary><ul>${E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'<p class="rbt-ok">Aucune erreur lors du dernier passage.</p>';
+  const abs=(m.classements_absents||[]).filter(x=>!/^viral:/.test(x));
+  const st=[[C.artistes,'artistes en base'],[C.classements,'Top 50 Spotify (pays)'],[H.cases_30_titres_ou_plus!=null?`${n(H.cases_30_titres_ou_plus)}/${n(H.cases)}`:null,'cases Hier ≥ 30 titres'],[H.titres,'titres Hier'],[A.pays,'pays Ailleurs'],[A.titres,'titres Ailleurs'],[D.artistes_relies,'artistes reliés à tes goûts'],[Z.titres_testes?Math.round(Z.titres_avec_id/Z.titres_testes*100)+' %':null,'titres avec extrait Deezer']];
+  return `<div class="rbt-head"><h3 class="atitle">Base Spotify du robot</h3><button class="chip" data-a="rbtReload">Recharger</button></div>
+  <p class="rbt-ok">Dernier passage : <b>${esc(quand)}</b>${BASE.stale?' (copie gardée : la base ne répond pas)':''} · durée ${fmtDur(m.duree_s)} sur ${fmtDur(m.budget_s)} · ${m.ok?'classements à jour':'<b>aucun classement rafraîchi</b>'} · v${esc(m.version||'?')} · SpotAPI ${esc(m.spotapi||'?')} · ${n(C.spotify_requetes)} requêtes Spotify${C.spotify_429?` (${n(C.spotify_429)} refus 429)`:''} · ${n(C.artistes_nouveaux)} nouveaux artistes · lancer à la main : ${lien}</p>
+  <div class="pstats" style="margin-top:10px">${st.filter(x=>x[0]!=null).map(([v,l])=>`<div class="pstat"><b>${typeof v==='number'?fmtBig(v):esc(v)}</b><span>${l}</span></div>`).join('')}</div>
+  ${err}${abs.length?`<p class="pnote">Pas de Top 50 Spotify pour : ${esc(abs.join(', ').toUpperCase())} (repli Deezer dans « En ce moment »).</p>`:''}
+  <p class="pnote">Le Labo lit cette base à la demande (classements, cases Hier, fiches d'artistes, réseau), gardée dans le navigateur ; Deezer ne sert plus qu'aux extraits de 30 s, à la recherche en direct et aux artistes absents de la base.</p>`}
+// ---- « Mes artistes pour le robot » : liste publique (robot/artistes-perso.json du dépôt Stroopies/sillons) ----
+const ROBOT_REPO='Stroopies/sillons',ROBOT_FILE='robot/artistes-perso.json';
+// artistes suivis + les plus aimés (j'aime, étoiles) + les plus fréquents dans les likes Spotify ; 200 au plus
+function robotList(){
+  const m=new Map(),put=(name,w,src,id)=>{const k=baseNorm(name);if(!k)return;const o=m.get(k)||{nom:String(name).trim(),w:0,src:new Set(),id:''};o.w+=w;if(src)o.src.add(src);if(id&&!o.id)o.id=id;m.set(k,o)};
+  for(const f of Object.values(state.follows))put(f.name,100,'suivi');
+  for(const e of Object.values(state.rates)){if(e.src==='spotify')continue;const v={like:3,meh:0,dislike:-4}[e.r]||0;(e.artists||[]).forEach((a,i)=>put(a,i?v/2:v,v>0?'j\'aime':'',i===0&&/^[0-9A-Za-z]{22}$/.test(e.spArtist||'')?e.spArtist:''))}
+  for(const o of favArtists())if(o.w>=1)put(o.name,(o.score-3)*Math.min(o.n,8)*4,o.avg>=3.5?'étoiles':'');
+  const sl=new Map();for(const l of likes.list){const a=l.artists?.[0];if(!a)continue;const k=baseNorm(a),o=sl.get(k)||{a,n:0,id:l.spArtist||''};o.n++;sl.set(k,o)}
+  for(const o of sl.values())if(o.n>=2)put(o.a,o.n*2,'likes Spotify',o.id);
+  const idx=baseIndexSync();
+  return [...m.values()].filter(o=>o.w>0&&o.src.size).sort((a,b)=>b.w-a.w||a.nom.localeCompare(b.nom,'fr')).slice(0,200).map(o=>{
+    let id=o.id;if(!id&&idx){const L=idx.noms?.[baseNorm(o.nom)];if(L&&L.length===1)id=L[0][0]} // homonymes : on laisse le robot choisir par le nom
+    return{nom:o.nom,id,src:[...o.src]}})}
+const robotSig=L=>L.map(o=>baseNorm(o.nom)).sort().join('|');
+const robotGhErr=st=>new Error(st===401?'clé GitHub refusée ou expirée':st===403||st===404?`ta clé GitHub n'a pas le droit d'écrire dans ${ROBOT_REPO}. Crée une clé (fine-grained) avec accès à ce dépôt et la permission « Contents : Read and write », puis colle-la dans Comptes › Synchro entre appareils`:st===409||st===422?'le fichier a changé pendant l\'envoi, réessaie':'erreur GitHub '+st);
+let robotBusy=false;
+async function robotSend(auto){
+  if(robotBusy||REN.demo)return;if(!gh.token)throw new Error('connecte d\'abord la synchro GitHub (Comptes › Synchro entre appareils) avec une clé qui peut écrire dans '+ROBOT_REPO);
+  robotBusy=true;
+  try{await baseIndex().catch(()=>null);const L=robotList();if(!L.length)throw new Error('liste vide : suis des artistes ou aime des morceaux d\'abord');
+    const H={Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},url=`https://api.github.com/repos/${ROBOT_REPO}/contents/${ROBOT_FILE}`;
+    const put=async()=>{let sha=null,prev=null;const r=await fetch(url+'?ref=main',{headers:H,cache:'no-store'});
+      if(r.ok){const j=await r.json();sha=j.sha;try{prev=JSON.parse(b64dec(j.content||''))}catch(e){}}else if(r.status!==404)throw robotGhErr(r.status);
+      const old=new Map();for(const x of (Array.isArray(prev)?prev:prev?.artistes)||[]){const nm=typeof x==='string'?x:x?.nom;if(nm&&x.ajoute_le)old.set(baseNorm(nm),x.ajoute_le)}
+      const today=new Date().toISOString().slice(0,10);
+      const doc={_aide:'Liste personnelle du fondateur, écrite par le Labo Sillons (Profil › Robot) : artistes suivis, artistes les plus aimés (j\'aime, étoiles) et les plus fréquents dans les likes Spotify, 200 au plus. Chaque entrée : {"nom", "uri" (facultatif, prioritaire sur le nom), "ajoute_le"}. Voir robot/FORMAT.md.',
+        maj:today,artistes:L.map(o=>({nom:o.nom,...(o.id?{uri:'spotify:artist:'+o.id}:{}),ajoute_le:old.get(baseNorm(o.nom))||today}))};
+      const body={message:`Labo Sillons : « mes artistes » pour le robot (${L.length} artistes)${auto?' — envoi automatique':''}`,content:b64enc(JSON.stringify(doc,null,1)+'\n'),branch:'main',...(sha?{sha}:{})};
+      return fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)})};
+    let r=await put();if(r.status===409||r.status===422)r=await put(); // modifié entre-temps : on relit le sha
+    if(!r.ok)throw robotGhErr(r.status);
+    store.set('robotSent',{at:Date.now(),sig:robotSig(L),n:L.length,err:''});return L.length}
+  catch(e){const s0=store.get('robotSent',{});store.set('robotSent',{...s0,err:e.message,errAt:Date.now()});throw e}
+  finally{robotBusy=false}}
+// envoi automatique : au plus une fois par jour, seulement si la liste a changé
+async function robotAuto(){if(!store.get('robotAuto',false)||!gh.token||REN.demo||robotBusy)return;const S=store.get('robotSent',{});
+  if(Date.now()-(S.at||0)<864e5||Date.now()-(S.errAt||0)<864e5)return;const L=robotList();if(!L.length||robotSig(L)===S.sig)return;
+  try{const n=await robotSend(true);toast(`Liste de ${n} artistes envoyée au robot.`)}catch(e){}if(state.tab==='profile'&&state.profView==='robot')drawRobot()}
+function drawRobotList(){
+  const L=robotList(),S=store.get('robotSent',{}),changed=robotSig(L)!==S.sig,when=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+  const srcTxt={suivi:'suivi','j\'aime':'j\'aime','étoiles':'★','likes Spotify':'likes Spotify'};
+  return `<div class="rbt-head" style="margin-top:26px"><h3 class="atitle">Mes artistes pour le robot</h3><button class="go" data-a="rbtSend"${robotBusy||!L.length?' disabled':''}>Envoyer au robot</button></div>
+  <p class="pnote">Le robot explore chaque jour Spotify autour de ces artistes (fiches, sorties, radios, réseau « Demain » des Pépites). La liste est calculée ici : artistes suivis, artistes les plus aimés d'après tes j'aime et tes étoiles, artistes les plus fréquents de tes likes Spotify (${L.length} artiste${L.length>1?'s':''}, 200 au plus). L'envoi écrit <b>${ROBOT_FILE}</b> dans le dépôt <b>public</b> ${ROBOT_REPO} (seulement ces noms : jamais tes notes) et relance le robot.</p>
+  <p class="rbt-ok">${S.at?`Dernier envoi : ${when(S.at)} (${S.n} artistes)${changed?' · la liste a changé depuis':' · à jour'}`:'Jamais envoyée depuis cet appareil.'}${S.err&&(S.errAt||0)>(S.at||0)?` · <span style="color:#e5484d">dernier essai en échec : ${esc(S.err)}</span>`:''}${gh.token?'':' · <b>Synchro GitHub non connectée</b> (Comptes).'}</p>
+  <label class="tick"><input type="checkbox" id="rbtAuto"${store.get('robotAuto',false)?' checked':''}> Envoyer automatiquement, au plus une fois par jour, quand la liste change</label>
+  <p class="rbt-ok" id="rbtMsg" role="status"></p>
+  <ol class="ptop pfav" style="margin-top:8px">${L.slice(0,ROBOT.allList?200:24).map((o,i)=>`<li><button type="button" tabindex="-1"><i>${i+1}</i><b>${esc(o.nom)}</b><small>${o.src.map(x=>srcTxt[x]||x).join(' · ')}${o.id?' · uri':''}</small></button></li>`).join('')||'<li class="pempty">Liste vide : suis des artistes ou aime des morceaux.</li>'}</ol>
+  ${L.length>24?`<button class="chip" data-a="rbtAll" style="margin-top:8px">${ROBOT.allList?'Réduire':`Voir les ${L.length}`}</button>`:''}`}
+function drawRobot(){
+  const el=$('pfRobot');if(!el)return;const m=ROBOT.meta,d=ROBOT.data;
+  const lien='<a href="https://github.com/Stroopies/sillons/actions/workflows/robot-spotify.yml" target="_blank" rel="noopener">GitHub › Actions</a>';
+  if(ROBOT.loading&&!m&&!d){el.innerHTML='<p class="pnote">Chargement de l\'état de la base…</p>';return}
+  const msg=$('rbtMsg')?.textContent||'';
+  if(m)el.innerHTML=drawRobotBase(m)+drawRobotList();
+  else if(!d||d.absent)el.innerHTML=`<h3 class="atitle">Robot Spotify</h3><p class="pnote">La base du robot ne répond pas et aucune copie n'est gardée dans ce navigateur. Il tourne 3 fois par jour ; tu peux aussi le lancer à la main depuis ${lien} (« Run workflow »).</p>`+drawRobotList();
+  else el.innerHTML=drawRobotOld(d)+drawRobotList();
+  if(msg&&$('rbtMsg'))$('rbtMsg').textContent=msg}
+// ancien format (data/spotify/robot.json sur main), utilisé seulement si la base est injoignable
+function drawRobotOld(d){
+  const lien='<a href="https://github.com/Stroopies/sillons/actions/workflows/robot-spotify.yml" target="_blank" rel="noopener">GitHub › Actions</a>';
   const quand=d.genere_le?new Date(d.genere_le).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'?';
   const C=d.classements||[],cur=C.find(c=>c.cle===ROBOT.cle)||C[0];
   const err=(d.erreurs||[]).length?`<details class="rbt-err"><summary>${d.erreurs.length} erreur${d.erreurs.length>1?'s':''} lors du dernier passage</summary><ul>${d.erreurs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
-  el.innerHTML=`<div class="rbt-head"><h3 class="atitle">Robot Spotify</h3><button class="chip" data-a="rbtReload">Recharger</button></div>
-  <p class="rbt-ok">Dernier passage : ${esc(quand)} · SpotAPI ${esc(d.spotapi||'?')} · ${d.ok?'données à jour':'aucune donnée récupérée'} · lancer à la main : ${lien}</p>${err}
+  return `<div class="rbt-head"><h3 class="atitle">Robot Spotify</h3><button class="chip" data-a="rbtReload">Recharger</button></div>
+  <p class="rbt-ok">Base injoignable, ancien résumé : ${esc(quand)} · SpotAPI ${esc(d.spotapi||'?')} · ${d.ok?'données à jour':'aucune donnée récupérée'} · lancer à la main : ${lien}</p>${err}
   ${C.length?`<div class="rbt-tabs" role="group" aria-label="Classement">${C.map(c=>`<button class="chip" data-rbt="${esc(c.cle)}" aria-pressed="${c===cur}">${esc(c.nom)}</button>`).join('')}</div>
-  <ol class="rbt-list">${cur.titres.map(t=>`<li><i>${t.rang}</i>${t.pochette&&/^https:/.test(t.pochette)?`<img src="${esc(t.pochette)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(t.titre)}</b><small>${esc(t.artistes.map(a=>a.nom).join(', '))}</small></span><span class="rbt-n" title="Écoutes totales sur Spotify">${fmtN(t.ecoutes)} écoutes<br><a href="${spLink(t.uri)}" target="_blank" rel="noopener">Ouvrir ↗</a></span></li>`).join('')}</ol>`:''}
-  ${(d.artistes||[]).length?`<h3 class="atitle" style="margin-top:26px">Artistes suivis par le robot</h3><div class="rbt-wrap"><table class="rbt-art"><thead><tr><th>Artiste</th><th class="n">Auditeurs / mois</th><th class="n">Abonnés</th><th class="n">Rang mondial</th><th>Titre le plus écouté</th></tr></thead><tbody>${d.artistes.map(a=>`<tr><td><a href="${spLink(a.uri)}" target="_blank" rel="noopener">${esc(a.nom)}</a></td><td class="n">${fmtN(a.auditeurs)}</td><td class="n">${fmtN(a.abonnes)}</td><td class="n">${a.rang_mondial?'#'+a.rang_mondial:'–'}</td><td>${a.top?.[0]?`${esc(a.top[0].titre)} <small>(${fmtN(a.top[0].ecoutes)})</small>`:'–'}</td></tr>`).join('')}</tbody></table></div><p class="pnote">Liste des artistes et des classements : fichier robot/config.json du dépôt.</p>`:''}`;
-}
-$('pfRobot').addEventListener('click',e=>{const b=e.target.closest('[data-rbt]');if(b){ROBOT.cle=b.dataset.rbt;store.set('robotCle',ROBOT.cle);drawRobot();return}if(e.target.closest('[data-a="rbtReload"]'))robotLoad(true)});
+  <ol class="rbt-list">${cur.titres.map(t=>`<li><i>${t.rang}</i>${t.pochette&&/^https:/.test(t.pochette)?`<img src="${esc(t.pochette)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(t.titre)}</b><small>${esc(t.artistes.map(a=>a.nom).join(', '))}</small></span><span class="rbt-n" title="Écoutes totales sur Spotify">${fmtN(t.ecoutes)} écoutes<br><a href="${spLink(t.uri)}" target="_blank" rel="noopener">Ouvrir ↗</a></span></li>`).join('')}</ol>`:''}`}
+$('pfRobot').addEventListener('click',async e=>{const b=e.target.closest('[data-rbt]');if(b){ROBOT.cle=b.dataset.rbt;store.set('robotCle',ROBOT.cle);drawRobot();return}
+  if(e.target.closest('[data-a="rbtReload"]'))return robotLoad(true);
+  if(e.target.closest('[data-a="rbtAll"]')){ROBOT.allList=!ROBOT.allList;return drawRobot()}
+  if(e.target.closest('[data-a="rbtSend"]')){const say=(t,err)=>{const el=$('rbtMsg');if(el){el.textContent=t;el.style.color=err?'#e5484d':''}};
+    say('Envoi au robot…');e.target.closest('button').disabled=true;
+    try{const n=await robotSend(false);drawRobot();say(`Liste de ${n} artistes envoyée : le robot se relance (base republiée d'ici une heure environ).`)}catch(err){drawRobot();say('Envoi impossible : '+err.message,true)}}});
+$('pfRobot').addEventListener('change',e=>{if(e.target.id==='rbtAuto'){store.set('robotAuto',e.target.checked);if(e.target.checked)robotAuto()}});
+setTimeout(robotAuto,20000);
 setTab(store.get('tab','archives'));
 }
 </script>
