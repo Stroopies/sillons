@@ -1089,6 +1089,8 @@ def ecrire_tout(R, journal, meta, conf):
     non_lus = sum(1 for a in dist if a not in fiches)
     tailles["demain/reseau.json"] = ecrire_json(SORTIE / "demain" / "reseau.json",
                                                 {"genere_le": gen, "perso": perso_ids, "artistes": reseau, "non_lus": non_lus})
+    if perso_ids:  # on ne garde que les radios des artistes perso actuels
+        R["radios"] = {a: r for a, r in R["radios"].items() if a in perso_ids}
     for r in R["radios"].values():
         for t in r.get("titres") or []:
             avec_deezer(t, dz)
