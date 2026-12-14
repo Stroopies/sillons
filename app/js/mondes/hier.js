@@ -3,17 +3,20 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-2';
-import { store } from '../store.js?v=2026.12.14-2';
-import { on } from '../events.js?v=2026.12.14-2';
-import { P, current, setQueue, extend } from '../player.js?v=2026.12.14-2';
-import { header } from '../ui/header.js?v=2026.12.14-2';
-import { toast } from '../ui/toast.js?v=2026.12.14-2';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-2';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-2';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-2';
-import { want as wantAnalyse, level as audioLevel } from '../analyse.js?v=2026.12.14-2';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.14-10';
+import { store } from '../store.js?v=2026.12.14-10';
+import { on } from '../events.js?v=2026.12.14-10';
+import { P, current, setQueue, extend } from '../player.js?v=2026.12.14-10';
+import { header } from '../ui/header.js?v=2026.12.14-10';
+import { toast } from '../ui/toast.js?v=2026.12.14-10';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-10';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.14-10';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.14-10';
+import * as base from '../base.js?v=2026.12.14-10';
+import { want as wantAnalyse, level as audioLevel } from '../analyse.js?v=2026.12.14-10';
 
+/** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
+const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
 const DPY = 12; // degrés par année
 const MID = [1956, 1966, 1978, 1984, 1994, 2004, 2018];
 const nf = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -88,6 +91,7 @@ function drawHier(view) {
   for (let y = Y_MIN; y <= Y_MAX; y += 5) { const s = document.createElement('span'); s.dataset.y = y; s.textContent = y % 10 ? '·' : y; s.style.transform = `rotate(${-(y - Y_MIN) * DPY}deg) translateY(-136px)`; $('#hRing', view).appendChild(s); }
   $$('.h-sup', view)[H.shown].classList.add('on');
   buildStrip(); bind(view); fit(); render(); loop();
+  base.hierIndex().then(() => { if (hvis()) renderMeta(); });
   setTimeout(prefetch, 1200);
 }
 
@@ -138,7 +142,7 @@ window.visualViewport?.addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 250));
 
 function render() {
-  const v = H.view; if (!v?.isConnected) return;
+  const v = H.view; if (!hvis()) return;
   const e = ERAS[H.shown], name = NAME[H.c] || '';
   $('#hStage').style.setProperty('--r', H.rot + 'deg');
   $('#hIdx').textContent = H.year;
@@ -164,7 +168,8 @@ function renderMeta() {
   const m = $('#hMeta'); if (!m) return;
   const name = NAME[H.c];
   if (H.meta && H.meta.c === H.c && H.meta.y === H.year) { m.innerHTML = H.meta.html; return; }
-  const [f, t] = windows(H.year)[0], hit = cachedTitles(H.c, f, t);
+  const [f, t] = windows(H.year)[0], hit = cachedTitles(H.c, f, t), dm = decOf(H.year), nb = base.caseConnue(H.c, dm);
+  if (nb >= 12) { m.textContent = `${nb} titres prêts · ${name}, années ${dm >= 2000 ? dm : String(dm).slice(2)}`; return; }
   m.textContent = hit ? `${hit.length} titres prêts · ${name}, ${f}–${t}` : `Les titres connus de ${name}, de ${f} à ${t}`;
 }
 const setMeta = html => { H.meta = { c: H.c, y: H.year, html }; renderMeta(); };
@@ -174,7 +179,7 @@ let lastDecade = Math.floor(H.year / 10), pendingCommit = false;
 /** Fondu enchaîné sur place : décor, disque et titre ensemble (0,45 s ; 0,3 s en mouvement réduit). */
 function commit() {
   const v = H.view, n = H.era; pendingCommit = false;
-  if (!v?.isConnected || n === H.shown) { render(); return; }
+  if (!hvis() || n === H.shown) { render(); return; }
   const rm = motion.reduced, d = rm ? 300 : 380;
   $$('#hHdw .ghost').forEach(g => g.remove());
   const old = $('#hHd'), cs = getComputedStyle(old), gh = old.cloneNode(true); gh.removeAttribute('id'); gh.classList.add('ghost'); gh.setAttribute('aria-hidden', 'true');
@@ -290,12 +295,34 @@ function list() {
   const q = nf($('#hQ', dir).value.trim()), ul = $('#hList', dir);
   const res = COUNTRIES.filter(([, n]) => q ? nf(n).includes(q) : letter ? nf(n)[0] === letter : true).sort((a, b) => a[1].localeCompare(b[1], 'fr'));
   $$('.az button', dir).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === letter));
-  ul.innerHTML = res.length ? res.map(([qq, n]) => { const W = windows(H.year)[0], hit = cachedTitles(qq, W[0], W[1]); return `<li><button type="button" data-q="${qq}"><span>${esc(n)}</span><small>${qq === H.c ? 'réglé' : hit ? hit.length + ' titres prêts' : ''}</small></button></li>`; }).join('')
+  ul.innerHTML = res.length ? res.map(([qq, n]) => { const W = windows(H.year)[0], hit = cachedTitles(qq, W[0], W[1]), nb = base.caseConnue(qq, decOf(H.year)); return `<li><button type="button" data-q="${qq}"><span>${esc(n)}</span><small>${qq === H.c ? 'réglé' : nb >= 12 ? nb + ' titres prêts' : hit ? hit.length + ' titres prêts' : ''}</small></button></li>`; }).join('')
     : '<li class="none">Aucun pays à ce nom. Essaie en français : « Allemagne », « Japon »…</li>';
 }
 
 // ---------------- écouter ----------------
-const toItems = (L, name, y) => L.map(it => { const yy = it.year || y; return { ...it, world: 'hier', era: eraOf(Math.max(Y_MIN, Math.min(Y_MAX, yy))), why: `${name} · ${yy}` }; });
+const toItems = (L, name, y) => L.map(it => {
+  const yy = it.year || it.approxDec || y, quand = it.year ? it.year : it.approxDec ? 'années ' + (it.approxDec >= 2000 ? it.approxDec : String(it.approxDec).slice(2)) : y;
+  const ec = it.ecoutes ? ` · ${base.ecoutesTxt(it.ecoutes)} d’écoutes Spotify` : '';
+  return { ...it, world: 'hier', era: eraOf(Math.max(Y_MIN, Math.min(Y_MAX, yy))), why: `${name} · ${quand}${ec}` };
+});
+const decOf = v => Math.max(1950, Math.min(2020, Math.floor(v / 10) * 10));
+/**
+ * Titres de la base Spotify pour un pays autour d'une année : cases précalculées pays × décennie (réponse immédiate).
+ * D'abord les titres datés dans la fenêtre (année ±2), classés par écoutes Spotify, puis le reste de la décennie.
+ * null si le pays n'est pas dans la base.
+ */
+async function baseTitles(c, y) {
+  const iso = await base.isoDe(c); if (!iso) return null;
+  const [f, t] = windows(y)[0], dm = decOf(y), decs = [...new Set([decOf(f), dm, decOf(t)])];
+  const cases = await Promise.all(decs.map(d => base.hierCase(iso, d).then(L => L.map(x => ({ x, d })))));
+  const seen = new Set(), all = [];
+  for (const o of cases.flat()) { if (seen.has(o.x.id)) continue; seen.add(o.x.id); all.push(o); }
+  const by = (a, b) => (b.x.ecoutes || 0) - (a.x.ecoutes || 0);
+  const inWin = all.filter(o => o.x.annee >= f && o.x.annee <= t).sort(by);
+  const rest = all.filter(o => o.d === dm && !(o.x.annee >= f && o.x.annee <= t)).sort(by);
+  const items = [...inWin, ...rest].map(o => { const it = base.piste(o.x); if (!o.x.annee) it.approxDec = o.d; return it; });
+  return { items, nWin: inWin.length, f, t, dm };
+}
 async function ecouter({ from = 0 } = {}) {
   const c = H.c, y = H.year, name = NAME[c], W = windows(y);
   H.ac?.abort(); const ac = H.ac = new AbortController();
@@ -305,6 +332,19 @@ async function ecouter({ from = 0 } = {}) {
   const ctx = { label: `${name}, ${y}`, world: 'hier' };
   const start = L => { if (ac.signal.aborted || !L.length) return; started = true; setQueue(toItems(L, name, y), { ctx, autoplay: true }); toast(`${ERAS[eraOf(y)].go} : ${name}, ${y}`); };
   try {
+    if (!from) {
+      const B = await baseTitles(c, y).catch(() => null);
+      if (ac.signal.aborted) return;
+      if (B && B.items.length) {
+        total = B.items; start(B.items);
+        if (B.items.length >= 12) {
+          const dt = 'années ' + (B.dm >= 2000 ? B.dm : String(B.dm).slice(2));
+          setMeta(`${B.items.length} titres · ${esc(name)}, ${B.nWin >= 6 ? `${B.f}–${B.t} puis ${dt}` : dt} · classés par écoutes Spotify`);
+          idle(() => { const n = decOf(y + 10); base.isoDe(c).then(iso => iso && base.hierCase(iso, n)); }, 5000);
+          return;
+        }
+      }
+    }
     for (let wi = from; wi < W.length; wi++) {
       const [f, t] = W[wi];
       const L = await fetchTitles(c, f, t, { prio: 0, signal: ac.signal, onPartial: P0 => { if (!started) start(P0); }, onWait: m => setMeta(esc(m)) });
@@ -335,8 +375,11 @@ async function ecouter({ from = 0 } = {}) {
 let pfT = 0, pfBusy = false;
 function schedulePrefetch() { clearTimeout(pfT); pfT = setTimeout(prefetch, 1500); }
 function prefetch() {
-  if (pfBusy || H.busy || !H.view?.isConnected || !navigator.onLine) return;
+  if (pfBusy || H.busy || !hvis() || !navigator.onLine) return;
   const c = H.c, [f, t] = windows(H.year)[0]; if (cachedTitles(c, f, t)) return;
+  const nb = base.caseConnue(c, decOf(H.year));
+  if (nb == null && !H.noBase) { base.hierIndex().then(ix => { if (!ix) H.noBase = true; if (H.c === c) { renderMeta(); prefetch(); } }); return; }
+  if (nb >= 12) { base.isoDe(c).then(iso => iso && base.hierCase(iso, decOf(H.year))); return; } // case de la base : petit fichier
   pfBusy = true;
   idle(() => fetchTitles(c, f, t, { prio: 2 }).then(() => { if (H.c === c) renderMeta(); }).catch(() => { }).finally(() => { pfBusy = false; }), 3000);
 }
@@ -348,7 +391,7 @@ function loop() {
   const cv = $('#hSups .s6 .viz'); if (!cv) return;
   drawViz(cv, 3, false);
   const tick = ts => {
-    if (!H.view?.isConnected || H.view.hidden) return;
+    if (!hvis() || H.view.hidden) return;
     if (H.shown === 6 && !document.hidden) {
       if (motion.reduced) { if (!still) { drawViz(cv, 3, false); still = true; } }
       else { still = false; const it = current(), playing = P.playing && !!it && P.src === 'preview', lv = playing ? audioLevel() : null; drawViz(cv, ts / 1000, P.playing && !!it, lv); H.view.classList.toggle('live', lv != null); }
@@ -358,7 +401,7 @@ function loop() {
   raf = requestAnimationFrame(tick);
 }
 on('route', r => { if (r === 'hier') loop(); else cancelAnimationFrame(raf); });
-on('player', () => { if (H.shown === 6 && H.view?.isConnected) wantAnalyse(current()?.preview); });
+on('player', () => { if (H.shown === 6 && hvis()) wantAnalyse(current()?.preview); });
 
 /** Raccourcis du monde (← → : année, ↑ ↓ : pays), appelés par main.js quand Hier est affiché. */
 export function hierKey(e) {

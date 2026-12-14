@@ -1,18 +1,23 @@
 // « Surprends-moi » : une file prête dès l'ouverture.
-// Logique reprise des Recommandations de l'ancienne app (buildForYou) : tes artistes aimés (notes récentes
+// D'abord la base Spotify du robot (base.js) : tes artistes aimés → leurs artistes proches Spotify (fiche.proches)
+// → les titres phares Spotify de ceux-ci (avec l'id Deezer pré-trouvé pour l'extrait) ; plus la radio Spotify de
+// tes artistes quand la base en a une. Sans aucune note : le Top 50 Monde Spotify.
+// En repli (base injoignable, ou aucun de tes artistes dans la base) : la logique Deezer ci-dessous.
+// Logique Deezer reprise des Recommandations de l'ancienne app (buildForYou) : tes artistes aimés (notes récentes
 // jusqu'à 3 fois plus) → leurs artistes proches sur Deezer (/artist/{id}/related) → les titres phares de ceux-ci
 // (/artist/{id}/top). Sans aucune note : le top mondial Deezer.
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.14-2';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-2';
-import { R, alreadyKnown } from './rates.js?v=2026.12.14-2';
-import { norm, keysOf } from './util.js?v=2026.12.14-2';
+import { store } from './store.js?v=2026.12.14-10';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-10';
+import { R, alreadyKnown } from './rates.js?v=2026.12.14-10';
+import { norm, keysOf } from './util.js?v=2026.12.14-10';
+import * as base from './base.js?v=2026.12.14-10';
 
 const CACHE = 'app.surprise';
 const FRESH = 3 * 864e5;
-const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, preview: it.preview, link: it.link, isrc: it.isrc, why: it.why, world: 'accueil' });
+const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, link: it.link, isrc: it.isrc, spUri: it.spUri, spArtist: it.spArtist, ecoutes: it.ecoutes, year: it.year, why: it.why, world: 'accueil' });
 
 /** File gardée de la visite précédente (sans les titres notés depuis). */
 export function cached() {
@@ -53,7 +58,63 @@ function spread(list) {
  * Construit une file. onPartial(items) est appelé dès qu'une première poignée de titres est prête.
  * prio : 0 quand l'utilisateur attend, 2 pour le préchauffage en arrière-plan.
  */
-export async function build({ onPartial, prio = 0 } = {}) {
+export async function build(opt = {}) {
+  try { const L = await buildBase(opt); if (L && L.length >= 5) return L; } catch (e) { console.warn('Base Spotify indisponible pour Surprends-moi', e.message); }
+  return buildDeezer(opt);
+}
+
+/** Surprends-moi depuis la base Spotify. Renvoie null si la base ne sait rien de tes goûts. */
+async function buildBase({ onPartial } = {}) {
+  const { seeds, score } = seedsFromRates();
+  const known = n => (score.get(norm(n)) || 0) !== 0;
+  if (!seeds.length) { // aucune note : le Top 50 Monde Spotify
+    const t = await base.top50('global'); if (!t?.titres?.length) return null;
+    const L = t.titres.map(x => ({ ...base.pisteClassement(x), why: `Top 50 Monde Spotify · n° ${x.rang}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
+    if (L.length) { saveCache(L); onPartial?.(L); } return L;
+  }
+  const ix = await base.index(); if (!ix?.noms) return null;
+  // tes artistes retrouvés dans la base (nom normalisé du robot)
+  const S = seeds.map(s => ({ ...s, hit: ix.noms[base.normaliser(s.name)]?.[0] })).filter(s => s.hit).slice(0, 8);
+  if (!S.length) return null;
+  const fiches = await base.artistes(S.slice(0, 6).map(s => s.hit[0]), { maxSeaux: 5 });
+  // artistes proches, pondérés comme dans les Recos de l'ancienne app (un artiste déjà connu compte moins)
+  const rec = new Map();
+  for (const s of S) {
+    const f = fiches.get(s.hit[0]); if (!f) continue;
+    (f.proches || []).forEach(([id, nom], i) => {
+      if ((score.get(norm(nom)) || 0) < 0) return;
+      let o = rec.get(id); if (!o) { o = { id, nom, score: 0, because: new Map() }; rec.set(id, o); }
+      const val = s.v * (1 - i / 25) * (known(nom) ? .25 : 1); o.score += val; o.because.set(s.name, (o.because.get(s.name) || 0) + val);
+    });
+  }
+  const top = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 30);
+  const out = [], why = o => 'Parce que tu aimes ' + [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' et ');
+  const take = (F, list) => {
+    for (const o of list) {
+      const f = F.get(o.id); if (!f) continue;
+      [...(f.top || [])].sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0)).slice(0, 3)
+        .forEach((t, i) => { const it = { ...base.pisteTop(f, t), why: why(o), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+    }
+  };
+  // 1er lot : les proches dont la fiche est dans un seau déjà lu → titres tout de suite
+  const F1 = await base.artistes(top.slice(0, 12).map(o => o.id), { maxSeaux: 4 });
+  take(F1, top.slice(0, 12));
+  let emitted = false;
+  if (out.length >= 6) { emitted = true; onPartial?.(spread(out.slice().sort((a, b) => b.fy - a.fy))); }
+  // 2e lot : le reste, plus la radio Spotify de tes artistes quand la base l'a
+  const [F2, R2] = await Promise.all([base.artistes(top.slice(12).map(o => o.id), { maxSeaux: 4 }), base.radios()]);
+  take(F2, top.slice(12));
+  for (const s of S) {
+    const r = R2?.radios?.[s.hit[0]]; if (!r) continue;
+    r.titres.forEach((t, i) => { if (known(t.artistes?.[0]?.[1])) return; const it = { ...base.piste(t), why: `Radio Spotify de ${r.nom}`, fy: s.v * .6 * (1 - i / 60), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+  }
+  const L = spread(out.sort((a, b) => b.fy - a.fy));
+  if (L.length) saveCache(L);
+  if (!emitted) onPartial?.(L);
+  return L;
+}
+
+async function buildDeezer({ onPartial, prio = 0 } = {}) {
   const { seeds, score } = seedsFromRates();
   if (!seeds.length) { const L = await chart(prio); if (L.length) saveCache(L); onPartial?.(L); return L; }
   const rec = new Map(), ids = new Map(), out = [], tops = new Set();

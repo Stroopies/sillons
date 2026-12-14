@@ -3,7 +3,8 @@
 // - priorité 0 avant 1 puis 2 (le premier titre passe avant le préchauffage) ;
 // - nouvelles tentatives avec attente croissante, ralentissement si quota dépassé ;
 // - cache mémoire + cache localStorage « sillons.dz2.<chemin> » (même format que l'ancienne app : partagé).
-import { emit } from './events.js?v=2026.12.14-2';
+import { norm } from './util.js?v=2026.12.14-10';
+import { emit } from './events.js?v=2026.12.14-10';
 
 export const DZ = 'https://api.deezer.com';
 /** Vrai top mondial Deezer (playlist éditoriale). /chart/0 dépend du pays d'où part la requête. */
@@ -85,10 +86,27 @@ export const fromDz = t => ({
 
 /** Rafraîchit l'extrait d'un titre (les liens d'extraits Deezer expirent au bout de quelques heures). */
 export async function freshPreview(it) {
-  if (!it.dz) return '';
+  if (!it.dz && !(await findDz(it))) return '';
   const d = await jsonp(DZ + '/track/' + it.dz).catch(() => null);
   if (d?.preview) { it.preview = d.preview; if (!it.isrc && d.isrc) it.isrc = d.isrc; }
   return d?.preview || '';
+}
+/**
+ * Titre venu de Spotify sans id Deezer pré-trouvé : recherche en direct, correspondance stricte artiste + titre
+ * (même règle que l'ancienne appli). Renvoie l'id trouvé (gardé dans it.dz) ou null.
+ */
+export async function findDz(it) {
+  if (it.dz || it.dzTried || !it.title || !it.artists?.[0]) return it.dz || null;
+  it.dzTried = true;
+  const tk = t => norm(String(t || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ''));
+  const a = it.artists[0], wt = tk(it.title), arts = it.artists.map(norm).filter(Boolean);
+  const ok = tr => { const na = norm(tr.artist?.name || ''), nt = tk(tr.title); return na && nt && wt && arts.some(x => x === na || x.includes(na) || na.includes(x)) && (nt === wt || nt.startsWith(wt) || wt.startsWith(nt)); };
+  try {
+    const t = it.title.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    const d = await dz(`/search?limit=5&q=${encodeURIComponent(`artist:"${a}" track:"${t}"`)}`, { prio: 0 });
+    const tr = (d.data || []).find(ok); if (tr) { it.dz = tr.id; if (tr.preview) it.preview = tr.preview; return tr.id; }
+  } catch { }
+  return null;
 }
 /** Genre principal d'un titre (via son album), gardé en mémoire. */
 const genreMem = new Map();
