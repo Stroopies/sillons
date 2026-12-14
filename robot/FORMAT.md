@@ -37,7 +37,7 @@ Les anciens fichiers v2 de `main` (`data/spotify/charts.json`, `artists-*.json`,
 | `meta.json` | état du dernier passage : date, durées, compteurs, erreurs, tailles |
 | `charts.json` | Top 50 et Viral 50 officiels de tous les pays trouvés + Monde |
 | `artistes/index.json` | nom normalisé → artistes (id, auditeurs, seau) + liste perso |
-| `artistes/<00…63>.json` | fiches d'artistes, réparties en 64 « seaux » selon l'id |
+| `artistes/<000…255>.json` | fiches d'artistes, réparties en 256 « seaux » selon l'id |
 | `releases.json` | sorties des 60 derniers jours (au plus 4 000) |
 | `hier/index.json` | nombre de titres de chaque case pays × décennie |
 | `hier/<pays>/<décennie>.json` | titres d'un pays pour une décennie (Hier) |
@@ -49,7 +49,8 @@ Les anciens fichiers v2 de `main` (`data/spotify/charts.json`, `artists-*.json`,
 
 ## 1. Conventions
 
-- JSON UTF-8 compact (`meta.json` indenté). Dates UTC : `AAAA-MM-JJ` ou ISO complet.
+- JSON UTF-8 compact (`meta.json` indenté). raw.githubusercontent.com compresse en gzip :
+  un fichier d'1 Mo pèse ~200 Ko au transfert. Dates UTC : `AAAA-MM-JJ` ou ISO complet.
 - Codes pays : ISO 3166-1 alpha-2 en minuscules (`fr`, `be`, `us`…) ; `global` = Monde.
   Chaque pays porte aussi son identifiant **Wikidata** (`Q142` = France) pour faire le lien
   avec la liste `COUNTRIES` de l'ancienne appli.
@@ -92,11 +93,10 @@ de l'ancienne appli.
 
 ### Seau d'un artiste
 
-Les fiches sont réparties dans `artistes/<seau>.json`, où le seau se calcule depuis l'id :
+Les fiches sont réparties dans `artistes/<seau>.json`, où le seau (3 chiffres) se calcule depuis l'id :
 
 ```js
-const seau = id => String([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 64).padStart(2, '0');
-// seau('3IW7ScrzXmPvZhB27hmfgy') → « 27 » par ex.
+const seau = id => String([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 256).padStart(3, '0');
 ```
 
 ## 2. `meta.json`
@@ -156,7 +156,7 @@ Chaque classement :
 ### `artistes/index.json`
 ```json
 {"genere_le": "…",
- "noms": {"jul": [["3IW7ScrzXmPvZhB27hmfgy", 10798809, "27"]], "<nom normalisé>": [[id, auditeurs, seau], …]},
+ "noms": {"jul": [["3IW7ScrzXmPvZhB27hmfgy", 10798809, "191"]], "<nom normalisé>": [[id, auditeurs, seau], …]},
  "perso": ["3IW7ScrzXmPvZhB27hmfgy", …]}
 ```
 Homonymes : le plus écouté d'abord. **Depuis un nom Deezer** :
@@ -165,7 +165,7 @@ Homonymes : le plus écouté d'abord. **Depuis un nom Deezer** :
 
 ### `artistes/<seau>.json`
 ```json
-{"genere_le": "…", "seau": "27", "artistes": {
+{"genere_le": "…", "seau": "191", "artistes": {
  "3IW7ScrzXmPvZhB27hmfgy": {
   "nom": "Jul",
   "image": "https://i.scdn.co/image/…",     // petite photo (~160 px) ou null
@@ -261,7 +261,8 @@ sont les Top 50 / Viral 50, puis les autres triés par écoutes). Sources :
 ## 7. Demain — `demain/reseau.json` et `demain/radios.json`
 
 Le robot explore en largeur le graphe des **artistes proches** à partir des artistes perso
-(distance 0), jusqu'à la distance 6, en agrandissant le réseau à chaque passage.
+(distance 0), jusqu'à la distance 5 (`distance_max`), en agrandissant le réseau à chaque
+passage, jusqu'à `max_artistes` fiches (40 000) ; ensuite il ne fait plus que les rafraîchir.
 
 ```json
 // demain/reseau.json
@@ -321,7 +322,7 @@ republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
 ## 11. Réglages (`robot/config.json`)
 
 `budget_minutes`, `concurrence`, `pause_s` (Spotify), `titres_par_classement`, `jours_sorties`,
-`viral`, `distance_max`, `hier_artistes_par_case`, `hier_titres_par_case`,
+`viral`, `distance_max`, `max_artistes`, `hier_artistes_par_case`, `hier_titres_par_case`,
 `hier_max_par_artiste`, `ailleurs_playlists`, `ailleurs_titres_max`, `wikidata_par_seconde`,
 `deezer_par_seconde`, `pays` ([iso, nom fr, nom en, Q Wikidata, mots-clés]),
 `pays_sans_top50_spotify`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).

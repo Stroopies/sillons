@@ -677,7 +677,7 @@ async def playlists_retro(appel, p, d, etat, journal):
 
 def charger_fiches():
     fiches = {}
-    for f in sorted((ETAT_IN / "artistes").glob("[0-9][0-9].json")):
+    for f in sorted((ETAT_IN / "artistes").glob("[0-9][0-9]*.json")):
         for aid, fiche in (lire_json(f, {}).get("artistes") or {}).items():
             fiches[aid] = fiche
     if fiches:
@@ -891,7 +891,8 @@ async def principal(journal, meta, conf):
                 if journal.reste(0.88) <= 0:
                     break
                 dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
-                frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30))
+                plein = len(fiches) >= int(conf.get("max_artistes", 40000))
+                frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30) and (a in fiches or not plein))
                 if not frontiere:
                     break
                 await base.lire_lot([a for _d, a in frontiere[:1500]], 0.88)

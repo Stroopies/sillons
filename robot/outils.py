@@ -59,9 +59,9 @@ def identifiant(uri):
     return (uri or "").rsplit(":", 1)[-1] or None
 
 
-def seau(aid, n=64):
-    """Fichier d'un artiste : somme des codes des caractères de son id Spotify, modulo 64."""
-    return f"{sum(ord(c) for c in aid) % n:02d}"
+def seau(aid, n=256):
+    """Fichier d'un artiste : somme des codes des caractères de son id Spotify, modulo 256, sur 3 chiffres."""
+    return f"{sum(ord(c) for c in aid) % n:03d}"
 
 
 def champ(obj, *noms):
