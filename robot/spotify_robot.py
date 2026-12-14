@@ -34,6 +34,11 @@ def nombre(valeur):
     return int(chiffres) if chiffres else None
 
 
+def norm(texte):
+    """Minuscules et espaces normaux (Spotify met des espaces insécables dans « Top 50 : … »)."""
+    return re.sub(r"\s+", " ", (texte or "").replace("\xa0", " ").replace("\u202f", " ")).strip().lower()
+
+
 def noms_artistes(objet):
     artistes = getattr(objet, "artists", None)
     items = getattr(artistes, "items", None) or []
@@ -67,16 +72,21 @@ async def lire_classement(spotify, conf, erreurs):
     nom_playlist = None
     try:
         if conf.get("playlist"):
-            uri = conf["playlist"] if conf["playlist"].startswith("spotify:") else "spotify:playlist:" + conf["playlist"]
-        elif conf.get("spotapi"):
+            essai = conf["playlist"] if conf["playlist"].startswith("spotify:") else "spotify:playlist:" + conf["playlist"]
+            try:
+                await spotify.get_playlist(essai)
+                uri = essai
+            except Exception as e:
+                erreurs.append(f"Classement {conf['nom']} : playlist {essai} illisible ({type(e).__name__}), on cherche par nom")
+        if uri is None and conf.get("spotapi"):
             uri = chart(conf["spotapi"]).uri
-        elif conf.get("recherche"):
+        if uri is None and conf.get("recherche"):
             res = await spotify.search(conf["recherche"], types="playlist", limit=10)
-            voulu = conf["recherche"].lower()
+            voulu = norm(conf["recherche"])
             for p in res.playlists:
                 proprio = getattr(getattr(p, "owner_v2", None), "data", None)
                 nom_proprio = (getattr(proprio, "name", "") or "").lower()
-                if p.name.lower() == voulu and nom_proprio == "spotify":
+                if norm(p.name) == voulu and nom_proprio == "spotify":
                     uri = p.uri
                     break
             if uri is None:
@@ -85,7 +95,7 @@ async def lire_classement(spotify, conf, erreurs):
                 pays = [m.lower() for m in conf.get("mots", [conf["nom"]])]
                 for p in res.playlists:
                     proprio = getattr(getattr(p, "owner_v2", None), "data", None)
-                    n = p.name.lower()
+                    n = norm(p.name)
                     if (getattr(proprio, "name", "") or "").lower() == "spotify" and "top 50" in n and any(m in n for m in pays):
                         uri = p.uri
                         break
