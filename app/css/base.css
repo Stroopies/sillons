@@ -91,7 +91,7 @@ body[data-route="accueil"] .toast{bottom:calc(20px + var(--safe-b))}
 .keys kbd{opacity:1}
 
 /* ---------- réduire les animations (préférence système ou réglage) ---------- */
-html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01ms!important}}
 [tabindex="-1"]:focus{outline:none}
 /* Hier : la barre du bas et le plein écran prennent la palette de l'époque du titre (maquette hier-v2, data-p) */

@@ -46,7 +46,7 @@
   .hq{margin-top:0}
 
   /* platine */
-  .full{grid-column:3;grid-row:1;position:sticky;top:0;height:100vh;inset:auto;transform:none!important;visibility:visible!important;transition:background .35s,color .35s;z-index:20;border-left:1px solid var(--bd);padding:16px 22px 14px;overflow:hidden}
+  .full{grid-column:3;grid-row:1;inset:auto;position:sticky;top:0;height:100vh;transform:none!important;visibility:visible!important;transition:background .35s,color .35s;z-index:20;border-left:1px solid var(--bd);padding:16px 22px 14px;overflow:hidden}
   .full .fh{min-height:36px}
   .full .fh .x{display:none}
   .full .fh .c{text-align:left;display:flex;gap:8px;align-items:baseline}

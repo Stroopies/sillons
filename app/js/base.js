@@ -85,14 +85,14 @@ async function download(path, gen) {
  * Lit un fichier de la base (chemin relatif, ex. « hier/fr/1980.json »).
  * Renvoie null si le fichier n'existe pas (404) ou si la base est injoignable sans copie locale.
  */
-export function get(path) {
+export function get(path, { strict = false } = {}) {
   if (mem.has(path)) return Promise.resolve(mem.get(path));
   if (inflight.has(path)) return inflight.get(path);
   const p = (async () => {
     const [m, c] = await Promise.all([meta(), idbGet(path)]);
     const gen = m?.genere_le || null;
     if (c && (c.gen === gen || !gen)) { mem.set(path, c.data); return c.data; }
-    if (c && Date.now() - c.at < FRESH_MS) { // copie d'un passage précédent : servie tout de suite, rafraîchie en fond
+    if (c && !strict && Date.now() - c.at < FRESH_MS) { // copie d'un passage précédent : servie tout de suite, rafraîchie en fond
       mem.set(path, c.data); download(path, gen).catch(() => { }); return c.data;
     }
     try { return await download(path, gen); }
@@ -102,7 +102,7 @@ export function get(path) {
   return p;
 }
 /** Lecture qui ne lève jamais : null en cas de problème. */
-const safe = path => get(path).catch(() => null);
+const safe = (path, o) => get(path, o).catch(() => null);
 /** Fichier déjà en mémoire (aucune requête), ou undefined. */
 export const peek = path => mem.get(path);
 
@@ -127,6 +127,66 @@ export async function artistes(ids, { maxSeaux = 8 } = {}) {
   const order = [...by.keys()].sort((a, b) => (mem.has(`artistes/${b}.json`) - mem.has(`artistes/${a}.json`))).slice(0, maxSeaux);
   const out = new Map();
   await Promise.all(order.map(async s => { const f = await safe(`artistes/${s}.json`); for (const id of by.get(s)) { const a = f?.artistes?.[id]; if (a) out.set(id, { id, ...a }); } }));
+  return out;
+}
+
+// ---------------- fichiers compacts (compact/, FORMAT.md § 7 bis) ----------------
+// Les numéros k changent à chaque passage : tous les fichiers compacts doivent venir du MÊME passage
+// (lecture « stricte » : jamais une copie d'un passage précédent tant que le réseau répond), et on ne stocke jamais k.
+export const TRANCHES = ['e', 'd', 'c', 'b', 'a']; // des plus écoutés aux plus confidentiels
+const strictGet = path => safe('compact/' + path, { strict: true });
+export const compactIndex = () => strictGet('index.json');
+export const compactIds = () => strictGet('ids.json');
+/** Tranche d'artistes : { artistes: [[k, nom, nom_norm, auditeurs, tendance, abonnes, distance, image, proches(k)]] } */
+export const compactTranche = t => strictGet(t + '.json');
+/** Titres phares d'une tranche : Map k → [[titre, id Spotify, écoutes, id Deezer?], …] */
+const titresMem = new Map();
+export async function compactTitres(t) {
+  const f = await strictGet(t + '-titres.json'); if (!f) return null;
+  if (titresMem.get(t)?.f !== f) titresMem.set(t, { f, m: new Map(f.titres) });
+  return titresMem.get(t).m;
+}
+/** Le format compact est-il publié (et cohérent avec meta.json) ? */
+export async function compactDispo() {
+  const [m, ix] = await Promise.all([meta(), compactIndex()]);
+  return !!(ix?.tranches && (!m?.genere_le || !ix.genere_le || ix.genere_le === m.genere_le));
+}
+/** Objet artiste lisible depuis une ligne compacte. */
+export function compactArtiste(row, ids, ix) {
+  const [k, nom, nn, aud, tend, ab, dist, img, proches] = row;
+  return { k, id: ids?.ids?.[k]?.[0] || null, nom, nom_norm: nn, auditeurs: aud, tendance: tend, abonnes: ab, distance: dist, image: img ? (ix?.prefixe_image || 'https://i.scdn.co/image/') + img : null, proches: proches || [] };
+}
+/**
+ * Cherche des artistes par nom normalisé dans les tranches, des plus écoutées aux plus confidentielles,
+ * en s'arrêtant dès que tous sont trouvés (on ne charge que les tranches utiles). Renvoie Map nom_norm → { row, t }.
+ */
+export async function compactParNoms(noms, { max = 3 } = {}) {
+  const want = new Set(noms.map(normaliser).filter(Boolean)), out = new Map();
+  for (const t of TRANCHES.slice(0, max)) {
+    if (out.size >= want.size) break;
+    const f = await compactTranche(t); if (!f) return null;
+    for (const r of f.artistes) if (want.has(r[2]) && !out.has(r[2])) out.set(r[2], { row: r, t });
+  }
+  return out;
+}
+/** Lignes compactes de plusieurs k, en ne lisant que les tranches concernées. Map k → { row, t }. */
+export async function compactParK(ks, ids) {
+  const by = new Map();
+  for (const k of ks) { const t = ids?.ids?.[k]?.[1]; if (!t) continue; if (!by.has(t)) by.set(t, new Set()); by.get(t).add(k); }
+  const out = new Map();
+  await Promise.all([...by].map(async ([t, set]) => { const f = await compactTranche(t); for (const r of f?.artistes || []) if (set.has(r[0])) out.set(r[0], { row: r, t }); }));
+  return out;
+}
+/** Piste du lecteur depuis un titre compact [titre, id, écoutes, deezer?] et son artiste. */
+export const pisteCompact = (tt, art) => piste({ titre: tt[0], id: tt[1], ecoutes: tt[2], deezer: tt[3], artistes: [[art.id || '', art.nom]] });
+/** Demain (préparé) : artistes compacts filtrés par distance et abonnés, avec leurs titres. */
+export async function reseauCompact({ dmin = 1, dmax = 3, abonnesMax = 30000, tranches = ['a', 'b'] } = {}) {
+  const [ix, ids] = await Promise.all([compactIndex(), compactIds()]); if (!ix || !ids) return null;
+  const out = [];
+  for (const t of tranches) {
+    const [f, T] = await Promise.all([compactTranche(t), compactTitres(t)]);
+    for (const r of f?.artistes || []) if (r[6] != null && r[6] >= dmin && r[6] <= dmax && (r[5] ?? 0) < abonnesMax) out.push({ ...compactArtiste(r, ids, ix), titres: T?.get(r[0]) || [] });
+  }
   return out;
 }
 

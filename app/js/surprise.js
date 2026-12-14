@@ -9,11 +9,11 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.14-10';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-10';
-import { R, alreadyKnown } from './rates.js?v=2026.12.14-10';
-import { norm, keysOf } from './util.js?v=2026.12.14-10';
-import * as base from './base.js?v=2026.12.14-10';
+import { store } from './store.js?v=2026.12.14-12';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.14-12';
+import { R, alreadyKnown } from './rates.js?v=2026.12.14-12';
+import { norm, keysOf } from './util.js?v=2026.12.14-12';
+import * as base from './base.js?v=2026.12.14-12';
 
 const CACHE = 'app.surprise';
 const FRESH = 3 * 864e5;
@@ -72,6 +72,8 @@ async function buildBase({ onPartial } = {}) {
     const L = t.titres.map(x => ({ ...base.pisteClassement(x), why: `Top 50 Monde Spotify · n° ${x.rang}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
     if (L.length) { saveCache(L); onPartial?.(L); } return L;
   }
+  try { const L = await buildCompact({ onPartial, seeds, score, known }); if (L && L.length >= 5) return L; }
+  catch (e) { console.warn('Format compact indisponible', e.message); }
   const ix = await base.index(); if (!ix?.noms) return null;
   // tes artistes retrouvés dans la base (nom normalisé du robot)
   const S = seeds.map(s => ({ ...s, hit: ix.noms[base.normaliser(s.name)]?.[0] })).filter(s => s.hit).slice(0, 8);
@@ -111,6 +113,39 @@ async function buildBase({ onPartial } = {}) {
   const L = spread(out.sort((a, b) => b.fy - a.fy));
   if (L.length) saveCache(L);
   if (!emitted) onPartial?.(L);
+  return L;
+}
+
+/**
+ * Surprends-moi depuis compact/ (FORMAT.md § 7 bis) : tes artistes retrouvés par nom dans les tranches populaires,
+ * leurs proches (numéros k → tranches lues seulement si nécessaire), et 3 titres phares par proche.
+ */
+async function buildCompact({ onPartial, seeds, score, known }) {
+  if (!(await base.compactDispo())) return null;
+  const found = await base.compactParNoms(seeds.map(s => s.name), { max: 3 });
+  if (!found?.size) return null;
+  const S = seeds.map(s => ({ ...s, f: found.get(base.normaliser(s.name)) })).filter(s => s.f).slice(0, 10);
+  if (!S.length) return null;
+  const [ids, ix] = await Promise.all([base.compactIds(), base.compactIndex()]); if (!ids) return null;
+  const rec = new Map();
+  for (const s of S) (s.f.row[8] || []).forEach((k, i) => {
+    let o = rec.get(k); if (!o) { o = { k, score: 0, because: new Map() }; rec.set(k, o); }
+    const val = s.v * (1 - i / 14); o.score += val; o.because.set(s.name, (o.because.get(s.name) || 0) + val);
+  });
+  const top = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 40);
+  const rows = await base.compactParK(top.map(o => o.k), ids);
+  const tr = new Set([...rows.values()].map(x => x.t));
+  const T = new Map(); await Promise.all([...tr].map(async t => T.set(t, await base.compactTitres(t))));
+  const out = [];
+  for (const o of top) {
+    const x = rows.get(o.k); if (!x) continue;
+    const a = base.compactArtiste(x.row, ids, ix);
+    if ((score.get(norm(a.nom)) || 0) < 0) continue;
+    const w = o.score * (known(a.nom) ? .25 : 1), why = 'Parce que tu aimes ' + [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]).join(' et ');
+    (T.get(x.t)?.get(o.k) || []).forEach((tt, i) => { const it = { ...base.pisteCompact(tt, a), why, fy: w * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+  }
+  const L = spread(out.sort((a, b) => b.fy - a.fy));
+  if (L.length) { saveCache(L); onPartial?.(L); }
   return L;
 }
 

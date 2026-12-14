@@ -9,18 +9,18 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-10';
-import { store } from '../store.js?v=2026.12.14-10';
-import { on } from '../events.js?v=2026.12.14-10';
-import { P, current, upcoming, setQueue, extend, next, play } from '../player.js?v=2026.12.14-10';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-10';
-import { header } from '../ui/header.js?v=2026.12.14-10';
-import { toast } from '../ui/toast.js?v=2026.12.14-10';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-10';
-import * as base from '../base.js?v=2026.12.14-10';
-import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-10';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-10';
-import { VERSION } from '../version.js?v=2026.12.14-10';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-12';
+import { store } from '../store.js?v=2026.12.14-12';
+import { on } from '../events.js?v=2026.12.14-12';
+import { P, current, upcoming, setQueue, extend, next, play } from '../player.js?v=2026.12.14-12';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.14-12';
+import { header } from '../ui/header.js?v=2026.12.14-12';
+import { toast } from '../ui/toast.js?v=2026.12.14-12';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-12';
+import * as base from '../base.js?v=2026.12.14-12';
+import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.14-12';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.14-12';
+import { VERSION } from '../version.js?v=2026.12.14-12';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -57,35 +57,42 @@ const destinations = () => Object.keys(A.ix?.pays || {}).filter(iso => GEO[iso] 
  * on alterne deux titres connus (moitié la plus écoutée) et un moins connu, sans reprendre un artiste
  * parmi les 4 précédents quand c'est possible.
  */
+/**
+ * Mélange de la station (sans doublons, sans titres notés « J'aime pas » ni artistes écartés).
+ * Origine des titres (champ `origine` du robot) : `pays` (artistes du pays) en priorité, `audience` (artistes très
+ * écoutés dans le pays) ensuite, `inconnu` en complément ; `etranger` exclu sauf si le stock est trop maigre.
+ * Ordre : motif pays, pays, audience, pays, pays, inconnu… ; dans chaque groupe, deux connus pour un moins connu,
+ * et jamais un des 4 derniers artistes quand c'est possible.
+ * Anciennes données sans `origine` : on se rabat sur la source (« artiste » = du pays).
+ */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function melange(titres, sansCles = new Set()) {
-  const seen = new Set(), L = [];
-  // artistes du pays : ceux que le robot a rangés comme « artiste du pays » (pays Wikidata ou première ville d'écoute)
-  const locaux = new Set(titres.filter(t => t.source === 'artiste').map(t => t.artistes?.[0]?.[0]).filter(Boolean));
+  const seen = new Set(), G = { pays: [], audience: [], inconnu: [], etranger: [] };
+  const avecOrigine = titres.some(t => t.origine);
   for (const t of titres) {
     const it = base.piste(t), k = norm(it.title) + '|' + norm(it.artists[0]);
     if (seen.has(t.id) || seen.has(k) || sansCles.has(it.key)) continue; seen.add(t.id); seen.add(k);
     if (getRate(it)?.r === 'dislike' || isExcludedArtist(it)) continue;
-    it.src = t.source; it.local = t.source === 'artiste' || (t.artistes || []).some(a => locaux.has(a[0])); L.push(it);
+    it.src = t.source;
+    it.origine = avecOrigine ? (G[t.origine] ? t.origine : 'inconnu') : (t.source === 'artiste' ? 'pays' : 'inconnu');
+    G[it.origine].push(it);
   }
-  // un voyage, pas un top mondial : les titres d'artistes étrangers (succès internationaux des playlists du pays)
-  // restent rares, au plus un sur six, s'il y a assez d'artistes du pays
-  const loc = L.filter(x => x.local), etr = L.filter(x => !x.local);
-  if (loc.length >= 30) { etr.sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0)); L.length = 0; L.push(...loc, ...etr.slice(0, Math.ceil(loc.length / 5))); }
-  L.sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0));
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const cut = Math.ceil(L.length * .45), connus = shuffle(L.slice(0, cut)), autres = shuffle(L.slice(cut));
-  const out = [], last = [];
+  if (G.pays.length + G.audience.length + G.inconnu.length < 40) G.inconnu.push(...G.etranger); // stock trop maigre
+  // dans chaque groupe : connus (moitié la plus écoutée) et autres, mélangés à part
+  const split = L => { L.sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0)); const c = Math.ceil(L.length * .45); return { c: shuffle(L.slice(0, c)), a: shuffle(L.slice(c)), n: 0 }; };
+  const S = { pays: split(G.pays), audience: split(G.audience), inconnu: split(G.inconnu) };
+  const last = [], out = [];
   const take = B => { if (!B.length) return null; let j = B.findIndex((x, n) => n < 12 && !last.includes(norm(x.artists[0]))); if (j < 0) j = 0; return B.splice(j, 1)[0]; };
-  const ratio = loc.length >= 30 ? 6 : 0; let depuis = 0;
-  const pickLoc = B => { if (!ratio) return take(B); const sub = B.filter(x => x.local === (depuis >= ratio - 1)); const it = take(sub.length ? sub : B); if (it) { const i = B.indexOf(it); if (i >= 0) B.splice(i, 1); } return it; };
-  for (let n = 0; connus.length || autres.length; n++) {
-    const it = (n % 3 === 2 ? pickLoc(autres) || pickLoc(connus) : pickLoc(connus) || pickLoc(autres));
-    depuis = it.local ? depuis + 1 : 0;
-    out.push(it); last.push(norm(it.artists[0])); if (last.length > 4) last.shift();
+  const from = g => { const s2 = S[g]; if (!s2.c.length && !s2.a.length) return null; const it = s2.n++ % 3 === 2 ? take(s2.a) || take(s2.c) : take(s2.c) || take(s2.a); return it; };
+  const MOTIF = ['pays', 'pays', 'audience', 'pays', 'pays', 'inconnu'], ORDRE = ['pays', 'audience', 'inconnu'];
+  for (let n = 0; ; n++) {
+    const it = from(MOTIF[n % MOTIF.length]) || ORDRE.map(from).find(Boolean);
+    if (!it) break; out.push(it); last.push(norm(it.artists[0])); if (last.length > 4) last.shift();
   }
   return out;
 }
-const decorer = it => ({ ...it, world: 'ailleurs', iso: A.iso, why: `Ailleurs · ${ville(A.iso)}, ${nomPays(A.iso)}${it.src && SRC[it.src] ? ' · ' + SRC[it.src] : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) + ' d’écoutes' : ''}` });
+const ORIG = { pays: 'artiste du pays', audience: 'très écouté dans le pays', etranger: 'succès venu d’ailleurs' };
+const decorer = it => ({ ...it, world: 'ailleurs', iso: A.iso, why: `Ailleurs · ${ville(A.iso)}, ${nomPays(A.iso)}${ORIG[it.origine] ? ' · ' + ORIG[it.origine] : it.src && SRC[it.src] ? ' · ' + SRC[it.src] : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) + ' d’écoutes' : ''}` });
 
 /** Charge le stock d'un pays (avec repli) et prépare la station. */
 async function charger(iso) {
@@ -211,7 +218,7 @@ function carte(it, n) {
   const fs = L <= 7 ? 52 : L <= 12 ? 42 : L <= 18 ? 34 : L <= 28 ? 27 : 22;
   const an = it.year || '', col = STAMP_C[hash(A.iso) % STAMP_C.length], gard = getRate(it)?.r === 'like';
   const lieu = esc(ville(A.iso)) + (an ? ', ' + an : '');
-  const src = it.src && SRC[it.src] ? SRC[it.src] : 'station du pays';
+  const src = ORIG[it.origine] || (it.src && SRC[it.src] ? SRC[it.src] : 'station du pays');
   return `<div class="face f"><div class="scene sc-${sc}"></div><span class="place">${lieu}</span><div class="ttl" style="font-size:${fs}px">${esc(T)}</div>
       <div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="wv"></div><div class="pm">${g[3]}<br>${an || today()}</div>
       <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes · ' : ''}carte n° ${n}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
