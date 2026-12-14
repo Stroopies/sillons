@@ -368,9 +368,11 @@ Fiche détaillée (toutes les sorties, 10 titres, villes…) : seulement à l'ou
 ```
 
 **Règle prudente** : un artiste est classé IA seulement
-- **(a) sur déclaration** : liste `ia_connus` de `robot/config.json` (nom Spotify exact, ou uri / id),
+- **(a) sur déclaration** : marqueur Spotify `onPlatformReputationTrait.verification.aiPersona`
+  (« LIKELY » pour The Velvet Sundown ; champ relu à chaque mise à jour d'une fiche, gardé dans
+  la fiche sous `ai_persona`), liste `ia_connus` de `robot/config.json` (nom Spotify exact, ou uri / id),
   biographie Spotify qui le déclare explicitement (« AI-generated », « artificial intelligence »,
-  « généré par IA », « virtual artist », « Suno »…), ou marqueur IA dans les métadonnées ;
+  « généré par IA », « virtual artist »… ; pas « Suno », qui veut dire « écoute » en hindi / ourdou), ou marqueur IA dans les métadonnées ;
 - **ou s'il réunit au moins 3 signaux faibles différents** parmi :
   - `b` catalogue massif : ≥ 15 sorties en 60 jours, dont ≥ 80 % de singles (approximation du
     critère « > 40 titres en 90 jours » : la base ne voit que les sorties des 60 derniers jours, sans les durées) ;
@@ -388,6 +390,16 @@ d'artiste (champ `ia`) et dans `meta.ia_artistes` (total, déclarés, par signau
 `demain/radios.json`, `compact/` (donc des Pépites) et `releases.json`. Leurs fiches restent dans
 les seaux avec le champ `ia`. Dans `charts.json`, les titres restent (ce sont les vrais classements)
 mais portent `"ia": 1`.
+
+**Ce que disent Spotify et Deezer** (sonde du 2026-12-14 sur The Velvet Sundown, Breaking Rust,
+Xania Monet) :
+- Spotify, aperçu d'artiste : `onPlatformReputationTrait.verification.aiPersona = "LIKELY"` pour
+  The Velvet Sundown (champ absent pour les deux autres) → utilisé comme déclaration (a) ;
+  sa biographie se déclare « synthetic music project … artificial intelligence » (a) ;
+- Spotify, crédits d'un titre : `contributors[].aiAttribution.hasAiAttribution` existe mais vaut
+  `false` pour les trois → pas utilisé (coûterait une requête par titre) ;
+- Deezer : aucun champ IA dans les réponses artiste / album / piste de l'API publique.
+Breaking Rust et Xania Monet ne sont donc reconnus que par la liste `ia_connus`.
 
 **Marqueurs officiels** : la sonde (`ia/sonde.json`, sur `ia_sonde_noms`) relève tout champ des
 réponses Spotify (aperçu d'artiste, crédits, album) et Deezer (artiste, album, piste) dont le nom

@@ -19,7 +19,7 @@
   "deezer_par_seconde": 7,
   "_aide_ia": "Musique générée par IA (voir FORMAT.md § IA). ia_connus : artistes déclarés ou établis par la presse (nom exact sur Spotify, ou uri / id) ; ia_faux_positifs : artistes à ne jamais classer IA (nom, uri ou id) ; ia_sonde_noms : artistes sur lesquels on relève les éventuels marqueurs IA des réponses Spotify / Deezer (ia/sonde.json).",
   "ia_connus": ["The Velvet Sundown", "Breaking Rust", "Xania Monet"],
-  "ia_faux_positifs": [],
+  "ia_faux_positifs": ["Farhan Saeed"],
   "ia_sonde": true,
   "ia_sonde_noms": ["The Velvet Sundown", "Breaking Rust", "Xania Monet"],
   "_aide_adjectifs": "Adjectifs et noms de scènes locales (français / anglais / langue du pays) pour reconnaître les playlists d'un pays (Ailleurs).",

@@ -24,12 +24,17 @@ BIO_FORTE = re.compile(
     r"created (with|by|using) (ai|artificial intelligence)|made (with|by|using) (ai|artificial intelligence)|"
     r"artificial intelligence|intelligence artificielle|g[ée]n[ée]r[ée]e? par (l[' ])?(ia|intelligence artificielle)|"
     r"cr[ée]{2}e? (avec|par) (l[' ])?(ia|intelligence artificielle)|ai artist|ai band|ai singer|ai music project|"
-    r"virtual artist|artiste virtuel|synthetic (voice|artist|band)|suno|udio)\b", re.I)
+    r"virtual artist|artiste virtuel|synthetic (voice|artist|band|music project))\b", re.I)
+# (« suno » / « udio » ne sont PAS retenus : « suno » veut dire « écoute » en hindi / ourdou, faux positifs)
 # simple mention d'« AI » (signal faible seulement)
 BIO_FAIBLE = re.compile(r"(?<![\w.])(AI|A\.I\.)(?![\w.])")
 
 CLE_SUSPECTE = re.compile(r"(^ai[A-Z_]|^ai$|[a-z]Ai[A-Z]|_ai_|generat|synthetic|artificial|disclos)", re.I)
 VALEUR_SUSPECTE = re.compile(r"\bAI\b|artificial intelligence|intelligence artificielle|ai[- ]generated|g[ée]n[ée]r[ée] par", re.I)
+
+
+# valeurs du champ Spotify onPlatformReputationTrait.verification.aiPersona considérées comme une déclaration
+PERSONA_DECLARE = {"LIKELY", "CONFIRMED", "DECLARED", "VERIFIED", "YES", "TRUE", "AI"}
 
 
 def analyser_bio(texte):
@@ -116,6 +121,8 @@ def classer(fiches, conf, connus_ids, marqueurs):
             raison = "a:liste ia_connus"
         elif aid in marqueurs:
             raison = "a:" + marqueurs[aid]
+        elif str(f.get("ai_persona") or "").upper() in PERSONA_DECLARE:
+            raison = f"a:Spotify aiPersona={f['ai_persona']}"
         elif f.get("bio_ia") == "forte":
             raison = "a:biographie déclarant l'IA"
         else:

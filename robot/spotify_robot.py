@@ -298,8 +298,10 @@ def fiche_depuis_brut(d, aid, jours_sorties):
         derniere = max(sorties.values(), key=lambda s: s["date"] or "")
     verif = chemin(d, "onPlatformReputationTrait", "verification", "isVerified")
     bio_ia = ia.analyser_bio(chemin(profil, "biography", "text"))
+    persona = chemin(d, "onPlatformReputationTrait", "verification", "aiPersona")
     return {
         **({"bio_ia": bio_ia} if bio_ia else {}),
+        **({"ai_persona": persona} if persona else {}),
         "nom": nom,
         "image": petite_image(chemin(d, "visuals", "avatarImage", "sources"), 150),
         "auditeurs": nombre(champ(stats, "monthlyListeners")),
@@ -1176,7 +1178,11 @@ def ecrire_tout(R, journal, meta, conf):
     for _n, r_ in ia_liste.values():
         cle = "declare" if r_.startswith("a:") else "signaux"
         raisons[cle] = raisons.get(cle, 0) + 1
-    meta["ia_artistes"] = {"total": len(ia_liste), **raisons,
+    personas = {}
+    for f in fiches.values():
+        if f.get("ai_persona"):
+            personas[str(f["ai_persona"])] = personas.get(str(f["ai_persona"]), 0) + 1
+    meta["ia_artistes"] = {"total": len(ia_liste), **raisons, "valeurs_aiPersona": personas,
                            "exemples": [[a, v[0], v[1]] for a, v in list(ia_liste.items())[:15]]}
     meta["deezer"] = {"titres_testes": len(R["deezer"]), "titres_avec_id": sum(1 for v in R["deezer"].values() if v and v[0])}
     meta["wikidata"] = {"pays_en_cache": len(R["wd"]),
