@@ -714,7 +714,7 @@ async def resoudre_perso(appel, perso, journal):
         nom = entree.get("nom")
         if not aid and nom:
             try:
-                res = await appel(f"recherche artiste {nom}", lambda n=nom: appel.spotify.search(n, types="artist", limit=5))
+                res = await appel(f"recherche artiste {nom}", lambda n=nom: appel.spotify.search(n, types="artist", limit=10))
                 voulu = normaliser(nom)
                 candidats = list(res.artists)
                 exact = [a for a in candidats if normaliser(a.profile.name) == voulu]
@@ -746,9 +746,20 @@ async def principal(journal, meta, conf):
     pays_tous = pays_top + list(conf.get("pays_sans_top50_spotify", {}).get("liste", []))
     pays54 = [p for p in pays_tous if p[3]]
     appliquer_wikidata(fiches, wd_cache)
+    # rythme : une fois le plafond d'artistes atteint, un seul passage complet par jour ;
+    # les autres passages du jour sont « légers » (classements, perso, Deezer) et courts
+    rythme = lire_json(ETAT_IN / "etat" / "rythme.json", {})
+    plein = len(fiches) >= int(conf.get("max_artistes", 40000))
+    leger = plein and rythme.get("complet_le") == JOUR
+    if leger:
+        journal.budget = min(journal.budget, float(conf.get("budget_leger_minutes", 8)) * 60)
+        meta["budget_s"] = journal.budget
+    meta["mode"] = "léger" if leger else "complet"
+    meta["base_pleine"] = plein
+    R_rythme = {"complet_le": rythme.get("complet_le") if leger else JOUR, "plein": plein}
     R = {"classements": charts_prec.get("pays", {}), "viraux": charts_prec.get("viral", {}), "fiches": fiches,
          "perso_ids": [], "memo": memo, "etat_pays": etat_pays, "wd": wd_cache, "deezer": deezer_cache,
-         "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None}
+         "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None, "rythme": R_rythme}
 
     try:
         from importlib.metadata import version
@@ -781,7 +792,7 @@ async def principal(journal, meta, conf):
         return not (fin_spotify["ok"] and not dz.file)
 
     tache_dz = asyncio.create_task(dz.travailler(deezer_continue))
-    tache_wd = asyncio.create_task(wikidata.tache_wikidata(http_wd, pays54, wd_cache, journal, lambda: journal.reste(0.6) > 0))
+    tache_wd = asyncio.create_task(wikidata.tache_wikidata(http_wd, [] if leger else pays54, wd_cache, journal, lambda: journal.reste(0.6) > 0))
 
     try:
         async with Catalogue(language="fr-FR") as spotify:
@@ -823,83 +834,84 @@ async def principal(journal, meta, conf):
                     dz.ajouter(1 if a in perso_ids else 2, t["id"], t["titre"], [fiches[a]["nom"]])
             journal.phase("perso_s", t0)
 
-            # 3) artistes des classements : principaux (3 jours), invités (7 jours)
-            t0 = time.time()
-            principaux, invites = [], []
-            for c in R["classements"].values():
-                for t in c["titres"]:
-                    for i, a in enumerate(t["artistes"]):
-                        (principaux if i == 0 else invites).append(identifiant(a.get("uri")))
-            a_lire = [a for a in principaux if base.a_lire(a, 3)] + [a for a in invites if base.a_lire(a, 7)]
-            a_lire = sorted(dict.fromkeys(a_lire), key=lambda a: (fiches.get(a) or {}).get("maj") or "")
-            journal.compte("classements_artistes_reportes", await base.lire_lot(a_lire, 0.35))
-            journal.phase("artistes_classements_s", t0)
+            if not leger:  # passage léger : classements, perso et Deezer seulement
+                # 3) artistes des classements : principaux (3 jours), invités (7 jours)
+                t0 = time.time()
+                principaux, invites = [], []
+                for c in R["classements"].values():
+                    for t in c["titres"]:
+                        for i, a in enumerate(t["artistes"]):
+                            (principaux if i == 0 else invites).append(identifiant(a.get("uri")))
+                a_lire = [a for a in principaux if base.a_lire(a, 3)] + [a for a in invites if base.a_lire(a, 7)]
+                a_lire = sorted(dict.fromkeys(a_lire), key=lambda a: (fiches.get(a) or {}).get("maj") or "")
+                journal.compte("classements_artistes_reportes", await base.lire_lot(a_lire, 0.35))
+                journal.phase("artistes_classements_s", t0)
 
-            # 4) Hier : artistes Wikidata des 54 pays, case par case (rang 0 de chaque case, puis rang 1…)
-            t0 = time.time()
-            files = []
-            for p in pays54:
-                wart = (wd_cache.get(p[0]) or {}).get("artistes") or {}
-                par_dec = {d: [] for d in DECENNIES}
-                for sp, info in wart.items():
-                    deb = info.get("debut")
-                    if not deb:
-                        continue
+                # 4) Hier : artistes Wikidata des 54 pays, case par case (rang 0 de chaque case, puis rang 1…)
+                t0 = time.time()
+                files = []
+                for p in pays54:
+                    wart = (wd_cache.get(p[0]) or {}).get("artistes") or {}
+                    par_dec = {d: [] for d in DECENNIES}
+                    for sp, info in wart.items():
+                        deb = info.get("debut")
+                        if not deb:
+                            continue
+                        for d in DECENNIES:
+                            if d - 10 <= deb < d + 10 and (info.get("fin") is None or info["fin"] >= d):
+                                par_dec[d].append((info.get("liens") or 0, sp))
                     for d in DECENNIES:
-                        if d - 10 <= deb < d + 10 and (info.get("fin") is None or info["fin"] >= d):
-                            par_dec[d].append((info.get("liens") or 0, sp))
-                for d in DECENNIES:
-                    files.append([sp for _l, sp in sorted(par_dec[d], reverse=True)[:int(conf.get("hier_artistes_par_case", 40))]])
-            ordre = []
-            for rang in range(max((len(f) for f in files), default=0)):
-                for f in files:
-                    if rang < len(f):
-                        ordre.append(f[rang])
-            a_lire = [a for a in dict.fromkeys(ordre) if base.a_lire(a, 60)]
-            journal.compte("hier_artistes_a_lire", len(a_lire))
-            journal.compte("hier_artistes_reportes", await base.lire_lot(a_lire, 0.55))
-            appliquer_wikidata(fiches, wd_cache)
-            journal.phase("hier_artistes_s", t0)
+                        files.append([sp for _l, sp in sorted(par_dec[d], reverse=True)[:int(conf.get("hier_artistes_par_case", 40))]])
+                ordre = []
+                for rang in range(max((len(f) for f in files), default=0)):
+                    for f in files:
+                        if rang < len(f):
+                            ordre.append(f[rang])
+                a_lire = [a for a in dict.fromkeys(ordre) if base.a_lire(a, 60)]
+                journal.compte("hier_artistes_a_lire", len(a_lire))
+                journal.compte("hier_artistes_reportes", await base.lire_lot(a_lire, 0.55))
+                appliquer_wikidata(fiches, wd_cache)
+                journal.phase("hier_artistes_s", t0)
 
-            # 5) Ailleurs (playlists par pays, hebdomadaire) et playlists rétro de Hier (mensuel)
-            t0 = time.time()
-            locaux = locaux_par_pays(fiches)
-            pays_ordre = sorted((p for p in pays_tous if p[0] != "global"), key=lambda p: (etat_pays.get(p[0]) or {}).get("maj") or "")
-            a_explorer = [p for p in pays_ordre if age_jours((etat_pays.get(p[0]) or {}).get("maj")) >= 7
-                          or (etat_pays.get(p[0]) or {}).get("v") != VERSION_AILLEURS]
-            for i in range(0, len(a_explorer), 3):
-                if journal.reste(0.7) <= 0:
-                    break
-                await asyncio.gather(*(playlists_pays(appel, p, etat_pays, locaux.get(p[0], []), journal, conf) for p in a_explorer[i:i + 3]))
-                await asyncio.sleep(0)
-            retro = []
-            for p in pays54:
-                for d in DECENNIES:
-                    lu = ((etat_pays.get(p[0]) or {}).get("retro") or {}).get(str(d), {}).get("lu_le")
-                    if age_jours(lu) >= 30:
-                        retro.append((lu or "", p, d))
-            retro.sort(key=lambda x: x[0])
-            for i in range(0, len(retro), 4):
-                if journal.reste(0.78) <= 0:
-                    break
-                await asyncio.gather(*(playlists_retro(appel, p, d, etat_pays, journal) for _l, p, d in retro[i:i + 4]))
-            journal.phase("ailleurs_retro_s", t0)
+                # 5) Ailleurs (playlists par pays, hebdomadaire) et playlists rétro de Hier (mensuel)
+                t0 = time.time()
+                locaux = locaux_par_pays(fiches)
+                pays_ordre = sorted((p for p in pays_tous if p[0] != "global"), key=lambda p: (etat_pays.get(p[0]) or {}).get("maj") or "")
+                a_explorer = [p for p in pays_ordre if age_jours((etat_pays.get(p[0]) or {}).get("maj")) >= 7
+                              or (etat_pays.get(p[0]) or {}).get("v") != VERSION_AILLEURS]
+                for i in range(0, len(a_explorer), 3):
+                    if journal.reste(0.7) <= 0:
+                        break
+                    await asyncio.gather(*(playlists_pays(appel, p, etat_pays, locaux.get(p[0], []), journal, conf) for p in a_explorer[i:i + 3]))
+                    await asyncio.sleep(0)
+                retro = []
+                for p in pays54:
+                    for d in DECENNIES:
+                        lu = ((etat_pays.get(p[0]) or {}).get("retro") or {}).get(str(d), {}).get("lu_le")
+                        if age_jours(lu) >= 30:
+                            retro.append((lu or "", p, d))
+                retro.sort(key=lambda x: x[0])
+                for i in range(0, len(retro), 4):
+                    if journal.reste(0.78) <= 0:
+                        break
+                    await asyncio.gather(*(playlists_retro(appel, p, d, etat_pays, journal) for _l, p, d in retro[i:i + 4]))
+                journal.phase("ailleurs_retro_s", t0)
 
-            # 6) Demain : exploration en largeur depuis les artistes perso, puis rafraîchissement tournant
-            t0 = time.time()
-            for _tour in range(8):
-                if journal.reste(0.88) <= 0:
-                    break
-                dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
-                plein = len(fiches) >= int(conf.get("max_artistes", 40000))
-                frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30) and (a in fiches or not plein))
-                if not frontiere:
-                    break
-                await base.lire_lot([a for _d, a in frontiere[:1500]], 0.88)
-            if journal.reste(0.9) > 0:
-                vieilles = sorted((f.get("maj") or "", a) for a, f in fiches.items() if age_jours(f.get("maj")) >= 14)
-                journal.compte("rotation_reportes", await base.lire_lot([a for _m, a in vieilles[:3000]], 0.9))
-            journal.phase("exploration_s", t0)
+                # 6) Demain : exploration en largeur depuis les artistes perso, puis rafraîchissement tournant
+                t0 = time.time()
+                for _tour in range(8):
+                    if journal.reste(0.88) <= 0:
+                        break
+                    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
+                    plein = len(fiches) >= int(conf.get("max_artistes", 40000))
+                    frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30) and (a in fiches or not plein))
+                    if not frontiere:
+                        break
+                    await base.lire_lot([a for _d, a in frontiere[:1500]], 0.88)
+                if journal.reste(0.9) > 0:
+                    vieilles = sorted((f.get("maj") or "", a) for a, f in fiches.items() if age_jours(f.get("maj")) >= 14)
+                    journal.compte("rotation_reportes", await base.lire_lot([a for _m, a in vieilles[:3000]], 0.9))
+                journal.phase("exploration_s", t0)
     except Exception as e:
         journal.erreur(f"Session Spotify : {type(e).__name__}: {e}")
 
@@ -1051,6 +1063,8 @@ def ecrire_tout(R, journal, meta, conf):
     for iso, e in R["wd"].items():
         ecrire_json(SORTIE / "etat" / "wikidata" / f"{iso}.json", e)
     tailles["etat/deezer.json"] = ecrire_json(SORTIE / "etat" / "deezer.json", R["deezer"])
+    ecrire_json(SORTIE / "etat" / "rythme.json", R.get("rythme") or {})
+    ecrire_compacts(fiches, dist, dz, gen, tailles, meta)
     meta["deezer"] = {"titres_testes": len(R["deezer"]), "titres_avec_id": sum(1 for v in R["deezer"].values() if v and v[0])}
     meta["wikidata"] = {"pays_en_cache": len(R["wd"]),
                         "artistes": sum(len(e.get("artistes") or {}) for e in R["wd"].values()),
@@ -1060,6 +1074,66 @@ def ecrire_tout(R, journal, meta, conf):
     meta["nombre_de_fichiers"] = len(fichiers)
     meta["plus_gros_fichiers_mo"] = sorted(((round(f.stat().st_size / 1e6, 2), str(f.relative_to(SORTIE))) for f in fichiers), reverse=True)[:8]
     meta["tailles_octets"] = tailles
+
+
+TRANCHES = [("a", 0, 5000), ("b", 5000, 30000), ("c", 30000, 150000), ("d", 150000, 1000000), ("e", 1000000, None)]
+PREFIXE_IMAGE = "https://i.scdn.co/image/"
+
+
+def ecrire_compacts(fiches, dist, dz, gen, tailles, meta):
+    """Fichiers compacts (compact/) : l'essentiel de chaque artiste, sans ouvrir les seaux.
+    Chaque artiste reçoit un numéro k (ordre : distance aux goûts, puis auditeurs) ; ids.json
+    donne k → [id, tranche] ; les proches sont des numéros k. Tranches par nombre d'abonnés."""
+    import gzip
+    import json as _json
+
+    ordre = sorted(fiches, key=lambda a: (dist.get(a, 99), -(fiches[a].get("auditeurs") or 0)))
+    k_de = {a: k for k, a in enumerate(ordre)}
+
+    def tranche(f):
+        ab = f.get("abonnes") or 0
+        for nom, mini, maxi in TRANCHES:
+            if ab >= mini and (maxi is None or ab < maxi):
+                return nom
+        return "a"
+
+    ids, par_tranche, titres_par_tranche = [], {t[0]: [] for t in TRANCHES}, {t[0]: [] for t in TRANCHES}
+    for k, aid in enumerate(ordre):
+        f = fiches[aid]
+        tr = tranche(f)
+        ids.append([aid, tr])
+        image = f.get("image") or ""
+        titres = []
+        for t in (f.get("top") or [])[:3]:
+            d = dz.id_de(t["id"]) if dz else t.get("deezer")
+            titres.append([(t["titre"] or "")[:80], t["id"], t.get("ecoutes")] + ([d] if d else []))
+        par_tranche[tr].append([
+            k, f.get("nom"), normaliser(f.get("nom")), f.get("auditeurs"), f.get("tendance"), f.get("abonnes"),
+            dist.get(aid), image[len(PREFIXE_IMAGE):] if image.startswith(PREFIXE_IMAGE) else image,
+            [k_de[p] for p, _n in (f.get("proches") or [])[:10] if p in k_de],
+        ])
+        titres_par_tranche[tr].append([k, titres])
+    infos = {}
+    tailles["compact/ids.json"] = ecrire_json(SORTIE / "compact" / "ids.json", {"genere_le": gen, "ids": ids})
+    for nom, mini, maxi in TRANCHES:
+        chemin_f = SORTIE / "compact" / f"{nom}.json"
+        tailles[f"compact/{nom}.json"] = ecrire_json(chemin_f, {"genere_le": gen, "tranche": nom, "abonnes_min": mini,
+                                                               "abonnes_max": maxi, "artistes": par_tranche[nom]})
+        chemin_t = SORTIE / "compact" / f"{nom}-titres.json"
+        tailles[f"compact/{nom}-titres.json"] = ecrire_json(chemin_t, {"genere_le": gen, "tranche": nom, "titres": titres_par_tranche[nom]})
+        infos[nom] = {"abonnes_min": mini, "abonnes_max": maxi, "artistes": len(par_tranche[nom]),
+                      "octets_gzip": len(gzip.compress(chemin_f.read_bytes(), 6)),
+                      "titres_octets_gzip": len(gzip.compress(chemin_t.read_bytes(), 6))}
+    f_ids = SORTIE / "compact" / "ids.json"
+    ids_gz = len(gzip.compress(f_ids.read_bytes(), 6))
+    ecrire_json(SORTIE / "compact" / "index.json", {"genere_le": gen, "prefixe_image": PREFIXE_IMAGE, "ids_octets_gzip": ids_gz,
+                                                    "tranches": infos,
+                                                    "colonnes": ["k", "nom", "nom_norm", "auditeurs", "tendance", "abonnes",
+                                                                 "distance", "image", "proches"],
+                                                    "colonnes_titres": ["titre", "id", "ecoutes", "deezer"]})
+    meta["compacts"] = {**infos, "ids_octets_gzip": ids_gz,
+                        "artistes_gzip_mo": round((ids_gz + sum(v["octets_gzip"] for v in infos.values())) / 1e6, 2),
+                        "titres_gzip_mo": round(sum(v["titres_octets_gzip"] for v in infos.values()) / 1e6, 2)}
 
 
 def ecrire_robot_v1(R, meta):

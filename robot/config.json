@@ -9,6 +9,7 @@
   "viral": true,
   "distance_max": 5,
   "max_artistes": 40000,
+  "budget_leger_minutes": 8,
   "hier_artistes_par_case": 40,
   "hier_titres_par_case": 100,
   "hier_max_par_artiste": 4,

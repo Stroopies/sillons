@@ -38,6 +38,9 @@ Les anciens fichiers v2 de `main` (`data/spotify/charts.json`, `artists-*.json`,
 | `charts.json` | Top 50 et Viral 50 officiels de tous les pays trouvés + Monde |
 | `artistes/index.json` | nom normalisé → artistes (id, auditeurs, seau) + liste perso |
 | `artistes/<000…255>.json` | fiches d'artistes, réparties en 256 « seaux » selon l'id |
+| `compact/index.json`, `compact/ids.json` | **fichiers compacts** : description des tranches, numéro k → id Spotify |
+| `compact/<a…e>.json` | l'essentiel de chaque artiste (nom, auditeurs, tendance, distance, proches…), par tranche d'abonnés |
+| `compact/<a…e>-titres.json` | 3 titres phares de chaque artiste de la tranche (avec id Deezer) |
 | `releases.json` | sorties des 60 derniers jours (au plus 4 000) |
 | `hier/index.json` | nombre de titres de chaque case pays × décennie |
 | `hier/<pays>/<décennie>.json` | titres d'un pays pour une décennie (Hier) |
@@ -280,9 +283,71 @@ passage, jusqu'à `max_artistes` fiches (40 000) ; ensuite il ne fait plus que l
 Les liens complets sont dans `fiche.proches` (pour calculer d'autres distances, ex. le
 nombre de chemins vers les goûts perso).
 
+## 7 bis. Fichiers compacts — `compact/` (Recos, Pépites, Demain sans ouvrir les seaux)
+
+Les seaux `artistes/<seau>.json` (~140 Ko gzip chacun) ne servent qu'aux fiches détaillées.
+Pour les listes (Recos, Pépites, Surprends-moi, Demain), `compact/` suffit :
+
+| Fichier | Contenu | Poids gzip (31 000 artistes) |
+|---|---|---|
+| `compact/index.json` | tranches, colonnes, préfixe des images, tailles | < 1 Ko |
+| `compact/ids.json` | `ids[k] = [id Spotify, tranche]` pour chaque numéro k | ~0,56 Mo |
+| `compact/a.json` | artistes de **moins de 5 000** abonnés | ~0,6 Mo |
+| `compact/b.json` | 5 000 à 30 000 abonnés | ~0,4 Mo |
+| `compact/c.json` | 30 000 à 150 000 abonnés | ~0,3 Mo |
+| `compact/d.json` | 150 000 à 1 million | ~0,25 Mo |
+| `compact/e.json` | 1 million et plus | ~0,15 Mo |
+| `compact/<t>-titres.json` | 3 titres phares par artiste de la tranche t | 0,3 à 1,2 Mo chacun |
+
+Chaque artiste a un **numéro k** (0, 1, 2…), attribué à chaque passage par distance aux goûts
+croissante puis auditeurs décroissants (k change d'un passage à l'autre : ne pas le stocker
+côté appli, stocker l'id). Les proches sont donnés par leur k, ce qui économise beaucoup de place.
+
+```json
+// compact/c.json
+{"genere_le": "…", "tranche": "c", "abonnes_min": 30000, "abonnes_max": 150000,
+ "artistes": [
+  // [k, nom, nom_norm, auditeurs, tendance, abonnes, distance, image, proches(k)]
+  [97, "Ärsenik", "arsenik", 812345, -1, 141000, 1, "ab6761610000f178…", [3, 12, 98, 140]]
+ ]}
+
+// compact/c-titres.json
+{"tranche": "c", "titres": [[97, [["Boxe avec les mots", "5x…", 21000000, 123456], …]]]}
+//                          [k, [[titre, id Spotify, écoutes, id Deezer (si trouvé)], …]]
+```
+- `image` : identifiant d'image Spotify ; URL = `index.prefixe_image + image` (`https://i.scdn.co/image/…`), vide si aucune.
+- `tendance` : 1 hausse, -1 baisse, 0 stable, null inconnu (auditeurs mensuels vs passage d'un jour précédent).
+- `distance` : 0 = artiste perso, 1 = proche d'un perso… null = non relié aux goûts.
+- `proches` : k des 10 premiers proches **présents dans la base** (`ids[k]` donne leur id et leur tranche).
+- Titres : jusqu'à 3, le 4e élément (id Deezer) n'est présent que s'il a été trouvé.
+
+Exemple — Pépites « moins de 30 000 fans », pas trop loin des goûts, avec un extrait :
+```js
+const B = 'https://raw.githubusercontent.com/Stroopies/sillons/donnees/compact/';
+const get = f => fetch(B + f).then(r => r.json());
+const [idx, ids, a, b, ta, tb] = await Promise.all(['index.json', 'ids.json', 'a.json', 'b.json', 'a-titres.json', 'b-titres.json'].map(get));
+const titres = new Map([...ta.titres, ...tb.titres]);                 // k → [[titre, id, écoutes, deezer?], …]
+const pepites = [...a.artistes, ...b.artistes]
+  .filter(([k, , , aud, , , dist]) => dist != null && dist >= 1 && dist <= 3 && aud > 1000)
+  .map(([k, nom, , aud, tend, ab, dist, img]) => ({
+     id: ids.ids[k][0], nom, auditeurs: aud, tendance: tend, abonnes: ab, distance: dist,
+     image: img ? idx.prefixe_image + img : null, titre: (titres.get(k) || [])[0] }));
+// titre = [titre, idSpotify, écoutes, idDeezer?] → extrait : https://api.deezer.com/track/<idDeezer> (champ preview)
+```
+Retrouver un artiste depuis un nom Deezer sans seau : chercher `nom_norm === normaliser(nomDeezer)`
+dans les tranches chargées (ou `artistes/index.json`, qui donne aussi la tranche via l'id).
+Fiche détaillée (toutes les sorties, 10 titres, villes…) : seulement à l'ouverture, via le seau.
+
 ## 8. Fraîcheur et ordre de travail d'un passage
 
-Budget : `budget_minutes` (robot/config.json). Ordre :
+**Rythme** : tant que la base n'a pas atteint `max_artistes` (40 000 fiches), chacun des
+3 passages quotidiens est **complet**. Une fois le plafond atteint, seul le premier passage
+du jour est complet ; les suivants sont **légers** (`meta.mode = "léger"`, budget
+`budget_leger_minutes` = 8 min) : classements, artistes perso (s'ils n'ont pas été lus ce
+jour-là), radios, recherche Deezer, réécriture des fichiers — environ 100 à 200 requêtes
+Spotify au lieu de ~15 000. La date du dernier passage complet est dans `etat/rythme.json`.
+
+Budget d'un passage complet : `budget_minutes` (robot/config.json). Ordre :
 1. classements Top 50 + Viral 50 (chaque passage) ;
 2. artistes perso (1 fois par jour, sorties détaillées) + leurs radios + leurs proches ;
 3. artistes des Top 50 (principaux tous les 3 jours, invités tous les 7 jours), jusqu'à 35 % du budget ;
@@ -322,7 +387,7 @@ republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
 ## 11. Réglages (`robot/config.json`)
 
 `budget_minutes`, `concurrence`, `pause_s` (Spotify), `titres_par_classement`, `jours_sorties`,
-`viral`, `distance_max`, `max_artistes`, `hier_artistes_par_case`, `hier_titres_par_case`,
+`viral`, `distance_max`, `max_artistes`, `budget_leger_minutes`, `hier_artistes_par_case`, `hier_titres_par_case`,
 `hier_max_par_artiste`, `ailleurs_playlists`, `ailleurs_titres_max`, `wikidata_par_seconde`,
 `deezer_par_seconde`, `pays` ([iso, nom fr, nom en, Q Wikidata, mots-clés]),
 `pays_sans_top50_spotify`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).
