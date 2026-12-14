@@ -1,5 +1,5 @@
 {
- "_aide": "Identifiants des playlists « Top 50 » officielles, trouvés et mis à jour par le robot. « absent_le » : pas de Top 50 trouvé ce jour-là (nouvel essai 7 jours plus tard).",
+ "_aide": "Identifiants des playlists « Top 50 » / « Viral 50 » officielles, trouvés et mis à jour par le robot. « absent_le » : rien trouvé ce jour-là (nouvel essai 7 jours plus tard).",
  "ae": {
   "uri": "spotify:playlist:37i9dQZEVXbM4UZuIrvHvA",
   "playlist": "Top 50 : Émirats arabes unis",
@@ -479,6 +479,300 @@
   "playlist": "Top 50 : Venezuela",
   "pays": "Venezuela",
   "trouve_le": "2026-12-14"
+ },
+ "viral:ae": {
+  "absent_le": "2026-12-14",
+  "pays": "Émirats arabes unis"
+ },
+ "viral:ar": {
+  "absent_le": "2026-12-14",
+  "pays": "Argentine"
+ },
+ "viral:at": {
+  "absent_le": "2026-12-14",
+  "pays": "Autriche"
+ },
+ "viral:au": {
+  "absent_le": "2026-12-14",
+  "pays": "Australie"
+ },
+ "viral:be": {
+  "uri": "spotify:playlist:5Cp6cwdb288CR46KwegiQ7",
+  "playlist": "Viral 50 - Belgium",
+  "pays": "Belgique",
+  "trouve_le": "2026-12-14"
+ },
+ "viral:bg": {
+  "absent_le": "2026-12-14",
+  "pays": "Bulgarie"
+ },
+ "viral:bo": {
+  "absent_le": "2026-12-14",
+  "pays": "Bolivie"
+ },
+ "viral:br": {
+  "absent_le": "2026-12-14",
+  "pays": "Brésil"
+ },
+ "viral:by": {
+  "absent_le": "2026-12-14",
+  "pays": "Biélorussie"
+ },
+ "viral:ca": {
+  "absent_le": "2026-12-14",
+  "pays": "Canada"
+ },
+ "viral:ch": {
+  "absent_le": "2026-12-14",
+  "pays": "Suisse"
+ },
+ "viral:cl": {
+  "absent_le": "2026-12-14",
+  "pays": "Chili"
+ },
+ "viral:co": {
+  "absent_le": "2026-12-14",
+  "pays": "Colombie"
+ },
+ "viral:cr": {
+  "absent_le": "2026-12-14",
+  "pays": "Costa Rica"
+ },
+ "viral:cz": {
+  "absent_le": "2026-12-14",
+  "pays": "Tchéquie"
+ },
+ "viral:de": {
+  "absent_le": "2026-12-14",
+  "pays": "Allemagne"
+ },
+ "viral:dk": {
+  "absent_le": "2026-12-14",
+  "pays": "Danemark"
+ },
+ "viral:do": {
+  "absent_le": "2026-12-14",
+  "pays": "République dominicaine"
+ },
+ "viral:ec": {
+  "absent_le": "2026-12-14",
+  "pays": "Équateur"
+ },
+ "viral:ee": {
+  "absent_le": "2026-12-14",
+  "pays": "Estonie"
+ },
+ "viral:eg": {
+  "absent_le": "2026-12-14",
+  "pays": "Égypte"
+ },
+ "viral:es": {
+  "absent_le": "2026-12-14",
+  "pays": "Espagne"
+ },
+ "viral:fi": {
+  "absent_le": "2026-12-14",
+  "pays": "Finlande"
+ },
+ "viral:fr": {
+  "absent_le": "2026-12-14",
+  "pays": "France"
+ },
+ "viral:gb": {
+  "absent_le": "2026-12-14",
+  "pays": "Royaume-Uni"
+ },
+ "viral:global": {
+  "absent_le": "2026-12-14",
+  "pays": "Monde"
+ },
+ "viral:gr": {
+  "absent_le": "2026-12-14",
+  "pays": "Grèce"
+ },
+ "viral:gt": {
+  "absent_le": "2026-12-14",
+  "pays": "Guatemala"
+ },
+ "viral:hk": {
+  "absent_le": "2026-12-14",
+  "pays": "Hong Kong"
+ },
+ "viral:hn": {
+  "absent_le": "2026-12-14",
+  "pays": "Honduras"
+ },
+ "viral:hu": {
+  "absent_le": "2026-12-14",
+  "pays": "Hongrie"
+ },
+ "viral:id": {
+  "absent_le": "2026-12-14",
+  "pays": "Indonésie"
+ },
+ "viral:ie": {
+  "absent_le": "2026-12-14",
+  "pays": "Irlande"
+ },
+ "viral:il": {
+  "absent_le": "2026-12-14",
+  "pays": "Israël"
+ },
+ "viral:in": {
+  "absent_le": "2026-12-14",
+  "pays": "Inde"
+ },
+ "viral:is": {
+  "absent_le": "2026-12-14",
+  "pays": "Islande"
+ },
+ "viral:it": {
+  "absent_le": "2026-12-14",
+  "pays": "Italie"
+ },
+ "viral:jp": {
+  "absent_le": "2026-12-14",
+  "pays": "Japon"
+ },
+ "viral:kr": {
+  "absent_le": "2026-12-14",
+  "pays": "Corée du Sud"
+ },
+ "viral:kz": {
+  "absent_le": "2026-12-14",
+  "pays": "Kazakhstan"
+ },
+ "viral:lt": {
+  "absent_le": "2026-12-14",
+  "pays": "Lituanie"
+ },
+ "viral:lu": {
+  "absent_le": "2026-12-14",
+  "pays": "Luxembourg"
+ },
+ "viral:lv": {
+  "absent_le": "2026-12-14",
+  "pays": "Lettonie"
+ },
+ "viral:ma": {
+  "absent_le": "2026-12-14",
+  "pays": "Maroc"
+ },
+ "viral:mx": {
+  "absent_le": "2026-12-14",
+  "pays": "Mexique"
+ },
+ "viral:my": {
+  "absent_le": "2026-12-14",
+  "pays": "Malaisie"
+ },
+ "viral:ng": {
+  "absent_le": "2026-12-14",
+  "pays": "Nigeria"
+ },
+ "viral:ni": {
+  "absent_le": "2026-12-14",
+  "pays": "Nicaragua"
+ },
+ "viral:nl": {
+  "absent_le": "2026-12-14",
+  "pays": "Pays-Bas"
+ },
+ "viral:no": {
+  "absent_le": "2026-12-14",
+  "pays": "Norvège"
+ },
+ "viral:nz": {
+  "absent_le": "2026-12-14",
+  "pays": "Nouvelle-Zélande"
+ },
+ "viral:pa": {
+  "absent_le": "2026-12-14",
+  "pays": "Panama"
+ },
+ "viral:pe": {
+  "absent_le": "2026-12-14",
+  "pays": "Pérou"
+ },
+ "viral:ph": {
+  "absent_le": "2026-12-14",
+  "pays": "Philippines"
+ },
+ "viral:pk": {
+  "absent_le": "2026-12-14",
+  "pays": "Pakistan"
+ },
+ "viral:pl": {
+  "absent_le": "2026-12-14",
+  "pays": "Pologne"
+ },
+ "viral:pt": {
+  "absent_le": "2026-12-14",
+  "pays": "Portugal"
+ },
+ "viral:py": {
+  "absent_le": "2026-12-14",
+  "pays": "Paraguay"
+ },
+ "viral:ro": {
+  "absent_le": "2026-12-14",
+  "pays": "Roumanie"
+ },
+ "viral:sa": {
+  "absent_le": "2026-12-14",
+  "pays": "Arabie saoudite"
+ },
+ "viral:se": {
+  "absent_le": "2026-12-14",
+  "pays": "Suède"
+ },
+ "viral:sg": {
+  "absent_le": "2026-12-14",
+  "pays": "Singapour"
+ },
+ "viral:sk": {
+  "absent_le": "2026-12-14",
+  "pays": "Slovaquie"
+ },
+ "viral:sv": {
+  "absent_le": "2026-12-14",
+  "pays": "Salvador"
+ },
+ "viral:th": {
+  "absent_le": "2026-12-14",
+  "pays": "Thaïlande"
+ },
+ "viral:tr": {
+  "absent_le": "2026-12-14",
+  "pays": "Turquie"
+ },
+ "viral:tw": {
+  "absent_le": "2026-12-14",
+  "pays": "Taïwan"
+ },
+ "viral:ua": {
+  "absent_le": "2026-12-14",
+  "pays": "Ukraine"
+ },
+ "viral:us": {
+  "absent_le": "2026-12-14",
+  "pays": "États-Unis"
+ },
+ "viral:uy": {
+  "absent_le": "2026-12-14",
+  "pays": "Uruguay"
+ },
+ "viral:ve": {
+  "absent_le": "2026-12-14",
+  "pays": "Venezuela"
+ },
+ "viral:vn": {
+  "absent_le": "2026-12-14",
+  "pays": "Viêt Nam"
+ },
+ "viral:za": {
+  "absent_le": "2026-12-14",
+  "pays": "Afrique du Sud"
  },
  "vn": {
   "uri": "spotify:playlist:37i9dQZEVXbLdGSmz6xilI",

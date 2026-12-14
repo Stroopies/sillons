@@ -1,8 +1,13 @@
 {
- "genere_le": "2026-12-14T01:20:33+00:00",
+ "genere_le": "2026-12-14T01:36:10+00:00",
  "spotapi": "2.1.3",
  "ok": true,
- "erreurs": [],
+ "erreurs": [
+  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 23PzRBBepUfkL8lHdbFvDx : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 5wpnBSW9TRumtvIpOZci5t : ValueError: réponse sans nom d'artiste",
+  "Découvert sur (3oTemNYpdpL6suMDbWdZkd) : BaseClientError: Artist response contains an invalid discovered-on playlist"
+ ],
  "classements": [
   {
    "cle": "global",
@@ -91,7 +96,7 @@
     {
      "rang": 7,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -99,7 +104,7 @@
       }
      ],
      "ecoutes": 1125217944,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 8,
@@ -1758,7 +1763,7 @@
     {
      "rang": 18,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -1766,7 +1771,7 @@
       }
      ],
      "ecoutes": 1154272616,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 19,
@@ -2066,7 +2071,7 @@
     {
      "rang": 38,
      "titre": "This Christmas",
-     "uri": "spotify:track:6LspPxblJ0cVijJYZokX49",
+     "uri": "spotify:track:7MSYSOobsombc1mbDWFxtD",
      "artistes": [
       {
        "nom": "Donny Hathaway",
@@ -2074,7 +2079,7 @@
       }
      ],
      "ecoutes": 281159094,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485199290e9599c0fc31c77ba5dc"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485115b4801ea97bec74170e35b0"
     },
     {
      "rang": 39,
@@ -2134,8 +2139,8 @@
     },
     {
      "rang": 43,
-     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
-     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
+     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2147,7 +2152,7 @@
       }
      ],
      "ecoutes": 385253551,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
     },
     {
      "rang": 44,
@@ -3004,7 +3009,7 @@
     {
      "rang": 4,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
+     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -3012,7 +3017,7 @@
       }
      ],
      "ecoutes": 1125217944,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
     },
     {
      "rang": 5,
@@ -3258,8 +3263,8 @@
     },
     {
      "rang": 23,
-     "titre": "The Christmas Song (Merry Christmas To You)",
-     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
+     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
+     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -3267,7 +3272,7 @@
       }
      ],
      "ecoutes": 814188961,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 24,
@@ -3489,8 +3494,8 @@
     },
     {
      "rang": 38,
-     "titre": "Deck The Hall",
-     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
+     "titre": "Deck The Hall - Remastered 1999",
+     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -3498,7 +3503,7 @@
       }
      ],
      "ecoutes": 379089256,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 39,
@@ -6097,6 +6102,6 @@
    ]
   }
  ],
- "duree_s": 265.5,
- "remarque": "Format v1 conservé pour le Labo ; la base complète est décrite dans robot/FORMAT.md."
+ "duree_s": 864.9,
+ "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
