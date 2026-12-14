@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sillons">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.14-22">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.14-23">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -19,16 +19,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,0..100;1,9..144,400..900,0..100&family=Instrument+Sans:wght@400..700&family=Orbitron:wght@600..800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/disques.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/accueil.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/lecteur.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/mondes.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/hier.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/profil.css?v=2026.12.14-22">
-<link rel="stylesheet" href="css/desktop.css?v=2026.12.14-22">
-<link rel="modulepreload" href="js/main.js?v=2026.12.14-22">
-<script type="module" src="js/main.js?v=2026.12.14-22"></script>
+<link rel="stylesheet" href="css/base.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/disques.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/accueil.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/lecteur.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/mondes.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/hier.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/profil.css?v=2026.12.14-23">
+<link rel="stylesheet" href="css/desktop.css?v=2026.12.14-23">
+<link rel="modulepreload" href="js/main.js?v=2026.12.14-23">
+<script>
+/* Secours au démarrage : si l'appli n'a pas démarré au bout de 6 s, on affiche pourquoi (sans rien effacer). */
+(function(){var E=[];function add(m){if(E.length<12)E.push(String(m).slice(0,300));}
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))add('Fichier non chargé : '+(t.src||t.href));else add((e.message||'Erreur')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));},true);
+addEventListener('unhandledrejection',function(e){add('Erreur : '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason));});
+var FILES=["js/archives.js", "js/base.js", "js/deezer.js", "js/events.js", "js/main.js", "js/mondes/ailleurs-carte.js", "js/mondes/ailleurs-geo.js", "js/mondes/ailleurs.js", "js/mondes/aujourdhui.js", "js/mondes/bientot.js", "js/mondes/demain.js", "js/mondes/hier-decor.js", "js/mondes/hier.js", "js/mondes/index.js", "js/player.js", "js/rates.js", "js/releases.js", "js/sonde-son.js", "js/spotify.js", "js/store.js", "js/surprise.js", "js/ui/accueil.js", "js/ui/couches.js", "js/ui/gestes.js", "js/ui/guide.js", "js/ui/header.js", "js/ui/lecteur.js", "js/ui/maj.js", "js/ui/profil.js", "js/ui/toast.js", "js/ui/transition.js", "js/util.js", "js/version.js"];
+setTimeout(function(){var r=document.getElementById('railMondes');if(r&&r.children.length)return;
+var box=document.createElement('div');box.setAttribute('role','alert');
+box.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:auto;z-index:99999;background:#f4ead8;color:#1a1414;font:14px/1.45 system-ui,sans-serif;padding:18px 20px;border-radius:14px;box-shadow:0 10px 40px #000a';
+box.innerHTML='<b style="font-size:16px">Sillons n’a pas réussi à démarrer.</b><p style="margin:6px 0">Tes notes ne sont pas touchées. Recherche de la cause…</p><pre id="secoursTxt" style="white-space:pre-wrap;font-size:12px;background:#fff8;padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:0 0 10px"></pre><button id="secoursCopie" style="min-height:44px;padding:0 14px;margin-right:8px">Copier le rapport</button><button id="secoursRaz" style="min-height:44px;padding:0 14px">Réinitialiser les réglages de l’appli</button>';
+document.body.appendChild(box);
+var v=(document.querySelector('script[type=module]')||{}).src||'';v=v.split('?v=')[1]||'';
+Promise.all(FILES.map(function(f){return fetch(f+'?v='+v,{cache:'no-store'}).then(function(r){return r.ok?null:f+' : HTTP '+r.status;},function(){return f+' : bloqué (bloqueur de publicité ou extension ?)';});})).then(function(res){
+var bad=res.filter(Boolean);var txt='Version '+v+' · '+navigator.userAgent+'\n'+(bad.length?'Fichiers inaccessibles :\n'+bad.join('\n')+'\n':'Tous les fichiers sont accessibles.\n')+(E.length?'Erreurs :\n'+E.join('\n'):'Aucune erreur captée.');
+document.getElementById('secoursTxt').textContent=txt;
+document.getElementById('secoursCopie').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt);this.textContent='Copié';};});
+document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorage).filter(function(k){return k.indexOf('sillons.app.')===0;}).forEach(function(k){localStorage.removeItem(k);});location.reload();};
+},6000);})();
+</script>
+<script type="module" src="js/main.js?v=2026.12.14-23"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
