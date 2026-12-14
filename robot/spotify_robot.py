@@ -520,45 +520,86 @@ def locaux_par_pays(fiches):
     return out
 
 
+ORDRE_ORIGINE = {"pays": 0, "audience": 1, "inconnu": 2, "etranger": 3}
+ORDRE_SOURCE = {"top50": 0, "viral50": 1, "playlist": 2, "decouvert": 3, "artiste": 4}
+
+
+def origine_artiste(f, iso, ailleurs_dans_top50):
+    """Origine d'un artiste vis-à-vis d'un pays :
+    « pays » (Wikidata : nationalité / pays d'origine / lieu de formation = ce pays),
+    « etranger » (Wikidata donne un ou des autres pays),
+    « audience » (pas de pays Wikidata, mais clairement local : au moins 2 de ses 3 premières villes
+    dans le pays, première ville comprise, et absent des Top 50 des autres pays),
+    « inconnu » sinon."""
+    if not f:
+        return "inconnu"
+    pays = f.get("pays") or []
+    if pays:
+        return "pays" if iso in pays else "etranger"
+    villes = [str(v[1] or "").lower() for v in f.get("villes") or []]
+    if villes and villes[0] == iso and sum(1 for v in villes if v == iso) >= min(2, len(villes)) and not ailleurs_dans_top50:
+        return "audience"
+    return "inconnu"
+
+
 def construire_ailleurs(pays_tous, classements, viraux, etat_pays, fiches, conf):
     maximum = int(conf.get("ailleurs_titres_max", 800))
     ailleurs = {}
     locaux = locaux_par_pays(fiches)
+    top50_de = {}  # id artiste → pays dont le Top 50 le contient
+    for iso_c, c in classements.items():
+        for t in c.get("titres") or []:
+            for a in t.get("artistes") or []:
+                top50_de.setdefault(identifiant(a.get("uri")), set()).add(iso_c)
     for p in pays_tous:
         iso = p[0]
         if iso == "global":
             continue
-        titres = {}
+        cache_origine = {}
 
-        doubles = set()
+        def origine(aid):
+            if aid not in cache_origine:
+                autres = top50_de.get(aid, set()) - {iso, "global"}
+                cache_origine[aid] = origine_artiste(fiches.get(aid), iso, bool(autres))
+            return cache_origine[aid]
 
-        def ajoute(t, source):
-            double = (cle_titre(t.get("titre")), t.get("ecoutes"))
-            if t.get("id") and t["id"] not in titres and double not in doubles:
-                doubles.add(double)
-                titres[t["id"]] = {**t, "source": source}
-
+        candidats = []
         for t in (classements.get(iso) or {}).get("titres") or []:
-            ajoute(compact(t), "top50")
+            candidats.append((compact(t), "top50"))
         for t in (viraux.get(iso) or {}).get("titres") or []:
-            ajoute(compact(t), "viral50")
-        reste = []
+            candidats.append((compact(t), "viral50"))
         e = etat_pays.get(iso) or {}
         for pl in (e.get("playlists") or {}).values():
             for t in pl.get("titres") or []:
-                reste.append((t, pl.get("source") or "playlist"))
-        for aid in locaux.get(iso, [])[:300]:
+                candidats.append((t, pl.get("source") or "playlist"))
+        for aid in locaux.get(iso, [])[:400]:
+            if origine(aid) not in ("pays", "audience"):
+                continue  # artiste étranger écouté surtout ici : pas une « station » du pays
             f = fiches[aid]
             for t in (f.get("top") or [])[:5]:
-                reste.append((compact({**t, "artistes": [[aid, f["nom"]]] + (t.get("avec") or [])}), "artiste"))
-        reste.sort(key=lambda x: -(x[0].get("ecoutes") or 0))
-        for t, s in reste:
+                candidats.append((compact({**t, "artistes": [[aid, f["nom"]]] + (t.get("avec") or [])}), "artiste"))
+        titres, doubles = {}, set()
+        lignes = []
+        for t, source in candidats:
+            if not t.get("id") or not t.get("artistes"):
+                continue
+            o = origine(t["artistes"][0][0])
+            lignes.append((ORDRE_ORIGINE[o], ORDRE_SOURCE.get(source, 5), -(t.get("ecoutes") or 0), t, source, o))
+        lignes.sort(key=lambda x: x[:3])
+        for _o, _s, _e, t, source, o in lignes:
             if len(titres) >= maximum:
                 break
-            ajoute(t, s)
+            double = (cle_titre(t.get("titre")), t.get("ecoutes"))
+            if t["id"] in titres or double in doubles:
+                continue
+            doubles.add(double)
+            titres[t["id"]] = {**t, "source": source, "origine": o}
+        liste = list(titres.values())
         ailleurs[iso] = {"nom": p[1], "wikidata": p[3],
                          "playlists": [[k, v.get("nom"), v.get("source")] for k, v in (e.get("playlists") or {}).items()],
-                         "maj_playlists": e.get("maj"), "titres": list(titres.values())}
+                         "maj_playlists": e.get("maj"),
+                         "origines": {o: sum(1 for t in liste if t["origine"] == o) for o in ORDRE_ORIGINE},
+                         "titres": liste}
     return ailleurs
 
 
@@ -1034,10 +1075,12 @@ def ecrire_tout(R, journal, meta, conf):
         for t in a["titres"]:
             avec_deezer(t, dz)
         ecrire_json(SORTIE / "ailleurs" / f"{iso}.json", {"genere_le": gen, "pays": iso, **a})
-        index_ailleurs[iso] = {"nom": a["nom"], "wikidata": a["wikidata"], "titres": len(a["titres"]), "maj_playlists": a.get("maj_playlists")}
+        index_ailleurs[iso] = {"nom": a["nom"], "wikidata": a["wikidata"], "titres": len(a["titres"]),
+                               "origines": a.get("origines"), "maj_playlists": a.get("maj_playlists")}
     tailles["ailleurs/index.json"] = ecrire_json(SORTIE / "ailleurs" / "index.json", {"genere_le": gen, "pays": index_ailleurs})
     nb = sorted(v["titres"] for v in index_ailleurs.values())
-    meta["ailleurs"] = {"pays": len(nb), "titres": sum(nb), "min": nb[0] if nb else 0, "mediane": nb[len(nb) // 2] if nb else 0,
+    meta["ailleurs"] = {"pays": len(nb), "titres": sum(nb),
+                        "titres_origine_pays": sum((v.get("origines") or {}).get("pays", 0) for v in index_ailleurs.values()), "min": nb[0] if nb else 0, "mediane": nb[len(nb) // 2] if nb else 0,
                         "pays_moins_de_200": sorted(k for k, v in index_ailleurs.items() if v["titres"] < 200)}
 
     # Demain

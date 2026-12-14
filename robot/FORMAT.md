@@ -254,12 +254,29 @@ Pays : tous ceux de `charts.json` + les pays de l'ancienne appli sans Top 50.
  "maj_playlists": "2026-12-14",
  "titres": [ titre compact (source = top50 | viral50 | playlist | decouvert | artiste), … ]}   // au plus 800
 ```
-**Une station** = `ailleurs/<pays>.json` → `titres` (à mélanger côté appli ; les premiers
-sont les Top 50 / Viral 50, puis les autres triés par écoutes). Sources :
+Chaque titre porte `source` et **`origine`** (origine de l'artiste principal du titre) :
+
+| `origine` | sens |
+|---|---|
+| `pays` | l'artiste est **du pays** d'après Wikidata (nationalité P27, pays d'origine P495 ou lieu de formation P740) |
+| `audience` | pas de pays dans Wikidata, mais clairement local : sa 1re ville d'écoute et au moins 2 de ses 3 premières villes sont dans le pays, et il n'est dans aucun Top 50 d'un autre pays |
+| `inconnu` | pas de pays Wikidata et audience non concluante |
+| `etranger` | Wikidata le rattache à un ou des autres pays (ex. Miley Cyrus ou Bob Marley dans le stock du Brésil) |
+
+**Ordre et sélection** (800 titres au plus) : d'abord les titres d'artistes `pays`, puis
+`audience`, `inconnu`, et enfin `etranger` ; à origine égale, Top 50 › Viral 50 › playlists ›
+« découvert sur » › titres phares, puis écoutes décroissantes. Les titres phares d'artistes
+« locaux » (`source: "artiste"`) ne sont pris que pour les origines `pays` et `audience` : un
+artiste étranger dont la 1re ville d'écoute est dans le pays n'y entre plus. Les titres
+`etranger` qui restent viennent des classements et playlists du pays (ce qu'on y écoute) ;
+pour une station « 100 % locale », filtrer `origine === 'pays' || origine === 'audience'`.
+`origines` (dans le fichier et dans `ailleurs/index.json`) compte les titres par origine.
+
+Sources :
 - `top50`, `viral50` : classements officiels du pays ;
-- `playlist` : playlists officielles Spotify trouvées en cherchant le pays (rafraîchies chaque semaine) ;
-- `decouvert` : playlists Spotify où l'on découvre les 3 artistes locaux les plus écoutés ;
-- `artiste` : 5 titres phares de chaque artiste local (pays Wikidata, ou première ville d'écoute dans le pays).
+- `playlist` : playlists officielles Spotify dont le titre nomme le pays, un adjectif ou une scène locale (rafraîchies chaque semaine) ;
+- `decouvert` : playlists « découvert sur » des 3 artistes locaux les plus écoutés, si elles nomment aussi le pays ;
+- `artiste` : 5 titres phares de chaque artiste d'origine `pays` ou `audience`.
 
 ## 7. Demain — `demain/reseau.json` et `demain/radios.json`
 
