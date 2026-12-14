@@ -1,9 +1,57 @@
 {
  "_aide": "Identifiants des playlists « Top 50 » officielles, trouvés et mis à jour par le robot. « absent_le » : pas de Top 50 trouvé ce jour-là (nouvel essai 7 jours plus tard).",
+ "ae": {
+  "uri": "spotify:playlist:37i9dQZEVXbM4UZuIrvHvA",
+  "playlist": "Top 50 : Émirats arabes unis",
+  "pays": "Émirats arabes unis",
+  "trouve_le": "2026-12-14"
+ },
+ "ar": {
+  "uri": "spotify:playlist:37i9dQZEVXbMMy2roB9myp",
+  "playlist": "Top 50 : Argentine",
+  "pays": "Argentine",
+  "trouve_le": "2026-12-14"
+ },
+ "at": {
+  "uri": "spotify:playlist:37i9dQZEVXbKNHh6NIXu36",
+  "playlist": "Top 50 : Autriche",
+  "pays": "Autriche",
+  "trouve_le": "2026-12-14"
+ },
+ "au": {
+  "uri": "spotify:playlist:37i9dQZEVXbJPcfkRz0wJ0",
+  "playlist": "Top 50 : Australie",
+  "pays": "Australie",
+  "trouve_le": "2026-12-14"
+ },
  "be": {
   "uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB",
   "playlist": "Top 50 Belgique",
   "pays": "Belgique",
+  "trouve_le": "2026-12-14"
+ },
+ "bg": {
+  "uri": "spotify:playlist:37i9dQZEVXbNfM2w2mq1B8",
+  "playlist": "Top 50 : Bulgarie",
+  "pays": "Bulgarie",
+  "trouve_le": "2026-12-14"
+ },
+ "bo": {
+  "uri": "spotify:playlist:37i9dQZEVXbJqfMFK4d691",
+  "playlist": "Top 50 : Bolivie",
+  "pays": "Bolivie",
+  "trouve_le": "2026-12-14"
+ },
+ "br": {
+  "uri": "spotify:playlist:37i9dQZEVXbMXbN3EUUhlg",
+  "playlist": "Top 50 : Brésil",
+  "pays": "Brésil",
+  "trouve_le": "2026-12-14"
+ },
+ "by": {
+  "uri": "spotify:playlist:37i9dQZEVXbIYfjSLbWr4V",
+  "playlist": "Top 50 : Biélorussie",
+  "pays": "Biélorussie",
   "trouve_le": "2026-12-14"
  },
  "ca": {
@@ -12,10 +60,106 @@
   "pays": "Canada",
   "trouve_le": "2026-12-14"
  },
+ "cd": {
+  "absent_le": "2026-12-14",
+  "pays": "RD Congo"
+ },
+ "ch": {
+  "uri": "spotify:playlist:37i9dQZEVXbJiyhoAPEfMK",
+  "playlist": "Top 50 : Suisse",
+  "pays": "Suisse",
+  "trouve_le": "2026-12-14"
+ },
+ "ci": {
+  "absent_le": "2026-12-14",
+  "pays": "Côte d'Ivoire"
+ },
+ "cl": {
+  "uri": "spotify:playlist:37i9dQZEVXbL0GavIqMTeb",
+  "playlist": "Top 50 : Chili",
+  "pays": "Chili",
+  "trouve_le": "2026-12-14"
+ },
+ "cm": {
+  "absent_le": "2026-12-14",
+  "pays": "Cameroun"
+ },
+ "cn": {
+  "absent_le": "2026-12-14",
+  "pays": "Chine"
+ },
+ "co": {
+  "uri": "spotify:playlist:37i9dQZEVXbOa2lmxNORXQ",
+  "playlist": "Top 50 : Colombie",
+  "pays": "Colombie",
+  "trouve_le": "2026-12-14"
+ },
  "cr": {
   "uri": "spotify:playlist:37i9dQZEVXbMZAjGMynsQX",
   "playlist": "Top 50 : Costa Rica",
   "pays": "Costa Rica",
+  "trouve_le": "2026-12-14"
+ },
+ "cu": {
+  "absent_le": "2026-12-14",
+  "pays": "Cuba"
+ },
+ "cz": {
+  "uri": "spotify:playlist:37i9dQZEVXbIP3c3fqVrJY",
+  "playlist": "Top 50 : République tchèque",
+  "pays": "Tchéquie",
+  "trouve_le": "2026-12-14"
+ },
+ "de": {
+  "uri": "spotify:playlist:37i9dQZEVXbJiZcmkrIHGU",
+  "playlist": "Top 50 : Allemagne",
+  "pays": "Allemagne",
+  "trouve_le": "2026-12-14"
+ },
+ "dk": {
+  "uri": "spotify:playlist:37i9dQZEVXbL3J0k32lWnN",
+  "playlist": "Top 50 : Danemark",
+  "pays": "Danemark",
+  "trouve_le": "2026-12-14"
+ },
+ "do": {
+  "uri": "spotify:playlist:37i9dQZEVXbKAbrMR8uuf7",
+  "playlist": "Top 50 : République dominicaine",
+  "pays": "République dominicaine",
+  "trouve_le": "2026-12-14"
+ },
+ "dz": {
+  "absent_le": "2026-12-14",
+  "pays": "Algérie"
+ },
+ "ec": {
+  "uri": "spotify:playlist:37i9dQZEVXbJlM6nvL1nD1",
+  "playlist": "Top 50 : Équateur",
+  "pays": "Équateur",
+  "trouve_le": "2026-12-14"
+ },
+ "ee": {
+  "uri": "spotify:playlist:37i9dQZEVXbLesry2Qw2xS",
+  "playlist": "Top 50 : Estonie",
+  "pays": "Estonie",
+  "trouve_le": "2026-12-14"
+ },
+ "eg": {
+  "uri": "spotify:playlist:37i9dQZEVXbLn7RQmT5Xv2",
+  "playlist": "Top 50 : Égypte",
+  "pays": "Égypte",
+  "trouve_le": "2026-12-14"
+ },
+ "es": {
+  "uri": "spotify:playlist:37i9dQZEVXbNFJfN1Vw8d9",
+  "playlist": "Top 50 : Espagne",
+  "pays": "Espagne",
+  "trouve_le": "2026-12-14"
+ },
+ "fi": {
+  "uri": "spotify:playlist:37i9dQZEVXbMxcczTSoGwZ",
+  "playlist": "Top 50 : Finlande",
+  "pays": "Finlande",
   "trouve_le": "2026-12-14"
  },
  "fr": {
@@ -30,10 +174,20 @@
   "pays": "Royaume-Uni",
   "trouve_le": "2026-12-14"
  },
+ "gh": {
+  "absent_le": "2026-12-14",
+  "pays": "Ghana"
+ },
  "global": {
   "uri": "spotify:playlist:37i9dQZEVXbMDoHDwVN2tF",
   "playlist": "Top 50 - Global",
   "pays": "Monde",
+  "trouve_le": "2026-12-14"
+ },
+ "gr": {
+  "uri": "spotify:playlist:37i9dQZEVXbJqdarpmTJDL",
+  "playlist": "Top 50 : Grèce",
+  "pays": "Grèce",
   "trouve_le": "2026-12-14"
  },
  "gt": {
@@ -54,6 +208,24 @@
   "pays": "Honduras",
   "trouve_le": "2026-12-14"
  },
+ "hu": {
+  "uri": "spotify:playlist:37i9dQZEVXbNHwMxAkvmF8",
+  "playlist": "Top 50 : Hongrie",
+  "pays": "Hongrie",
+  "trouve_le": "2026-12-14"
+ },
+ "id": {
+  "uri": "spotify:playlist:37i9dQZEVXbObFQZ3JLcXt",
+  "playlist": "Top 50 : Indonésie",
+  "pays": "Indonésie",
+  "trouve_le": "2026-12-14"
+ },
+ "ie": {
+  "uri": "spotify:playlist:37i9dQZEVXbKM896FDX8L1",
+  "playlist": "Top 50 : Irlande",
+  "pays": "Irlande",
+  "trouve_le": "2026-12-14"
+ },
  "il": {
   "uri": "spotify:playlist:37i9dQZEVXbJ6IpvItkve3",
   "playlist": "Top 50 : Israël",
@@ -66,16 +238,72 @@
   "pays": "Inde",
   "trouve_le": "2026-12-14"
  },
+ "is": {
+  "uri": "spotify:playlist:37i9dQZEVXbKMzVsSGQ49S",
+  "playlist": "Top 50 : Islande",
+  "pays": "Islande",
+  "trouve_le": "2026-12-14"
+ },
+ "it": {
+  "uri": "spotify:playlist:37i9dQZEVXbIQnj7RRhdSX",
+  "playlist": "Top 50 : Italie",
+  "pays": "Italie",
+  "trouve_le": "2026-12-14"
+ },
+ "jm": {
+  "absent_le": "2026-12-14",
+  "pays": "Jamaïque"
+ },
  "jp": {
   "uri": "spotify:playlist:37i9dQZEVXbKXQ4mDTEBXq",
   "playlist": "Top 50 : Japon",
   "pays": "Japon",
   "trouve_le": "2026-12-14"
  },
+ "kr": {
+  "uri": "spotify:playlist:37i9dQZEVXbNxXF4SkHj9F",
+  "playlist": "Top 50 : Corée du Sud",
+  "pays": "Corée du Sud",
+  "trouve_le": "2026-12-14"
+ },
+ "kz": {
+  "uri": "spotify:playlist:37i9dQZEVXbM472oKPNKzS",
+  "playlist": "Top 50 : Kazakhstan",
+  "pays": "Kazakhstan",
+  "trouve_le": "2026-12-14"
+ },
+ "lb": {
+  "absent_le": "2026-12-14",
+  "pays": "Liban"
+ },
+ "lt": {
+  "uri": "spotify:playlist:37i9dQZEVXbMx56Rdq5lwc",
+  "playlist": "Top 50 : Lituanie",
+  "pays": "Lituanie",
+  "trouve_le": "2026-12-14"
+ },
+ "lu": {
+  "uri": "spotify:playlist:37i9dQZEVXbKGcyg6TFGx6",
+  "playlist": "Top 50 : Luxembourg",
+  "pays": "Luxembourg",
+  "trouve_le": "2026-12-14"
+ },
+ "lv": {
+  "uri": "spotify:playlist:37i9dQZEVXbJWuzDrTxbKS",
+  "playlist": "Top 50 : Lettonie",
+  "pays": "Lettonie",
+  "trouve_le": "2026-12-14"
+ },
  "ma": {
   "uri": "spotify:playlist:37i9dQZEVXbJU9eQpX8gPT",
   "playlist": "Top 50 : Maroc",
   "pays": "Maroc",
+  "trouve_le": "2026-12-14"
+ },
+ "mx": {
+  "uri": "spotify:playlist:37i9dQZEVXbO3qyFxbkOE1",
+  "playlist": "Top 50 : Mexique",
+  "pays": "Mexique",
   "trouve_le": "2026-12-14"
  },
  "my": {
@@ -90,10 +318,40 @@
   "pays": "Nigeria",
   "trouve_le": "2026-12-14"
  },
+ "ni": {
+  "uri": "spotify:playlist:37i9dQZEVXbISk8kxnzfCq",
+  "playlist": "Top 50 : Nicaragua",
+  "pays": "Nicaragua",
+  "trouve_le": "2026-12-14"
+ },
+ "nl": {
+  "uri": "spotify:playlist:37i9dQZEVXbKCF6dqVpDkS",
+  "playlist": "Top 50 : Pays-Bas",
+  "pays": "Pays-Bas",
+  "trouve_le": "2026-12-14"
+ },
+ "no": {
+  "uri": "spotify:playlist:37i9dQZEVXbJvfa0Yxg7E7",
+  "playlist": "Top 50 : Norvège",
+  "pays": "Norvège",
+  "trouve_le": "2026-12-14"
+ },
+ "nz": {
+  "uri": "spotify:playlist:37i9dQZEVXbM8SIrkERIYl",
+  "playlist": "Top 50 : Nouvelle-Zélande",
+  "pays": "Nouvelle-Zélande",
+  "trouve_le": "2026-12-14"
+ },
  "pa": {
   "uri": "spotify:playlist:37i9dQZEVXbKypXHVwk1f0",
   "playlist": "Top 50 : Panama",
   "pays": "Panama",
+  "trouve_le": "2026-12-14"
+ },
+ "pe": {
+  "uri": "spotify:playlist:37i9dQZEVXbJfdy5b0KP7W",
+  "playlist": "Top 50 : Pérou",
+  "pays": "Pérou",
   "trouve_le": "2026-12-14"
  },
  "ph": {
@@ -114,6 +372,10 @@
   "pays": "Pologne",
   "trouve_le": "2026-12-14"
  },
+ "pr": {
+  "absent_le": "2026-12-14",
+  "pays": "Porto Rico"
+ },
  "pt": {
   "uri": "spotify:playlist:37i9dQZEVXbKyJS56d1pgi",
   "playlist": "Top 50 : Portugal",
@@ -124,6 +386,68 @@
   "uri": "spotify:playlist:37i9dQZEVXbNOUPGj7tW6T",
   "playlist": "Top 50 : Paraguay",
   "pays": "Paraguay",
+  "trouve_le": "2026-12-14"
+ },
+ "ro": {
+  "uri": "spotify:playlist:37i9dQZEVXbNZbJ6TZelCq",
+  "playlist": "Top 50 : Roumanie",
+  "pays": "Roumanie",
+  "trouve_le": "2026-12-14"
+ },
+ "ru": {
+  "uri": "spotify:playlist:2ohpsD00NpNR8KYfJ37D2z",
+  "playlist": "Top 50 - Russia",
+  "pays": "Russie",
+  "trouve_le": "2026-12-14"
+ },
+ "sa": {
+  "uri": "spotify:playlist:37i9dQZEVXbLrQBcXqUtaC",
+  "playlist": "Top 50 : Arabie Saoudite",
+  "pays": "Arabie saoudite",
+  "trouve_le": "2026-12-14"
+ },
+ "se": {
+  "uri": "spotify:playlist:37i9dQZEVXbLoATJ81JYXz",
+  "playlist": "Top 50 : Suède",
+  "pays": "Suède",
+  "trouve_le": "2026-12-14"
+ },
+ "sg": {
+  "uri": "spotify:playlist:37i9dQZEVXbK4gjvS1FjPY",
+  "playlist": "Top 50 : Singapour",
+  "pays": "Singapour",
+  "trouve_le": "2026-12-14"
+ },
+ "sk": {
+  "uri": "spotify:playlist:37i9dQZEVXbKIVTPX9a2Sb",
+  "playlist": "Top 50 : Slovaquie",
+  "pays": "Slovaquie",
+  "trouve_le": "2026-12-14"
+ },
+ "sn": {
+  "absent_le": "2026-12-14",
+  "pays": "Sénégal"
+ },
+ "sv": {
+  "uri": "spotify:playlist:37i9dQZEVXbLxoIml4MYkT",
+  "playlist": "Top 50 : Salvador",
+  "pays": "Salvador",
+  "trouve_le": "2026-12-14"
+ },
+ "th": {
+  "uri": "spotify:playlist:37i9dQZEVXbMnz8KIWsvf9",
+  "playlist": "Top 50 : Thaïlande",
+  "pays": "Thaïlande",
+  "trouve_le": "2026-12-14"
+ },
+ "tn": {
+  "absent_le": "2026-12-14",
+  "pays": "Tunisie"
+ },
+ "tr": {
+  "uri": "spotify:playlist:37i9dQZEVXbIVYVBNw9D5K",
+  "playlist": "Top 50 : Turquie",
+  "pays": "Turquie",
   "trouve_le": "2026-12-14"
  },
  "tw": {
@@ -154,6 +478,18 @@
   "uri": "spotify:playlist:37i9dQZEVXbNLrliB10ZnX",
   "playlist": "Top 50 : Venezuela",
   "pays": "Venezuela",
+  "trouve_le": "2026-12-14"
+ },
+ "vn": {
+  "uri": "spotify:playlist:37i9dQZEVXbLdGSmz6xilI",
+  "playlist": "Top 50 : Vietnam",
+  "pays": "Viêt Nam",
+  "trouve_le": "2026-12-14"
+ },
+ "za": {
+  "uri": "spotify:playlist:37i9dQZEVXbMH2jvi6jvjk",
+  "playlist": "Top 50 : Afrique du Sud",
+  "pays": "Afrique du Sud",
   "trouve_le": "2026-12-14"
  }
 }

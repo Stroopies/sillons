@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-14T01:15:54+00:00",
+ "genere_le": "2026-12-14T01:20:33+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [],
@@ -672,7 +672,7 @@
     {
      "rang": 44,
      "titre": "Iris",
-     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -680,7 +680,7 @@
       }
      ],
      "ecoutes": 3932978739,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 45,
@@ -1645,8 +1645,8 @@
     },
     {
      "rang": 10,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1654,7 +1654,7 @@
       }
      ],
      "ecoutes": 814188961,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 11,
@@ -1894,8 +1894,8 @@
     },
     {
      "rang": 27,
-     "titre": "Deck The Hall - Remastered 1999",
-     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
+     "titre": "Deck The Hall",
+     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1903,7 +1903,7 @@
       }
      ],
      "ecoutes": 379089256,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 28,
@@ -2066,7 +2066,7 @@
     {
      "rang": 38,
      "titre": "This Christmas",
-     "uri": "spotify:track:7MSYSOobsombc1mbDWFxtD",
+     "uri": "spotify:track:6LspPxblJ0cVijJYZokX49",
      "artistes": [
       {
        "nom": "Donny Hathaway",
@@ -2074,7 +2074,7 @@
       }
      ],
      "ecoutes": 281159094,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485115b4801ea97bec74170e35b0"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485199290e9599c0fc31c77ba5dc"
     },
     {
      "rang": 39,
@@ -2134,8 +2134,8 @@
     },
     {
      "rang": 43,
-     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
+     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
+     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2147,7 +2147,7 @@
       }
      ],
      "ecoutes": 385253551,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
     },
     {
      "rang": 44,
@@ -3004,7 +3004,7 @@
     {
      "rang": 4,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -3012,7 +3012,7 @@
       }
      ],
      "ecoutes": 1125217944,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 5,
@@ -3258,8 +3258,8 @@
     },
     {
      "rang": 23,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -3267,7 +3267,7 @@
       }
      ],
      "ecoutes": 814188961,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 24,
@@ -3489,8 +3489,8 @@
     },
     {
      "rang": 38,
-     "titre": "Deck The Hall - Remastered 1999",
-     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
+     "titre": "Deck The Hall",
+     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -3498,7 +3498,7 @@
       }
      ],
      "ecoutes": 379089256,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 39,
@@ -6097,6 +6097,6 @@
    ]
   }
  ],
- "duree_s": 182.7,
+ "duree_s": 265.5,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est décrite dans robot/FORMAT.md."
 }
