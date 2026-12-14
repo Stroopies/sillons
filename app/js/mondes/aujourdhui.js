@@ -1,7 +1,7 @@
 // Monde Aujourd'hui : « Le Quotidien Sillons » (maquette validée phase2/aujourdhui-final.html, version finale).
 // Le journal du jour arrive plié et on le déplie (une fois par édition), puis :
 //  - la une, composée d'après les données du jour (règles de la v4 : sortie d'un de tes artistes > montée de plus de
-//    5 places > nouveau n° 1 mondial > tour du monde des n° 1), avec ses banques de titres ;
+//    5 places > nouveau n° 1 mondial > tour du monde des n° 1), avec ses banques de titres ;
 //  - p. 2 la cote des titres : Top 50 Spotify par pays (charts.json, Monde d'abord), supplément saumon = top complet ;
 //  - p. 3 les sorties de tes artistes (releases.json), une coupure de presse par sortie, « Toutes les sorties » ;
 //  - p. 4 la météo des charts (ouverture de chaque pays au top mondial) et la nécrologie (titres sortis du top) ;
@@ -9,17 +9,17 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-12';
-import { store } from '../store.js?v=2026.12.14-12';
-import { on } from '../events.js?v=2026.12.14-12';
-import { current, setQueue } from '../player.js?v=2026.12.14-12';
-import { R, getRate } from '../rates.js?v=2026.12.14-12';
-import { header } from '../ui/header.js?v=2026.12.14-12';
-import { toast } from '../ui/toast.js?v=2026.12.14-12';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-12';
-import { dz, fromDz } from '../deezer.js?v=2026.12.14-12';
-import * as base from '../base.js?v=2026.12.14-12';
-import { VERSION } from '../version.js?v=2026.12.14-12';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-13';
+import { store } from '../store.js?v=2026.12.14-13';
+import { on } from '../events.js?v=2026.12.14-13';
+import { current, setQueue } from '../player.js?v=2026.12.14-13';
+import { R, getRate } from '../rates.js?v=2026.12.14-13';
+import { header } from '../ui/header.js?v=2026.12.14-13';
+import { toast } from '../ui/toast.js?v=2026.12.14-13';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-13';
+import { dz, fromDz } from '../deezer.js?v=2026.12.14-13';
+import * as base from '../base.js?v=2026.12.14-13';
+import { VERSION } from '../version.js?v=2026.12.14-13';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -114,7 +114,7 @@ const BANK = {
   sortie: { kick: 'Exclusif · tombé {Q}', h: ['{A} frappe encore !', 'Il l’a fait : {A} sort « {T} »', '« {T} » : le nouveau {A} est là !'] },
   montee: { kick: 'Flambée à la Bourse des titres', h: ['+{N} places ! « {T} » s’envole {P}', '{A} : l’ascension folle', '« {T} » grimpe de {N} rangs !'] },
   n1: { kick: 'Coup de tonnerre au sommet', h: ['{A} détrône {B} !', 'Le monde entier chante « {T} »', '{A} prend la tête du monde'] },
-  calme: { kick: 'Tour du monde des n° 1', h: ['Rien ne bouge : la planète retient son souffle', 'Calme plat au sommet : tour du monde des n° 1'] },
+  calme: { kick: 'Tour du monde des n° 1', h: ['Rien ne bouge : la planète retient son souffle', 'Calme plat au sommet : tour du monde des n° 1'] },
 };
 function composerUne(S) {
   const day = Math.floor(Date.now() / 864e5), g = J.charts?.pays || {};
@@ -129,7 +129,7 @@ function composerUne(S) {
   }
   if (!une && W?.titres?.[0]) {
     const a = avant('global'), t1 = W.titres[0];
-    if (a && a.ids[0] !== idOf(t1.uri)) { const old = (J.hist.jours[a.date].global || [])[0]; const ot = W.titres.find(t => idOf(t.uri) === old); une = { g: 'n1', v: { A: t1.artistes?.[0]?.nom, B: ot?.artistes?.[0]?.nom || 'l’ancien n° 1', T: t1.titre }, t: t1 }; }
+    if (a && a.ids[0] !== idOf(t1.uri)) { const old = (J.hist.jours[a.date].global || [])[0]; const ot = W.titres.find(t => idOf(t.uri) === old); une = { g: 'n1', v: { A: t1.artistes?.[0]?.nom, B: ot?.artistes?.[0]?.nom || 'l’ancien n° 1', T: t1.titre }, t: t1 }; }
   }
   if (!une) une = { g: 'calme', v: {} };
   if (une.v.T) une.v.T = base.titreLisible(une.v.T);
@@ -232,8 +232,8 @@ function uneVisuel() {
     deck = u.g === 'montee' ? `« ${t.titre} » gagne ${u.v.N} places ${u.v.P}, et pointe au ${t.rang}e rang. ${base.ecoutesTxt(t.ecoutes)} d’écoutes au compteur.` : `« ${t.titre} » passe en tête du classement mondial Spotify, devant ${u.v.B}. ${base.ecoutesTxt(t.ecoutes)} d’écoutes.`;
   } else {
     const T = tourDuMonde();
-    fig = `<figure style="margin:0"><div class="pic"><div class="g4">${T.map(x => `<div><small>${esc(x.nom)}</small><b>${esc(x.t.titre)}</b><span>${esc(x.t.artistes?.[0]?.nom || '')}</span></div>`).join('')}</div></div><figcaption>Les n° 1 du jour.</figcaption></figure>`;
-    deck = 'Pas de nouvelle sortie chez tes artistes, pas de montée éclair : on en profite pour faire le tour des n° 1 de la planète.';
+    fig = `<figure style="margin:0"><div class="pic"><div class="g4">${T.map(x => `<div><small>${esc(x.nom)}</small><b>${esc(x.t.titre)}</b><span>${esc(x.t.artistes?.[0]?.nom || '')}</span></div>`).join('')}</div></div><figcaption>Les n° 1 du jour.</figcaption></figure>`;
+    deck = 'Pas de nouvelle sortie chez tes artistes, pas de montée éclair : on en profite pour faire le tour des n° 1 de la planète.';
   }
   return fig + `<div><p class="deck">${esc(deck)}</p><button type="button" class="more lireUne">Lire l’article ›</button></div>`;
 }
@@ -253,7 +253,7 @@ function ligne(code, t, i, grand) {
 }
 const nomC = code => code === 'global' ? 'Monde' : J.charts.pays[code]?.nom || code;
 function pisteDe(code, t) {
-  return { ...base.pisteClassement(t), world: 'aujourdhui', why: `Top 50 ${nomC(code)} · n° ${t.rang}${t.ecoutes ? ' · ' + base.ecoutesTxt(t.ecoutes) + ' d’écoutes' : ''}` };
+  return { ...base.pisteClassement(t), world: 'aujourdhui', why: `Top 50 ${nomC(code)} · n° ${t.rang}${t.ecoutes ? ' · ' + base.ecoutesTxt(t.ecoutes) + ' d’écoutes' : ''}` };
 }
 function renderCote() {
   const v = J.view; $('.cTabs', v).innerHTML = ongletsPays(J.ctry);
@@ -354,22 +354,22 @@ async function ouvrirSortie(uri, from) {
     if (b || k) setQueue(L, { ctx: { label: `Aujourd’hui · ${r.an}`, world: 'aujourdhui' }, start: b ? +b.dataset.i : 0, autoplay: true });
   };
 }
-// article de la une (montée, n° 1, tour du monde)
+// article de la une (montée, n° 1, tour du monde)
 function ouvrirUne(from) {
   const u = J.une;
   if (u.g === 'sortie') return ouvrirSortie(u.rel.uri, from);
   let k, fig, body, why, L;
   if (u.g === 'calme') {
-    const T = tourDuMonde(); k = 'Tour du monde des n° 1';
+    const T = tourDuMonde(); k = 'Tour du monde des n° 1';
     fig = `<div class="pic" style="position:absolute;inset:0;border:0"><div class="g4">${T.map(x => `<div><small>${esc(x.nom)}</small><b>${esc(x.t.titre)}</b><span>${esc(x.t.artistes?.[0]?.nom || '')}</span></div>`).join('')}</div></div>`;
     body = T.map(x => `${x.nom} : « ${x.t.titre} », ${x.t.artistes?.map(a => a.nom).join(', ')}${x.t.ecoutes ? ' (' + base.ecoutesTxt(x.t.ecoutes) + ' d’écoutes)' : ''}.`);
     why = 'Les jours calmes, on t’emmène voir ce qui tourne ailleurs.'; L = T.map(x => pisteDe(x.c, x.t));
   } else {
-    const t = u.t, code = u.code || 'global'; k = u.g === 'montee' ? `Bourse des titres · ${nomC(code)}` : 'Monde · n° 1 du jour';
+    const t = u.t, code = u.code || 'global'; k = u.g === 'montee' ? `Bourse des titres · ${nomC(code)}` : 'Monde · n° 1 du jour';
     fig = img(t.pochette, 'cvimg', '').replace('class="cvimg"', 'class="cvimg" style="position:absolute;inset:0;width:100%;height:100%"');
     body = [u.g === 'montee' ? `« ${t.titre} » gagne ${u.v.N} places ${u.v.P} et pointe désormais au ${t.rang}e rang du Top 50 Spotify.` : `« ${t.titre} » prend la première place du classement mondial Spotify, devant ${u.v.B}.`,
       `${t.artistes?.map(a => a.nom).join(', ')} : ${base.ecoutesTxt(t.ecoutes)} d’écoutes au total pour ce titre.`];
-    why = u.g === 'montee' ? 'La plus forte hausse depuis ta dernière lecture du journal.' : 'Un nouveau n° 1 mondial depuis ta dernière lecture du journal.';
+    why = u.g === 'montee' ? 'La plus forte hausse depuis ta dernière lecture du journal.' : 'Un nouveau n° 1 mondial depuis ta dernière lecture du journal.';
     L = [pisteDe(code, t)];
   }
   const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article de la une"><div class="dim"></div><div class="scroll"><div class="clipw"><span class="scis" aria-hidden="true">✂</span><div class="clip"><div class="artIn">
