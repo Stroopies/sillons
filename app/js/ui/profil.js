@@ -1,17 +1,17 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-13';
-import { on, emit } from '../events.js?v=2026.12.14-13';
-import { store, session } from '../store.js?v=2026.12.14-13';
-import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-13';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-13';
-import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-13';
-import { header, meDisc } from './header.js?v=2026.12.14-13';
-import { toast } from './toast.js?v=2026.12.14-13';
-import { openGuide } from './guide.js?v=2026.12.14-13';
-import { discHtml } from './lecteur.js?v=2026.12.14-13';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-13';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-22';
+import { on, emit } from '../events.js?v=2026.12.14-22';
+import { store, session } from '../store.js?v=2026.12.14-22';
+import { R, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-22';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-22';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-22';
+import { header, meDisc } from './header.js?v=2026.12.14-22';
+import { toast } from './toast.js?v=2026.12.14-22';
+import { openGuide } from './guide.js?v=2026.12.14-22';
+import { discHtml } from './lecteur.js?v=2026.12.14-22';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-22';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };

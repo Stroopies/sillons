@@ -1,0 +1,99 @@
+/* Monde Demain : au volant (maquette phase2/demain-v4.html). Toutes les règles sont préfixées par .dem. */
+.dem{--f-mono:'DM Mono','DejaVu Sans Mono',ui-monospace,Menlo,monospace;--f-cyber:'Orbitron','Poppins',system-ui,sans-serif;--f-hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+  position:relative;min-height:100vh;min-height:100dvh;background:#0c0a10;color:#F5F7FF;overflow:hidden;user-select:none;-webkit-user-select:none}
+.dem .mbar{position:absolute;left:0;right:0;top:0;z-index:30;background:transparent;color:#F5F7FF;padding-top:calc(4px + var(--safe-t))}
+.dem .mbar .back svg{stroke:#F5F7FF}
+.dem .mbar .ttl{color:#EDEFF8}
+.dem .dm-w{position:relative;overflow:hidden}
+.dem .dm-st{position:absolute;left:0;top:0;height:844px;transform-origin:0 0}
+.dem :focus-visible{outline:3px solid #FF6A3D;outline-offset:3px}
+
+/* pare-brise */
+.dem .scene{position:absolute;left:0;top:0;height:480px;z-index:0;touch-action:none;cursor:ns-resize;display:block}
+.dem .cabin{position:absolute;left:0;top:0;height:480px;z-index:3;pointer-events:none}
+.dem .fresh{position:absolute;top:148px;width:22px;z-index:4;transform-origin:11px 0;animation:dmSwing 3.2s ease-in-out infinite;pointer-events:none}
+.dem .fresh i{display:block;width:1px;height:26px;margin:0 auto;background:#d8d2c0}
+.dem .fresh b{display:block;width:22px;height:22px;border-radius:50%;background:linear-gradient(#FFE66B,#FF9A3D 45%,#FF2A6D 75%,#9B3BFF);box-shadow:0 2px 4px rgba(0,0,0,.5);
+  -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 60%,#000 60% 70%,transparent 70% 78%,#000 78%);mask:linear-gradient(#000 0 52%,transparent 52% 60%,#000 60% 70%,transparent 70% 78%,#000 78%)}
+@keyframes dmSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+/* graduation du soleil : autocollant sur le pare-brise */
+.dem .d-rail{position:absolute;right:max(26px,calc(50% - 420px));top:152px;width:64px;height:250px;z-index:20}
+.dem .d-rail:before{content:"";position:absolute;right:12px;top:22px;bottom:22px;width:2px;border-radius:2px;background:linear-gradient(#FFE66B,#FF9A3D 25%,#FF2A6D 50%,#6A3A8C 75%,#2a2a5a)}
+.dem .d-rail button{position:absolute;right:0;width:64px;height:44px;margin-top:-22px;border:0;background:none;padding:0 22px 0 0;display:flex;align-items:center;justify-content:flex-end;font:700 11.5px/1 var(--f-mono);color:#fff}
+.dem .d-rail button span{padding:4px 6px;border-radius:6px;background:rgba(7,6,12,.72);transition:.3s}
+.dem .d-rail button:after{content:"";position:absolute;right:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#14111f;border:1.5px solid #C3C8DA}
+.dem .d-rail button[aria-pressed="true"] span{background:#F5F7FF;color:#07060A}
+.dem .d-rail .bead{position:absolute;right:3px;width:20px;height:20px;margin-top:-10px;border-radius:50%;pointer-events:none;z-index:2;
+  background:linear-gradient(#FFE66B,#FF9A3D 45%,#FF2A6D);box-shadow:0 0 0 2px #07060A,0 0 12px rgba(255,120,90,.8);
+  -webkit-mask:linear-gradient(#000 0 55%,transparent 55% 62%,#000 62% 72%,transparent 72% 80%,#000 80%);mask:linear-gradient(#000 0 55%,transparent 55% 62%,#000 62% 72%,transparent 72% 80%,#000 80%)}
+.dem .hint{position:absolute;left:50%;top:230px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:7px;font:500 12px/1 var(--f-mono);letter-spacing:.06em;color:#fff;background:rgba(7,6,12,.74);border:1px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:99px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+.dem .hint i{display:block;width:8px;height:8px;border-right:2px solid #FFC857;border-bottom:2px solid #FFC857;transform:rotate(45deg);animation:dmNudge 1.4s ease-in-out infinite}
+@keyframes dmNudge{50%{transform:translateY(3px) rotate(45deg)}}
+.dem .hint.off{opacity:0}
+
+/* tableau de bord */
+.dem .dash{position:absolute;left:0;top:470px;height:374px;z-index:10;pointer-events:none;display:block}
+.dem .wheel{position:absolute;top:500px;width:250px;height:250px;z-index:11;pointer-events:none}
+
+/* la radio : une seule façade */
+.dem .radio{position:absolute;left:50%;bottom:4px;width:min(calc(100% - 28px),520px);transform:translateX(-50%);z-index:12;border-radius:18px;padding:12px 14px 10px;--g1:#FFC857;--g2:#FF7A3D;--g3:#FF2A6D;
+  background:linear-gradient(160deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.03) 22%,transparent 23% 60%,rgba(255,255,255,.04) 61%,transparent 75%),radial-gradient(120% 80% at 50% 0%,#3a1f4a,transparent 70%),linear-gradient(#2a1d36,#160f1e 55%,#0f0a15);
+  box-shadow:0 0 0 1px #050407,0 0 0 2.5px #b9b3c6,0 0 0 3.5px #2a2533,0 16px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.6)}
+.dem .radio:before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--g1),var(--g2),var(--g3),transparent);box-shadow:0 0 10px var(--g2);transition:background .6s}
+.dem .radio:after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.10) 45%,transparent 60%) no-repeat;background-size:250% 100%;background-position:120% 0}
+.dem .radio.tune:after{animation:dmSheen .9s ease-out}
+@keyframes dmSheen{from{background-position:120% 0}to{background-position:-30% 0}}
+.dem .radio .wink{position:absolute;right:16px;top:-9px;z-index:3;padding:2px 8px 1px;transform:rotate(2.5deg);background:#E9DDB8;color:#1d1a16;font:700 14px/1 var(--f-hand);box-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none}
+.dem .ra{display:flex;align-items:center;gap:10px;min-height:44px}
+.dem .ra .st{flex:1;min-width:0}
+.dem .ra .st b{display:block;font:700 14.5px/1.15 var(--f-cyber);letter-spacing:.04em;color:#FFF1F7;text-shadow:0 0 8px rgba(255,90,160,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dem .ra .st span{display:block;font:500 12.5px/1.25 var(--f-ui);color:#D6CFE2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dem .ra .fq{display:flex;align-items:baseline;gap:3px;font:500 20px/1 var(--f-mono);color:#FFD08A;text-shadow:0 0 10px rgba(255,154,61,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dem .ra .fq small{font-size:11px;color:#E8C48E}
+.dem .ra .eq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none;align-self:center}
+.dem .ra .eq i{display:block;width:3px;height:100%;border-radius:1px;background:linear-gradient(0deg,var(--g1),var(--g2) 55%,var(--g3));transform-origin:50% 100%;animation:dmEq var(--d) ease-in-out infinite alternate}
+@keyframes dmEq{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+.dem .radio.off .ra .eq i,.dem .radio.static .eq i{animation-play-state:paused}
+.dem .radio.off .ra .eq i{transform:scaleY(.2)}
+html.rm .dem .ra .eq i{transform:scaleY(.55)}
+.dem .radio.static .ra .eq i{background:#6a6274}
+.dem .ra .seek{width:44px;height:44px;border-radius:12px;border:1px solid #5a5068;background:linear-gradient(#3a2f48,#1c1524);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:grid;place-items:center;padding:0;flex:none;color:#FFC77A}
+.dem .ra .seek svg{width:18px;height:18px;fill:#FFC77A}
+.dem .ra .seek:active{transform:translateY(1px)}
+/* cadran à aiguille */
+.dem .dial{position:relative;height:48px;margin-top:10px;border-radius:10px;touch-action:none;cursor:ew-resize;background:radial-gradient(70% 130% at 50% 120%,color-mix(in srgb,var(--g1) 42%,transparent),transparent 75%),linear-gradient(90deg,color-mix(in srgb,var(--g3) 26%,#14081a),color-mix(in srgb,var(--g2) 30%,#14081a) 50%,color-mix(in srgb,var(--g3) 26%,#14081a)),#14081a;transition:background .6s;box-shadow:inset 0 0 0 1px #000,inset 0 3px 10px rgba(0,0,0,.7)}
+.dem .dial:after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(175deg,rgba(255,255,255,.1),transparent 40%)}
+.dem .dial .win{position:absolute;left:14px;right:14px;top:0;bottom:0}
+.dem .dial .tk{position:absolute;left:0;right:0;top:17px;height:12px;background:
+  repeating-linear-gradient(90deg,rgba(255,236,210,.55) 0 1px,transparent 1px 100%) 0 100%/calc(100%/41) 6px repeat-x,
+  repeating-linear-gradient(90deg,#FFEBD0 0 1.5px,transparent 1.5px 100%) 0 100%/calc(100%/10.25) 12px repeat-x}
+.dem .dial .trail{position:absolute;top:3px;bottom:3px;width:0;z-index:1;pointer-events:none;border-radius:3px;opacity:0;transition:opacity .45s}
+.dem .dial .trail.on{opacity:1;transition:opacity .05s}
+.dem .dial .nums{position:absolute;left:0;right:0;top:32px;height:12px;font:500 10px/12px var(--f-mono);color:#FFF0DC}
+.dem .dial .nums span{position:absolute;transform:translateX(-50%)}
+.dem .dial .mark{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(255,217,166,.45);transition:left .5s}
+.dem .dial .mark.cur{background:#fff;box-shadow:0 0 8px var(--g1)}
+.dem .dial .needle{position:absolute;top:2px;bottom:2px;width:0;z-index:2;pointer-events:none}
+.dem .dial .needle:before{content:"";position:absolute;left:-1.5px;top:0;bottom:0;width:3px;border-radius:2px;background:#fff;box-shadow:0 0 4px #fff,0 0 10px var(--g3),0 0 18px var(--g3)}
+.dem .dial .needle i{position:absolute;left:-9px;top:-2px;width:18px;height:9px;border-radius:3px;background:linear-gradient(#f4f1ea,#8b8780);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.dem .dial.tune .win:after{content:"";position:absolute;top:0;bottom:0;width:40px;margin-left:-20px;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:dmScan .7s ease-out forwards;pointer-events:none}
+@keyframes dmScan{0%{left:0;opacity:1}80%{opacity:1}100%{left:100%;opacity:0}}
+html.rm .dem .dial.tune .win:after,html.rm .dem .dial .trail{display:none}
+.dem .dial .snow{position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,230,190,.2) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 5px)}
+/* jusqu'où s'éloigner de tes goûts */
+.dem .pre-h{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:500 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#C9C3D8}
+.dem .pre-h i{flex:1;height:2px;margin:0 8px;border-radius:2px;background:linear-gradient(90deg,#FFC857,#FF7A3D 35%,#FF2A6D 65%,#9B6BFF)}
+.dem .pre{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:7px;border-radius:11px;background:#0d0a12;box-shadow:inset 0 0 0 1px #33293f,inset 0 2px 6px rgba(0,0,0,.6);overflow:hidden}
+.dem .pre .lit{position:absolute;top:3px;bottom:3px;left:3px;width:calc(25% - 6px);border-radius:8px;z-index:0;pointer-events:none;background:linear-gradient(135deg,var(--lc1,#FFC857),var(--lc2,#FF7A3D));box-shadow:0 0 14px var(--lc2,#FF7A3D),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .38s cubic-bezier(.3,1.35,.5,1),background .38s,box-shadow .38s}
+.dem .pre button{position:relative;z-index:1;min-height:44px;border:0;border-left:1px solid #2a2731;background:none;padding:0 4px;color:#E2DEEC;font:600 11.5px/1.15 var(--f-ui);transition:background .2s,color .2s}
+.dem .pre button:first-child{border-left:0}
+.dem .pre button[aria-pressed="true"]{color:#1A0A14;border-left-color:transparent}
+.dem .pre button[aria-pressed="true"]+button{border-left-color:transparent}
+.dem .pre button:focus-visible{outline-offset:-3px}
+.dem .dm-now{margin:8px 2px 0;font:500 12px/1.3 var(--f-ui);color:#D6CFE2;min-height:31px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dem .radio.static .dial .snow{opacity:1;animation:dmSnow .16s steps(3) infinite}
+.dem .radio.static .ra .st b,.dem .radio.static .ra .st span{filter:blur(1.2px);opacity:.6}
+@keyframes dmSnow{0%{background-position:0 0,0 0}33%{background-position:0 1px,3px 0}66%{background-position:0 2px,-2px 0}}
+.dem.court .dm-now{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;min-height:0}
+.dem.court .pre-h{margin-top:8px}
+.dem.court .dial{margin-top:6px}
