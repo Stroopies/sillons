@@ -79,7 +79,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
 <div class="pnav" id="profNav" hidden>
   <h2 class="ptitle"><span id="pnAv" class="pnav-av"></span><span id="pnName">Mon profil</span></h2>
   <nav class="subtabs" aria-label="Sections du profil">
-    <button data-pv="overview"><span class="lg">Vue d'ensemble</span><span class="sm">Résumé</span></button><button data-pv="notes">Mes notes <span id="favCount" class="cnt"></span></button><button data-pv="ren">Renégat</button><button data-pv="acc">Comptes</button>
+    <button data-pv="overview"><span class="lg">Vue d'ensemble</span><span class="sm">Résumé</span></button><button data-pv="notes">Mes notes <span id="favCount" class="cnt"></span></button><button data-pv="ren">Renégat</button><button data-pv="robot">Robot</button><button data-pv="acc">Comptes</button>
   </nav>
 </div>
 
@@ -207,6 +207,7 @@ input[type=number]{width:96px}
     </div>
     <div class="pblock"><div class="phead"><h3 class="atitle">Dernières notes</h3><button class="chip" id="pfAll">Toutes mes notes</button></div><ol class="precent" id="pfRecent"></ol></div></div>
     <div data-pv="ren"><div class="pblock ren" id="pfRen"></div></div>
+    <div data-pv="robot"><div class="pblock" id="pfRobot"><p class="pnote">Chargement des données du robot…</p></div></div>
     <div data-pv="acc"><div class="pblock"><h3 class="atitle">Comptes et sauvegarde</h3><div class="pacc" id="pfAcc"></div></div></div>
   </div>
 </section>
@@ -242,6 +243,9 @@ input[type=number]{width:96px}
 .rprev{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.rprev h4,.rfil h4{margin:0;font-size:16px}
 .rq{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;padding:8px 12px}
 .famarts{gap:6px 8px}.achip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.achip button{background:none;border:0;color:var(--mute);font-size:16px;line-height:1;padding:0 4px;cursor:pointer}.famadd{display:inline-flex;gap:6px;flex-wrap:wrap}.famadd input{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;padding:6px 10px;min-width:0;width:180px}
+.rbt-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.rbt-ok{color:var(--mute);font-size:13px}.rbt-err summary{cursor:pointer;color:var(--mute);font-size:13px}.rbt-err li{font-size:12px;color:var(--mute)}
+.rbt-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}.rbt-list{list-style:none;margin:0;padding:0}.rbt-list li{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rbt-list i{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.rbt-list img,.rbt-list .ph{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--line)}.rbt-list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbt-list small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.rbt-n{font-variant-numeric:tabular-nums;font-size:13px;text-align:right;white-space:nowrap}.rbt-n a{color:inherit}
+.rbt-art{width:100%;border-collapse:collapse;font-size:14px}.rbt-art th,.rbt-art td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.rbt-art td.n,.rbt-art th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rbt-wrap{overflow-x:auto}
 .rfil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .rlist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
@@ -1780,7 +1784,7 @@ function setTab(t){state.tab=t;shown=PAGE;state.menuKey=null;for(const n of['arc
   const inP=t==='profile'||t==='favs',pv=t==='favs'?'notes':state.profView;$('profNav').hidden=!inP;$('meBtn').toggleAttribute('aria-current',inP);if(inP)$('meBtn').setAttribute('aria-current','page');
   for(const b of $('profNav').querySelectorAll('[data-pv]'))b.setAttribute('aria-pressed',b.dataset.pv===pv);for(const d of $('p-profile').querySelectorAll(':scope>.prof>[data-pv]'))d.hidden=d.dataset.pv!==pv;
   if(t==='pepites'&&!state.pepites.length&&!state.pzBusy)buildPepites();
-  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(typeof drawRen==='function'){drawRen();if(state.profView==='ren'&&spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
+  if(t==='now'&&!state.now.length&&state.chartsReady)loadNow();if(t==='foryou'&&!state.foryou.length)buildForYou();if(t==='artists'){if(!ART.started)artInit();artShow();renderArtGrid()}if(t==='profile'){renderProfile();if(state.profView==='robot')robotLoad();if(typeof drawRen==='function'){drawRen();if(state.profView==='ren'&&spOn()&&!REN.items&&!REN.loading&&!REN.demo)renLoad()}}render()}
 $('t-archives').addEventListener('click',()=>setTab('archives'));$('t-artists').addEventListener('click',()=>{if(state.tab==='artists'&&ART.view==='artist')artBack();else setTab('artists')});$('t-now').addEventListener('click',()=>setTab('now'));$('t-foryou').addEventListener('click',()=>setTab('foryou'));$('t-pepites').addEventListener('click',()=>setTab('pepites'));$('meBtn').addEventListener('click',()=>setTab('profile'));
 $('profNav').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;if(b.dataset.pv==='notes')return setTab('favs');state.profView=b.dataset.pv;store.set('profView',state.profView);setTab('profile')});
 $('pzGo').addEventListener('click',()=>buildPepites());$('pzFilter').addEventListener('input',()=>render());
@@ -2145,6 +2149,32 @@ if(/[?&]renDemo/.test(location.search)){REN.demo=true;state.stars={};const G=['f
   REN.items=Array.from({length:120},(_,i)=>{const a='demo'+(i%30);GEN.sp[a]=[G[i%6]];return{key:'spd'+i,uri:'spotify:track:demo'+i,spUri:'spotify:track:demo'+i,id:'demo'+i,title:'Titre '+(i+1),artists:['Artiste '+(i%30)],aids:[a],cover:'',year:2024,isrc:'',explicit:i%4===0,added:Date.now()-i*5*864e5,pos:i}});
   likes.list=Array.from({length:8},(_,i)=>({key:'spn'+i,uri:'spotify:track:new'+i,title:'Nouveau like '+(i+1),artists:['Artiste N'+i],spArtist:'demo'+(i%30),cover:'',year:2026,added:Date.now()-i*864e5}));
   REN.items.forEach((t,i)=>{if(i%3)state.stars[t.uri]={s:1+(i*7)%5,at:1}});likes.list.slice(0,3).forEach(t=>state.stars[t.uri]={s:5,at:1})}
+
+// ---- Robot Spotify (données publiques préparées chaque jour par GitHub Actions + SpotAPI) ----
+const ROBOT={data:null,at:0,cle:store.get('robotCle','global'),loading:false};
+const fmtN=n=>n==null?'–':n>=1e9?(n/1e9).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Md':n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':n>=1e4?Math.round(n/1e3).toLocaleString('fr-FR')+' k':n.toLocaleString('fr-FR');
+const spLink=uri=>{const m=/^spotify:(\w+):(\w+)$/.exec(uri||'');return m?`https://open.spotify.com/${m[1]}/${m[2]}`:'#'};
+async function robotLoad(force){
+  if(ROBOT.loading||(!force&&ROBOT.data&&Date.now()-ROBOT.at<6e5)){drawRobot();return}
+  ROBOT.loading=true;drawRobot();
+  try{const r=await fetch('data/spotify/robot.json?t='+Date.now(),{cache:'no-store'});ROBOT.data=r.ok?await r.json():{absent:true};ROBOT.at=Date.now()}
+  catch(e){ROBOT.data={absent:true}}
+  ROBOT.loading=false;drawRobot()}
+function drawRobot(){
+  const el=$('pfRobot');if(!el)return;const d=ROBOT.data;
+  const lien='<a href="https://github.com/Stroopies/sillons/actions/workflows/robot-spotify.yml" target="_blank" rel="noopener">GitHub › Actions</a>';
+  if(ROBOT.loading&&!d){el.innerHTML='<p class="pnote">Chargement des données du robot…</p>';return}
+  if(!d||d.absent){el.innerHTML=`<h3 class="atitle">Robot Spotify</h3><p class="pnote">Le robot n'a pas encore publié de données. Il tourne chaque jour vers 6 h ; tu peux aussi le lancer à la main depuis ${lien} (« Run workflow »).</p>`;return}
+  const quand=d.genere_le?new Date(d.genere_le).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'?';
+  const C=d.classements||[],cur=C.find(c=>c.cle===ROBOT.cle)||C[0];
+  const err=(d.erreurs||[]).length?`<details class="rbt-err"><summary>${d.erreurs.length} erreur${d.erreurs.length>1?'s':''} lors du dernier passage</summary><ul>${d.erreurs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
+  el.innerHTML=`<div class="rbt-head"><h3 class="atitle">Robot Spotify</h3><button class="chip" data-a="rbtReload">Recharger</button></div>
+  <p class="rbt-ok">Dernier passage : ${esc(quand)} · SpotAPI ${esc(d.spotapi||'?')} · ${d.ok?'données à jour':'aucune donnée récupérée'} · lancer à la main : ${lien}</p>${err}
+  ${C.length?`<div class="rbt-tabs" role="group" aria-label="Classement">${C.map(c=>`<button class="chip" data-rbt="${esc(c.cle)}" aria-pressed="${c===cur}">${esc(c.nom)}</button>`).join('')}</div>
+  <ol class="rbt-list">${cur.titres.map(t=>`<li><i>${t.rang}</i>${t.pochette&&/^https:/.test(t.pochette)?`<img src="${esc(t.pochette)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(t.titre)}</b><small>${esc(t.artistes.map(a=>a.nom).join(', '))}</small></span><span class="rbt-n" title="Écoutes totales sur Spotify">${fmtN(t.ecoutes)} écoutes<br><a href="${spLink(t.uri)}" target="_blank" rel="noopener">Ouvrir ↗</a></span></li>`).join('')}</ol>`:''}
+  ${(d.artistes||[]).length?`<h3 class="atitle" style="margin-top:26px">Artistes suivis par le robot</h3><div class="rbt-wrap"><table class="rbt-art"><thead><tr><th>Artiste</th><th class="n">Auditeurs / mois</th><th class="n">Abonnés</th><th class="n">Rang mondial</th><th>Titre le plus écouté</th></tr></thead><tbody>${d.artistes.map(a=>`<tr><td><a href="${spLink(a.uri)}" target="_blank" rel="noopener">${esc(a.nom)}</a></td><td class="n">${fmtN(a.auditeurs)}</td><td class="n">${fmtN(a.abonnes)}</td><td class="n">${a.rang_mondial?'#'+a.rang_mondial:'–'}</td><td>${a.top?.[0]?`${esc(a.top[0].titre)} <small>(${fmtN(a.top[0].ecoutes)})</small>`:'–'}</td></tr>`).join('')}</tbody></table></div><p class="pnote">Liste des artistes et des classements : fichier robot/config.json du dépôt.</p>`:''}`;
+}
+$('pfRobot').addEventListener('click',e=>{const b=e.target.closest('[data-rbt]');if(b){ROBOT.cle=b.dataset.rbt;store.set('robotCle',ROBOT.cle);drawRobot();return}if(e.target.closest('[data-a="rbtReload"]'))robotLoad(true)});
 setTab(store.get('tab','archives'));
 }
 </script>

@@ -1,0 +1,13 @@
+{
+  "_aide": "Liste modifiable. 'classements' : clés intégrées à SpotAPI (top-50-global, top-50-usa…) ou recherches « Top 50 - <Pays> » (playlists officielles Spotify). 'artistes' : noms à suivre (auditeurs mensuels, abonnés, rang mondial, titres les plus écoutés).",
+  "classements": [
+    {"cle": "global", "nom": "Monde", "spotapi": "top-50-global"},
+    {"cle": "fr", "nom": "France", "recherche": "Top 50 - France"},
+    {"cle": "us", "nom": "États-Unis", "spotapi": "top-50-usa"},
+    {"cle": "be", "nom": "Belgique", "recherche": "Top 50 - Belgium"},
+    {"cle": "gb", "nom": "Royaume-Uni", "recherche": "Top 50 - UK"}
+  ],
+  "artistes": ["Jul", "Laylow", "Akhenaton"],
+  "artistes_des_classements": 10,
+  "max_artistes": 40
+}

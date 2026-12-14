@@ -1,0 +1,229 @@
+"""Robot Spotify de Sillons (Labo).
+
+Lancé une fois par jour par GitHub Actions. Il lit des données PUBLIQUES de Spotify
+avec SpotAPI (sans compte ni clé développeur) et les écrit dans data/spotify/robot.json,
+que l'ancienne appli (le « Labo ») affiche dans Profil › Robot.
+
+SpotAPI passe par les adresses internes du lecteur web de Spotify : elles peuvent changer
+à tout moment. Le robot ne plante donc jamais : chaque étape est protégée et les erreurs
+sont notées dans le fichier, pour qu'on sache ce qui a marché.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+CONFIG = RACINE / "robot" / "config.json"
+SORTIE = RACINE / "data" / "spotify" / "robot.json"
+
+
+def nombre(valeur):
+    """Les nombres d'écoutes arrivent parfois en texte (« 1,234,567 ») : on les convertit."""
+    if valeur is None:
+        return None
+    if isinstance(valeur, (int, float)):
+        return int(valeur)
+    chiffres = re.sub(r"[^0-9]", "", str(valeur))
+    return int(chiffres) if chiffres else None
+
+
+def noms_artistes(objet):
+    artistes = getattr(objet, "artists", None)
+    items = getattr(artistes, "items", None) or []
+    noms = []
+    for a in items:
+        profil = getattr(a, "profile", None)
+        nom = getattr(profil, "name", None)
+        if nom:
+            noms.append({"nom": nom, "uri": getattr(a, "uri", None)})
+    return noms
+
+
+def pochette(objet):
+    album = getattr(objet, "album_of_track", None)
+    cover = getattr(album, "cover_art", None)
+    sources = getattr(cover, "sources", None) or []
+    if not sources:
+        return None
+    # la plus petite image suffit pour une liste
+    try:
+        s = sorted(sources, key=lambda x: getattr(x, "width", None) or 9999)[0]
+    except Exception:
+        s = sources[0]
+    return getattr(s, "url", None)
+
+
+async def lire_classement(spotify, conf, erreurs):
+    from spotapi.charts import chart
+
+    uri = None
+    nom_playlist = None
+    try:
+        if conf.get("spotapi"):
+            uri = chart(conf["spotapi"]).uri
+        elif conf.get("recherche"):
+            res = await spotify.search(conf["recherche"], types="playlist", limit=10)
+            voulu = conf["recherche"].lower()
+            for p in res.playlists:
+                proprio = getattr(getattr(p, "owner_v2", None), "data", None)
+                nom_proprio = (getattr(proprio, "name", "") or "").lower()
+                if p.name.lower() == voulu and nom_proprio == "spotify":
+                    uri = p.uri
+                    break
+            if uri is None:
+                for p in res.playlists:
+                    if p.name.lower() == voulu:
+                        uri = p.uri
+                        break
+        if uri is None:
+            erreurs.append(f"Classement {conf['nom']} : playlist introuvable")
+            return None
+
+        try:
+            details = await spotify.get_playlist(uri)
+            nom_playlist = getattr(details, "name", None)
+        except Exception as e:  # le nom n'est pas indispensable
+            erreurs.append(f"Classement {conf['nom']} : métadonnées ({type(e).__name__}: {e})")
+
+        titres = []
+        async for page in spotify.get_playlist_tracks(uri, limit=100):
+            for t in page:
+                titres.append(
+                    {
+                        "rang": len(titres) + 1,
+                        "titre": t.name,
+                        "uri": t.uri,
+                        "artistes": noms_artistes(t),
+                        "ecoutes": nombre(getattr(t, "playcount", None)),
+                        "pochette": pochette(t),
+                    }
+                )
+            if len(titres) >= 100:
+                break
+        return {"cle": conf["cle"], "nom": conf["nom"], "playlist": nom_playlist, "uri": uri, "titres": titres}
+    except Exception as e:
+        erreurs.append(f"Classement {conf['nom']} : {type(e).__name__}: {e}")
+        return None
+
+
+async def trouver_artiste(spotify, nom, erreurs):
+    try:
+        res = await spotify.search(nom, types="artist", limit=5)
+        for a in res.artists:
+            if a.profile.name.lower() == nom.lower():
+                return a.uri
+        return res.artists[0].uri if res.artists else None
+    except Exception as e:
+        erreurs.append(f"Recherche de l'artiste {nom} : {type(e).__name__}: {e}")
+        return None
+
+
+async def lire_artiste(spotify, uri, erreurs):
+    try:
+        a = await spotify.get_artist(uri)
+        stats = a.stats
+        top = []
+        disco = a.discography
+        if disco and disco.top_tracks:
+            for item in disco.top_tracks.items[:10]:
+                t = item.track
+                top.append({"titre": t.name, "uri": t.uri, "ecoutes": nombre(t.playcount)})
+        villes = []
+        if stats and stats.top_cities:
+            for v in stats.top_cities.items[:5]:
+                villes.append({"ville": v.city, "pays": v.country, "auditeurs": v.number_of_listeners})
+        return {
+            "nom": a.profile.name,
+            "uri": a.uri,
+            "auditeurs": stats.monthly_listeners if stats else None,
+            "abonnes": stats.followers if stats else None,
+            "rang_mondial": stats.world_rank if stats else None,
+            "villes": villes,
+            "top": top,
+        }
+    except Exception as e:
+        erreurs.append(f"Artiste {uri} : {type(e).__name__}: {e}")
+        return None
+
+
+async def principal():
+    debut = time.time()
+    erreurs: list[str] = []
+    sortie = {
+        "genere_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "spotapi": None,
+        "ok": False,
+        "erreurs": erreurs,
+        "classements": [],
+        "artistes": [],
+    }
+    try:
+        import spotapi
+        from spotapi import Catalogue
+
+        from importlib.metadata import version
+
+        sortie["spotapi"] = version("spotapi")
+    except Exception as e:
+        erreurs.append(f"Import de SpotAPI impossible : {type(e).__name__}: {e}")
+        return sortie
+
+    conf = json.loads(CONFIG.read_text(encoding="utf-8"))
+
+    try:
+        async with Catalogue(language="fr-FR") as spotify:
+            for c in conf.get("classements", []):
+                r = await lire_classement(spotify, c, erreurs)
+                if r:
+                    sortie["classements"].append(r)
+                await asyncio.sleep(0.5)
+
+            # artistes : ceux de la config, puis les premiers des classements
+            uris: dict[str, None] = {}
+            for nom in conf.get("artistes", []):
+                u = await trouver_artiste(spotify, nom, erreurs)
+                if u:
+                    uris[u] = None
+            n = int(conf.get("artistes_des_classements", 10))
+            for c in sortie["classements"]:
+                for t in c["titres"][:n]:
+                    for a in t["artistes"][:1]:
+                        if a.get("uri"):
+                            uris[a["uri"]] = None
+            for u in list(uris)[: int(conf.get("max_artistes", 40))]:
+                r = await lire_artiste(spotify, u, erreurs)
+                if r:
+                    sortie["artistes"].append(r)
+                await asyncio.sleep(0.3)
+    except Exception as e:
+        erreurs.append(f"Session Spotify : {type(e).__name__}: {e}")
+
+    sortie["artistes"].sort(key=lambda a: -(a.get("auditeurs") or 0))
+    sortie["ok"] = bool(sortie["classements"] or sortie["artistes"])
+    sortie["duree_s"] = round(time.time() - debut, 1)
+    return sortie
+
+
+def main():
+    sortie = asyncio.run(principal())
+    SORTIE.parent.mkdir(parents=True, exist_ok=True)
+    SORTIE.write_text(json.dumps(sortie, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(
+        f"Robot : {len(sortie['classements'])} classements, {len(sortie['artistes'])} artistes, "
+        f"{len(sortie['erreurs'])} erreurs"
+    )
+    for e in sortie["erreurs"]:
+        print(" -", e)
+    # on ne fait jamais échouer le job : le fichier garde la trace des erreurs
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
