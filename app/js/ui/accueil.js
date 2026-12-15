@@ -2,17 +2,17 @@
 // Le bac reprend la maquette moodboard-v5 : pochettes en profondeur (Hier au fond, Demain devant), décalées et
 // inclinées ; au toucher, la pochette s'éclaire et son disque va se poser debout derrière le bac (« EN ÉCOUTE ») ;
 // un second toucher, le disque ou « Entrer » ouvre le monde. Clavier : flèches + Entrée. Glisser : pochette voisine.
-import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.14-28';
-import { on } from '../events.js?v=2026.12.14-28';
-import { P, current, toggle, next } from '../player.js?v=2026.12.14-28';
-import { getRate } from '../rates.js?v=2026.12.14-28';
-import { store } from '../store.js?v=2026.12.14-28';
-import { MONDES } from '../mondes/index.js?v=2026.12.14-28';
-import { discNav, meLink } from './header.js?v=2026.12.14-28';
-import { love, nope } from './gestes.js?v=2026.12.14-28';
-import { discHtml, openFull } from './lecteur.js?v=2026.12.14-28';
-import { entrerMonde } from './transition.js?v=2026.12.14-28';
-import { openGuide } from './guide.js?v=2026.12.14-28';
+import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.15-2';
+import { on } from '../events.js?v=2026.12.15-2';
+import { P, current, toggle, next } from '../player.js?v=2026.12.15-2';
+import { getRate } from '../rates.js?v=2026.12.15-2';
+import { store } from '../store.js?v=2026.12.15-2';
+import { MONDES } from '../mondes/index.js?v=2026.12.15-2';
+import { discNav, meLink } from './header.js?v=2026.12.15-2';
+import { love, nope } from './gestes.js?v=2026.12.15-2';
+import { discHtml, poser, openFull } from './lecteur.js?v=2026.12.15-2';
+import { entrerMonde } from './transition.js?v=2026.12.15-2';
+import { openGuide } from './guide.js?v=2026.12.15-2';
 
 export const home = { state: 'loading', rel: null, sel: 2, out: false, touched: !!store.get('app.bacTouche', false) };
 
@@ -78,7 +78,7 @@ export function paintNow() {
   H.classList.toggle('paused', !P.playing);
   const t = $('#hTitle'), eb = $('#hEb');
   if (!it) {
-    $('#hDisc').innerHTML = discHtml(null, 'spin');
+    poser($('#hDisc'), null);
     if (home.state === 'error') {
       eb.textContent = 'Hors ligne'; t.textContent = 'Pas de réseau';
       $('#hArt').textContent = 'Surprends-moi attend la connexion.'; $('#hWhy').innerHTML = `<button type="button" class="retry" id="hRetry">${ic('retry')}Réessayer</button>`;
@@ -91,7 +91,7 @@ export function paintNow() {
   for (const b of $$('#hNow .ctl button')) b.disabled = false;
   eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (P.ctx.label || 'Surprends-moi');
   $('#hPlay').classList.toggle('invite', !P.playing && !P.loading);
-  $('#hDisc').innerHTML = discHtml(it, 'spin');
+  poser($('#hDisc'), it);
   t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
   const pp = $('#hPlay'); pp.innerHTML = ic(P.playing ? 'pause' : 'play'); pp.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
   const r = getRate(it)?.r, lv = $('#hLove');

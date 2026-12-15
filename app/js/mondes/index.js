@@ -15,7 +15,7 @@ export const MONDES = [
     k: 'ailleurs', nom: 'Ailleurs', ligne: 'La musique d’un autre pays', cap: 'Une destination, ses titres en cartes postales.',
     dk: 'dk-air', theme: 'w-ail', key: 'a', guide: 'voyager : la musique d’un autre pays',
     bientot: ['Un tableau des départs et une carte pour choisir ta destination.', 'Une station continue de cartes postales à retourner.', 'L’heure et le ciel de là-bas, pendant que ça joue.'],
-    trans: { from: () => 0, to: () => 100, fmt: v => 'Embarquement ' + Math.round(v) + ' %', sub: 'La station tourne, les cartes arrivent bientôt.' },
+    trans: { from: () => 0, to: () => 100, fmt: v => 'Embarquement ' + Math.round(v) + '\u00a0%', sub: 'La station tourne, les cartes arrivent bientôt.' },
   },
   {
     k: 'aujourdhui', nom: 'Aujourd’hui', ligne: 'Ce qui sort, ce qui cartonne', cap: 'Le journal du jour : les tops et tes sorties.',

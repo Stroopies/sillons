@@ -336,3 +336,4 @@ html.rm .qj .unehead h1.print,html.rm .qj .flap.unf,html.rm .qj .paper.folded.ar
 .qj .rcols .rart{break-inside:auto}
 @media (min-width:700px){.qj .rcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .qj .allr .rcols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.qj.q-wrap[hidden]{display:none}

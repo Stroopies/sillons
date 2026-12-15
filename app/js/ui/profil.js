@@ -1,18 +1,19 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.14-28';
-import { on, emit } from '../events.js?v=2026.12.14-28';
-import { store, session } from '../store.js?v=2026.12.14-28';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.14-28';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.14-28';
-import { P, setSource, defaultSource } from '../player.js?v=2026.12.14-28';
-import { header, meDisc } from './header.js?v=2026.12.14-28';
-import { toast } from './toast.js?v=2026.12.14-28';
-import { openGuide } from './guide.js?v=2026.12.14-28';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.14-28';
-import { discHtml } from './lecteur.js?v=2026.12.14-28';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.14-28';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.15-2';
+import { on, emit } from '../events.js?v=2026.12.15-2';
+import { store, session } from '../store.js?v=2026.12.15-2';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.15-2';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.15-2';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.15-2';
+import { header, meDisc } from './header.js?v=2026.12.15-2';
+import { toast } from './toast.js?v=2026.12.15-2';
+import { openGuide } from './guide.js?v=2026.12.15-2';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.15-2';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.15-2';
+import { discHtml } from './lecteur.js?v=2026.12.15-2';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.15-2';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -81,6 +82,18 @@ function draw() {
         ${Object.entries(IA.toi).map(([k, e]) => `<div class="ex"><span>IA · <b>${esc(e.name)}</b></span><button type="button" data-unia="${esc(e.name)}">Annuler</button></div>`).join('') || '<p class="muted">Tu n’as signalé aucun artiste.</p>'}</div>
     </div>
 
+    <div class="pt"><h2 id="syH">Synchro entre appareils</h2></div>
+    <div class="card sync-c" aria-labelledby="syH">
+      <p class="muted">Tes notes et tes artistes suivis, identiques sur ton téléphone et ton ordinateur, grâce à un dépôt GitHub privé à toi. C’est la même synchro que le Labo : si elle y est déjà réglée sur cet appareil, elle marche ici aussi.</p>
+      <p class="sy-st" role="status">${ghOn() ? (SY.busy ? `Synchronisation avec ${esc(gh.repo)}…` : SY.err ? `Connecté à ${esc(gh.repo)}, mais la dernière synchro a échoué : ${esc(SY.err)}.` : `Connecté à <b>${esc(gh.repo)}</b>${SY.at ? ' · dernière synchro à ' + new Date(SY.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}.`) : 'Pas de synchro sur cet appareil : tes notes restent dans ce navigateur.'}${ui.syMsg ? `<br><span class="${ui.syErr ? 'err' : ''}">${esc(ui.syMsg)}</span>` : ''}</p>
+      <form id="syForm" class="sy-f" autocomplete="off">
+        <label>Dépôt (pseudo/nom)<input type="text" id="syRepo" value="${esc(gh.repo)}" placeholder="ton-pseudo/sillons-notes" spellcheck="false" autocapitalize="off"></label>
+        <label>Clé d’accès GitHub${ghOn() ? ' <small>(laisse vide pour garder la clé enregistrée)</small>' : ''}<input type="password" id="syTok" placeholder="${ghOn() ? '••••••••' : 'github_pat_…'}" autocomplete="off" spellcheck="false"></label>
+        <button type="submit" class="pill">${ghOn() ? 'Mettre à jour' : 'Connecter'}</button>
+      </form>
+      ${ghOn() ? '<div class="sy-b"><button type="button" class="pill" id="syNow">Synchroniser maintenant</button><button type="button" class="pill" id="syOff">Désactiver sur cet appareil</button></div>' : ''}
+    </div>
+
     <div class="pt"><h2>Comptes</h2></div>
     <div class="card">
       <div class="li"><div>Spotify<small>${spOn() ? `Connecté${me?.name ? ' (' + esc(me.name) + ')' : ''} · ${nfr(R.likes.length)} likes${store.get('spLikesAt', 0) ? ', synchronisés le ' + new Date(store.get('spLikesAt', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}` : canSpotify ? 'Non connecté. Les extraits de 30 s marchent sans compte.' : 'La connexion se fait sur la version en ligne de Sillons.'}</small></div>
@@ -105,6 +118,11 @@ function draw() {
     </details>
   </div></div>`;
   if (scroll) scrollTo(0, scroll);
+  $('#syForm', view)?.addEventListener('submit', async ev => {
+    ev.preventDefault(); const f = ev.currentTarget, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Vérification…';
+    try { ui.syMsg = await connecter($('#syRepo', view).value, $('#syTok', view).value); ui.syErr = false; } catch (e) { ui.syMsg = 'Connexion impossible : ' + e.message; ui.syErr = true; }
+    draw();
+  });
   const q = $('#folQ', view), res = $('#folRes', view);
   if (q) { brancherRecherche(q, res); q.addEventListener('input', () => { ui.folQ = q.value; }); if (ui.folQ) q.dispatchEvent(new Event('input')); }
 }
@@ -122,6 +140,8 @@ function bind() {
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
     else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
     else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }
+    else if (t.id === 'syNow') { ui.syMsg = ''; await tirer(); draw(); }
+    else if (t.id === 'syOff') { desactiver(); ui.syMsg = 'Synchro désactivée sur cet appareil (tes notes restent dans le dépôt).'; ui.syErr = false; draw(); }
     else if (t.dataset.unia) { signalerIA(t.dataset.unia, false); }
     else if (t.dataset.unf) { await basculerSuivi({ nom: t.dataset.unf }); draw(); }
     else if (t.dataset.unex) { const [kind, k] = t.dataset.unex.split('|'); unexclude(kind, k); }
@@ -145,3 +165,4 @@ bind();
 on('rates', () => { if (view?.isConnected) draw(); });
 on('spotify', () => { if (view?.isConnected) draw(); });
 on('install', () => { if (view?.isConnected) draw(); });
+on('synchro', () => { if (view?.isConnected && !view.contains(document.activeElement?.closest?.('#syForm'))) draw(); });

@@ -1,13 +1,15 @@
 // Couches modales (plein écran mobile, feuilles, guide) : focus déplacé puis rendu, Échap pour fermer,
 // le reste de la page devient inerte (ni clic ni tabulation derrière la couche).
-import { $ } from '../util.js?v=2026.12.14-28';
+import { $ } from '../util.js?v=2026.12.15-2';
 
 const stack = [];
 function applyInert() {
   const top = stack[stack.length - 1];
   for (const el of document.body.children) {
     if (el.tagName === 'SCRIPT' || el.id === 'toast' || el.id === 'scrim' || el.id === 'pop') continue;
-    el.inert = !!top && el !== top.el;
+    // sur ordinateur, une couche « latérale » (articles du journal…) laisse le rail et la platine utilisables
+    const lateral = top && top.el.dataset.lateral === '1' && matchMedia('(min-width:1100px)').matches && (el.id === 'rail' || el.id === 'full');
+    el.inert = !!top && el !== top.el && !lateral;
   }
   $('#scrim')?.classList.toggle('on', !!top && top.el.classList.contains('sheet'));
 }

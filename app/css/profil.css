@@ -70,3 +70,10 @@ details.labo summary small{font:500 11px/1 var(--f-mono);letter-spacing:.1em;col
 details.labo p{font-size:14px;line-height:1.5;color:#36312B}
 .li-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .inst-msg{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#EFE6D6;font-size:14px;line-height:1.45}
+.sync-c .sy-st{margin:8px 0;font-size:14.5px;line-height:1.45}
+.sync-c .sy-st .err{color:#B3261E;font-weight:600}
+.sync-c .sy-f{display:grid;gap:10px;margin-top:6px}
+.sync-c .sy-f label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.sync-c .sy-f input{min-height:46px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;padding:0 12px;font:500 15px/1 var(--f-ui)}
+.sync-c .sy-f .pill,.sync-c .sy-b .pill{justify-self:start}
+.sync-c .sy-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

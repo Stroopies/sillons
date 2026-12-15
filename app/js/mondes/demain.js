@@ -8,16 +8,16 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.14-28';
-import { store } from '../store.js?v=2026.12.14-28';
-import { on } from '../events.js?v=2026.12.14-28';
-import { P, current, setQueue, next, source } from '../player.js?v=2026.12.14-28';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.14-28';
-import { header } from '../ui/header.js?v=2026.12.14-28';
-import { toast } from '../ui/toast.js?v=2026.12.14-28';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-28';
-import * as base from '../base.js?v=2026.12.14-28';
-import { VERSION } from '../version.js?v=2026.12.14-28';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.15-2';
+import { store } from '../store.js?v=2026.12.15-2';
+import { on } from '../events.js?v=2026.12.15-2';
+import { P, current, setQueue, next, source } from '../player.js?v=2026.12.15-2';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.15-2';
+import { header } from '../ui/header.js?v=2026.12.15-2';
+import { toast } from '../ui/toast.js?v=2026.12.15-2';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.15-2';
+import * as base from '../base.js?v=2026.12.15-2';
+import { VERSION } from '../version.js?v=2026.12.15-2';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -243,7 +243,7 @@ function fit() {
     <linearGradient id="dmPr" x1="1" x2="0"><stop offset="0" stop-color="#050407"/><stop offset=".7" stop-color="#16131c"/><stop offset="1" stop-color="#2a2532"/></linearGradient>
     <linearGradient id="dmMir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1c40"/><stop offset=".55" stop-color="#140f22"/><stop offset="1" stop-color="#07060c"/></linearGradient>
     <linearGradient id="dmGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <path d="M70 120L150 120L40 470H-30z" fill="url(#dmGl)"/><path d="M${cx + 45} 120L${cx + 73} 120L${cx - 25} 470H${cx - 55}z" fill="url(#dmGl)" opacity=".7"/>
+    <path d="M70 120L150 120L40 470H-30z" fill="url(#dmGl)"/><path d="M${W - 150} 120L${W - 132} 120L${W - 196} 470H${W - 218}z" fill="url(#dmGl)" opacity=".45"/>
     <path d="M0 0H${W}V112Q${cx} 128 0 112z" fill="url(#dmHl)"/><path d="M0 112Q${cx} 128 ${W} 112" fill="none" stroke="#3a3346" stroke-width="2"/><path d="M0 116Q${cx} 132 ${W} 116" fill="none" stroke="#000" stroke-width="3" opacity=".6"/>
     <path d="M14 92H150Q156 92 154 104L150 114Q80 118 18 112Z" fill="#221d2a" stroke="#332c3d"/><path d="M${W - 150} 104Q${W - 78} 110 ${W - 14} 100V92H${W - 148}Z" fill="#221d2a" stroke="#332c3d"/>
     <path d="M0 108L48 114L10 480H0z" fill="url(#dmPl)"/><path d="M48 114L10 480" stroke="#3b3446" stroke-width="1.5"/>
@@ -358,13 +358,14 @@ function draw(t) {
   const lampOn = clamp((s - .6) / 1.2, 0, 1) * (1 - clamp(s - 3.1, 0, 1));
   const col = mix('#24103E', '#040309', dark), rim = s < 2.5 ? `rgba(255,122,176,${.7 * (1 - s / 2.5)})` : null;
   const objs = [], n0 = Math.floor(D.dist / SPACE);
-  for (let n = n0; n < n0 + ZMAX / SPACE + 1; n++) {
-    const z = n * SPACE - D.dist; if (z < 3 || z > ZMAX) continue;
+  for (let n = n0 - 1; n < n0 + ZMAX / SPACE + 1; n++) {
+    // chaque côté a sa propre distance : un objet ne disparaît qu'une fois sorti du pare-brise (z < 1,2)
+    const z = n * SPACE - D.dist;
     objs.push({ z, kind: 'palm', X: -(RW + 3.5), seed: n * 2 });
     objs.push({ z: z + SPACE / 2, kind: n % 2 ? 'palm' : 'lamp', X: RW + 3.5, seed: n * 2 + 1 });
   }
   objs.sort((a, b) => b.z - a.z).forEach(ob => {
-    if (ob.z < 3 || ob.z > ZMAX) return;
+    if (ob.z < 1.2 || ob.z > ZMAX) return;
     const al = clamp((ZMAX - ob.z) / 40, 0, 1);
     if (ob.kind === 'palm') palm(ctx, proj, ob.X, ob.z, ob.seed, col, rim, al); else lampPost(ctx, proj, ob.X, ob.z, col, lampOn, al);
   });

@@ -9,18 +9,18 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.14-28';
-import { store } from '../store.js?v=2026.12.14-28';
-import { on } from '../events.js?v=2026.12.14-28';
-import { current, setQueue, source } from '../player.js?v=2026.12.14-28';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.14-28';
-import { header } from '../ui/header.js?v=2026.12.14-28';
-import { toast } from '../ui/toast.js?v=2026.12.14-28';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.14-28';
-import { dz, fromDz } from '../deezer.js?v=2026.12.14-28';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.14-28';
-import * as base from '../base.js?v=2026.12.14-28';
-import { VERSION } from '../version.js?v=2026.12.14-28';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.15-2';
+import { store } from '../store.js?v=2026.12.15-2';
+import { on } from '../events.js?v=2026.12.15-2';
+import { current, setQueue, source } from '../player.js?v=2026.12.15-2';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.15-2';
+import { header } from '../ui/header.js?v=2026.12.15-2';
+import { toast } from '../ui/toast.js?v=2026.12.15-2';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.15-2';
+import { dz, fromDz } from '../deezer.js?v=2026.12.15-2';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.15-2';
+import * as base from '../base.js?v=2026.12.15-2';
+import { VERSION } from '../version.js?v=2026.12.15-2';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -101,9 +101,10 @@ function sorties() {
   const { A, ids } = tesArtistes();
   const enTop = new Map();
   for (const [code, ch] of Object.entries(J.charts?.pays || {})) for (const t of ch.titres || []) for (const a of t.artistes || []) { const id = idOf(a.uri); if (!enTop.has(id)) enTop.set(id, []); if (enTop.get(id).length < 4) enTop.get(id).push(code); }
-  const out = [], vu = new Set();
+  const out = [], vu = new Set(), VUS = store.get('app.auj.vus', {});
   for (const x of L0) {
     const [aid, an] = x.artiste || [], k = base.normaliser(an), cle = k + '|' + norm(x.nom); if (vu.has(cle)) continue; vu.add(cle);
+    const lus = VUS[x.uri]; if (lus?.length && lus.every(t => getRate(t))) continue;   // article lu et tous ses titres notés
     if (estIA({ artists: [an], spArtist: aid })) continue;   // jamais de musique générée par IA
     const g = A.get(k), d = aid ? J.reseau?.get(aid) : null, pop = aid ? enTop.get(aid) : null, R2 = [];
     if (g?.suivi) R2.push([60, `Tu suis ${an}.`]);
@@ -311,7 +312,7 @@ function indice() {
 // supplément saumon
 let wraps = {};
 function surcouche(nom, html) {
-  if (!wraps[nom]) { const w = document.createElement('div'); w.className = 'qj q-wrap'; w.hidden = true; document.body.appendChild(w); wraps[nom] = w; }
+  if (!wraps[nom]) { const w = document.createElement('div'); w.className = 'qj q-wrap'; w.hidden = true; w.dataset.lateral = '1'; document.body.appendChild(w); wraps[nom] = w; }
   const w = wraps[nom]; w.innerHTML = html; return w;
 }
 function ouvrir(w, from) {
@@ -346,11 +347,11 @@ function clicCote(e, supp) {
 
 // p. 3 : les sorties
 function carteSortie(r, lead) {
-  return `<button type="button" class="rart ${lead ? 'lead' : ''} ${J.read.has(r.uri) ? 'read' : ''}" data-u="${esc(r.uri)}">${img(r.pochette, 'cvimg', '')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<span class="stamp">EXCLUSIF</span>' : ''}<small>${TYPE[r.type] || 'Sortie'} · ${quand(r.date)}</small><b>${lead ? esc(r.an) + ' : «\u00a0' + esc(r.nom) + '\u00a0»' : '«\u00a0' + esc(r.nom) + '\u00a0»'}</b><p>${lead || r.why.includes(r.an) ? '' : '<i>' + esc(r.an) + '.</i> '}${esc(r.why)}</p></button>`;
+  return `<button type="button" class="rart ${lead ? 'lead' : ''} " data-u="${esc(r.uri)}">${img(r.pochette, 'cvimg', '')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<span class="stamp">EXCLUSIF</span>' : ''}<small>${TYPE[r.type] || 'Sortie'} · ${quand(r.date)}</small><b>${lead ? esc(r.an) + ' : «\u00a0' + esc(r.nom) + '\u00a0»' : '«\u00a0' + esc(r.nom) + '\u00a0»'}</b><p>${lead || r.why.includes(r.an) ? '' : '<i>' + esc(r.an) + '.</i> '}${esc(r.why)}</p></button>`;
 }
 function renderRels() {
   const v = J.view, S = J.S;
-  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, 3).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
+  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, matchMedia('(min-width:700px)').matches ? 3 : 4).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
 }
 function ouvrirToutes(from) {
   const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="scroll"><div class="sheetx">
@@ -361,19 +362,35 @@ function ouvrirToutes(from) {
   ouvrir(w, from);
   w.onclick = e => { const b = e.target.closest('.rart'); if (b) ouvrirSortie(b.dataset.u, b); };
 }
+/** Titre comparable : sans « (feat. …) », « - Remastered », « [Live] »… (pour faire correspondre sortie et titres). */
+const nt = t => norm(base.titreLisible(String(t || '')).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ''));
+/**
+ * Titres d'une sortie. 1) l'album dans le catalogue d'écoute ; 2) un single : le titre du même nom (titres phares de
+ * l'artiste dans la base, puis recherche par titre) ; 3) sinon les titres phares, en le disant (r.horsEcoute).
+ * Chaque titre trouvé porte .sortie = true (il appartient vraiment à la sortie).
+ */
 async function titresSortie(r) {
-  // 1) l'album sur Deezer (extraits) ; 2) sinon les titres phares de l'artiste dans la base
+  const why = `${TYPE[r.type] || 'Sortie'} « ${r.nom} » · sorti ${quand(r.date)}`, cover = r.pochette ? big(r.pochette) : '';
   try {
     let al = r.dzAlbum ? { id: r.dzAlbum } : null;
-    if (!al) { const q = `artist:"${r.an}" album:"${r.nom}"`, d = await dz(`/search/album?limit=5&q=${encodeURIComponent(q)}`, { prio: 0 }); al = (d.data || []).find(a => norm(a.title) === norm(r.nom) && norm(a.artist?.name || '') === norm(r.an)); }
+    if (!al) { const q = `artist:"${r.an}" album:"${r.nom}"`, d = await dz(`/search/album?limit=5&q=${encodeURIComponent(q)}`, { prio: 0 }); al = (d.data || []).find(a => nt(a.title) === nt(r.nom) && norm(a.artist?.name || '') === norm(r.an)); }
     if (al) {
       const t = await dz(`/album/${al.id}/tracks?limit=40`, { prio: 0 });
-      const L = (t.data || []).map(x => ({ ...fromDz(x), artists: [x.artist?.name || r.an], cover: r.pochette ? big(r.pochette) : '', world: 'aujourdhui', why: `${TYPE[r.type] || 'Sortie'} « ${r.nom} » · sorti ${quand(r.date)}`, dur: x.duration }));
+      const L = (t.data || []).map(x => ({ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true }));
       if (L.length) return L;
     }
   } catch { }
-  const f = r.aid ? await base.artiste(r.aid) : null;
-  return (f?.top || []).slice(0, 5).map(t => ({ ...base.pisteTop(f, t), world: 'aujourdhui', why: `${f.nom} · titre phare (la sortie n’est pas encore en écoute)` }));
+  const f = r.aid ? await base.artiste(r.aid).catch(() => null) : null;
+  const top = (f?.top || []).map(t => ({ ...base.pisteTop(f, t), world: 'aujourdhui', why: `${f.nom} · titre phare` }));
+  // un single (ou un EP) porte en général le nom de son titre : on le cherche dans les titres phares
+  const meme = top.filter(t => nt(t.title) === nt(r.nom)).map(t => ({ ...t, why, sortie: true }));
+  if (meme.length) return [...meme, ...top.filter(t => !meme.some(m => m.key === t.key))].slice(0, 6);
+  try {
+    const d = await dz(`/search?limit=5&q=${encodeURIComponent(`artist:"${r.an}" track:"${r.nom}"`)}`, { prio: 0 });
+    const x = (d.data || []).find(x => nt(x.title) === nt(r.nom) && norm(x.artist?.name || '') === norm(r.an));
+    if (x) return [{ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true }, ...top].slice(0, 6);
+  } catch { }
+  const L = top.slice(0, 5); L.horsEcoute = true; return L;
 }
 async function ouvrirSortie(uri, from) {
   const r = J.S.toutes.find(x => x.uri === uri) || J.S.mines.find(x => x.uri === uri); if (!r) return;
@@ -381,12 +398,14 @@ async function ouvrirSortie(uri, from) {
   ouvrir(w, from);
   const [L, f] = await Promise.all([titresSortie(r), r.aid ? base.artiste(r.aid) : null]);
   if (w.hidden) return;
-  J.read.add(r.uri); store.set('app.auj.lus', [...J.read].slice(-200)); renderRels();
+  // mémorise les titres de la sortie : l'article ne disparaît que quand tous ont été notés
+  const S = L.filter(t => t.sortie); if (S.length) { const V = store.get('app.auj.vus', {}); V[r.uri] = S.map(t => ({ key: t.key, title: t.title, artists: t.artists })); const ks = Object.keys(V); for (const k of ks.slice(0, Math.max(0, ks.length - 300))) delete V[k]; store.set('app.auj.vus', V); }
   const body = [`${r.an} a publié ${({ album: 'un album', single: 'un single', ep: 'un EP', compilation: 'une compilation' })[r.type] || 'une nouveauté'}, « ${r.nom} », ${quand(r.date)}.`];
   if (f?.auditeurs) body.push(`${f.nom} compte ${f.auditeurs.toLocaleString('fr-FR')} auditeurs par mois sur Spotify${f.tendance === 1 ? ', en hausse' : f.tendance === -1 ? ', en légère baisse' : ''}${f.villes?.[0] ? ', surtout à ' + f.villes[0][0] : ''}.`);
   body.push(r.tops?.length ? `On le retrouve aujourd’hui dans le Top 50 ${r.tops.map(nomC).join(', ')}.` : 'Pas encore de trace dans les classements : à toi de juger.');
-  if (L.length && !L[0].dur) body.push(`La sortie n’est pas encore en écoute chez notre fournisseur d’extraits : en attendant, voici les titres phares de ${r.an}.`);
-  if (L.length && L[0].dur) body.push(`${L.length} titre${L.length > 1 ? 's' : ''}, à écouter ci-dessous en extraits de 30 secondes.`);
+  const nS = L.filter(t => t.sortie).length;
+  if (L.horsEcoute) body.push(`Pas encore d’extrait de cette sortie : voici les titres phares de ${r.an}.`);
+  else if (nS) body.push(`${nS > 1 ? nS + ' titres' : 'Le titre'} de la sortie${L.length > nS ? ', puis des titres phares de ' + r.an : ''}, à écouter en extraits de 30 secondes.`);
   const mm = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
   $('.artIn', w).innerHTML = `<div class="k">${TYPE[r.type] || 'Sortie'} · sorti ${quand(r.date)}</div><h2>${esc(r.an)} : « ${esc(r.nom)} »</h2>
     <div class="by"><span>De notre envoyé spécial</span><span>${r.date.split('-').reverse().join('/')}</span></div>
@@ -531,6 +550,6 @@ source('aujourdhui', async (ctx, { neuf }) => {
 
 // la ligne qui joue et les notes se mettent à jour sans tout redessiner
 on('player', () => { if (!vis()) return; const k = current()?.key; $$('.rows li[data-i]').forEach(li => { const T = J.charts.pays[li.dataset.c]?.titres?.[+li.dataset.i]; li.classList.toggle('playing', !!T && base.pisteClassement(T).key === k); }); });
-on('rates', () => { if (vis() && J.charts) renderCote(); });
+on('rates', () => { if (vis() && J.charts) { renderCote(); majSorties(); } });
 on('route', r => { if (r === 'aujourdhui') return; for (const w of Object.values(wraps)) if (!w.hidden) fermer(w); });
 export const aujourdhuiState = J;

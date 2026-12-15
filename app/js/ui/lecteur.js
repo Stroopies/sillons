@@ -1,18 +1,20 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.14-28';
-import { on } from '../events.js?v=2026.12.14-28';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable } from '../player.js?v=2026.12.14-28';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.14-28';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.14-28';
-import { session } from '../store.js?v=2026.12.14-28';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.14-28';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.14-28';
-import { toast } from './toast.js?v=2026.12.14-28';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.14-28';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.14-28';
-import { on as on2 } from '../events.js?v=2026.12.14-28';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.15-2';
+import { on } from '../events.js?v=2026.12.15-2';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable } from '../player.js?v=2026.12.15-2';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.15-2';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.15-2';
+import { session } from '../store.js?v=2026.12.15-2';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.15-2';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.15-2';
+import { toast } from './toast.js?v=2026.12.15-2';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.15-2';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.15-2';
+import { on as on2 } from '../events.js?v=2026.12.15-2';
 
+/** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
+export function poser(el, it) { if (!el) return; const k = (it?.key || '') + '|' + (it?.cover || '') + '|' + (it?.world || ''); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = discHtml(it, 'spin'); }
 /** Disque d'un titre : l'étiquette porte la pochette (ou le motif du monde). */
 export function discHtml(it, cls = '') {
   const img = safeImg(it?.cover), w = it?.world && MONDE[it.world];
@@ -30,7 +32,7 @@ function paintMini(it) {
   if (!it) return;
   m.className = 'mini ' + themeOf(it) + (P.playing ? '' : ' paused');
   const r = getRate(it)?.r;
-  $('.ring', m).innerHTML = discHtml(it, 'spin');
+  poser($('.ring', m), it);
   $('.tx b', m).textContent = it.title;
   $('.tx em', m).textContent = it.artists.join(', ');
   const s = $('.src', m); s.textContent = srcLabel(); s.className = 'src' + (P.src === 'spotify' ? ' sp' : '') + (profile.paused ? ' pz' : '');
@@ -49,8 +51,8 @@ function paintFull(it) {
   const f = $('#full'); if (!f) return;
   f.className = 'full ' + themeOf(it) + (P.playing ? '' : ' paused') + (f.classList.contains('on') ? ' on' : '') + (f.classList.contains('big') ? ' big' : '');
   $('#fCtx').textContent = P.ctx.label || 'Sillons';
-  if (!it) { $('#fFolRow') && ($('#fFolRow').innerHTML = ''); $('#fT').textContent = 'Rien en lecture'; $('#fA').textContent = 'Touche ▶ sur l’accueil pour lancer Surprends-moi.'; $('#fWhy').textContent = ''; $('#fDisc').innerHTML = discHtml(null, 'spin'); return; }
-  $('#fDisc').innerHTML = discHtml(it, 'spin');
+  if (!it) { $('#fFolRow') && ($('#fFolRow').innerHTML = ''); $('#fT').textContent = 'Rien en lecture'; $('#fA').textContent = 'Touche ▶ sur l’accueil pour lancer Surprends-moi.'; $('#fWhy').textContent = ''; poser($('#fDisc'), null); return; }
+  poser($('#fDisc'), it);
   $('#fT').textContent = it.title;
   $('#fA').innerHTML = it.artists.map((a, i) => lienArtiste(a, i === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ');
   const fr = $('#fFolRow'); if (fr) fr.innerHTML = it.artists[0] ? boutonSuivre({ nom: it.artists[0] }) + `<button type="button" class="ia-b" data-ia aria-label="Ce titre est fait par IA : ne plus jamais proposer ${esc(it.artists[0])}">Fait par IA ?</button>` : '';
