@@ -202,11 +202,26 @@ Champs absents = inconnus. Pas de genres : Spotify ne les publie pas sur la fich
 ### `releases.json`
 ```json
 {"genere_le": "…", "sorties": [
- {"nom": "Rien à prouver", "uri": "spotify:album:…", "type": "album", "date": "2026-12-04", "pochette": "…",
-  "artiste": ["3IW7ScrzXmPvZhB27hmfgy", "Jul"], "perso": true}]}
+ {"nom": "Intense", "uri": "spotify:album:642aznE6EwcuwiQM7Ja1gk", "type": "album", "date": "2026-12-04", "pochette": "…",
+  "artiste": ["0LnhY2fzptb0QEs5Q5gM7S", "Laylow"], "perso": true,
+  "deezer_album": 812345678,                       // album Deezer correspondant, s'il a été trouvé
+  "pistes": [                                       // TOUTES les pistes, dans l'ordre (disque puis numéro)
+   {"n": 1, "titre": "…", "uri": "spotify:track:…", "duree_ms": 183000,
+    "artistes": [["0LnhY2fzptb0QEs5Q5gM7S", "Laylow"], ["…", "Invité"]],
+    "deezer": 3135556}                              // id de la piste Deezer (extrait), absent si introuvable
+  ]}]}
 ```
-Plus récente d'abord, sans doublon. Les sorties des artistes perso viennent de leur
-discographie complète ; pour les autres, de l'aperçu de l'artiste (peut en manquer).
+- `type` : `single`, `ep`, `album` ou `compilation` (Spotify). **Single → jouer sa (ses) piste(s) ;
+  album / EP → toutes les `pistes` dans l'ordre.** `disque` apparaît seulement pour un disque > 1.
+- Extraits : SpotAPI ne donne pas l'ISRC. Le robot cherche l'album Deezer correspondant (même titre
+  et même artiste après normalisation, nombre de pistes le plus proche) et apparie piste par piste
+  par titre normalisé (sinon par position si les deux albums ont le même nombre de pistes et
+  qu'au moins 60 % des titres concordent) ; chaque piste restante passe par la recherche stricte
+  artiste + titre. `meta.sorties` donne le taux de pistes avec extrait.
+- `pistes` manque si la sortie n'a pas encore été lue (passage suivant). Les mêmes `pistes` sont
+  recopiées dans les fiches d'artistes (`derniere_sortie`, `sorties_recentes`).
+- Plus récente d'abord, sans doublon, 4 000 au plus ; `perso: true` = l'artiste fait partie des
+  **graines** (goûts de référence, voir § 10 bis) et sa sortie est traitée en priorité.
 
 ## 5. Hier — `hier/index.json` et `hier/<pays>/<décennie>.json`
 
@@ -460,10 +475,37 @@ premier résultat). Liste vide acceptée ; une simple liste JSON aussi. Modifier
 `main` (API GitHub « create or update file contents ») relance le robot : la base est
 republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
 
+## 10 bis. Goûts de référence (« graines ») — plusieurs utilisateurs
+
+Le robot ne se base plus sur les seuls goûts du fondateur : les **graines** (distance 0 de
+Demain et des Pépites, radios, proches relus chaque jour, sorties prioritaires) sont la fusion de
+`robot/artistes-perso.json` et d'un fichier **agrégé et anonyme** des artistes appréciés par tous les
+utilisateurs. Elles sont publiées dans `artistes/index.json` et `demain/reseau.json` (`graines`, à
+côté de `perso` = liste du fondateur) et résumées dans `meta.gouts`.
+
+Réglages (`robot/config.json`, `gouts_partages`) : `actif` (false tant que le stockage partagé
+n'existe pas), `source` (chemin dans le dépôt ou URL https), `max_artistes_par_utilisateur` (50),
+`part_max_artiste` (0,2), `poids_fondateur` (1), `min_utilisateurs` (1), `max_graines` (60),
+`max_radios` (20), `max_noms_a_resoudre` (100 par passage).
+
+Format d'entrée attendu :
+```json
+{"version": 1, "genere_le": "2026-12-15T10:00:00Z",
+ "utilisateurs": [
+  {"u": "<identifiant anonyme stable, ex. hachage>",
+   "artistes": [{"id": "<id Spotify>", "nom": "Jul", "poids": 4.5}, {"nom": "Laylow", "poids": 1}]}]}
+```
+- `id` (id ou uri Spotify) ou à défaut `nom` (résolu par recherche Spotify, nom exact, mis en cache) ;
+- `poids` > 0 : libre (note moyenne, nombre de titres aimés…) ; seule la proportion compte.
+Fusion : chaque utilisateur garde ses 50 artistes les plus forts, ses poids sont ramenés à un total
+de 1 et un artiste ne peut pas dépasser 20 % de ce total (personne ne domine) ; le fondateur compte
+comme un utilisateur ; score = somme des parts ; graines = les 60 meilleurs scores.
+Aucune donnée personnelle n'est attendue (pas de nom d'utilisateur, d'e-mail ni de date d'écoute).
+
 ## 11. Réglages (`robot/config.json`)
 
 `budget_minutes`, `concurrence`, `pause_s` (Spotify), `titres_par_classement`, `jours_sorties`,
-`viral`, `distance_max`, `max_artistes`, `budget_leger_minutes`, `hier_artistes_par_case`, `hier_titres_par_case`,
+`viral`, `gouts_partages`, `distance_max`, `max_artistes`, `budget_leger_minutes`, `hier_artistes_par_case`, `hier_titres_par_case`,
 `hier_max_par_artiste`, `ailleurs_playlists`, `ailleurs_titres_max`, `wikidata_par_seconde`,
 `deezer_par_seconde`, `pays` ([iso, nom fr, nom en, Q Wikidata, mots-clés]),
 `pays_sans_top50_spotify`, `ia_connus`, `ia_faux_positifs`, `ia_sonde`, `ia_sonde_noms`, `ids_connus` (identifiants de Top 50 proposés, vérifiés par le robot).

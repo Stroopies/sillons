@@ -35,7 +35,9 @@ from outils import (  # noqa: E402
     JOUR, Appels, HttpPoli, Journal, age_jours, champ, chemin, cle_titre, date_sortie,
     ecrire_json, identifiant, lire_json, nombre, normaliser, petite_image, seau,
 )
+import gouts  # noqa: E402
 import ia  # noqa: E402
+import sorties as sorties_mod  # noqa: E402
 import wikidata  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -816,6 +818,8 @@ async def principal(journal, meta, conf):
     wd_cache = charger_dossier("wikidata")
     deezer_cache = lire_json(ETAT_IN / "etat" / "deezer.json", {})
     radios = lire_json(ETAT_IN / "demain" / "radios.json", {}).get("radios", {})
+    cache_sorties = lire_json(ETAT_IN / "etat" / "sorties.json", {})
+    noms_ids = lire_json(ETAT_IN / "etat" / "noms.json", {})
     pays_top = list(conf["pays"])
     pays_tous = pays_top + list(conf.get("pays_sans_top50_spotify", {}).get("liste", []))
     pays54 = [p for p in pays_tous if p[3]]
@@ -833,7 +837,8 @@ async def principal(journal, meta, conf):
     R_rythme = {"complet_le": rythme.get("complet_le") if leger else JOUR, "plein": plein}
     R = {"classements": charts_prec.get("pays", {}), "viraux": charts_prec.get("viral", {}), "fiches": fiches,
          "perso_ids": [], "memo": memo, "etat_pays": etat_pays, "wd": wd_cache, "deezer": deezer_cache,
-         "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None, "rythme": R_rythme}
+         "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None, "rythme": R_rythme,
+         "sorties": cache_sorties, "graines": [], "noms_ids": noms_ids}
 
     try:
         from importlib.metadata import version
@@ -896,8 +901,24 @@ async def principal(journal, meta, conf):
             t0 = time.time()
             perso_ids = await resoudre_perso(appel, perso, journal)
             R["perso_ids"] = perso_ids
-            await base.lire_lot([a for a in perso_ids if base.a_lire(a, 1)], 0.9, detail=True)
-            for aid in perso_ids:
+            # goûts de référence = fondateur + (quand activé) goûts anonymes de tous les utilisateurs
+            utilisateurs = []
+            gp = conf.get("gouts_partages") or {}
+            if gp.get("actif"):
+                try:
+                    utilisateurs = gouts.utilisateurs_valides(gouts.lire_source(gp.get("source"), RACINE))
+                except Exception as e:
+                    journal.erreur(f"Goûts partagés : {type(e).__name__}: {e}")
+            a_resoudre = [a["nom"] for u in utilisateurs for a in u["artistes"] if not a["id"] and a.get("nom") and a["nom"] not in noms_ids]
+            for nom in list(dict.fromkeys(a_resoudre))[:int(gp.get("max_noms_a_resoudre", 100))]:
+                res_ = await resoudre_perso(appel, [nom], journal)
+                noms_ids[nom] = res_[0] if res_ else None
+            graines, detail_gouts = gouts.fusionner(perso_ids, utilisateurs, conf, {k: v for k, v in noms_ids.items() if v})
+            R["graines"] = graines
+            meta["gouts"] = {"actif": bool(gp.get("actif")), "utilisateurs": len(utilisateurs) + 1, "graines": len(graines),
+                             "graines_hors_fondateur": sum(1 for a in graines if a not in perso_ids)}
+            await base.lire_lot([a for a in graines if base.a_lire(a, 1)], 0.9, detail=True)
+            for aid in graines[:int(gp.get("max_radios", 20))]:
                 if age_jours((radios.get(aid) or {}).get("maj")) < 1:
                     continue
                 try:
@@ -912,12 +933,18 @@ async def principal(journal, meta, conf):
             for r in radios.values():
                 for t in r.get("titres") or []:
                     dz.ajouter(1, t["id"], t["titre"], [a[1] for a in t["artistes"]])
-            niveau1 = [pid for a in perso_ids for pid, _n in (fiches.get(a) or {}).get("proches") or []]
+            niveau1 = [pid for a in graines for pid, _n in (fiches.get(a) or {}).get("proches") or []]
             await base.lire_lot([a for a in niveau1 if base.a_lire(a, 1)], 0.9)
-            for a in perso_ids + niveau1:
+            for a in graines + niveau1:
                 for t in (fiches.get(a) or {}).get("top") or []:
-                    dz.ajouter(1 if a in perso_ids else 2, t["id"], t["titre"], [fiches[a]["nom"]])
+                    dz.ajouter(1 if a in graines else 2, t["id"], t["titre"], [fiches[a]["nom"]])
             journal.phase("perso_s", t0)
+
+            # 2 bis) pistes des sorties récentes (graines d'abord, puis les plus récentes) + extraits Deezer
+            t0 = time.time()
+            liste_s = liste_sorties(fiches, set(graines), int(conf.get("jours_sorties", 60)), frozenset())
+            await sorties_mod.phase_sorties(appel, http_dz, dz, liste_s, R["sorties"], journal, 0.3)
+            journal.phase("sorties_s", t0)
 
             if not leger:  # passage léger : classements, perso et Deezer seulement
                 # 3) artistes des classements : principaux (3 jours), invités (7 jours)
@@ -987,7 +1014,7 @@ async def principal(journal, meta, conf):
                 for _tour in range(8):
                     if journal.reste(0.88) <= 0:
                         break
-                    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)))
+                    dist = distances(fiches, graines, int(conf.get("distance_max", 6)))
                     plein = len(fiches) >= int(conf.get("max_artistes", 40000))
                     frontiere = sorted((d, a) for a, d in dist.items() if base.a_lire(a, 30) and (a in fiches or not plein))
                     if not frontiere:
@@ -1046,6 +1073,23 @@ def avec_deezer(t, dz):
     return t
 
 
+def liste_sorties(fiches, graines, jours, exclus):
+    """Sorties récentes de toute la base, sans doublon : celles des graines d'abord, puis par date ; 4 000 au plus."""
+    sorties, vus, uniques = [], set(), []
+    for aid, f in fiches.items():
+        if aid in exclus:
+            continue
+        for s in f.get("sorties_recentes") or []:
+            if recente(s.get("date"), jours):
+                sorties.append({**{k: v for k, v in s.items() if k != "pistes"}, "artiste": [aid, f["nom"]], "perso": aid in graines})
+    sorties.sort(key=lambda s: (s["perso"], s["date"] or "", s["uri"]), reverse=True)
+    for s in sorties:
+        if s["uri"] not in vus:
+            vus.add(s["uri"])
+            uniques.append(s)
+    return uniques[:4000]
+
+
 def ecrire_tout(R, journal, meta, conf):
     dz = R.get("dz")
     fiches, perso_ids = R["fiches"], R["perso_ids"]
@@ -1053,7 +1097,8 @@ def ecrire_tout(R, journal, meta, conf):
     gen = meta["genere_le"]
     ia_liste = R.get("ia") or {}
     exclus = frozenset(ia_liste)
-    dist = distances(fiches, perso_ids, int(conf.get("distance_max", 6)), exclus)
+    graines = R.get("graines") or perso_ids
+    dist = distances(fiches, graines, int(conf.get("distance_max", 6)), exclus)
     dans_classements = {}
     for iso, c in R["classements"].items():
         for t in c.get("titres") or []:
@@ -1089,23 +1134,28 @@ def ecrire_tout(R, journal, meta, conf):
     for s, contenu in sorted(par_seau.items()):
         tailles[f"artistes/{s}.json"] = ecrire_json(SORTIE / "artistes" / f"{s}.json", {"genere_le": gen, "seau": s, "artistes": contenu})
     tailles["artistes/index.json"] = ecrire_json(SORTIE / "artistes" / "index.json",
-                                                 {"genere_le": gen, "noms": dict(sorted(noms.items())), "perso": perso_ids})
+                                                 {"genere_le": gen, "noms": dict(sorted(noms.items())), "perso": perso_ids, "graines": graines})
 
-    # sorties récentes (perso d'abord pour le plafond, puis tri par date)
-    sorties, vus, uniques = [], set(), []
-    jours = int(conf.get("jours_sorties", 60))
-    for aid, f in fiches.items():
-        if aid in exclus:
-            continue
-        for s in f.get("sorties_recentes") or []:
-            if recente(s.get("date"), jours):
-                sorties.append({**s, "artiste": [aid, f["nom"]], "perso": aid in perso_ids})
-    sorties.sort(key=lambda s: (s["perso"], s["date"] or "", s["uri"]), reverse=True)
-    for s in sorties:
-        if s["uri"] not in vus:
-            vus.add(s["uri"])
-            uniques.append(s)
-    uniques = sorted(uniques[:4000], key=lambda s: (s["date"] or "", s["uri"]), reverse=True)
+    # sorties récentes (graines d'abord pour le plafond, puis tri par date), avec leurs pistes
+    uniques = sorted(liste_sorties(fiches, set(graines), int(conf.get("jours_sorties", 60)), exclus),
+                     key=lambda s: (s["date"] or "", s["uri"]), reverse=True)
+    avec_pistes = 0
+    for s_ in uniques:
+        e = R["sorties"].get(identifiant(s_["uri"]))
+        if e and e.get("pistes"):
+            s_["pistes"] = sorties_mod.pistes_publiees(e, dz)
+            if e.get("deezer_album"):
+                s_["deezer_album"] = e["deezer_album"]
+            avec_pistes += 1
+    par_uri = {s_["uri"]: s_ for s_ in uniques}
+    for aid, f in fiches.items():  # mêmes pistes dans les fiches (dernière sortie, sorties récentes)
+        for s_ in ([f.get("derniere_sortie")] if f.get("derniere_sortie") else []) + (f.get("sorties_recentes") or []):
+            if s_.get("uri") in par_uri and par_uri[s_["uri"]].get("pistes"):
+                s_["pistes"] = par_uri[s_["uri"]]["pistes"]
+    n_pistes = sum(len(s_.get("pistes") or []) for s_ in uniques)
+    n_dz = sum(1 for s_ in uniques for p in s_.get("pistes") or [] if p.get("deezer"))
+    meta["sorties"] = {"sorties": len(uniques), "avec_pistes": avec_pistes, "pistes": n_pistes, "pistes_avec_deezer": n_dz,
+                       "taux_extraits": round(n_dz / n_pistes, 3) if n_pistes else None}
     tailles["releases.json"] = ecrire_json(SORTIE / "releases.json", {"genere_le": gen, "sorties": uniques})
 
     # Hier
@@ -1146,9 +1196,9 @@ def ecrire_tout(R, journal, meta, conf):
                      for aid, f in fiches.items() if dist.get(aid) is not None and aid not in exclus), key=lambda x: (x[4], -(x[2] or 0)))
     non_lus = sum(1 for a in dist if a not in fiches)
     tailles["demain/reseau.json"] = ecrire_json(SORTIE / "demain" / "reseau.json",
-                                                {"genere_le": gen, "perso": perso_ids, "artistes": reseau, "non_lus": non_lus})
-    if perso_ids:  # on ne garde que les radios des artistes perso actuels
-        R["radios"] = {a: r for a, r in R["radios"].items() if a in perso_ids}
+                                                {"genere_le": gen, "perso": perso_ids, "graines": graines, "artistes": reseau, "non_lus": non_lus})
+    if graines:  # on ne garde que les radios des graines actuelles
+        R["radios"] = {a: r for a, r in R["radios"].items() if a in graines}
     for r in R["radios"].values():
         r["titres"] = [t for t in r.get("titres") or [] if not any(a[0] in exclus for a in t.get("artistes") or [])]
         for t in r.get("titres") or []:
@@ -1168,6 +1218,9 @@ def ecrire_tout(R, journal, meta, conf):
         ecrire_json(SORTIE / "etat" / "wikidata" / f"{iso}.json", e)
     tailles["etat/deezer.json"] = ecrire_json(SORTIE / "etat" / "deezer.json", R["deezer"])
     ecrire_json(SORTIE / "etat" / "rythme.json", R.get("rythme") or {})
+    gardees = {identifiant(s_["uri"]) for s_ in uniques}
+    ecrire_json(SORTIE / "etat" / "sorties.json", {k: v for k, v in R["sorties"].items() if k in gardees or age_jours(v.get("lu_le")) < 90})
+    ecrire_json(SORTIE / "etat" / "noms.json", R.get("noms_ids") or {})
     ecrire_compacts({a: f for a, f in fiches.items() if a not in exclus}, dist, dz, gen, tailles, meta)
     tailles["ia/liste.json"] = ecrire_json(SORTIE / "ia" / "liste.json", {
         "genere_le": gen, "artistes": sorted(([a, v[0], v[1]] for a, v in ia_liste.items()), key=lambda x: x[1].lower())})
