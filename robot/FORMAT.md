@@ -373,7 +373,10 @@ Fiche détaillée (toutes les sorties, 10 titres, villes…) : seulement à l'ou
   la fiche sous `ai_persona`), liste `ia_connus` de `robot/config.json` (nom Spotify exact, ou uri / id),
   biographie Spotify qui le déclare explicitement (« AI-generated », « artificial intelligence »,
   « généré par IA », « virtual artist »… ; pas « Suno », qui veut dire « écoute » en hindi / ourdou), ou marqueur IA dans les métadonnées ;
-- **ou s'il réunit au moins 3 signaux faibles différents** parmi :
+- **ou s'il réunit au moins 3 signaux faibles différents, dont obligatoirement un signal fort**
+  (aujourd'hui : image identique à celle d'autres artistes ; les autres signaux forts — aiPersona,
+  mention IA explicite — classent déjà à eux seuls) ; « rafale de singles + sans historique +
+  ratio auditeurs/abonnés » seul ne suffit pas : c'est le profil de nombreux producteurs humains. Signaux :
   - `b` catalogue massif : ≥ 15 sorties en 60 jours, dont ≥ 80 % de singles (approximation du
     critère « > 40 titres en 90 jours » : la base ne voit que les sorties des 60 derniers jours, sans les durées) ;
   - `c` pas d'historique : ni entrée Wikidata, ni compte vérifié, et tous ses titres phares datent de l'an dernier ou de cette année ;
@@ -381,6 +384,11 @@ Fiche détaillée (toutes les sorties, 10 titres, villes…) : seulement à l'ou
   - `e` image absente ou identique à celle d'autres artistes ;
   - `bio` simple mention de « AI » dans la biographie (compte comme un signal faible) ;
 - **jamais** s'il figure dans `ia_faux_positifs` (nom, uri ou id) : c'est là qu'on corrige une erreur.
+  Liste actuelle : Farhan Saeed (« Suno » = « écoute » en ourdou dans sa biographie), DLIMA7
+  (producteur crédité sur un titre de funk brésilien avec de vrais MC), el moyeto produciendo et
+  Paramveer Singh katoch (aucune preuve d'IA trouvée : dans le doute, pas d'IA).
+  `ia_connus` : The Velvet Sundown, Breaking Rust, Xania Monet, Zlata Ko (voix générée par IA d'après
+  la presse spécialisée), Sienna Rose (signalée IA par Deezer, presse 2026).
 
 La raison est gardée (`a:…` = déclaration, sinon la liste des signaux), aussi dans la fiche
 d'artiste (champ `ia`) et dans `meta.ia_artistes` (total, déclarés, par signaux, exemples).

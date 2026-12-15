@@ -127,7 +127,10 @@ def classer(fiches, conf, connus_ids, marqueurs):
             raison = "a:biographie déclarant l'IA"
         else:
             s = signaux_faibles(f, partagees)
-            if len({x.split(":")[0] for x in s}) >= 3:
+            # au moins 3 signaux différents ET un signal fort : image partagée entre artistes
+            # (rafale de singles + sans historique + ratio auditeurs/abonnés = profil courant de producteurs humains)
+            fort = any(x.startswith("e:image identique") for x in s)
+            if len({x.split(":")[0] for x in s}) >= 3 and fort:
                 raison = " ; ".join(s)
         if raison:
             ia[aid] = [nom, raison]
