@@ -9,20 +9,22 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-48';
-import { store } from '../store.js?v=2026.12.16-48';
-import { on } from '../events.js?v=2026.12.16-48';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-48';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-48';
-import { header } from '../ui/header.js?v=2026.12.16-48';
-import { toast } from '../ui/toast.js?v=2026.12.16-48';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-48';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-48';
-import * as base from '../base.js?v=2026.12.16-48';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-48';
-import { distances } from '../gouts.js?v=2026.12.16-48';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-48';
-import { VERSION } from '../version.js?v=2026.12.16-48';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-2';
+import { store } from '../store.js?v=2026.12.17-2';
+import { on } from '../events.js?v=2026.12.17-2';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-2';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-2';
+import { header } from '../ui/header.js?v=2026.12.17-2';
+import { toast } from '../ui/toast.js?v=2026.12.17-2';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-2';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-2';
+import * as base from '../base.js?v=2026.12.17-2';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-2';
+import { distances } from '../gouts.js?v=2026.12.17-2';
+import { proj } from './ailleurs-carte.js?v=2026.12.17-2';
+import { PAYS } from './monde-110m.js?v=2026.12.17-2';
+import { NU } from '../nuage.js?v=2026.12.17-2';
+import { VERSION } from '../version.js?v=2026.12.17-2';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -484,7 +486,7 @@ function ordreDest() {
 function termHTML(inline) {
   return `<div class="a-term ${inline ? 'inline' : ''}">
     <div class="hd"><div><h2 id="aTermH">Départs</h2><p>${esc(DV().toUpperCase())} · TERMINAL SILLONS · <span class="aClock"></span></p></div>${inline ? '' : '<button type="button" class="x" data-close aria-label="Fermer le tableau">✕</button>'}</div>
-    <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 -20 921.6 360" preserveAspectRatio="xMidYMid meet"><path class="land" d="${TERRES}"/><path class="hole" d="${LACS}"/>
+    <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 -20 921.6 360" preserveAspectRatio="xMidYMid meet"><path class="land" d="${terre()}"/>
       <g class="dots"></g><path class="rt" d=""/><rect class="home" x="0" y="0" width="12" height="12" rx="2"/><circle class="dsth" r="9"/><circle class="dst" r="7"/></svg>
       <span class="lg">■ ${esc(DV().toUpperCase())}  ● DESTINATION</span></div>
     <label class="srch"><span class="sr">Chercher une destination</span><input type="search" class="aQ" placeholder="Chercher une destination…" autocomplete="off"></label>
@@ -630,38 +632,63 @@ const favori = P0 => Object.entries(P0).filter(([i, e]) => GEO[i] && e.gardes).s
 const duMois = (P0) => { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return Object.entries(P0).filter(([i, e]) => GEO[i] && (e.premier || 0) >= m0).sort((a, b) => a[1].premier - b[1].premier).map(([i]) => i); };
 const CREST = `<svg class="pp-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M3 32h58M32 3c-9 8-9 50 0 58M32 3c9 8 9 50 0 58" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
 const MAPVB = [8, -14, 906, 342];
+let TERRE = '';
+/** Toutes les terres en un chemin (tableau des départs, liseré des côtes du passeport). */
+const terre = () => TERRE || (TERRE = Object.values(PAYS).join(''));
+// Photo d'identité gravée (sans compte, ou si la photo du compte ne charge pas) : silhouette sur fond hachuré.
+const SIL = `<svg class="sil" viewBox="0 0 76 96" aria-hidden="true" focusable="false"><defs><pattern id="ppHach" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 1.6h3.2" stroke="#14315C" stroke-opacity=".16" stroke-width=".9"/></pattern></defs>
+  <rect width="76" height="96" fill="#E8DCBC"/><rect width="76" height="96" fill="url(#ppHach)"/>
+  <path d="M38 20c-8.6 0-14 6.4-14 15 0 6 2.6 11.3 6.3 14.4L28.6 55C18 57.4 10.4 63.6 9 74L8 96h60l-1-22c-1.4-10.4-9-16.6-19.6-19l-1.7-5.6C49.4 46.3 52 41 52 35c0-8.6-5.4-15-14-15z" fill="#14315C" fill-opacity=".8"/>
+  <path d="M24 33c4-7 24-7 28 0M27 63c6 4 16 4 22 0" fill="none" stroke="#F2E5C6" stroke-opacity=".35" stroke-width="1"/></svg>`;
 // ---- livret : pages à tourner (double page sur ordinateur, page simple sur téléphone) ----
-const PAGES = [['idt', 'Titulaire'], ['vis', 'Visas'], ['map', 'Carte'], ['dfs', 'Défis'], ['tps', 'Tampons']];
+// Rubriques ; chacune occupe une ou plusieurs pages selon la place (pagination mesurée, jamais de défilement).
+const SECT = [['idt', 'Titulaire'], ['vis', 'Visas'], ['map', 'Carte'], ['dfs', 'Défis'], ['tps', 'Tampons']];
 const MQ_DOUBLE = '(min-width:900px) and (min-height:560px)';
-const B = { mode: 'p', views: [], vi: 0, T: null, carte: null, vu: 0 };
+const B = { mode: 'p', views: [], vi: 0, T: null, carte: null, vu: 0, S: [], cle: '', mem: null, tot: 0 };
 const COVER = { cover: true };
-const pg$ = id => pass && $('.pp-book > .pp-' + id, pass);
+const pages$ = () => $$('.pp-book > .pp-pg[data-s]', pass);
+const pg$ = id => pass && $(`.pp-book > .pp-pg[data-s="${id}"]`, pass);
+let depsh = null;
 
 /** Points de la carte : stations disponibles + pays déjà visités qu'on sait placer. */
 function pointsCarte(P0) {
   const S = new Set([...destinations(), ...Object.keys(P0).filter(i => GEO[i])]);
   return [...S].map(i => { const [x, y] = proj(GEO[i][2], GEO[i][1]); return { i, x: x - MAPVB[0], y: y - MAPVB[1], n: niveau(P0[i]) }; }).sort((a, b) => a.n - b.n);
 }
+/** Planisphère : les pays eux-mêmes colorés selon l'activité (pas de station, station ouverte, escale, habitué, coup de cœur). */
 function carteHTML(P0, fav, neufs) {
-  const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]);
+  const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]), DST = new Set(destinations());
+  const cl = i => P0[i] && GEO[i] ? 'n' + niveau(P0[i]) : DST.has(i) ? 'n0' : 'nx', rk = c => c === 'nx' ? -1 : +c[1];
+  const L = Object.keys(PAYS).map(i => [i, cl(i), neufs.includes(i)]).sort((a, b) => (a[2] - b[2]) || (rk(a[1]) - rk(b[1])));
+  const R = `x="${MAPVB[0]}" y="${MAPVB[1]}" width="${MAPVB[2]}" height="${MAPVB[3]}"`;
   return `<div class="pp-mz"><svg class="pp-mapsvg" width="${MAPVB[2]}" height="${MAPVB[3]}" viewBox="${MAPVB.join(' ')}" aria-hidden="true" focusable="false">
-      <defs><pattern id="ppGrat" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="rgba(20,49,92,.08)" stroke-width="1"/></pattern></defs>
-      <rect x="${MAPVB[0]}" y="${MAPVB[1]}" width="${MAPVB[2]}" height="${MAPVB[3]}" fill="url(#ppGrat)"/>
-      <path class="land" d="${TERRES}"/><path class="hole" d="${LACS}"/></svg></div>
+      <defs><pattern id="ppGrat" width="38.4" height="38.4" y="2.56" patternUnits="userSpaceOnUse"><path d="M38.4 0H0V38.4" fill="none" stroke="#14315C" stroke-opacity=".1" stroke-width=".5"/></pattern>
+        <pattern id="ppMer" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5h3" stroke="#14315C" stroke-opacity=".045" stroke-width=".7"/></pattern></defs>
+      <rect class="mer" ${R}/><rect ${R} fill="url(#ppMer)"/><rect ${R} fill="url(#ppGrat)"/>
+      <path class="cote" d="${terre()}"/>
+      <g class="pays">${L.map(([i, c, n]) => `<path class="${c}${n ? ' neuf' : ''}" data-iso="${i}" d="${PAYS[i]}"/>`).join('')}</g>
+      <path class="selp" d=""/></svg></div>
     <div class="pp-pins" aria-hidden="true">${pointsCarte(P0).map(p => `<i class="pin n${p.n}${neufs.includes(p.i) ? ' neuf' : ''}${fav === p.i ? ' fav' : ''}" data-iso="${p.i}" data-x="${p.x.toFixed(1)}" data-y="${p.y.toFixed(1)}"><b>${esc(nomPays(p.i))}</b></i>`).join('')}
       <i class="pin home" data-x="${(hx - MAPVB[0]).toFixed(1)}" data-y="${(hy - MAPVB[1]).toFixed(1)}"><b>${esc(DV())}</b></i></div>
     <div class="pp-zm"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer">−</button><button type="button" data-z="0" aria-label="Recentrer la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
 }
 /**
  * Carte vivante : zoom (pincer, molette, + / −, double-clic), déplacement (glisser, flèches), recentrer.
- * Le fond (SVG) est déplacé par transform ; les pastilles sont des repères HTML placés à l'écran (taille constante).
- * Toucher = pays le plus proche du doigt (rayon 30 px) → sélection (fiche résumée sous la carte).
+ * Le fond (SVG) est déplacé par transform ; les repères (petits pays, port d'attache, favori, étiquettes) sont des
+ * éléments HTML placés à l'écran (taille constante). Toucher = le pays sous le doigt (sa forme) ; pour les petits
+ * pays, la pastille la plus proche (16 px) l'emporte ; en mer, la pastille la plus proche (30 px).
  */
 function carteVive(box, P0, onSel) {
-  const mz = $('.pp-mz', box), pinsEl = $('.pp-pins', box);
+  const mz = $('.pp-mz', box), pinsEl = $('.pp-pins', box), selp = $('.selp', box);
   const pins = $$('.pin', pinsEl).map(el => ({ el, iso: el.dataset.iso || null, x: +el.dataset.x, y: +el.dataset.y }));
-  const M = { k: 1, tx: 0, ty: 0, bw: 0, bh: 0, kmin: 1, kmax: 8, sel: null, raf: 0, pr: new Map(), tw: 0 };
+  const formes = new Map($$('.pays path', box).map(p => [p.dataset.iso, p]));
+  const M = { k: 1, tx: 0, ty: 0, bw: 0, bh: 0, kmin: 1, kmax: 8, sel: null, raf: 0, pr: new Map(), tw: 0, pt: false };
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  /** Petits pays (ou absents du fond de carte) : une pastille visible pour les trouver et les toucher. */
+  function petits() {
+    if (M.pt) return; M.pt = true;
+    for (const p of pins) if (p.iso) { const f = formes.get(p.iso); let t = !f; if (f) try { const b = f.getBBox(); t = b.width * b.height < 40; } catch { M.pt = false; } p.el.classList.toggle('pt', t); }
+  }
   function borne() {
     const cw = MAPVB[2] * M.k, ch = MAPVB[3] * M.k;
     M.tx = cw <= M.bw ? (M.bw - cw) / 2 : lim(M.tx, M.bw - cw, 0);
@@ -696,28 +723,37 @@ function carteVive(box, P0, onSel) {
   }
   function mesurer() {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    petits();
     const prem = !M.bw, cx = (M.bw / 2 - M.tx) / M.k, cy = (M.bh / 2 - M.ty) / M.k;
-    M.bw = w; M.bh = h; M.kmin = Math.min(w / MAPVB[2], h / MAPVB[3]); M.kmax = Math.max(w / MAPVB[2], h / MAPVB[3]) * 6;
+    M.bw = w; M.bh = h; M.kmin = Math.min(w / MAPVB[2], h / MAPVB[3]); M.kmax = Math.max(w / MAPVB[2], h / MAPVB[3]) * 7;
     if (prem) recentrer(false); else { M.k = lim(M.k, M.kmin, M.kmax); M.tx = w / 2 - cx * M.k; M.ty = h / 2 - cy * M.k; borne(); peindre(); }
   }
   function choisir(iso, fly) {
     M.sel = iso; for (const p of pins) p.el.classList.toggle('sel', !!iso && p.iso === iso);
+    selp.setAttribute('d', (iso && PAYS[iso]) || '');
     if (iso && fly) { const p = pins.find(q => q.iso === iso); if (p) voler(Math.max(M.k, M.kmin * 2.6), p.x, p.y); }
     onSel(iso);
   }
-  function proche(cx, cy) {
-    let best = null, bd = 30;
-    for (const p of pins) { if (!p.iso) continue; const d = Math.hypot(M.tx + p.x * M.k - cx, M.ty + p.y * M.k - cy) - (p.el.classList.contains('n0') ? 4 : 0); if (d < bd) { bd = d; best = p.iso; } }
+  function proche(cx, cy, r, seulsPetits) {
+    let best = null, bd = r;
+    for (const p of pins) { if (!p.iso || (seulsPetits && !p.el.classList.contains('pt'))) continue; const d = Math.hypot(M.tx + p.x * M.k - cx, M.ty + p.y * M.k - cy); if (d < bd) { bd = d; best = p.iso; } }
     return best;
   }
-  // gestes : un doigt déplace, deux doigts zooment ; un appui sans bouger choisit le pays le plus proche
+  const choisissables = new Set(pins.map(p => p.iso).filter(Boolean));
+  function viser(cx, cy, X, Y) {
+    const petit = proche(cx, cy, 16, true); if (petit) return petit;
+    const f = document.elementsFromPoint(X, Y).find(el => el.matches?.('.pays path'))?.dataset.iso;
+    if (f && choisissables.has(f)) return f;
+    return proche(cx, cy, 30, false);
+  }
+  // gestes : un doigt déplace, deux doigts zooment ; un appui sans bouger choisit le pays touché
   let g = null;
   const loc = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   box.addEventListener('pointerdown', e => {
     if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button)) return;
     cancelAnimationFrame(M.tw); box.setPointerCapture(e.pointerId); M.pr.set(e.pointerId, loc(e));
     const P = [...M.pr.values()];
-    if (P.length === 1) g = { t: 'pan', x: P[0][0], y: P[0][1], tx: M.tx, ty: M.ty, bouge: false };
+    if (P.length === 1) g = { t: 'pan', x: P[0][0], y: P[0][1], tx: M.tx, ty: M.ty, bouge: false, X: e.clientX, Y: e.clientY };
     else if (P.length === 2) { const [a, b] = P; g = { t: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k: M.k, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, ux: ((a[0] + b[0]) / 2 - M.tx) / M.k, uy: ((a[1] + b[1]) / 2 - M.ty) / M.k, bouge: true }; }
   });
   box.addEventListener('pointermove', e => {
@@ -728,7 +764,7 @@ function carteVive(box, P0, onSel) {
   });
   const fin = e => {
     if (!M.pr.has(e.pointerId)) return; const [x, y] = M.pr.get(e.pointerId); M.pr.delete(e.pointerId); box.classList.remove('drag');
-    if (e.type === 'pointerup' && g?.t === 'pan' && !g.bouge && !M.pr.size) { const iso = proche(x, y); if (iso || M.sel) choisir(iso, false); }
+    if (e.type === 'pointerup' && g?.t === 'pan' && !g.bouge && !M.pr.size) { const iso = viser(x, y, e.clientX, e.clientY); if (iso || M.sel) choisir(iso, false); }
     if (M.pr.size === 1) { const [p] = [...M.pr.values()]; g = { t: 'pan', x: p[0], y: p[1], tx: M.tx, ty: M.ty, bouge: true }; } else if (!M.pr.size) g = null;
   };
   box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
@@ -749,18 +785,18 @@ function carteVive(box, P0, onSel) {
   return { choisir, recentrer, fini: () => ro.disconnect(), M };
 }
 function selHTML(iso, P0) {
-  if (!iso) return `<p class="pp-selv">Touche une pastille de la carte ou un de tes pays pour voir sa fiche.</p>`;
+  if (!iso) return `<p class="pp-selv">Touche un pays de la carte ou un de tes pays pour voir sa fiche.</p>`;
   const e = P0[iso], n = niveau(e), t = A.ix?.pays?.[iso]?.titres;
   return `<span class="sw n${n}" aria-hidden="true"></span><div class="pp-selt"><b>${esc(nomPays(iso))}</b><span>${e ? `${NIV[n]} · ${pl(e.visites || 1, 'visite')}${e.gardes ? ` · ♥ ${e.gardes}` : ''}` : `${esc(ville(iso))} · pas encore visité${t ? ` · ${t} titres` : ''}`}</span></div>
     <button type="button" class="pp-sf" data-fiche="${iso}">Fiche</button><button type="button" class="pp-sg" data-go="${iso}" aria-label="${e ? 'Y retourner' : 'Embarquer pour ' + esc(ville(iso))}">${PLANE}</button>`;
 }
-function visaHTML(v, k) {
+function visaHTML(v) {
   const i = v.iso, g = GEO[i], c = STAMP_C[hash(i) % STAMP_C.length];
   return `<li class="pp-visa" style="--c:${c}">
     <div class="vh"><span>${v.conseil ? 'VISA CONSEILLÉ' : 'VISA DU JOUR'}</span><span>N° ${String(hash(i + 'v') % 90000 + 10000)}</span></div>
-    <div class="vb"><b>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span>
-      <p>${v.conseil ? `Proche de ce que tu aimes : <em>${esc(v.nom)}</em>, ${esc(v.ou || 'au Top 50 du pays')}, ${esc(v.raison)}.` : `Pour voir du pays : <em>${esc(v.raison)}</em>.`}</p></div>
+    <div class="vb"><b>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span></div>
     <i class="slot" aria-hidden="true">À<br>TAMPONNER</i>
+    <p>${v.conseil ? `Proche de ce que tu aimes : <em>${esc(v.nom)}</em>, ${esc(v.ou || 'au Top 50 du pays')}, ${esc(v.raison)}.` : `Pour voir du pays : <em>${esc(v.raison)}</em>.`}</p>
     <button type="button" class="vgo" data-go="${i}">${PLANE}Embarquer pour ${esc(g[0])}</button>
   </li>`;
 }
@@ -770,11 +806,65 @@ function defisHTML(P0, D) {
     const vus = dispo.filter(i => P0[i]).length, but = Math.min(5, dispo.length), ok = vus >= but;
     const proch = dispo.filter(i => !P0[i] && i !== DEPART.iso).sort((a, b) => (A.ix.pays[b].titres || 0) - (A.ix.pays[a].titres || 0))[hash(new Date().toDateString() + nom) % 3] || dispo.find(i => !P0[i]);
     return `<li class="pp-def${ok ? ' ok' : ''}">
-      <div class="dt"><b>${esc(nom)}</b><span>${Math.min(vus, but)}/${but} pays${ok && vus < dispo.length ? ` · ${vus}/${dispo.length} en tout` : ''}</span></div>
-      <span class="dots" role="img" aria-label="${Math.min(vus, but)} sur ${but}">${Array.from({ length: but }, (_, k) => `<i class="${k < vus ? 'on' : ''}"></i>`).join('')}</span>
+      <div class="dt"><b>${esc(nom)}</b></div>
+      <div class="dl2"><span class="dots" role="img" aria-label="${Math.min(vus, but)} sur ${but}">${Array.from({ length: but }, (_, k) => `<i class="${k < vus ? 'on' : ''}"></i>`).join('')}</span><span class="dn">${Math.min(vus, but)}/${but} pays${ok && vus < dispo.length ? ` · ${vus}/${dispo.length}` : ''}</span></div>
       ${ok ? `<i class="medal" aria-label="Défi ${esc(nom)} réussi">✦<br>${esc(nom.toUpperCase())}<br>VALIDÉ</i>` : proch ? `<button type="button" class="dgo" data-go="${proch}" aria-label="Prochaine escale en ${esc(nom)} : ${esc(ville(proch))}, ${esc(nomPays(proch))}">${esc(ville(proch))} ›</button>` : ''}
     </li>`;
-  }).join('');
+  }).filter(Boolean);
+}
+
+// ---- pagination : chaque rubrique remplit autant de pages qu'il faut, sans défilement ----
+function nouvellePage(S, k) {
+  const s = document.createElement('section');
+  s.className = `pp-pg pp-${S.id} at-r`; s.dataset.s = S.id; s.dataset.k = k; s.dataset.t = S.t; s.setAttribute('role', 'region');
+  s.innerHTML = `<div class="pp-in">${k ? `<h3 class="pp-h">${S.t} <small>suite</small></h3>` : S.head}${S.list || ''}</div><span class="pp-no" aria-hidden="true"></span>`;
+  $('.pp-book', pass).appendChild(s);
+  return [s, S.list ? $('.pp-in', s).lastElementChild : $('.pp-in', s)];
+}
+const deborde = el => { const i = el.firstElementChild; return i.scrollHeight > i.clientHeight + 1; };
+function paginer() {
+  // le focus était dans une page qu'on refait : on le rendra au même bouton (même classe et mêmes données)
+  const f = document.activeElement, fp = f?.closest?.('.pp-book > .pp-pg[data-s]');
+  const fsel = fp && fp.dataset.s !== 'map' && f !== fp ? (f.classList.length ? '.' + [...f.classList].join('.') : f.tagName.toLowerCase()) + Object.entries(f.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(v)}"]`).join('') : null;
+  for (const el of pages$()) if (el.dataset.s !== 'map') el.remove();
+  const out = [];
+  for (const S of B.S) {
+    if (S.id === 'map') { out.push(pg$('map')); continue; }
+    let k = 0, [el, box] = nouvellePage(S, 0), n = 0; out.push(el);
+    for (const it of S.items) {
+      const h = it.h ?? it; box.insertAdjacentHTML('beforeend', h); n++;
+      if (n > 1 && deborde(el)) {
+        box.lastElementChild.remove(); n--; if (it.opt) continue;
+        [el, box] = nouvellePage(S, ++k); out.push(el); box.insertAdjacentHTML('beforeend', h); n = 1;
+      }
+    }
+    // cases « VISA » libres : on remplit la dernière page de tampons
+    if (S.vide) for (let j = 0; j < 30; j++) { box.insertAdjacentHTML('beforeend', S.vide); if (deborde(el)) { box.lastElementChild.remove(); break; } }
+  }
+  const blanc = () => { const s = document.createElement('section'); s.className = 'pp-pg pp-blank'; s.dataset.s = 'blank'; s.dataset.k = 0; s.dataset.t = 'Page libre'; s.setAttribute('role', 'region');
+    s.innerHTML = `<div class="pp-in"><span class="bl" aria-hidden="true">${CREST}<b>VISAS</b></span></div><span class="pp-no" aria-hidden="true"></span>`; $('.pp-book', pass).appendChild(s); return s; };
+  const map = pg$('map'), im = out.indexOf(map);
+  if (B.mode === 'd') {
+    const av = out.slice(0, im), ap = out.slice(im + 1);
+    if (av.length % 2) av.push(blanc()); if (ap.length % 2) ap.push(blanc());
+    const paires = L => L.reduce((V, el, i) => (i % 2 ? V[V.length - 1].push(el) : V.push([el]), V), []);
+    B.views = [...paires(av), [map], ...paires(ap)];
+  } else B.views = out.map(el => [el]);
+  for (const v of B.views) for (const el of v) { el.classList.remove('at-l', 'at-r', 'at-w'); el.classList.add(B.mode === 'p' ? 'at-r' : v.length === 1 ? 'at-w' : el === v[0] ? 'at-l' : 'at-r'); }
+  // numéros de page (la carte occupe deux pages en double page)
+  let n = 1;
+  for (const v of B.views) for (const el of v) { const a = n, b = B.mode === 'd' && v.length === 1 ? n + 1 : n; n = b + 1; el._no = [a, b]; }
+  B.tot = n - 1;
+  for (const v of B.views) for (const el of v) { const [a, b] = el._no;
+    el.setAttribute('aria-label', `${el.dataset.t}${+el.dataset.k ? ' (suite)' : ''}, ${a === b ? `page ${a}` : `pages ${a} et ${b}`} sur ${B.tot}`);
+    $('.pp-no', el).textContent = a === b ? `— ${a} —` : `— ${a} · ${b} —`; }
+  // on reste sur la même page (ou la dernière de la même rubrique)
+  let vi = 0;
+  if (B.mem) { const [s, k] = B.mem; let best = -1, bk = -1;
+    B.views.forEach((v, i) => { for (const el of v) if (el.dataset.s === s && +el.dataset.k <= k && +el.dataset.k > bk) { bk = +el.dataset.k; best = i; } });
+    if (best >= 0) vi = best; }
+  poser(vi);
+  if (fsel) ($(`.pp-book > .pp-pg.cur ${fsel}`, pass) || $('.pp-book', pass)).focus({ preventScroll: true });
 }
 
 // ---- tourne des pages ----
@@ -784,98 +874,141 @@ function cote(v, side) {
   if (B.mode === 'p') return side === 'r' ? { el: v[0] } : null;
   return v.length === 1 ? { el: v[0], wide: true } : { el: side === 'l' ? v[0] : v[1] };
 }
-/** Une face (copie inerte d'une page, coupée à la moitié pour la carte en double page). */
+/** Une face (copie inerte d'une page, coupée à la moitié pour la carte en double page), opaque. */
 function face(v, side, verso) {
   const f = document.createElement('div'), c = cote(v, side); f.className = 'pp-face ' + (side === 'l' ? 'gauche' : 'droite');
-  if (!c) { if (verso) f.classList.add('verso'); else f.classList.add('rien'); return f; }
+  if (!c) { f.classList.add(verso ? 'verso' : 'rien'); return f; }
   const k = c.el.cloneNode(true); k.classList.remove('cur'); if (c.wide) k.classList.add('cw');
   for (const x of k.querySelectorAll('[id]')) x.removeAttribute('id');
-  f.appendChild(k); f._src = c.el; f._k = k; return f;
+  f.appendChild(k); return f;
 }
+const ombre = (f, c) => { const i = document.createElement('i'); i.className = c; f.appendChild(i); return i; };
+/**
+ * Prépare une tourne : la page dessous (ul/ur, ombre portée douce qui croît puis décroît), le feuillet (recto fr /
+ * verso bk, faces opaques dont une seule est visible à la fois, bascule à 90° quand le feuillet est de chant) et le
+ * dégradé de pli (courbure simulée) dont l'opacité suit l'angle continûment. Seuls transform et opacity sont animés.
+ */
 function preparer(from, to) {
   const book = $('.pp-book', pass), vf = from < 0 ? COVER : B.views[from], vt = B.views[to], fwd = to > from;
   const lay = document.createElement('div'); lay.className = 'pp-anim'; lay.setAttribute('aria-hidden', 'true'); lay.inert = true;
-  const ombre = f => { const i = document.createElement('i'); i.className = 'sh'; f.appendChild(i); f.sh = i; return f; };
-  const ul = ombre(face(fwd ? vf : vt, 'l')), ur = ombre(face(fwd ? vt : vf, 'r'));
+  const ul = face(fwd ? vf : vt, 'l'), ur = face(fwd ? vt : vf, 'r');
   const leaf = document.createElement('div'); leaf.className = 'pp-leaf';
-  const fr = ombre(face(fwd ? vf : vt, 'r')), bk = ombre(face(fwd ? vt : vf, 'l', true)); fr.classList.add('fr'); bk.classList.add('bk');
-  leaf.append(fr, bk); ul.classList.add('ul'); ur.classList.add('ur'); lay.append(ul, ur, leaf); book.appendChild(lay);
-  for (const f of [ul, ur, fr, bk]) if (f._k) { const a = $('.pp-in', f._src), b = $('.pp-in', f._k); if (a && b) b.scrollTop = a.scrollTop; }
+  const fr = face(fwd ? vf : vt, 'r'), bk = face(fwd ? vt : vf, 'l', true); fr.classList.add('fr'); bk.classList.add('bk');
+  ul.classList.add('ul'); ur.classList.add('ur');
+  const O = { ul: ombre(ul, 'sh'), ur: ombre(ur, 'sh'), fpl: ombre(fr, 'pl'), bpl: ombre(bk, 'pl'), fr, bk };
+  leaf.append(fr, bk); lay.append(ul, ur, leaf); book.appendChild(lay);
   book.classList.add('turning');
-  // angle du feuillet (0 = posé à droite, 180 = posé à gauche) et ombres (seule l'opacité varie)
-  const ang = p => (fwd ? p : 1 - p) * 180;
-  const st = p => { const a = ang(p); return { leaf: `rotateY(${(-a).toFixed(2)}deg)`, fr: a < 90 ? a / 90 * .42 : 0, bk: a > 90 ? (180 - a) / 90 * .38 : 0, ul: a / 180 * .3, ur: (1 - a / 180) * .45 }; };
-  const T = { from, to, fwd, lay, leaf, fr, bk, ul, ur, p: 0, anims: [],
-    set(p) { T.p = p; const s = st(p); leaf.style.transform = s.leaf; fr.sh.style.opacity = s.fr; bk.sh.style.opacity = s.bk; ul.sh.style.opacity = s.ul; ur.sh.style.opacity = s.ur; },
-    jouer(p1, dur) {
-      const p0 = T.p, P = Array.from({ length: 9 }, (_, i) => p0 + (p1 - p0) * i / 8), o = { duration: dur, easing: 'cubic-bezier(.33,.08,.24,1)', fill: 'forwards' };
-      const S = P.map(st);
-      T.anims = [leaf.animate(S.map(s => ({ transform: s.leaf })), o), ...['fr', 'bk', 'ul', 'ur'].map(n => T[n].sh.animate(S.map(s => ({ opacity: s[n] })), o))];
+  // angle du feuillet : 0 = posé à droite, 180 = posé à gauche (double page) ; en page simple il s'efface vers le
+  // dos jusqu'à 90° (de chant), pour que toute la durée de la tourne reste visible à l'écran
+  const amax = B.mode === 'p' ? 90 : 180, ang = p => (fwd ? p : 1 - p) * amax;
+  const st = p => { const a = ang(p), q = a / amax, s = Math.sin(q * Math.PI);
+    return { leaf: `rotateY(${(-a).toFixed(2)}deg)`, fr: a <= 90 ? 1 : 0, bk: a > 90 ? 1 : 0, fpl: s, bpl: s, ul: s * q * 1.1, ur: s * (1 - q) * 1.1 }; };
+  const NOMS = ['fr', 'bk', 'fpl', 'bpl', 'ul', 'ur'];
+  const T = { from, to, fwd, p: 0, anims: [], ok: true,
+    set(p) { T.p = p; const s = st(p); leaf.style.transform = s.leaf; for (const n of NOMS) O[n].style.opacity = s[n]; },
+    jouer(p1, dur, easing = 'cubic-bezier(.45,.05,.25,1)') {
+      const p0 = T.p; T.ok = p1 > .5;
+      if (Math.abs(p1 - p0) < 1e-3) { T.set(p1); T.anims = []; return Promise.resolve(); }
+      const N = 18, K = [];
+      for (let i = 0; i <= N; i++) { const p = p0 + (p1 - p0) * i / N; if (Math.abs(p - .5) > 1e-6) K.push([i / N, st(p)]); }
+      if ((p0 - .5) * (p1 - .5) < 0) { const o = (.5 - p0) / (p1 - p0), sg = Math.sign(p1 - p0); K.push([o, st(.5 - sg * 1e-4)], [o, st(.5 + sg * 1e-4)]); K.sort((a, b) => a[0] - b[0]); }
+      const opt = { duration: dur, easing, fill: 'forwards' };
+      T.anims = [leaf.animate(K.map(([o, s]) => ({ offset: o, transform: s.leaf })), opt), ...NOMS.map(n => O[n].animate(K.map(([o, s]) => ({ offset: o, opacity: s[n] })), opt))];
       T.p = p1; return Promise.all(T.anims.map(a => a.finished)).catch(() => {});
     },
-    clore(ok) { if (B.T !== T) return; B.T = null; if (ok) poser(to); lay.remove(); book.classList.remove('turning'); },
+    clore(ok) { if (B.T !== T) return; B.T = null; if (ok) poser(to); lay.remove(); book.classList.remove('turning'); if (B.repag) { B.repag = false; disposer(true); } },
   };
   T.set(0); B.T = T; return T;
 }
-function tourner(to, from = B.vi) {
-  if (B.T) { for (const a of B.T.anims) try { a.finish(); } catch {} B.T?.clore(true); from = B.vi; }
+/** Termine tout de suite la tourne en cours (à l'endroit où elle allait). */
+function finir() { const T = B.T; if (!T) return; for (const a of T.anims) try { a.finish(); } catch {} T.clore(T.ok); }
+function tourner(to, from) {
+  finir(); from ??= B.vi;
   if (!pass || to < 0 || to >= B.views.length || to === from) return;
-  if (motion.reduced) { poser(to); for (const el of B.views[to]) el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); return; }
+  if (motion.reduced) { poser(to); for (const el of B.views[to]) el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); return; }
   const T = preparer(from, to);
-  T.jouer(1, B.mode === 'd' ? 720 : 560).then(() => T.clore(true));
-}
-function numeros() {
-  // numéros de page : téléphone 1 à 5 ; double page 1 à 6 (la carte occupe 3 et 4)
-  const tot = B.mode === 'd' ? 6 : 5; let n = 1;
-  for (const v of B.views) for (const el of v) {
-    const a = n, b = B.mode === 'd' && v.length === 1 ? n + 1 : n; n = b + 1; el._no = [a, b];
-    el.setAttribute('aria-label', `${el.dataset.t}, ${a === b ? `page ${a}` : `pages ${a} et ${b}`} sur ${tot}`);
-    $('.pp-no', el).textContent = a === b ? `— ${a} —` : `— ${a} · ${b} —`;
-  }
-  return tot;
+  T.jouer(1, B.mode === 'd' ? 680 : 620).then(() => T.clore(true));
 }
 function poser(vi) {
-  B.vi = vi; const v = B.views[vi], tot = B.mode === 'd' ? 6 : 5;
-  for (const el of $$('.pp-book > .pp-pg[data-t]', pass)) el.classList.toggle('cur', v.includes(el));
-  const a = v[0]._no[0], b = v[v.length - 1]._no[1];
-  $('.pp-ind', pass).textContent = a === b ? `Page ${a} sur ${tot} · ${v[0].dataset.t}` : `Pages ${a}–${b} sur ${tot}`;
-  for (const t of $$('[data-tab]', pass)) { if (v.includes(pg$(t.dataset.tab))) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }
+  B.vi = vi; const v = B.views[vi]; B.mem = [v[0].dataset.s, +v[0].dataset.k];
+  for (const el of $$('.pp-book > .pp-pg[data-s]', pass)) el.classList.toggle('cur', v.includes(el));
+  const a = v[0]._no[0], b = v[v.length - 1]._no[1], carte = v.some(el => el.dataset.s === 'map');
+  $('.pp-ind', pass).innerHTML = (a === b ? `Page ${a} sur ${B.tot}` : `Pages ${a}–${b} sur ${B.tot}`) + (carte ? '<small>glisse ici pour tourner</small>' : '');
+  for (const t of $$('[data-tab]', pass)) { if (v.some(el => el.dataset.s === t.dataset.tab)) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }
   const pr = $('.pp-prev', pass), nx = $('.pp-next', pass), foc = document.activeElement;
   pr.disabled = vi === 0; nx.disabled = vi === B.views.length - 1;
   if (foc === pr && pr.disabled) nx.focus(); else if (foc === nx && nx.disabled) pr.focus();
 }
-/** Mode (double page ou page simple) et taille du livret d'après la place disponible. */
-function disposer() {
+/** Mode (double page ou page simple), taille du livret d'après la place disponible, puis pagination. */
+function disposer(force) {
   if (!pass) return;
-  const mode = matchMedia(MQ_DOUBLE).matches ? 'd' : 'p', desk = $('.pp-desk', pass), book = $('.pp-book', pass);
+  const mode = matchMedia(MQ_DOUBLE).matches ? 'd' : 'p', desk = $('.pp-desk', pass);
   const r = desk.getBoundingClientRect();
   let pw, ph;
-  if (mode === 'd') { ph = Math.min(r.height, 860); pw = Math.min((r.width - 24) / 2, ph * .76, 620); ph = Math.min(ph, pw / .6); }
-  else { pw = Math.min(r.width, 540); ph = Math.min(r.height, pw * 2.1); }
-  pass.style.setProperty('--pw', Math.floor(pw) + 'px'); pass.style.setProperty('--ph', Math.floor(ph) + 'px');
-  if (mode === B.mode && B.views.length) return;
-  const cur = B.views[B.vi]?.[0] || pg$('idt');
-  if (B.T) { for (const a of B.T.anims) try { a.finish(); } catch {} B.T?.clore(true); }
-  B.mode = mode; pass.dataset.mode = mode; const P = id => pg$(id);
-  B.views = mode === 'd' ? [[P('idt'), P('vis')], [P('map')], [P('dfs'), P('tps')]] : PAGES.map(([id]) => [P(id)]);
-  for (const [id] of PAGES) { const el = P(id); el.classList.remove('at-l', 'at-r', 'at-w'); el.classList.add(mode === 'p' ? 'at-r' : id === 'map' ? 'at-w' : id === 'idt' || id === 'dfs' ? 'at-l' : 'at-r'); }
-  $('.pp-book > .pp-cvp', pass).classList.add('at-r');
-  numeros(); poser(Math.max(0, B.views.findIndex(v => v.includes(cur))));
+  if (mode === 'd') { ph = Math.min(r.height - 6, 860); pw = Math.min((r.width - 24) / 2, ph * .76, 620); ph = Math.min(ph, pw / .6); }
+  else { pw = Math.min(r.width, 540); ph = Math.min(r.height - 6, pw * 2.1); }
+  pw = Math.floor(pw); ph = Math.floor(ph);
+  pass.style.setProperty('--pw', pw + 'px'); pass.style.setProperty('--ph', ph + 'px');
+  const cle = `${mode}${pw}x${ph}`;
+  if (!force && cle === B.cle && B.views.length) return;
+  finir(); B.cle = cle; B.mode = mode; pass.dataset.mode = mode;
+  paginer();
 }
-function aller(id) { const i = B.views.findIndex(v => v.includes(pg$(id))); if (i >= 0) tourner(i); }
+/** Nouvelle pagination (polices chargées, visas arrivés) : tout de suite, ou à la fin de la tourne en cours. */
+function repaginer() { if (!pass || pass.hidden) return; if (B.T) B.repag = true; else disposer(true); }
+function aller(id) { const i = B.views.findIndex(v => v.some(el => el.dataset.s === id)); if (i >= 0) tourner(i); }
 
+/** Nouveau port d'attache : on redessine Ailleurs et le passeport. */
+function changerDepart(iso) {
+  store.set('app.depart', iso); choisirDepart(iso);
+  const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`;
+  if ($('#aTermIn')) $('#aTermIn').innerHTML = ''; if (term) term.innerHTML = '';
+  paint(); paintBoard(); openPasseport();
+  setTimeout(() => pass?.querySelector('.pp-chg')?.focus({ preventScroll: true }), 40);
+}
+/** Choisir son port d'attache : petite fiche par-dessus le passeport, liste filtrable. */
+function openDepart(from) {
+  if (!depsh) {
+    depsh = document.createElement('section'); depsh.className = 'pp-fiche pp-dsh'; depsh.hidden = true; depsh.setAttribute('role', 'dialog'); depsh.setAttribute('aria-modal', 'true'); depsh.setAttribute('aria-labelledby', 'ppDepH');
+    document.body.appendChild(depsh);
+    depsh.addEventListener('click', e => {
+      if (e.target.closest('[data-fclose]')) { closeLayer(depsh); return; }
+      const b = e.target.closest('[data-dep]'); if (b) { closeLayer(depsh); if (b.dataset.dep !== DEPART.iso) changerDepart(b.dataset.dep); }
+    });
+    depsh.addEventListener('input', e => { const q = norm(e.target.value || ''); for (const li of $$('.dl li', depsh)) li.hidden = !!q && !norm(li.textContent).includes(q); });
+    depsh.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('.dl li:not([hidden]) button', depsh)?.click(); } });
+  }
+  const L = Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr'));
+  depsh.innerHTML = `<div class="fb" data-fclose aria-hidden="true"></div>
+    <div class="fc" style="--c:#14315C">
+      <button type="button" class="x" data-fclose aria-label="Fermer sans changer">✕</button>
+      <span class="fk">PORT D’ATTACHE</span><h3 id="ppDepH">D’où pars-tu ?</h3>
+      <p class="fcity">Les distances, les vols et ta carte partent d’ici.</p>
+      <input type="search" class="dq" placeholder="Ville ou pays…" aria-label="Chercher une ville ou un pays" autocomplete="off" data-autofocus>
+      <ul class="dl" aria-label="Villes">${L.map(i => `<li><button type="button" data-dep="${i}" aria-pressed="${i === DEPART.iso}"><b>${esc(GEO[i][0])}</b><span>${esc(nomPays(i))}</span></button></li>`).join('')}</ul>
+    </div>`;
+  openLayer(depsh, from);
+}
+
+function visasPrets(V) {
+  const S = B.S.find(s => s.id === 'vis'); if (!S) return;
+  if (!V.some(x => x.conseil)) S.head = S.head.replace(/<p class="pp-sub">.*<\/p>/, '<p class="pp-sub">Des pays où tu n’es jamais allé, variés et bien fournis. Note ou suis des artistes : les visas suivront tes goûts.</p>');
+  S.list = '<ul class="pp-visas"></ul>';
+  S.items = V.length ? V.map(visaHTML) : ['<li class="pp-wait">Tous les visas sont tamponnés : tu as fait le tour du monde.</li>'];
+}
 function openPasseport(from) {
   const deja = pass && !pass.hidden && pass.classList.contains('on');
   if (!pass) {
     pass = document.createElement('section'); pass.className = 'pass-sh'; pass.hidden = true; pass.setAttribute('role', 'dialog'); pass.setAttribute('aria-modal', 'true'); pass.setAttribute('aria-labelledby', 'aPassH');
     document.body.appendChild(pass);
-    pass.addEventListener('change', e => { const sel = e.target.closest('[data-depart]'); if (!sel) return; store.set('app.depart', sel.value); choisirDepart(sel.value); const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`; if ($('#aTermIn')) $('#aTermIn').innerHTML = ''; if (term) term.innerHTML = ''; paint(); paintBoard(); openPasseport(); pass.querySelector('[data-depart]')?.focus(); });
+    pass.addEventListener('error', e => { if (e.target.matches?.('.ph img')) e.target.remove(); }, true);
     pass.addEventListener('click', e => {
       if (pass._glisse) { pass._glisse = false; e.preventDefault(); e.stopPropagation(); return; }
       if (e.target.closest('[data-close]')) { closeLayer(pass); return; }
       const t = e.target.closest('[data-tab],[data-aller]'); if (t) { aller(t.dataset.tab || t.dataset.aller); return; }
       if (e.target.closest('.pp-prev')) { tourner(B.vi - 1); return; }
       if (e.target.closest('.pp-next')) { tourner(B.vi + 1); return; }
+      const dp = e.target.closest('.pp-chg'); if (dp) { openDepart(dp); return; }
       const c = e.target.closest('[data-pick]'); if (c) { B.carte?.choisir(c.dataset.pick, true); return; }
       const b = e.target.closest('[data-go]'); if (b) { partir(b.dataset.go); return; }
       const f = e.target.closest('[data-fiche]'); if (f) { openFiche(f.dataset.fiche, f); return; }
@@ -885,85 +1018,98 @@ function openPasseport(from) {
       const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
       if (d) { e.preventDefault(); tourner(B.vi + d); } else if (e.key === 'Home') { e.preventDefault(); tourner(0); } else if (e.key === 'End') { e.preventDefault(); tourner(B.views.length - 1); }
     });
-    // glisser pour tourner : le feuillet suit le doigt, on lâche après un tiers (ou d'un geste vif) pour tourner
+    // glisser pour tourner, sur toute page et sur la barre du bas : le feuillet suit le doigt, on lâche après
+    // un tiers (ou d'un geste vif) pour tourner, sinon il retombe. Sur la carte, glisser déplace la carte.
     let g = null;
     pass.addEventListener('pointerdown', e => {
-      const book = e.target.closest('.pp-book'); if (!book || B.T || e.target.closest('.pp-mapbox,select,input,.pp-tes ul') || (e.pointerType === 'mouse' && e.button)) { g = null; return; }
-      g = { id: e.pointerId, x: e.clientX, y: e.clientY, T: null, dir: 0, w: (B.mode === 'd' ? 1.15 : .85) * parseFloat(getComputedStyle(pass).getPropertyValue('--pw')), t: performance.now(), vx: 0, lx: e.clientX };
+      g = null;
+      if (!e.target.closest('.pp-book,.pp-ctl') || e.target.closest('.pp-mapbox,input,select') || (e.pointerType === 'mouse' && e.button)) return;
+      const ul = e.target.closest('.pp-tes ul'); if (ul && ul.scrollWidth > ul.clientWidth + 2) return;
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, T: null, dir: 0, w: (B.mode === 'd' ? 1.1 : .8) * parseFloat(getComputedStyle(pass).getPropertyValue('--pw')), t: performance.now(), vx: 0, lx: e.clientX };
     });
     pass.addEventListener('pointermove', e => {
       if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, now = performance.now();
-      g.vx = (e.clientX - g.lx) / Math.max(1, now - g.t); g.lx = e.clientX; g.t = now;
+      g.vx = .6 * g.vx + .4 * (e.clientX - g.lx) / Math.max(1, now - g.t); g.lx = e.clientX; g.t = now;
       if (!g.T) {
-        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 14) g = null; return; }
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 18) g = null; return; }
+        finir();
         g.dir = dx < 0 ? 1 : -1; const to = B.vi + g.dir; if (to < 0 || to >= B.views.length) { g = null; return; }
         if (motion.reduced) { g = null; tourner(to); pass._glisse = true; return; }
-        g.T = preparer(B.vi, to); try { $('.pp-book', pass).setPointerCapture(e.pointerId); } catch {}
+        g.T = preparer(B.vi, to); g.x0 = e.clientX; try { pass.setPointerCapture(e.pointerId); } catch {}
       }
-      g.T.set(Math.max(0, Math.min(1, -g.dir * dx / g.w)));
+      g.T.set(Math.max(0, Math.min(1, -g.dir * (e.clientX - g.x0 + Math.sign(dx) * 4) / g.w)));
     });
     const lacher = e => {
       if (!g || e.pointerId !== g.id) return; const T = g.T, dir = g.dir, vx = g.vx; g = null; if (!T) return;
       pass._glisse = true; setTimeout(() => { pass._glisse = false; }, 0);
-      const ok = e.type === 'pointerup' && (T.p > .33 || -dir * vx > .45) && !(-dir * vx < -.3);
-      T.jouer(ok ? 1 : 0, Math.max(160, (ok ? 1 - T.p : T.p) * (B.mode === 'd' ? 640 : 480))).then(() => T.clore(ok));
+      const ok = e.type === 'pointerup' && (T.p > .3 || -dir * vx > .4) && !(-dir * vx < -.3);
+      T.jouer(ok ? 1 : 0, Math.max(220, (ok ? 1 - T.p : T.p) * (B.mode === 'd' ? 680 : 620)), 'cubic-bezier(.25,.6,.35,1)').then(() => T.clore(ok));
     };
     pass.addEventListener('pointerup', lacher); pass.addEventListener('pointercancel', lacher);
+    pass.addEventListener('dragstart', e => { if (e.target.closest?.('.pp-book,.pp-ctl') || e.target.nodeType === 3) e.preventDefault(); });
     addEventListener('resize', () => { if (pass && !pass.hidden) disposer(); });
   }
   const P0 = passeport(), D = destinations(), L = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (a[1].premier || 0) - (b[1].premier || 0));
   const g = L.reduce((s, [, e]) => s + (e.gardes || 0), 0), v = L.reduce((s, [, e]) => s + (e.visites || 0), 0);
   const kmTot = L.reduce((s, [i, e]) => s + km(GEO[i][1], GEO[i][2]) * (e.visites || 1), 0);
   const fav = favori(P0), neufs = duMois(P0), FORMES = ['rond', 'rect', 'ovale', 'hexa'];
-  const vides = Math.max(6, Math.ceil((L.length + 1) / 3) * 3) - L.length;
   const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' });
   const tes = [...L].sort((a, b) => (niveau(b[1]) - niveau(a[1])) || ((b[1].dernier || 0) - (a[1].dernier || 0)));
-  const sel = `<select data-depart aria-label="Port d’attache">${Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr')).map(i => `<option value="${i}" ${i === DEPART.iso ? 'selected' : ''}>${esc(GEO[i][0])}</option>`).join('')}</select>`;
-  const pg = (id, t, body) => `<section class="pp-pg pp-${id}" data-t="${t}" role="region"><div class="pp-in">${body}</div><span class="pp-no" aria-hidden="true"></span></section>`;
+  const u = NU.user, nom = (u?.nom || '').trim().split(/\s+/)[0] || 'Toi';
+  const photo = u?.photo && /^https:/.test(u.photo) ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer" decoding="async">` : '';
+  B.S = [
+    { id: 'idt', t: 'Titulaire', head: `<h3 class="pp-h">Titulaire</h3><span class="wm" aria-hidden="true">${CREST}</span>`, items: [
+      `<div class="idg"><div class="ph" aria-hidden="true">${SIL}${photo}<i class="sc"></i></div><dl>
+        <div><dt>Nom</dt><dd>${esc(nom.toUpperCase())}</dd></div><div><dt>Délivré le</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
+        <div class="dep"><dt>Port d’attache</dt><dd><span class="depv">${esc(DV())}</span><button type="button" class="pp-chg" aria-haspopup="dialog" aria-label="Changer de port d’attache, actuellement ${esc(DV())}"><span>Changer</span></button></dd></div></dl></div>`,
+      `<dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}<small>/${D.length}</small></dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + 'k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>`,
+      ...(L.length ? [
+        `<div class="pp-hl fav"><small>Pays favori</small>${fav ? `<button type="button" data-fiche="${fav}"><b>★ ${esc(nomPays(fav))}</b><span>${pl(P0[fav].gardes, 'carte', 'gardée')}</span></button>` : '<p>Garde des cartes : le pays qui en a le plus devient ton favori.</p>'}</div>`,
+        `<div class="pp-hl neufs"><small>Découvertes de ${esc(mois)}</small>${neufs.length ? `<ul>${neufs.map(i => `<li><button type="button" data-fiche="${i}">${esc(nomPays(i))}</button></li>`).join('')}</ul>` : '<p>Aucun nouveau pays ce mois-ci : un visa t’attend page suivante.</p>'}</div>`,
+      ] : [`<div class="pp-new"><p>Ton passeport est vierge. Chaque pays écouté dans Ailleurs y laisse un tampon, colore sa carte et fait avancer tes défis.</p><button type="button" class="pp-cta" data-aller="vis">Choisir un premier visa ›</button></div>`]),
+      { opt: true, h: `<p class="mrz" aria-hidden="true">P&lt;SLN${esc(pad(DV(), 9).replace(/ /g, '<'))}&lt;&lt;${esc(norm(nom).toUpperCase().slice(0, 8))}&lt;&lt;&lt;${String(L.length).padStart(3, '0')}&lt;${String(g).padStart(4, '0')}&lt;&lt;</p>` },
+    ] },
+    { id: 'vis', t: 'Visas', head: `<h3 class="pp-h">Visas</h3><p class="pp-sub">Des pays où tu n’es jamais allé, choisis d’après tes goûts. Embarque : le visa est tamponné.</p>`, list: '<ul class="pp-visas" aria-busy="true"></ul>',
+      items: ['<li class="pp-wait">Le consulat étudie ton dossier…</li>'] },
+    { id: 'map' },
+    { id: 'dfs', t: 'Défis', head: `<h3 class="pp-h">Défis <small>5 pays par continent = 1 tampon</small></h3>`, list: '<ul class="pp-defis"></ul>', items: defisHTML(P0, D) },
+    { id: 'tps', t: 'Tampons', head: `<h3 class="pp-h">Tampons d’entrée</h3>${L.length ? '' : '<p class="pp-sub">Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.</p>'}`, list: '<div class="page" role="list"></div>',
+      vide: '<i class="empty" aria-hidden="true">VISA</i>',
+      items: L.map(([i, e]) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
+        return `<button type="button" role="listitem" class="tp ${f}" data-fiche="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte', 'gardée')}. Ouvrir la fiche">
+          <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dtc(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }) },
+  ];
+  const V0 = visasMem?.v; if (V0) visasPrets(V0);
   B.carte?.fini(); B.carte = null;
   pass.innerHTML = `<div class="pp-dim" data-close aria-hidden="true"></div>
   <div class="pp-stage">
     <header class="pp-top">${CREST}<h2 id="aPassH">Passeport musical</h2><button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button></header>
-    <nav class="pp-tabs" aria-label="Marque-pages du passeport">${PAGES.map(([id, t], k) => `<button type="button" data-tab="${id}" style="--k:${k}">${t}</button>`).join('')}</nav>
+    <nav class="pp-tabs" aria-label="Marque-pages du passeport">${SECT.map(([id, t], k) => `<button type="button" data-tab="${id}" style="--k:${k}">${t}</button>`).join('')}</nav>
     <div class="pp-desk"><div class="pp-book" tabindex="-1" data-autofocus aria-roledescription="livret" aria-label="Passeport, tourne les pages avec les flèches ou en glissant">
-      <section class="pp-pg pp-cvp" aria-hidden="true"><div class="pp-in">${CREST}<b>PASSEPORT<br>MUSICAL</b><span>SILLONS</span><small>LIBRE CIRCULATION DES ÉCOUTES</small></div><span class="pp-no"></span></section>
-      ${pg('idt', 'Titulaire', `<h3 class="pp-h">Titulaire</h3><div class="idg"><div class="ph" aria-hidden="true"><i></i></div><dl>
-        <div><dt>Nom</dt><dd>TOI</dd></div><div><dt>Délivré le</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
-        <div class="dep"><dt>Port d’attache</dt><dd>${sel}</dd></div></dl></div>
-        <dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}<small>/${D.length}</small></dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + 'k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>
-        ${L.length ? `<div class="pp-hl">
-          <div class="fav"><small>Pays favori</small>${fav ? `<button type="button" data-fiche="${fav}"><b>★ ${esc(nomPays(fav))}</b><span>${pl(P0[fav].gardes, 'carte', 'gardée')}</span></button>` : '<p>Garde des cartes : le pays qui en a le plus devient ton favori.</p>'}</div>
-          <div class="neufs"><small>Découvertes de ${esc(mois)}</small>${neufs.length ? `<ul>${neufs.map(i => `<li><button type="button" data-fiche="${i}">${esc(nomPays(i))}</button></li>`).join('')}</ul>` : '<p>Aucun nouveau pays ce mois-ci : un visa t’attend page suivante.</p>'}</div>
-        </div>` : `<div class="pp-new"><p>Ton passeport est vierge. Chaque pays écouté dans Ailleurs y laisse un tampon, une pastille sur la carte et fait avancer tes défis.</p><button type="button" class="pp-cta" data-aller="vis">Choisir un premier visa ›</button></div>`}
-        <span class="wm" aria-hidden="true">${CREST}</span><p class="mrz" aria-hidden="true">P&lt;SLN${esc(pad(DV(), 9).replace(/ /g, '<'))}&lt;&lt;TOI&lt;&lt;&lt;${String(L.length).padStart(3, '0')}&lt;${String(g).padStart(4, '0')}&lt;&lt;</p>`)}
-      ${pg('vis', 'Visas', `<h3 class="pp-h">Visas</h3><p class="pp-sub">Des pays où tu n’es jamais allé, choisis d’après tes goûts. Embarque : le visa est tamponné.</p><ul class="pp-visas" aria-busy="true"><li class="pp-wait">Le consulat étudie ton dossier…</li></ul>`)}
-      ${pg('map', 'Carte', `<div class="pp-mh"><h3 class="pp-h">Carte de tes écoutes</h3><span>${L.length ? `${L.length} pays sur ${D.length}` : `${D.length} stations ouvertes`}</span></div>
+      <section class="pp-pg pp-cvp at-r" aria-hidden="true"><div class="pp-in">${CREST}<b>PASSEPORT<br>MUSICAL</b><span>SILLONS</span><small>LIBRE CIRCULATION DES ÉCOUTES</small></div><span class="pp-no"></span></section>
+      <section class="pp-pg pp-map" data-s="map" data-k="0" data-t="Carte" role="region"><div class="pp-in"><div class="pp-mh"><h3 class="pp-h">Carte de tes écoutes</h3><span>${L.length ? `${L.length} pays sur ${D.length}` : `${D.length} stations ouvertes`}</span></div>
         <div class="pp-mapbox" tabindex="0" role="group" aria-label="Planisphère : ${L.length} pays visités" aria-describedby="ppMapAide">${carteHTML(P0, fav, neufs)}<i class="pli" aria-hidden="true"></i></div>
-        <p id="ppMapAide" class="sr">Glisse pour déplacer la carte, pince ou utilise la molette pour zoomer. Au clavier : flèches pour déplacer, plus et moins pour zoomer, zéro pour recentrer.</p>
+        <p id="ppMapAide" class="sr">Glisse pour déplacer la carte, pince ou utilise la molette pour zoomer. Au clavier : flèches pour déplacer, plus et moins pour zoomer, zéro pour recentrer. Pour tourner la page, glisse sur la marge ou la barre du bas.</p>
         <div class="pp-sel" aria-live="polite">${selHTML(null, P0)}</div>
-        <div class="pp-tes"><small id="ppTesH">Tes pays</small>${tes.length ? `<ul aria-labelledby="ppTesH">${tes.map(([i, e]) => `<li><button type="button" data-pick="${i}" aria-pressed="false"><i class="sw n${niveau(e)}" aria-hidden="true"></i>${esc(nomPays(i))}</button></li>`).join('')}</ul>` : `<p>Pas encore de pays : les pastilles claires sont des stations ouvertes, touche-en une puis embarque.</p>`}</div>
-        <ul class="pp-lg" aria-label="Légende">${[1, 2, 3].map(n => `<li><i class="sw n${n}" aria-hidden="true"></i>${NIV[n]}</li>`).join('')}<li><i class="sw n0" aria-hidden="true"></i>Station ouverte</li><li><i class="sw neuf" aria-hidden="true"></i>Nouveau ce mois</li><li><i class="sw home" aria-hidden="true"></i>${esc(DV())}</li></ul>`)}
-      ${pg('dfs', 'Défis', `<h3 class="pp-h">Défis par continent</h3><p class="pp-sub">Cinq pays par continent pour valider son tampon.</p><ul class="pp-defis">${defisHTML(P0, D)}</ul>`)}
-      ${pg('tps', 'Tampons', `<h3 class="pp-h">Tampons d’entrée</h3>${L.length ? '' : '<p class="pp-sub">Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.</p>'}<div class="page" role="list">${L.map(([i, e]) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
-        return `<button type="button" role="listitem" class="tp ${f}" data-fiche="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte', 'gardée')}. Ouvrir la fiche">
-          <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dtc(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }).join('')}${'<i class="empty" aria-hidden="true">VISA</i>'.repeat(vides)}</div>`)}
+        <div class="pp-tes"><small id="ppTesH">Tes pays</small>${tes.length ? `<ul aria-labelledby="ppTesH">${tes.map(([i, e]) => `<li><button type="button" data-pick="${i}" aria-pressed="false"><i class="sw n${niveau(e)}" aria-hidden="true"></i>${esc(nomPays(i))}</button></li>`).join('')}</ul>` : `<p>Pas encore de pays : les pays clairs ont une station ouverte, touche-en un puis embarque.</p>`}</div>
+        <ul class="pp-lg" aria-label="Légende">${[0, 1, 2, 3].map(n => `<li><i class="sw n${n}" aria-hidden="true"></i>${n ? NIV[n] : 'Station ouverte'}</li>`).join('')}<li><i class="sw neuf" aria-hidden="true"></i>Nouveau ce mois</li><li><i class="sw home" aria-hidden="true"></i>${esc(DV())}</li></ul>
+      </div><span class="pp-no" aria-hidden="true"></span></section>
     </div></div>
     <div class="pp-ctl"><button type="button" class="pp-prev" aria-label="Page précédente"><span aria-hidden="true">‹</span></button><span class="pp-ind" aria-live="polite"></span><button type="button" class="pp-next" aria-label="Page suivante"><span aria-hidden="true">›</span></button></div>
   </div>`;
-  const vi = deja ? B.vi : (B.vu ? B.vi : 0); B.views = []; B.T = null; B.mode = '';
+  B.views = []; B.T = null; B.cle = '';
   B.carte = carteVive($('.pp-mapbox', pass), P0, iso => {
     $('.pp-sel', pass).innerHTML = selHTML(iso, P0);
     for (const b of $$('[data-pick]', pass)) { const on = b.dataset.pick === iso; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: motion.reduced ? 'auto' : 'smooth' }); }
   });
   if (!deja) openLayer(pass, from);
-  disposer(); B.vi = Math.min(vi, B.views.length - 1); poser(B.vi); B.vu = 1;
+  disposer(true); B.vu = 1;
   // à l'ouverture, la couverture se soulève et le livret s'ouvre (sauf mouvement réduit)
-  if (!deja && !motion.reduced) { const T = preparer(-1, B.vi); setTimeout(() => { if (B.T === T) T.jouer(1, B.mode === 'd' ? 820 : 620).then(() => T.clore(true)); }, 240); }
+  if (!deja && !motion.reduced) { const T = preparer(-1, B.vi); setTimeout(() => { if (B.T === T) T.jouer(1, B.mode === 'd' ? 820 : 700).then(() => T.clore(true)); }, 240); }
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => repaginer());
   visasConseilles().then(V => {
-    const ul = pass && $('.pp-visas', pass); if (!ul) return;
-    ul.removeAttribute('aria-busy');
-    const sub = $('.pp-vis .pp-sub', pass); if (sub && !V.some(x => x.conseil)) sub.textContent = 'Des pays où tu n’es jamais allé, variés et bien fournis. Note ou suis des artistes : les visas suivront tes goûts.';
-    ul.innerHTML = V.length ? V.map(visaHTML).join('') : '<li class="pp-wait">Tous les visas sont tamponnés : tu as fait le tour du monde.</li>';
+    if (!pass || pass.hidden || V === V0) return; visasPrets(V);
+    repaginer();
   });
 }
 function partir(iso) {

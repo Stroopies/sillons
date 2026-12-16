@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.16-48';
-import { store, surEcriture } from './store.js?v=2026.12.16-48';
-import { on, emit } from './events.js?v=2026.12.16-48';
-import { R, IA } from './rates.js?v=2026.12.16-48';
-import { fusionner } from './synchro.js?v=2026.12.16-48';
-import { graines } from './gouts.js?v=2026.12.16-48';
-import { toast } from './ui/toast.js?v=2026.12.16-48';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-2';
+import { store, surEcriture } from './store.js?v=2026.12.17-2';
+import { on, emit } from './events.js?v=2026.12.17-2';
+import { R, IA } from './rates.js?v=2026.12.17-2';
+import { fusionner } from './synchro.js?v=2026.12.17-2';
+import { graines } from './gouts.js?v=2026.12.17-2';
+import { toast } from './ui/toast.js?v=2026.12.17-2';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -82,7 +82,7 @@ function inviter() {
 async function demarrer(u) {
   if (NU.user?.uid === u.uid && stop) return;
   arreter();
-  NU.user = { uid: u.uid, nom: u.displayName || '', email: u.email || '' }; NU.etat = 'synchro'; signal();
+  NU.user = { uid: u.uid, nom: u.displayName || '', email: u.email || '', photo: u.photoURL || '' }; NU.etat = 'synchro'; signal();
   store.set('app.nuage.connecte', Date.now());
   const { db, fs } = fb;
   col = fs.collection(db, 'utilisateurs', u.uid, 'paquets');
