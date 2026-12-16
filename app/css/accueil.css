@@ -7,8 +7,7 @@
 .H .glow{position:absolute}
 .H .top{display:flex;align-items:center;justify-content:space-between;gap:6px;height:56px;max-width:1100px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:9px;font:600 26px/1 var(--f-serif);font-variation-settings:"SOFT" 100,"opsz" 72;letter-spacing:-.01em;text-decoration:none;min-height:44px}
-.logo i{width:24px;height:24px;border-radius:50%;background:conic-gradient(#D9B45A 0 25%,#4FA3A8 0 50%,#FF6A3D 0 75%,#2DE2E6 0);position:relative;flex:none}
-.logo i:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#121016}
+.logo i{width:28px;height:28px;flex:none;background:url('../../icon.svg?v=logo2') center/contain no-repeat}
 .topr{display:flex;align-items:center}
 /* les 4 petits disques des mondes (en-tête commun) */
 .mnav{display:flex}
