@@ -4,10 +4,10 @@
 //    par une adresse neuve (?v=…) pour ne jamais retomber sur un vieux index.html en cache.
 //  - Installation : Chrome fournit « beforeinstallprompt » quand l'appli est installable ; on le garde pour le bouton
 //    « Installer l'appli » (Profil › Réglages) et un petit bandeau discret sur l'accueil. Sinon : instructions manuelles.
-import { VERSION } from '../version.js?v=2026.12.16-19';
-import { store } from '../store.js?v=2026.12.16-19';
-import { $, esc } from '../util.js?v=2026.12.16-19';
-import { emit, on } from '../events.js?v=2026.12.16-19';
+import { VERSION } from '../version.js?v=2026.12.16-21';
+import { store } from '../store.js?v=2026.12.16-21';
+import { $, esc } from '../util.js?v=2026.12.16-21';
+import { emit, on } from '../events.js?v=2026.12.16-21';
 
 // ---------------- mise à jour ----------------
 let lastCheck = 0, shownFor = '';

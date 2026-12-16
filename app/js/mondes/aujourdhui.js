@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-19';
-import { store } from '../store.js?v=2026.12.16-19';
-import { on } from '../events.js?v=2026.12.16-19';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.16-19';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.16-19';
-import { header } from '../ui/header.js?v=2026.12.16-19';
-import { toast } from '../ui/toast.js?v=2026.12.16-19';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-19';
-import { dz, fromDz } from '../deezer.js?v=2026.12.16-19';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-19';
-import { distances } from '../gouts.js?v=2026.12.16-19';
-import * as base from '../base.js?v=2026.12.16-19';
-import { VERSION } from '../version.js?v=2026.12.16-19';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-21';
+import { store } from '../store.js?v=2026.12.16-21';
+import { on } from '../events.js?v=2026.12.16-21';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.16-21';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.16-21';
+import { header } from '../ui/header.js?v=2026.12.16-21';
+import { toast } from '../ui/toast.js?v=2026.12.16-21';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-21';
+import { dz, fromDz } from '../deezer.js?v=2026.12.16-21';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-21';
+import { distances } from '../gouts.js?v=2026.12.16-21';
+import * as base from '../base.js?v=2026.12.16-21';
+import { VERSION } from '../version.js?v=2026.12.16-21';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -216,7 +216,7 @@ function dessiner() {
         <div class="devise">« Tout ce qui tourne, tout ce qui sort, imprimé pour toi seul »</div>
         <div class="unehead"><div class="kick">${esc(J.une.kick)}</div><h1 class="hl ink">${esc(J.une.hl)}</h1><div class="stamp ustamp" ${J.une.g === 'sortie' ? '' : 'hidden'}>EXCLUSIF</div></div>
       </div>
-      <div class="flapwrap"><div class="flap"><div class="uvis">${uneVisuel()}</div></div></div>
+      <div class="flapwrap"><div class="flap"><div class="uvis">${uneVisuel()}</div><i class="pliO" aria-hidden="true"></i><i class="verso" aria-hidden="true"></i></div></div>
     </div>
     <div class="rest">
       <nav class="somm" aria-label="Sommaire"><b>Sommaire</b>
@@ -243,9 +243,11 @@ function dessiner() {
       <button type="button" class="coupon"><b>Bon à découper : abonnement à vie</b>Prix : 0 F. Tes données restent chez toi. Découpe selon le pointillé.</button>
       <div class="colo">Imprimé ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')} d’après les classements Spotify du ${J.charts.pays.global?.maj || '—'}.<br>Tirage : 1 exemplaire, le tien. Ne pas jeter sur la voie publique.</div>
     </div>
-  </article>`;
+    <i class="ombre loin" aria-hidden="true"></i><i class="ombre pres" aria-hidden="true"></i>
+  </article>
+  <button type="button" class="rejouer">↻ Rejouer l’arrivée du journal</button>`;
   renderCote(); renderRels(); bind();
-  if (plie) { const p = $('.paper', v); if (!motion.reduced) { p.classList.add('arrive'); $('.hl', v)?.classList.add('print'); $('.unehead .kick', v)?.classList.add('print'); } setTimeout(() => { if ($('.paper.folded', v)) $('.hint', v).classList.add('on'); }, motion.reduced ? 0 : 600); }
+  if (plie) arrivee($('.paper', v));
   requestAnimationFrame(fitHl); document.fonts?.ready.then(fitHl); setTimeout(fitHl, 400);
   annonces();
   chargerReseau().then(majSorties).catch(() => { });
@@ -311,15 +313,22 @@ function indice() {
 // supplément saumon
 let wraps = {};
 function surcouche(nom, html) {
-  if (!wraps[nom]) { const w = document.createElement('div'); w.className = 'qj q-wrap'; w.hidden = true; w.dataset.lateral = '1'; document.body.appendChild(w); wraps[nom] = w; }
+  if (!wraps[nom]) {
+    const w = document.createElement('div'); w.className = 'qj q-wrap'; w.hidden = true; w.dataset.lateral = '1';
+    // la couche reste affichée le temps de sa sortie (couches.js ne la masque pas) : on la masque à la fin du mouvement ;
+    // toute fermeture (✕, fond, Échap, changement d'écran) passe par closeLayer, qui retire « on » : on la surveille
+    w.dataset.keep = '1'; new MutationObserver(() => { if (!w.classList.contains('on')) sortie(w); }).observe(w, { attributes: true, attributeFilter: ['class'] });
+    document.body.appendChild(w); wraps[nom] = w;
+  }
   const w = wraps[nom]; w.innerHTML = html; return w;
 }
 function ouvrir(w, from) {
-  const ov = $('.ov', w); ov.classList.remove('on'); openLayer(w, from); requestAnimationFrame(() => ov.classList.add('on'));
+  const ov = $('.ov', w); w.hidden = false; ov.classList.add('on'); openLayer(w, from);
   $('.scroll', ov).scrollTop = 0;
   $('.x', ov).onclick = () => fermer(w); $('.dim', ov).onclick = () => fermer(w);
+  entree(ov);
 }
-function fermer(w) { $('.ov', w)?.classList.remove('on'); closeLayer(w); }
+function fermer(w, vite) { if (vite) w._vite = true; closeLayer(w); if (vite) sortie(w); }
 function ouvrirSupp(from) {
   const w = surcouche('supp', `<div class="ov supp" role="dialog" aria-modal="true" aria-label="La cote complète, top 50"><div class="dim"></div><div class="scroll"><div class="sheetx">
     <div class="kicker" style="text-align:center;color:#5a4334;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">Supplément · pages saumon</div>
@@ -337,7 +346,7 @@ function basculerCacher() { J.cacher = !J.cacher; store.set('app.auj.cacher', J.
 function clicCote(e, supp) {
   if (e.target.closest('.cacher')) { basculerCacher(); if (!supp) J.view.querySelector('.cacher')?.focus(); return; }
   const tab = e.target.closest('.ctabs button[data-c]');
-  if (tab) { if (supp) { J.sCtry = tab.dataset.c; memoire(J.charts); ouvrirSupp(); wraps.supp.querySelector(`.sTabs [data-c="${J.sCtry}"]`)?.focus(); } else { J.ctry = tab.dataset.c; memoire(J.charts); renderCote(); J.view.querySelector(`.cTabs [data-c="${J.ctry}"]`)?.focus(); } return; }
+  if (tab) { if (supp) { J.sCtry = tab.dataset.c; memoire(J.charts); ouvrirSupp(); encre($('.sRows', wraps.supp)); wraps.supp.querySelector(`.sTabs [data-c="${J.sCtry}"]`)?.focus(); } else { J.ctry = tab.dataset.c; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); J.view.querySelector(`.cTabs [data-c="${J.ctry}"]`)?.focus(); } return; }
   const li = e.target.closest('li[data-i]'); if (!li) return;
   const code = li.dataset.c, T0 = J.charts.pays[code].titres, i0 = +li.dataset.i;
   const T = T0.filter((t, i) => i === i0 || (!estIA(pisteDe(code, t)) && (!J.cacher || !getRate(pisteDe(code, t)))));
@@ -549,6 +558,152 @@ async function annonces() {
 }
 const pistesPA = () => (J.pa || []).map(a => ({ ...base.pisteCompact(a.titres[0], a), world: 'aujourdhui', why: `Petite annonce · ${a.nom}, ${(a.abonnes || 0).toLocaleString('fr-FR')} abonnés, à ${a.distance} pas ${J.paDem ? 'des tubes du moment' : 'de tes goûts'}` }));
 
+// ---------------- mise en scène ----------------
+// Tous les mouvements d'Aujourd'hui passent par la Web Animations API : transform et opacity seulement (composités,
+// 60 i/s, aucune mise en page pendant le mouvement), interrompables, et ignorés par les règles CSS « html.rm ».
+// Mouvement réduit (préférence système ou réglage) : fondus courts uniquement.
+const anime = (el, kf, o) => el ? el.animate(kf, { fill: 'both', ...o }) : null;
+const fini = L => Promise.all(L.filter(Boolean).map(a => a.finished.catch(() => { })));
+const lacher = L => fini(L).then(() => L.forEach(a => a?.cancel()));   // l'état final est celui du CSS : on rend la main
+const fondu = (el, d = 180) => anime(el, [{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: 'ease-out' });
+/** Encre fraîche : la colonne réimprimée (autre pays, autre période) apparaît en fondu. */
+const encre = el => el && anime(el, [{ opacity: .12 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', fill: 'none' });
+
+/** Le journal est lancé sur la table : il arrive en l'air (plus grand, ombre loin et pâle), touche, se tasse, glisse un peu et se pose. */
+function arrivee(p) {
+  const v = J.view, hint = $('.hint', v), montrer = () => { if ($('.paper.folded', v) === p) hint.classList.add('on'); };
+  if (motion.reduced) { fondu(p, 200); montrer(); return; }
+  const D = 1500, H = innerHeight, W = Math.min(innerWidth, 900);
+  const T = (x, y, r, sx = 1, sy = sx) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`;
+  const L = [
+    anime(p, [
+      { offset: 0, transform: T(-W * .28, -H * .95, -19, 1.18), easing: 'cubic-bezier(.25,.6,.4,1)' },   // lancé, en l'air
+      { offset: .46, transform: T(7, 36, -.4, 1.004), easing: 'cubic-bezier(.3,0,.4,1)' },              // touche la table
+      { offset: .56, transform: T(4, 32, -1.3, 1.008, .986), easing: 'cubic-bezier(.3,0,.3,1)' },       // le papier se tasse
+      { offset: .74, transform: T(1, 29, -2.45, .999, 1.003), easing: 'ease-in-out' },                  // glisse encore, frotte
+      { offset: 1, transform: T(0, 30, -2.2) }], { duration: D }),
+    anime($('.ombre.loin', p), [
+      { offset: 0, opacity: .5, transform: 'translate(70px,120px) scale(1.12)' },
+      { offset: .38, opacity: .35, transform: 'translate(14px,26px) scale(1.03)' },
+      { offset: .5, opacity: 0, transform: 'translate(0px,0px) scale(1)' }, { offset: 1, opacity: 0, transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: 'cubic-bezier(.25,.6,.4,1)' }),
+    anime($('.ombre.pres', p), [{ offset: 0, opacity: 0 }, { offset: .3, opacity: 0 }, { offset: .47, opacity: 1 }, { offset: 1, opacity: 1 }], { duration: D }),
+  ];
+  lacher(L); setTimeout(montrer, D - 250);
+}
+
+/** Dépliage : le rabat (bas de la une, plié derrière) pivote sur son pli et retombe devant, l'ombre du pli s'éclaircit
+ *  avec l'angle ; le journal se redresse ; les pages intérieures sortent ensuite. Une seule mise en page, avant le mouvement. */
+function depliage(paper) {
+  const v = J.view; paper.getAnimations({ subtree: true }).forEach(a => a.cancel());   // arrivée interrompue
+  const flap = $('.flap', paper), rest = $('.rest', paper), st = $('.ustamp', paper);
+  if (motion.reduced) { paper.classList.remove('folded'); paper.classList.add('open'); fitHl(); fondu($('.flapwrap', paper)); fondu(rest, 220); return; }
+  // le journal plié pivote autour de son propre centre, pas de celui de la feuille entière (sinon il saute de côté)
+  paper.style.transformOrigin = `50% ${Math.round(paper.offsetHeight / 2)}px`;
+  paper.classList.remove('folded'); paper.classList.add('open', 'depli');
+  // grain du papier calé sur celui de la feuille entière (pas de saut de texture à la fin)
+  const y0 = el => { let y = 0; for (let e = el; e && e !== paper; e = e.offsetParent) y += e.offsetTop; return y; };
+  flap.style.backgroundPosition = `0 ${-y0(flap)}px`; rest.style.setProperty('--gy', `${-y0(rest)}px`);
+  const R = 560;    // les pages intérieures sortent quand le rabat touche
+  const L = [
+    anime(paper, [
+      { offset: 0, transform: 'translate(0px,30px) rotate(-2.2deg) scale(1)', easing: 'cubic-bezier(.3,0,.3,1)' },
+      { offset: .4, transform: 'translate(0px,10px) rotate(-.7deg) scale(1.012)', easing: 'cubic-bezier(.3,.6,.3,1)' },
+      { offset: 1, transform: 'translate(0px,0px) rotate(0deg) scale(1)' }], { duration: 1000 }),
+    anime(flap, [
+      { offset: 0, transform: 'rotateX(-178deg)', easing: 'cubic-bezier(.45,0,.75,.35)' },   // décolle lentement de derrière
+      { offset: .58, transform: 'rotateX(-14deg)', easing: 'cubic-bezier(.2,.6,.35,1)' },  // retombe
+      { offset: .76, transform: 'rotateX(2.5deg)', easing: 'ease-in-out' },                  // touche, à peine de rebond
+      { offset: .88, transform: 'rotateX(-.8deg)', easing: 'ease-in-out' },
+      { offset: 1, transform: 'rotateX(0deg)' }], { duration: 960, delay: 60 }),
+    anime($('.pliO', flap), [{ offset: 0, opacity: .9 }, { offset: .42, opacity: .85 }, { offset: .6, opacity: .3 }, { offset: .76, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: 960, delay: 60 }),
+    anime($('.verso', flap), [{ offset: 0, opacity: 1 }, { offset: .4, opacity: 1 }, { offset: .5, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: 960, delay: 60 }),
+    anime(rest, [{ opacity: 0, transform: 'translate(0px,-22px)' }, { opacity: 1, transform: 'translate(0px,0px)' }], { duration: 560, delay: R, easing: 'cubic-bezier(.2,.7,.3,1)' }),
+    anime($('.ombre.pres', paper), [{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: R, easing: 'ease-out' }),
+    anime(paper, [{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: R, easing: 'ease-out', pseudoElement: '::after' }),
+    anime($('.top', paper), [{ opacity: 1 }, { opacity: 0 }], { duration: 560, delay: R, easing: 'ease-out', pseudoElement: '::after' }),
+  ];
+  if (st && !st.hidden) L.push(anime(st, [{ transform: 'rotate(34deg) scale(2.4)', opacity: 0 }, { offset: .55, opacity: 1 }, { transform: 'rotate(14deg) scale(1)', opacity: 1 }], { duration: 420, delay: 900, easing: 'cubic-bezier(.2,1.5,.4,1)' }));
+  fini(L).then(() => {
+    paper.classList.remove('depli'); paper.style.transformOrigin = ''; flap.style.backgroundPosition = ''; rest.style.removeProperty('--gy');
+    L.forEach(a => a?.cancel()); fitHl();
+  });
+}
+
+/** Bouton de test : remet le journal du jour « pas encore déplié » et rejoue son arrivée (la une du jour ne change pas). */
+function rejouer() {
+  for (const w of Object.values(wraps)) if (!w.hidden) fermer(w, true);
+  store.set('app.auj.deplie', null);
+  scrollTo({ top: 0, behavior: 'auto' });
+  dessiner();
+  $('.paper .top', J.view)?.focus({ preventScroll: true });
+}
+
+/** Ouverture d'une surcouche, selon sa nature : coupure posée puis découpée, encart saumon qui glisse hors du journal,
+ *  page qu'on tourne. */
+function entree(ov) {
+  ov.classList.remove('sort'); delete ov.dataset.sort;
+  if (motion.reduced) return fondu(ov, 160);
+  const H = innerHeight, x = $('.x', ov);
+  anime($('.dim', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
+  anime(x, [{ opacity: 0, transform: 'scale(.5) rotate(-90deg)' }, { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: 320, delay: 280, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+  if (ov.classList.contains('art')) {
+    const cw = $('.clipw', ov), sc = $('.scis', ov), w = cw.offsetWidth;
+    anime(cw, [
+      { offset: 0, opacity: 0, transform: 'translate(0px,-46px) rotate(-8deg) scale(1.08)', easing: 'cubic-bezier(.25,.7,.4,1)' },
+      { offset: .2, opacity: 1 },
+      { offset: .62, transform: 'translate(0px,3px) rotate(-.1deg) scale(.994)', easing: 'ease-in-out' },
+      { offset: 1, opacity: 1, transform: 'translate(0px,0px) rotate(-.6deg) scale(1)' }], { duration: 640 });
+    // les ciseaux finissent la découpe le long du bord dentelé
+    anime(sc, [
+      { offset: 0, opacity: 0, transform: 'translate(-14px,0px) rotate(0deg)' }, { offset: .08, opacity: 1 },
+      ...[.25, .45, .65, .85].map((o, i) => ({ offset: o, transform: `translate(${w * o}px,${i % 2 ? 0 : 2}px) rotate(${i % 2 ? 0 : -12}deg)` })),
+      { offset: .94, opacity: 1 }, { offset: 1, opacity: 0, transform: `translate(${w}px,0px) rotate(0deg)` }], { duration: 760, delay: 360, easing: 'linear' });
+  } else if (ov.classList.contains('supp')) {
+    anime($('.sheetx', ov), [
+      { offset: 0, transform: `translate(0px,${H}px) rotate(5deg)`, easing: 'cubic-bezier(.2,.75,.3,1)' },
+      { offset: .72, transform: 'translate(0px,-7px) rotate(-.4deg)', easing: 'ease-in-out' },
+      { offset: 1, transform: 'translate(0px,0px) rotate(0deg)' }], { duration: 660 });
+  } else if (ov.classList.contains('allr')) {
+    const sh = $('.sheetx', ov); sh.style.transformOrigin = `0 ${Math.round(H / 2 - sh.getBoundingClientRect().top)}px`;
+    anime(sh, [
+      { offset: 0, opacity: 0, transform: 'perspective(1800px) rotateY(-86deg)', easing: 'cubic-bezier(.3,.6,.35,1)' },
+      { offset: .1, opacity: 1 },
+      { offset: .74, transform: 'perspective(1800px) rotateY(2.5deg)', easing: 'ease-in-out' },
+      { offset: 1, opacity: 1, transform: 'perspective(1800px) rotateY(0deg)' }], { duration: 760 });
+    anime(sh, [{ opacity: 1 }, { offset: .7, opacity: .15 }, { opacity: 0 }], { duration: 760, easing: 'ease-out', pseudoElement: '::after' });
+  }
+}
+/** Fermeture : la coupure s'envole, l'encart retourne dans le journal, la page se tourne à nouveau. Puis la couche est masquée. */
+function sortie(w) {
+  const ov = $('.ov', w); if (!ov || ov.dataset.sort) return;
+  const fin = () => {
+    if (!ov.isConnected || w.classList.contains('on')) return;          // rouverte entre-temps
+    ov.getAnimations({ subtree: true }).forEach(a => a.cancel()); ov.classList.remove('on', 'sort'); delete ov.dataset.sort; w.hidden = true; w._vite = false;
+  };
+  if (w._vite || !ov.classList.contains('on')) return fin();
+  ov.dataset.sort = '1'; ov.classList.add('sort');
+  const H = innerHeight, L = [];
+  if (motion.reduced) L.push(anime(ov, [{ opacity: 0 }], { duration: 140, easing: 'ease-in' }));
+  else {
+    L.push(anime($('.dim', ov), [{ opacity: 0 }], { duration: 340, easing: 'ease-in' }), anime($('.x', ov), [{ opacity: 0 }], { duration: 140 }));
+    if (ov.classList.contains('art')) L.push(anime($('.clipw', ov), [{ offset: 1, opacity: 0, transform: 'translate(0px,-34px) rotate(3deg) scale(1.04)' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,0)' }));
+    else if (ov.classList.contains('supp')) L.push(anime($('.sheetx', ov), [{ offset: .7, opacity: 1 }, { offset: 1, opacity: 0, transform: `translate(0px,${Math.round(H * .75)}px) rotate(4deg)` }], { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)' }));
+    else if (ov.classList.contains('allr')) {
+      const sh = $('.sheetx', ov); sh.style.transformOrigin = `0 ${Math.round(H / 2 - sh.getBoundingClientRect().top)}px`;
+      L.push(anime(sh, [{ offset: .75, opacity: 1 }, { offset: 1, opacity: 0, transform: 'perspective(1800px) rotateY(-80deg)' }], { duration: 360, easing: 'cubic-bezier(.45,0,.7,.3)' }),
+        anime(sh, [{ opacity: .5 }], { duration: 360, pseudoElement: '::after' }));
+    }
+  }
+  fini(L).then(fin);
+}
+/** La petite annonce choisie est entourée au stylo rouge. */
+function entourer(b) {
+  $$('.pa .stylo', J.view).forEach(x => x.remove());
+  const s = document.createElement('span'); s.className = 'stylo'; s.setAttribute('aria-hidden', 'true'); b.appendChild(s);
+  if (motion.reduced) fondu(s, 160);
+  else anime(s, [{ opacity: 0, transform: 'rotate(-16deg) scale(.8)' }, { opacity: .9, transform: 'rotate(-2deg) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+}
+
 // ---------------- gestes ----------------
 function bind() {
   const v = J.view, paper = $('.paper', v), top = $('.top', v);
@@ -556,30 +711,26 @@ function bind() {
     if (!paper.classList.contains('folded')) return;
     $('.hint', v).classList.remove('on'); store.set('app.auj.deplie', 'auj-' + iso10(new Date()));
     top.removeAttribute('role'); top.removeAttribute('tabindex'); top.removeAttribute('aria-label');
-    if (motion.reduced) { paper.classList.remove('folded', 'arrive'); paper.classList.add('open'); fitHl(); return; }
-    const fw = $('.flapwrap', v), flap = $('.flap', v);
-    fw.style.height = '0px'; paper.classList.remove('folded', 'arrive');
-    const h = flap.scrollHeight; void fw.offsetWidth; fw.style.height = h + 'px'; flap.classList.add('unf');
-    const st = $('.ustamp', v); if (st && !st.hidden) { st.classList.add('slam'); }
-    setTimeout(() => { fw.style.height = ''; paper.classList.add('open'); fitHl(); }, 1000);
+    depliage(paper);
   };
   top.addEventListener('click', e => { if (paper.classList.contains('folded')) deplier(); else if (e.target.closest('.unehead')) ouvrirUne(e.target); });
   top.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && paper.classList.contains('folded')) { e.preventDefault(); deplier(); } });
   v.onclick = e => {
     const b = e.target;
+    if (b.closest('.rejouer')) return rejouer();
     if (b.closest('.lireUne')) return ouvrirUne(b.closest('.lireUne'));
     if (b.closest('.openTop')) { J.sCtry = J.ctry; return ouvrirSupp(b.closest('.openTop')); }
     if (b.closest('.openAll')) return ouvrirToutes(b.closest('.openAll'));
     const s = b.closest('.somm [data-p]'); if (s) { const f = $('.folio.' + s.dataset.p, v); scrollTo({ top: f.getBoundingClientRect().top + scrollY - 70, behavior: motion.reduced ? 'auto' : 'smooth' }); return; }
     const r = b.closest('.rart'); if (r) return ouvrirSortie(r.dataset.u, r);
     const d = b.closest('[data-dead]'); if (d) { const t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: 'Nécrologie · un dernier tour' }], { ctx: { label: 'Aujourd’hui · un dernier tour', world: 'aujourdhui' }, autoplay: true }); toast(`Recueillement : un dernier tour pour « ${t.titre} »`); } return; }
-    const pa = b.closest('[data-pa]'); if (pa) { setQueue(pistesPA(), { ctx: { label: 'Aujourd’hui · petites annonces', world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
+    const pa = b.closest('[data-pa]'); if (pa) { entourer(pa); setQueue(pistesPA(), { ctx: { label: 'Aujourd’hui · petites annonces', world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
     if (b.closest('.coupon')) { toast('Découpé ! Sillons reste gratuit, et tes données restent chez toi.'); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
-    const du = b.closest('.durees [data-d]'); if (du) { J.duree = +du.dataset.d; store.set('app.auj.duree', J.duree); $$('.durees [data-d]', J.view).forEach(x => x.setAttribute('aria-pressed', x === du)); majSorties(); if (J.duree > 60 && !J.dzRel) chargerDzRel().then(majSorties); return; }
+    const du = b.closest('.durees [data-d]'); if (du) { J.duree = +du.dataset.d; store.set('app.auj.duree', J.duree); $$('.durees [data-d]', J.view).forEach(x => x.setAttribute('aria-pressed', x === du)); majSorties(); encre($('.rCols', J.view)); if (J.duree > 60 && !J.dzRel) chargerDzRel().then(majSorties); return; }
     if (b.closest('.cTabs, .cRows')) clicCote(e, false);
   };
-  v.onchange = e => { if (e.target.matches('.cTabs select') && e.target.value) { J.ctry = e.target.value; memoire(J.charts); renderCote(); } };
+  v.onchange = e => { if (e.target.matches('.cTabs select') && e.target.value) { J.ctry = e.target.value; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); } };
   v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.cRows li[data-i]')) clicCote(e, false); };
 }
 
@@ -598,5 +749,5 @@ source('aujourdhui', async (ctx, { neuf }) => {
 // la ligne qui joue et les notes se mettent à jour sans tout redessiner
 on('player', () => { if (!vis()) return; const k = current()?.key; $$('.rows li[data-i]').forEach(li => { const T = J.charts.pays[li.dataset.c]?.titres?.[+li.dataset.i]; li.classList.toggle('playing', !!T && base.pisteClassement(T).key === k); }); });
 on('rates', () => { if (vis() && J.charts) { renderCote(); majSorties(); } });
-on('route', r => { if (r === 'aujourdhui') return; for (const w of Object.values(wraps)) if (!w.hidden) fermer(w); });
+on('route', r => { if (r === 'aujourdhui') return; for (const w of Object.values(wraps)) if (!w.hidden) fermer(w, true); });
 export const aujourdhuiState = J;
