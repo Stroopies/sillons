@@ -1,29 +1,8 @@
 {
- "genere_le": "2026-12-16T15:24:22+00:00",
+ "genere_le": "2026-12-16T16:13:21+00:00",
  "spotapi": "2.1.3",
  "ok": true,
- "erreurs": [
-  "Artiste 57dGH4c5aKHr46UJqCDEev : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
-  "Artiste 0bbL6moYLUu792U2ZdWgXU : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
- ],
+ "erreurs": [],
  "classements": [
   {
    "cle": "global",
@@ -125,7 +104,7 @@
     {
      "rang": 8,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -133,7 +112,7 @@
       }
      ],
      "ecoutes": 1133915060,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 9,
@@ -6322,6 +6301,6 @@
    ]
   }
  ],
- "duree_s": 2886.8,
+ "duree_s": 466.3,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
