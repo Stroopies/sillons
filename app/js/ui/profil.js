@@ -1,20 +1,21 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-18';
-import { on, emit } from '../events.js?v=2026.12.16-18';
-import { store, session } from '../store.js?v=2026.12.16-18';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-18';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.16-18';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.16-18';
-import { header, meDisc } from './header.js?v=2026.12.16-18';
-import { toast } from './toast.js?v=2026.12.16-18';
-import { openGuide } from './guide.js?v=2026.12.16-18';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-18';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-18';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-18';
-import { discHtml } from './lecteur.js?v=2026.12.16-18';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-18';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-19';
+import { on, emit } from '../events.js?v=2026.12.16-19';
+import { store, session } from '../store.js?v=2026.12.16-19';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-19';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.16-19';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.16-19';
+import { header, meDisc } from './header.js?v=2026.12.16-19';
+import { toast } from './toast.js?v=2026.12.16-19';
+import { openGuide } from './guide.js?v=2026.12.16-19';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-19';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-19';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-19';
+import { proposerArtistes } from './suggestions.js?v=2026.12.16-19';
+import { discHtml } from './lecteur.js?v=2026.12.16-19';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-19';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -95,7 +96,7 @@ function draw() {
       <a class="fc d" href="#/demain"><i class="dk dk-sun"></i><b>Ta profondeur</b><strong>Bientôt</strong><span class="depth" aria-hidden="true"></span></a>
     </div>
 
-    <div class="pt"><h2 id="folH">Artistes suivis</h2><span>${nfr(nF)}</span></div>
+    <div class="pt"><h2 id="folH">Artistes suivis</h2><span>${nfr(nF)}</span>${spOn() ? `<button type="button" class="pill sm" id="suggBtn">Suggestions d’après Spotify</button>` : ''}</div>
     <div class="card fol-c">
       <label class="rch"><span class="sr">Chercher un artiste à suivre</span><input type="search" id="folQ" placeholder="Chercher un artiste à suivre…" autocomplete="off" value="${esc(ui.folQ || '')}"></label>
       <ul class="resl" id="folRes" aria-live="polite"></ul>
@@ -197,6 +198,7 @@ function bind() {
     else if (t.id === 'plBack') { ui.plOpen = null; ui.plT = null; ui.plQ = ''; draw(); }
     else if (t.dataset.plt != null) { const L = filtre(ui.plT || [], ui.plQ); jouerChoisi(L, +t.dataset.plt, 'Playlist · ' + ui.plNom); }
     else if (t.id === 'plShuffle') { const L = melange(filtre(ui.plT || [], ui.plQ)); if (L.length) setQueue(L, { ctx: { label: 'Playlist · ' + ui.plNom + ' (aléatoire)', tout: true }, autoplay: true }); }
+    else if (t.id === 'suggBtn') { t.disabled = true; await proposerArtistes(); t.disabled = false; }
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
     else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
     else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }
