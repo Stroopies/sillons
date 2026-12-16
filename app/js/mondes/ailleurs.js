@@ -9,19 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-12';
-import { store } from '../store.js?v=2026.12.16-12';
-import { on } from '../events.js?v=2026.12.16-12';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-12';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-12';
-import { header } from '../ui/header.js?v=2026.12.16-12';
-import { toast } from '../ui/toast.js?v=2026.12.16-12';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-12';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-12';
-import * as base from '../base.js?v=2026.12.16-12';
-import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-12';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-12';
-import { VERSION } from '../version.js?v=2026.12.16-12';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-13';
+import { store } from '../store.js?v=2026.12.16-13';
+import { on } from '../events.js?v=2026.12.16-13';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-13';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-13';
+import { header } from '../ui/header.js?v=2026.12.16-13';
+import { toast } from '../ui/toast.js?v=2026.12.16-13';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-13';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-13';
+import * as base from '../base.js?v=2026.12.16-13';
+import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-13';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-13';
+import { VERSION } from '../version.js?v=2026.12.16-13';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -83,14 +83,16 @@ function melange(titres, sansCles = new Set()) {
     it.origine = avecOrigine ? (G[t.origine] ? t.origine : 'inconnu') : (t.source === 'artiste' ? 'pays' : 'inconnu');
     G[it.origine].push(it);
   }
-  if (G.pays.length + G.audience.length + G.inconnu.length < 40) G.inconnu.push(...G.etranger); // stock trop maigre
+  // Ailleurs = musique locale uniquement : « inconnu » et « etranger » seulement si le pays n'a presque rien
+  if (G.pays.length + G.audience.length >= 40) G.inconnu = [];
+  else if (G.pays.length + G.audience.length + G.inconnu.length < 40) G.inconnu.push(...G.etranger);
   // dans chaque groupe : connus (moitié la plus écoutée) et autres, mélangés à part
   const split = L => { L.sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0)); const c = Math.ceil(L.length * .45); return { c: shuffle(L.slice(0, c)), a: shuffle(L.slice(c)), n: 0 }; };
   const S = { pays: split(G.pays), audience: split(G.audience), inconnu: split(G.inconnu) };
   const last = [], out = [];
   const take = B => { if (!B.length) return null; let j = B.findIndex((x, n) => n < 12 && !last.includes(norm(x.artists[0]))); if (j < 0) j = 0; return B.splice(j, 1)[0]; };
   const from = g => { const s2 = S[g]; if (!s2.c.length && !s2.a.length) return null; const it = s2.n++ % 3 === 2 ? take(s2.a) || take(s2.c) : take(s2.c) || take(s2.a); return it; };
-  const MOTIF = ['pays', 'pays', 'audience', 'pays', 'pays', 'inconnu'], ORDRE = ['pays', 'audience', 'inconnu'];
+  const MOTIF = ['pays', 'pays', 'audience', 'pays', 'pays', 'pays'], ORDRE = ['pays', 'audience', 'inconnu'];
   for (let n = 0; ; n++) {
     const it = from(MOTIF[n % MOTIF.length]) || ORDRE.map(from).find(Boolean);
     if (!it) break; out.push(it); last.push(norm(it.artists[0])); if (last.length > 4) last.shift();
@@ -104,6 +106,16 @@ const decorer = it => ({ ...it, world: 'ailleurs', iso: A.iso, why: `Ailleurs ·
 async function charger(iso) {
   A.loading = true; paint();
   let titres = (await base.ailleurs(iso))?.titres || [];
+  // musique locale de TOUTES les époques : on ajoute les titres d'artistes du pays rangés par décennie (cases Hier),
+  // jamais les tubes étrangers qu'on y écoutait (source « playlist » / « classement » sans origine locale)
+  const ix = await base.hierIndex().catch(() => null), decs = ix?.decennies || [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
+  if (ix?.pays?.[iso]) {
+    const cases = await Promise.all(decs.map(d => base.hierCase(iso, d).catch(() => [])));
+    for (const L of cases) for (const t of L) {
+      const local = t.origine ? (t.origine === 'pays' || t.origine === 'audience') : !['playlist', 'classement', 'radio'].includes(t.source);
+      if (local) titres.push({ ...t, origine: t.origine || 'pays', source: t.source || 'artiste' });
+    }
+  }
   if (titres.length < 20) { // repli : Top 50 du pays, puis sa case Hier récente
     const t = await base.top50(iso).catch(() => null);
     if (t?.titres) titres = titres.concat(t.titres.map(x => ({ titre: x.titre, id: x.uri.split(':').pop(), artistes: x.artistes.map(a => [a.uri.split(':').pop(), a.nom]), ecoutes: x.ecoutes, pochette: x.pochette, deezer: x.deezer, source: 'top50' })));
