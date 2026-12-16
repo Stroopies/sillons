@@ -9,11 +9,11 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.16-30';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.16-30';
-import { R, alreadyKnown } from './rates.js?v=2026.12.16-30';
-import { norm, keysOf } from './util.js?v=2026.12.16-30';
-import * as base from './base.js?v=2026.12.16-30';
+import { store } from './store.js?v=2026.12.16-33';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.16-33';
+import { R, alreadyKnown } from './rates.js?v=2026.12.16-33';
+import { norm, keysOf } from './util.js?v=2026.12.16-33';
+import * as base from './base.js?v=2026.12.16-33';
 
 const CACHE = 'app.surprise';
 const FRESH = 3 * 864e5;

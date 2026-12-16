@@ -9,19 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-30';
-import { store } from '../store.js?v=2026.12.16-30';
-import { on } from '../events.js?v=2026.12.16-30';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-30';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-30';
-import { header } from '../ui/header.js?v=2026.12.16-30';
-import { toast } from '../ui/toast.js?v=2026.12.16-30';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-30';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-30';
-import * as base from '../base.js?v=2026.12.16-30';
-import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-30';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-30';
-import { VERSION } from '../version.js?v=2026.12.16-30';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-33';
+import { store } from '../store.js?v=2026.12.16-33';
+import { on } from '../events.js?v=2026.12.16-33';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-33';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-33';
+import { header } from '../ui/header.js?v=2026.12.16-33';
+import { toast } from '../ui/toast.js?v=2026.12.16-33';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-33';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-33';
+import * as base from '../base.js?v=2026.12.16-33';
+import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-33';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-33';
+import { VERSION } from '../version.js?v=2026.12.16-33';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -262,30 +262,132 @@ function verso(it, T, an, col, src) {
       <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
       <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>${esc(DV())}</div><div>${esc(nomPays(DEPART.iso))}</div></div></div>`;
 }
-// les événements du lecteur arrivent en rafale (chargement, lecture, file allongée…) : on ne redessine qu'une fois
-// le calme revenu, et jamais pendant l'envol de la carte passée
+// ---------------- la boîte aux lettres : une carte postale par titre ----------------
+// Chaque titre joué est une carte poussée par la fente de la boîte aux lettres (le clapet se soulève, reste ouvert le
+// temps du passage puis retombe avec un petit rebond) ; elle plane et se pose sur les précédentes, qui forment
+// l'historique (3 cartes au plus sous celle du dessus). La pile garde ses éléments : on déplace, on ne redessine pas.
+// Une seule transition par changement de titre ; un nouveau geste termine net le geste en cours. Pendant les
+// mouvements : transform et opacité seulement (ombres pré-rendues). Mouvement réduit : fondus courts.
+const R_ = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, tr = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+function bz(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 22; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-5) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; } return sy(t); };
+}
+const ech = (n, f) => Array.from({ length: n + 1 }, (_, i) => ({ offset: i / n, ...f(i / n) }));
+const POSE = [[0, 0, -1.2], [9, 7, 3], [-11, 10, -3.8], [5, 14, 1.8]];
+const pose = h => { const [x, y, r] = POSE[Math.min(h, 3)]; return `translate(${x}px,${y}px) rotate(${r}deg)`; };
+const VIVES = new Set();
+/** Anime vers l'état déjà posé en style (fill backwards : rien ne reste figé après la fin). */
+const anime = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, { fill: 'backwards', ...o }); VIVES.add(a); const f = () => VIVES.delete(a); a.finished.then(f, f); return a; };
+/** Termine net tout geste en cours (état final appliqué). */
+function settle() { for (const a of [...VIVES]) { try { a.finish(); } catch { a.cancel(); } VIVES.delete(a); } }
+const fonduCarte = el => el && el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
+
+function carteEl(it, n) {
+  const d = document.createElement('div'); d.className = 'pc top'; d.dataset.k = it.key;
+  d.setAttribute('role', 'group'); d.setAttribute('aria-label', `Carte postale : ${it.title}, ${it.artists[0]}`);
+  d.innerHTML = `<i class="psh" aria-hidden="true"></i><div class="lv"><div class="c3">${carte(it, n)}</div></div>`;
+  d.style.transform = pose(0); d.dataset.h = 0;
+  return d;
+}
+/** La carte du dessus devient une carte de l'historique (h) : plus interactive, plus annoncée. */
+function versHistorique(c) {
+  c.classList.remove('top', 'flip'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
+  const b = $('.pcprog', c); if (b) b.remove();
+  $('.c3', c).style.transform = '';
+}
+/** Le clapet de la fente : poussé par la carte, il reste ouvert le temps du passage, retombe, rebondit et tremble.
+ *  Il repart de son angle du moment si une carte arrive pendant qu'il retombe (rien ne saute). */
+function clapet(D) {
+  const f = $('#aDeck .boite .clap'); if (!f) return;
+  const m = new DOMMatrix(getComputedStyle(f).transform), a0 = Math.round(Math.atan2(m.m23, m.m22) / R_ * 10) / 10;
+  f.getAnimations().forEach(a => a.cancel());
+  const ouvert = Math.max(330, D * .42), T = ouvert + 620, at = ms => ms / T, rx = a => ({ transform: `perspective(160px) rotateX(${a}deg)` });
+  f.animate([
+    { offset: 0, ...rx(a0), easing: 'cubic-bezier(.25,.6,.35,1)' },
+    { offset: at(170), ...rx(-76), easing: 'ease-in-out' },          // poussé par la carte
+    { offset: at(ouvert), ...rx(-70), easing: 'cubic-bezier(.55,0,1,.55)' },   // reste ouvert pendant le passage
+    { offset: at(ouvert + 200), ...rx(0), easing: 'cubic-bezier(.2,.6,.4,1)' },  // retombe
+    { offset: at(ouvert + 300), ...rx(-16), easing: 'cubic-bezier(.5,0,.8,.4)' }, // petit rebond
+    { offset: at(ouvert + 390), ...rx(0), easing: 'ease-out' },
+    { offset: at(ouvert + 450), ...rx(-3.2), easing: 'ease-in-out' },   // léger tremblement
+    { offset: at(ouvert + 510), ...rx(1.1), easing: 'ease-in-out' },
+    { offset: at(ouvert + 570), ...rx(-.9), easing: 'ease-in-out' },
+    { offset: 1, ...rx(0) }], { duration: T, fill: 'backwards' });
+}
+/** Chute par la fente puis planée amortie jusqu'à la pile (échantillonnée en images clés). */
+function chute(c, D, amp) {
+  const H = c.offsetHeight, y0 = -(c.offsetTop + H + 26), y1 = -Math.round(H * .32), [px, py, pr] = POSE[0];
+  const fall = bz(.6, 0, 1, .6), land = bz(.25, .55, .35, 1);
+  const f = t => { if (t < .28) return { x: 0, y: lerp(y0, y1, fall(t / .28)), r: 0 };
+    const u = tr(t, .28, 1), d = Math.pow(1 - u, 1.3), w = 2 * Math.PI * 1.2 * u;
+    return { x: amp * Math.sin(w) * d + px * u, y: lerp(y1, py, land(u)), r: -amp * .42 * Math.sin(w + .7) * d + pr * u }; };
+  anime(c, ech(36, t => { const s = f(t); return { transform: `translate(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px) rotate(${s.r.toFixed(2)}deg)` }; }), { duration: D, easing: 'linear' });
+  anime($('.psh', c), [{ opacity: 0, transform: 'translate(20px,32px) scale(1.04)' }, { offset: .62, opacity: 0, transform: 'translate(20px,32px) scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: D, easing: 'cubic-bezier(.4,0,.6,1)' });
+  clapet(D);
+}
+/** Les cartes déjà posées encaissent l'impact et se décalent d'un cran ; au-delà de 3, elles sortent de la pile. */
+function pousser(bac, delay) {
+  for (const o of $$('.pc', bac)) {
+    if (o.classList.contains('top')) continue;
+    const h = +o.dataset.h + 1; if (h > 3) { o.remove(); continue; }
+    o.dataset.h = h; const de = o.style.transform; o.style.transform = pose(h);
+    if (h <= 2 && delay != null) anime(o, [{ transform: de }, { transform: pose(h) }], { duration: 260, delay, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+}
+
+// les événements du lecteur arrivent en rafale (chargement, lecture, file allongée…) : on ne regarde le titre
+// joué qu'une fois le calme revenu ; la transition dépend seulement du changement de titre
 let deckT = 0;
 const peindreDeck = () => { clearTimeout(deckT); deckT = setTimeout(paintDeck, 70); };
 function paintDeck() {
   const deck = $('#aDeck'); if (!deck) return;
-  if (A.passe && Date.now() - A.passe < 1500 && stationJoue() && current()?.key === A.passeKey) return;   // la carte s'envole encore
-  A.passe = 0;
-  if (A.horsLigne) { deck.innerHTML = `<div class="a-empty"><p>Les destinations ne sont pas joignables pour l’instant (réseau ?).</p><button type="button" class="pill dark" data-retry>Réessayer</button></div>`; A.topKey = null; return; }
-  if (!A.iso) { deck.innerHTML = `<div class="a-empty"><p>Choisis une destination : la station joue ensuite sans fin, une carte postale par morceau.</p><button type="button" class="pill dark" data-open>${PLANE}Tableau des départs</button></div>`; A.topKey = null; return; }
-  if (A.loading && !A.pool.length) { deck.innerHTML = `<div class="a-empty"><p>Les cartes postales arrivent…</p></div>`; A.topKey = null; return; }
-  const joue = stationJoue(), list = joue ? [current(), ...upcoming(2)] : A.pool.slice(0, 3);
-  if (!list[0]) { deck.innerHTML = `<div class="a-empty"><p>Pas encore de station pour ${esc(nomPays(A.iso))}.</p><button type="button" class="pill dark" data-open>${PLANE}Changer de destination</button></div>`; return; }
-  const key = list[0].key + (joue ? '' : ':apercu');
-  if (key === A.topKey) { $('#aKeep').setAttribute('aria-pressed', getRate(list[0])?.r === 'like'); return; }
-  const drop = A.topKey !== null && !motion.reduced; A.topKey = key; A.flipped = false;
-  if (joue && A.prevKey && A.prevKey !== list[0].key) A.num++;
-  A.prevKey = joue ? list[0].key : null;
+  const vide = html => { settle(); deck.innerHTML = html; A.topKey = null; A.deckIso = null; };
+  if (A.horsLigne) return vide(`<div class="a-empty"><p>Les destinations ne sont pas joignables pour l’instant (réseau ?).</p><button type="button" class="pill dark" data-retry>Réessayer</button></div>`);
+  if (!A.iso) return vide(`<div class="a-empty"><p>Choisis une destination : la station joue ensuite sans fin, une carte postale par morceau.</p><button type="button" class="pill dark" data-open>${PLANE}Tableau des départs</button></div>`);
+  if (A.loading && !A.pool.length) return vide(`<div class="a-empty"><p>Les cartes postales arrivent…</p></div>`);
+  const joue = stationJoue(), it = joue ? current() : A.pool[0];
+  if (!it) { vide(`<div class="a-empty"><p>Pas encore de station pour ${esc(nomPays(A.iso))}.</p><button type="button" class="pill dark" data-open>${PLANE}Changer de destination</button></div>`); return; }
+  const key = it.key + (joue ? '' : ':apercu');
+  const go = () => { $('#aGo', deck)?.remove(); if (!joue) deck.insertAdjacentHTML('beforeend', `<button type="button" class="a-go" id="aGo">${ic('play')}<span>${A.reprise ? 'Reprendre' : 'Écouter'} la station ${esc(ville(A.iso))}</span></button>`); };
+  if (key === A.topKey) { $('#aKeep').setAttribute('aria-pressed', getRate(it)?.r === 'like'); return; }
+  let bac = $('.bac', deck);
+  const top = bac && $('.pc.top', bac), memeStation = !!bac && A.deckIso === A.iso;
+  // même carte (l'aperçu devient la station qui joue) : rien ne bouge
+  if (memeStation && top?.dataset.k === it.key) { A.topKey = key; A.prevKey = joue ? it.key : null; go(); $('#aKeep').setAttribute('aria-pressed', getRate(it)?.r === 'like'); return; }
+  settle();
+  const avant = memeStation && $$('.pc', bac).find(c => +c.dataset.h === 1);
+  const retour = !!avant && avant.dataset.k === it.key;
+  if (joue && A.prevKey && A.prevKey !== it.key) A.num = Math.max(1, A.num + (retour ? -1 : 1));
+  A.prevKey = joue ? it.key : null; A.topKey = key; A.flipped = false; $('#aFlip')?.setAttribute('aria-pressed', false);
   const nb = $('#aTicket .stub b'); if (nb && A.iso) nb.textContent = A.num;
-  deck.innerHTML = list.slice(0, 3).reverse().map((it, k, arr) => { const pos = arr.length - 1 - k; return `<div class="pc ${pos === 0 ? 'top' : 'b' + pos}${drop && pos === 0 ? ' drop' : ''}" ${pos === 0 ? `role="group" aria-label="Carte postale : ${esc(it.title)}, ${esc(it.artists[0])}"` : 'aria-hidden="true"'}>${carte(it, A.num + pos)}</div>`; }).join('')
-    + (joue ? '' : `<button type="button" class="a-go" id="aGo">${ic('play')}<span>${A.reprise ? 'Reprendre' : 'Écouter'} la station ${esc(ville(A.iso))}</span></button>`);
-  $('#aKeep').setAttribute('aria-pressed', getRate(list[0])?.r === 'like');
-  const top = $('.pc.top', deck); top?.addEventListener('animationend', () => top.classList.remove('drop'));
-  swipe(top);
+  if (!memeStation) {
+    // nouvelle station (ou premier affichage) : la boîte aux lettres, puis la première carte
+    deck.innerHTML = `<div class="boite" aria-hidden="true"><i class="fente"></i><i class="clap"></i><b>PAR AVION</b></div><div class="bac"></div><i class="tampon" aria-hidden="true"></i>`;
+    bac = $('.bac', deck); A.deckIso = A.iso;
+    const c = carteEl(it, A.num); bac.appendChild(c); swipe(c);
+    if (motion.reduced) fonduCarte(c); else chute(c, 1000, 15);
+  } else if (retour) {
+    // retour au titre précédent : la carte du dessus est ramassée et glisse hors de la pile, la précédente se redresse
+    if (top) {
+      versHistorique(top); top.style.zIndex = 9;
+      if (motion.reduced) top.remove();
+      else { const a = top.animate([{ transform: top.style.transform }, { offset: .22, transform: 'translate(4px,-12px) rotate(0deg) scale(1.03)', easing: 'cubic-bezier(.5,0,.75,0)' }, { transform: 'translate(460px,-30px) rotate(12deg) scale(1.03)' }], { duration: 420, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' }); a.finished.then(() => top.remove(), () => top.remove()); }
+    }
+    for (const o of $$('.pc', bac)) { if (o === top) continue; const h = +o.dataset.h - 1; const de = o.style.transform; o.dataset.h = h; o.style.transform = pose(h); if (!motion.reduced && h <= 1) anime(o, [{ transform: de }, { transform: pose(h) }], { duration: 380, delay: 110, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    avant.classList.add('top'); avant.removeAttribute('aria-hidden'); avant.inert = false; avant.setAttribute('role', 'group'); avant.setAttribute('aria-label', `Carte postale : ${it.title}, ${it.artists[0]}`);
+    $('.face.f', avant)?.insertAdjacentHTML('beforeend', '<div class="pcprog"></div>'); swipe(avant);
+    if (motion.reduced) fonduCarte(avant);
+  } else {
+    // titre suivant : une nouvelle carte tombe par la fente sur la pile
+    if (top) versHistorique(top);
+    const c = carteEl(it, A.num); bac.appendChild(c); swipe(c);
+    if (motion.reduced) { pousser(bac, null); fonduCarte(c); }
+    else { pousser(bac, Math.round(780 * .86)); chute(c, 780, 11); }
+  }
+  go();
+  $('#aKeep').setAttribute('aria-pressed', getRate(it)?.r === 'like');
 }
 function paintFlight() {
   const g = A.iso && geo(A.iso); const fl = $('#aFlD'); if (!fl) return;
@@ -298,32 +400,55 @@ function paintFlight() {
 }
 
 // ---------------- gestes ----------------
+/** Retourner : on ramasse la carte pour la lire ; elle bascule vers soi d'un seul tenant (axe horizontal). */
+function retourner(top, to) {
+  settle(); A.flipped = to; top.classList.toggle('flip', to); $('#aFlip').setAttribute('aria-pressed', to);
+  const c3 = $('.c3', top), lv = $('.lv', top);
+  c3.style.transform = to ? 'rotateX(180deg)' : '';
+  if (motion.reduced) { fonduCarte(lv); return; }
+  const D = 600;
+  anime(c3, [{ transform: `rotateX(${to ? 0 : 180}deg)` }, { transform: `rotateX(${to ? 180 : 0}deg)` }], { duration: D, easing: 'cubic-bezier(.45,0,.2,1)' });
+  anime(lv, [{ transform: 'none' }, { offset: .45, transform: 'translateY(-8px) scale(1.06)' }, { transform: 'none' }], { duration: D, easing: 'cubic-bezier(.45,0,.55,1)' });
+  anime($('.psh', top), [{ transform: 'none', opacity: 1 }, { offset: .45, transform: 'translate(4px,16px) scale(1,.3)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: D, easing: 'cubic-bezier(.45,0,.2,1)' });
+}
+/** Garder : un tampon encreur en bois descend et frappe la carte ; l'encre GARDÉ se dépose à l'impact. */
+function frapper(top, d0) {
+  const ks = $('.kept-stamp', top); if (!ks) return;
+  ks.classList.add('on');
+  if (motion.reduced) { ks.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); return; }
+  const t = $('#aDeck .tampon'), D = 640;
+  anime(t, [{ visibility: 'visible', transform: 'translate(90px,-460px) rotate(-14deg)', easing: 'cubic-bezier(.55,0,.85,.4)' }, { offset: .4, visibility: 'visible', transform: 'translate(0px,0px) rotate(-14deg) scaleY(1)', easing: 'ease-out' },
+    { offset: .48, visibility: 'visible', transform: 'translate(0px,3px) rotate(-14deg) scaleY(.94)', easing: 'cubic-bezier(.3,0,.2,1)' }, { offset: .56, visibility: 'visible', transform: 'translate(0px,-6px) rotate(-14deg) scaleY(1)', easing: 'cubic-bezier(.45,0,.55,1)' },
+    { visibility: 'visible', transform: 'translate(130px,-460px) rotate(-4deg)' }], { duration: D, delay: d0 });
+  anime(ks, [{ opacity: 0, transform: 'rotate(-14deg) scale(1.02)' }, { opacity: 1, transform: 'rotate(-14deg) scale(1)' }], { duration: 50, delay: d0 + 250, easing: 'linear' });
+  anime($('.lv', top), [{ transform: 'scale(1)' }, { offset: .35, transform: 'scale(.975)' }, { transform: 'scale(1)' }], { duration: 240, delay: d0 + 250, easing: 'cubic-bezier(.3,0,.3,1)' });
+}
 function act(a) {
   if (!A.iso) { openBoard(); return; }
   const top = $('#aDeck .pc.top');
-  if (a === 'flip') { if (!top) return; A.flipped = !A.flipped; top.classList.toggle('flip', A.flipped); $('#aFlip').setAttribute('aria-pressed', A.flipped); return; }
+  if (a === 'flip') { if (top) retourner(top, !A.flipped); return; }
   if (!stationJoue()) { lancer(); if (a === 'pass') return; }
   const it = stationJoue() ? current() : A.pool[0];
-  if (a === 'pass') {
-    if (A.passe && Date.now() - A.passe < 1500) return;   // anti-rebond : un seul passage à la fois
-    A.passe = Date.now(); A.passeKey = current()?.key;
-    if (top && !motion.reduced) top.classList.add('away');
-    setTimeout(() => next(), motion.reduced ? 0 : 280); return;
-  }
+  if (a === 'pass') { settle(); next(); return; }   // la carte suivante tombe dès que le titre change (paintDeck)
   if (a === 'keep') {
     if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est gardé.'); return; }
     const deja = getRate(it)?.r === 'like';
-    if (deja) { setRate(it, null); garder(it, false); toast('Carte rendue : retirée de tes J’aime.'); $('.kept-stamp', top)?.classList.remove('on'); }
-    else { setRate(it, 'like'); garder(it, true); tamponner(A.iso, 'gardes'); $('.kept-stamp', top)?.classList.add('on'); toast('Gardée · J’aime, tamponnée dans ton passeport.'); paintTicket(); }
+    if (deja) { setRate(it, null); garder(it, false); toast('Carte rendue : retirée de tes J’aime.'); const ks = $('.kept-stamp', top); if (ks) { ks.classList.remove('on'); if (!motion.reduced) ks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out' }); } }
+    else {
+      setRate(it, 'like'); garder(it, true); tamponner(A.iso, 'gardes'); toast('Gardée · J’aime, tamponnée dans ton passeport.'); paintTicket();
+      if (top) { let d0 = 0; if (A.flipped) { retourner(top, false); d0 = 380; } else settle(); frapper(top, d0); }
+    }
     $('#aKeep').setAttribute('aria-pressed', !deja);
   }
 }
+/** Glisser la carte du dessus : à gauche passer, à droite garder, une touche la retourne. */
 function swipe(top) {
   if (!top) return; let sx = null, dx = 0;
-  top.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-artiste]')) return; sx = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); top.style.transition = 'none'; });
-  top.addEventListener('pointermove', e => { if (sx === null) return; dx = e.clientX - sx; top.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; });
-  const end = () => { if (sx === null) return; sx = null; top.style.transition = ''; top.style.transform = ''; if (dx < -80) act('pass'); else if (dx > 80) act('keep'); else if (Math.abs(dx) < 6) act('flip'); };
-  top.addEventListener('pointerup', end); top.addEventListener('pointercancel', () => { sx = null; top.style.transition = ''; top.style.transform = ''; });
+  const lacher = () => { const de = top.style.transform; top.style.transform = pose(0); if (!motion.reduced && Math.abs(dx) > 2) anime(top, [{ transform: de }, { transform: pose(0) }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+  top.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-artiste], a') || !top.classList.contains('top')) return; settle(); sx = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); });
+  top.addEventListener('pointermove', e => { if (sx === null) return; dx = e.clientX - sx; top.style.transform = `${pose(0)} translateX(${dx}px) rotate(${dx / 18}deg)`; });
+  top.addEventListener('pointerup', () => { if (sx === null) return; sx = null; lacher(); if (dx < -80) act('pass'); else if (dx > 80) act('keep'); else if (Math.abs(dx) < 6) act('flip'); });
+  top.addEventListener('pointercancel', () => { if (sx === null) return; sx = null; lacher(); });
 }
 function bind(v) {
   v.addEventListener('click', e => {

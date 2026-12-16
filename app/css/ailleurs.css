@@ -77,18 +77,9 @@
 .flight span{color:#B8402A}
 .vinfo .lt{color:#2E4567}.vinfo .nx{color:#A33A26}
 /* --- la station : cartes postales --- */
-.ail .deck{position:relative;height:300px;perspective:1100px;touch-action:pan-y}
-.pc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .4s;cursor:grab}
-.pc.b1{transform:translateY(-8px) rotate(3.5deg) scale(.96);z-index:1;pointer-events:none}
-.pc.b2{transform:translateY(-14px) rotate(-4deg) scale(.92);z-index:0;pointer-events:none}
-.pc.top{z-index:3}
-.pc.flip .face.f{transform:rotateY(180deg)}.pc.flip .face.r{transform:rotateY(0)}
-.pc.away{transform:translateX(-140%) rotate(-24deg)!important;opacity:0}
-.pc.kept{transform:translateY(-120%) rotate(8deg) scale(.6)!important;opacity:0}
-.pc.drop{animation:drop .5s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes drop{from{transform:translateY(-260px) rotate(-14deg)}}
-.face{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.3,.8,.3,1);background:#FFFDF8;box-shadow:0 14px 28px -10px rgba(20,49,92,.45),0 0 0 1px rgba(20,49,92,.08);overflow:hidden}
-.face.r{transform:rotateY(-180deg)}
+.ail .deck{position:relative;height:300px;touch-action:pan-y}
+.face{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#FFFDF8;box-shadow:0 0 0 1px rgba(20,49,92,.1),0 1px 2px rgba(20,49,92,.18);overflow:hidden}
+.face.r{transform:rotateX(180deg)}
 .face.f .scene{position:absolute;left:8px;right:8px;top:8px;bottom:58px;border-radius:3px;overflow:hidden}
 /* scènes, choisies d'après l'ambiance du titre */
 .sc-sunset{background:radial-gradient(circle at 50% 46%,#FFF3D1 0 13%,transparent 13.5%),repeating-linear-gradient(transparent 0 8px,rgba(255,255,255,.22) 8px 10px) 0 60%/100% 40% no-repeat,linear-gradient(#FF8A5B,#FFC56E 42%,#FFE2A8 58%,#1B8A8F 59%,#0F5F6E)}
@@ -110,7 +101,7 @@
 .face .stp{position:absolute;right:16px;top:16px;width:40px;height:50px;background:#fff;padding:3px;z-index:3;transform:rotate(4deg);-webkit-mask:radial-gradient(circle 2.5px at 2.5px 2.5px,transparent 98%,#000) -2.5px -2.5px/6px 6px;mask:radial-gradient(circle 2.5px at 2.5px 2.5px,transparent 98%,#000) -2.5px -2.5px/6px 6px}
 .face .stp i{display:block;width:100%;height:100%}
 .face .pm{position:absolute;right:46px;top:52px;width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.85);color:#fff;font:700 9.5px/1.15 var(--f-stamp);display:grid;place-items:center;text-align:center;transform:rotate(-14deg);z-index:3;text-shadow:0 1px 0 rgba(0,0,0,.35)}
-.face .kept-stamp{position:absolute;left:50%;top:40%;width:150px;margin-left:-75px;padding:6px 0;border:3px solid #C8312B;color:#C8312B;border-radius:8px;font:700 22px/1 var(--f-stamp);letter-spacing:.12em;text-align:center;transform:rotate(-14deg) scale(1.8);opacity:0;z-index:6;background:rgba(255,253,248,.75);transition:.18s cubic-bezier(.3,1.6,.5,1)}
+.face .kept-stamp{position:absolute;left:50%;top:40%;width:150px;margin-left:-75px;padding:6px 0;border:3px solid #C8312B;color:#C8312B;border-radius:8px;font:700 22px/1 var(--f-stamp);letter-spacing:.12em;text-align:center;transform:rotate(-14deg) scale(1.8);opacity:0;z-index:6;background:rgba(255,253,248,.75)}
 .face .kept-stamp.on{opacity:1;transform:rotate(-14deg) scale(1)}
 .face.r{padding:14px 16px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
 .face.r:before{content:"";position:absolute;left:52%;top:16px;bottom:16px;border-left:1px solid #D9CDB6}
@@ -119,7 +110,7 @@
 .face.r .adr{padding-top:70px}
 .face.r .adr div{border-bottom:1px solid #C9D3E0;height:30px;font:700 19px/30px var(--f-hand);color:#14315C}
 .face.r .pmk{position:absolute;right:62px;top:20px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(184,64,42,.75);color:#B8402A;font:700 9.5px/1.15 var(--f-stamp);display:grid;place-items:center;text-align:center;transform:rotate(-12deg)}
-.ail .deck{flex:1;min-height:250px;max-height:340px;margin:16px 0 0}
+.ail .deck{flex:1;min-height:292px;max-height:384px;margin:12px 0 0}
 .pc .face.f .ttl{overflow-wrap:anywhere;hyphens:auto}
 .face .stp i{display:grid;place-items:center;font:700 10px/1 var(--f-stamp);color:#fff;background:linear-gradient(135deg,var(--c) 0 60%,#FFC857 60%)}
 .face.r .adr{position:relative}
@@ -235,7 +226,7 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
   .vrow{margin:8px 0 4px;grid-template-columns:50px 1fr 46px}
   .hub{width:50px;height:64px}
   .tag{height:66px;padding-top:16px}
-  .ail .deck{min-height:190px;margin-top:10px}
+  .ail .deck{min-height:236px;margin-top:8px}
   .ail .acts{margin-top:8px}
   .flight{margin-top:6px}
   .face.f .ttl{top:40px;bottom:60px}
@@ -283,3 +274,26 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .flight .route:focus-visible{outline:3px solid #E8553D;outline-offset:6px}
 .pass-sh .pp-dep{display:flex;align-items:center;gap:8px;margin-top:8px;font:700 11px/1.3 var(--f-stamp);letter-spacing:.1em;text-transform:uppercase;color:#E8DCC0}
 .pass-sh .pp-dep select{min-height:44px;border-radius:10px;border:1.5px solid #F2D9A0;background:#0E2547;color:#fff;padding:0 8px;font:600 14px/1 var(--f-ui);text-transform:none;letter-spacing:0}
+
+/* ---------- la boîte aux lettres (direction B, retours fondateur) ----------
+   En haut de la zone des cartes, la plaque « par avion » de la boîte aux lettres, avec sa fente et son clapet ;
+   les cartes tombent par la fente et se posent en pile sur le fond crème de la station. */
+.ail .deck .boite{position:absolute;left:6px;right:6px;top:0;height:34px;z-index:6;border-radius:8px;border:3px solid transparent;
+  background:linear-gradient(#14315C,#14315C) padding-box,repeating-linear-gradient(-45deg,#C8312B 0 8px,#FBF4E6 8px 12px,#1F4FA0 12px 20px,#FBF4E6 20px 24px) border-box;
+  box-shadow:0 6px 12px -4px rgba(20,49,92,.45)}
+.ail .deck .boite .fente{position:absolute;left:56px;right:56px;top:11px;height:10px;border-radius:4px;background:#070F1F;box-shadow:inset 0 2px 3px #000}
+.ail .deck .boite .clap{position:absolute;left:52px;right:52px;top:4px;height:19px;border-radius:4px;transform-origin:50% 0;transform:perspective(160px) rotateX(0deg);
+  background:linear-gradient(#FFE6A6,#E2B550 45%,#B9862C 80%,#8E6620);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.35)}
+.ail .deck .boite b{position:absolute;left:8px;top:4px;width:40px;font:700 8px/10px var(--f-stamp);letter-spacing:.12em;color:#FFC857;text-align:center}
+/* découpe fixe (jamais animée) au ras de la fente : la carte n'apparaît qu'en sortant de la boîte */
+.ail .deck .bac{position:absolute;left:-28px;right:-28px;top:18px;bottom:-22px;clip-path:inset(0 -40px -160px -40px);z-index:2;pointer-events:none}
+.ail .deck .pc{position:absolute;left:28px;right:28px;top:28px;bottom:24px;transform-origin:50% 50%}
+.ail .deck .pc.top{pointer-events:auto;cursor:grab;touch-action:pan-y}
+.ail .deck .pc .psh{position:absolute;inset:0;border-radius:6px;box-shadow:0 16px 28px -10px rgba(20,49,92,.55),0 3px 6px -2px rgba(20,49,92,.25);pointer-events:none}
+.ail .deck .pc .lv{position:absolute;inset:0;perspective:1300px}
+.ail .deck .pc .c3{position:absolute;inset:0;transform-style:preserve-3d}
+.ail .deck .tampon{position:absolute;left:50%;top:34%;width:66px;height:112px;margin-left:-33px;z-index:8;visibility:hidden;pointer-events:none}
+.ail .deck .tampon:before{content:"";position:absolute;left:21px;top:0;width:24px;height:60px;border-radius:12px 12px 6px 6px;background:linear-gradient(90deg,#7A4A22,#B9824E 45%,#6E401C)}
+.ail .deck .tampon:after{content:"";position:absolute;left:0;top:58px;width:66px;height:46px;border-radius:5px;background:linear-gradient(#8A5A2E,#6A3F1C 68%,#C8312B 70%,#9E241F);box-shadow:0 6px 10px rgba(20,49,92,.3)}
+.ail .deck .a-go{z-index:7}
+.face .kept-stamp{transform:rotate(-14deg)}
