@@ -36,7 +36,7 @@ import json
 import urllib.request
 from pathlib import Path
 
-from outils import USER_AGENT, identifiant
+from outils import USER_AGENT, identifiant, normaliser
 
 
 def lire_source(source, racine):
@@ -71,7 +71,7 @@ def utilisateurs_valides(donnees):
 
 def fusionner(perso_ids, utilisateurs, conf, noms_vers_ids):
     """→ (graines ordonnées, détail {id: {score, utilisateurs}}).
-    noms_vers_ids : {nom: id} déjà résolus (les noms non résolus sont ignorés ce passage-ci)."""
+    noms_vers_ids : {nom normalisé: id} déjà résolus (les noms non résolus sont ignorés ce passage-ci)."""
     c = conf.get("gouts_partages") or {}
     max_par_u = int(c.get("max_artistes_par_utilisateur", 50))
     part_max = float(c.get("part_max_artiste", 0.2))
@@ -84,7 +84,7 @@ def fusionner(perso_ids, utilisateurs, conf, noms_vers_ids):
     for u in tous:
         arts = {}
         for a in u["artistes"]:
-            aid = a.get("id") or noms_vers_ids.get(a.get("nom") or "")
+            aid = a.get("id") or noms_vers_ids.get(a.get("nom_norm") or normaliser(a.get("nom") or ""))
             if aid:
                 arts[aid] = max(arts.get(aid, 0), a["poids"])
         meilleurs = sorted(arts.items(), key=lambda x: -x[1])[:max_par_u]

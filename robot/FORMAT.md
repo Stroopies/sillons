@@ -221,7 +221,8 @@ Champs absents = inconnus. Pas de genres : Spotify ne les publie pas sur la fich
 - `pistes` manque si la sortie n'a pas encore été lue (passage suivant). Les mêmes `pistes` sont
   recopiées dans les fiches d'artistes (`derniere_sortie`, `sorties_recentes`).
 - Plus récente d'abord, sans doublon, 4 000 au plus ; `perso: true` = l'artiste fait partie des
-  **graines** (goûts de référence, voir § 10 bis) et sa sortie est traitée en priorité.
+  liste publique du fondateur (les sorties des graines de tous les utilisateurs sont traitées en
+  priorité, sans être marquées, voir § 10 bis).
 
 ## 5. Hier — `hier/index.json` et `hier/<pays>/<décennie>.json`
 
@@ -475,32 +476,41 @@ premier résultat). Liste vide acceptée ; une simple liste JSON aussi. Modifier
 `main` (API GitHub « create or update file contents ») relance le robot : la base est
 republiée à la fin du passage (jusqu'à `budget_minutes` + 5 min).
 
-## 10 bis. Goûts de référence (« graines ») — plusieurs utilisateurs
+## 10 bis. Goûts de référence (« graines ») — tous les utilisateurs
 
-Le robot ne se base plus sur les seuls goûts du fondateur : les **graines** (distance 0 de
-Demain et des Pépites, radios, proches relus chaque jour, sorties prioritaires) sont la fusion de
-`robot/artistes-perso.json` et d'un fichier **agrégé et anonyme** des artistes appréciés par tous les
-utilisateurs. Elles sont publiées dans `artistes/index.json` et `demain/reseau.json` (`graines`, à
-côté de `perso` = liste du fondateur) et résumées dans `meta.gouts`.
+Le robot ne se base plus sur les seuls goûts du fondateur. Les **graines** fusionnent :
+- `robot/artistes-perso.json` (le fondateur, compté comme **un utilisateur comme les autres**) ;
+- les profils de goûts **anonymes** que l'appli écrit dans Firestore (projet `sillons-d139d`) :
+  `utilisateurs/{uid}/gouts/resume` = `{version: 1, maj: <ms>, artistes: [{n: nom normalisé, w: poids, s: 1 si suivi}]}`
+  (≤ 500 entrées, au plus une fois par jour, cf. `app/js/nuage.js › resume()`).
 
-Réglages (`robot/config.json`, `gouts_partages`) : `actif` (false tant que le stockage partagé
-n'existe pas), `source` (chemin dans le dépôt ou URL https), `max_artistes_par_utilisateur` (50),
-`part_max_artiste` (0,2), `poids_fondateur` (1), `min_utilisateurs` (1), `max_graines` (60),
-`max_radios` (20), `max_noms_a_resoudre` (100 par passage).
+**Lecture** : requête *collection group* `gouts` (documents `resume`), avec un compte de service
+en **lecture seule** dont la clé est dans le secret GitHub Actions `FIREBASE_SERVICE_ACCOUNT`
+(variable d'environnement de la seule étape du robot ; jamais affichée ni écrite). Sans secret, ou si
+la lecture échoue, le robot continue avec la seule liste du fondateur (`meta.gouts.etat` dit pourquoi).
+Résumés ignorés : `version` ≠ 1, ou `maj` de plus de 60 jours (`max_age_jours`).
 
-Format d'entrée attendu :
-```json
-{"version": 1, "genere_le": "2026-12-15T10:00:00Z",
- "utilisateurs": [
-  {"u": "<identifiant anonyme stable, ex. hachage>",
-   "artistes": [{"id": "<id Spotify>", "nom": "Jul", "poids": 4.5}, {"nom": "Laylow", "poids": 1}]}]}
-```
-- `id` (id ou uri Spotify) ou à défaut `nom` (résolu par recherche Spotify, nom exact, mis en cache) ;
-- `poids` > 0 : libre (note moyenne, nombre de titres aimés…) ; seule la proportion compte.
-Fusion : chaque utilisateur garde ses 50 artistes les plus forts, ses poids sont ramenés à un total
-de 1 et un artiste ne peut pas dépasser 20 % de ce total (personne ne domine) ; le fondateur compte
-comme un utilisateur ; score = somme des parts ; graines = les 60 meilleurs scores.
-Aucune donnée personnelle n'est attendue (pas de nom d'utilisateur, d'e-mail ni de date d'écoute).
+**Fusion** (`gouts_partages` dans `robot/config.json`) : pour chaque utilisateur, ses
+`max_artistes_par_utilisateur` (50) artistes de plus fort poids, poids ramenés à un total de 1, chaque
+artiste plafonné à `part_max_artiste` (20 %) de ce total ; aucun utilisateur ne pèse plus qu'un autre
+(`poids_fondateur` = 1). Score = somme des parts ; graines = les `max_graines` (200) meilleurs scores.
+Nom normalisé → id Spotify : d'abord la base (artiste le plus écouté de ce nom), sinon recherche
+Spotify stricte (nom normalisé identique), au plus `max_noms_a_resoudre` (200) par passage, sans cache publié.
+
+**Usages (internes)** : artistes relus chaque jour avec leurs sorties détaillées et leurs proches,
+exploration du réseau (Demain, `compact/`) à partir de toutes les graines, sorties dont les pistes et
+extraits sont traités en premier. Ainsi le réseau et les sorties couvrent les goûts de tous.
+
+**Confidentialité** (dépôt, branche `donnees` et logs Actions sont publics) : ni uid, ni résumé
+individuel, ni liste de graines n'est publié ou journalisé ; la recherche des noms est silencieuse.
+Ce qui est publié et dépend des goûts reste calculé sur la **seule liste publique du fondateur** :
+`distance` (fiches, `compact/`, `demain/reseau.json`), `perso` (index, réseau, `releases.json`),
+`demain/radios.json`. Chaque appli calcule ses propres distances sur l'appareil (`app/js/gouts.js`).
+`meta.gouts` ne contient que des compteurs : `etat`, `resumes_lus`, `resumes_trop_vieux`,
+`resumes_invalides`, `utilisateurs_pris_en_compte`, `graines`, `graines_hors_fondateur`,
+`noms_resolus_par_recherche`, `noms_non_resolus`. Limite : les artistes aimés par les utilisateurs
+entrent dans la base (34 000 fiches, sans indication de leur origine), ce qui est inévitable pour
+les servir.
 
 ## 11. Réglages (`robot/config.json`)
 
