@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-15';
-import { norm } from './util.js?v=2026.12.16-15';
-import { emit, on } from './events.js?v=2026.12.16-15';
-import { dz } from './deezer.js?v=2026.12.16-15';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-15';
+import { store } from './store.js?v=2026.12.16-16';
+import { norm } from './util.js?v=2026.12.16-16';
+import { emit, on } from './events.js?v=2026.12.16-16';
+import { dz } from './deezer.js?v=2026.12.16-16';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-16';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -237,4 +237,26 @@ export function spVolume(v) {
   if (W.player && W.id) { W.player.getCurrentState().then(st => { if (st) W.player.setVolume(v); else envoyer(); }).catch(envoyer); return; }
   envoyer();
   function envoyer() { clearTimeout(volT); volT = setTimeout(() => spApi('/me/player/volume?volume_percent=' + Math.round(v * 100), { method: 'PUT' }).catch(() => { }), 300); }
+}
+
+// ---- playlists de l'utilisateur ----
+/** Les playlists Spotify de l'utilisateur (50 premières, les siennes et celles qu'il suit). */
+export async function spPlaylists() {
+  const out = []; let url = '/me/playlists?limit=50';
+  for (let n = 0; url && n < 4; n++) { const j = await spApi(url); out.push(...(j?.items || []).filter(Boolean)); url = j?.next ? j.next.replace('https://api.spotify.com/v1', '') : null; }
+  return out.map(p => ({ id: p.id, nom: p.name, n: p.items?.total ?? p.tracks?.total ?? 0, img: p.images?.[0]?.url || '', moi: p.owner?.id === store.get('spMe', null)?.id }));
+}
+/** Les titres d'une playlist, dans l'ordre, au format des titres de l'appli. */
+export async function spPlaylistTitres(id, max = 300) {
+  const out = []; let url = `/playlists/${id}/items?limit=100`;
+  for (let n = 0; url && out.length < max; n++) {
+    const j = await spApi(url);
+    for (const x of j?.items || []) {
+      const t = x?.item || x?.track; if (!t || t.type && t.type !== 'track' || !t.id) continue;
+      const im = t.album?.images || [];
+      out.push({ key: 'sp' + t.id, spUri: t.uri, title: t.name, artists: (t.artists || []).map(a => a.name), spArtist: t.artists?.[0]?.id || '', cover: (im[1] || im[0])?.url || '', year: +(t.album?.release_date || '').slice(0, 4) || 0, isrc: t.external_ids?.isrc || '' });
+    }
+    url = j?.next ? j.next.replace('https://api.spotify.com/v1', '') : null;
+  }
+  return out;
 }
