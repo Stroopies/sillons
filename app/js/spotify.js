@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-3';
-import { norm } from './util.js?v=2026.12.16-3';
-import { emit, on } from './events.js?v=2026.12.16-3';
-import { dz } from './deezer.js?v=2026.12.16-3';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-3';
+import { store } from './store.js?v=2026.12.16-4';
+import { norm } from './util.js?v=2026.12.16-4';
+import { emit, on } from './events.js?v=2026.12.16-4';
+import { dz } from './deezer.js?v=2026.12.16-4';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-4';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -130,16 +130,21 @@ export async function syncLikes() {
 export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
 export async function spPlayUris(uris, deviceId) {
   const go = (id, pos) => spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } });
-  // sur ordinateur, le lecteur intégré est prioritaire dès qu'il est prêt : jamais deux appareils qui se disputent le son
-  const web = mobile ? null : await lecteurWeb();
-  if (web && (!deviceId || deviceId === web)) { await go(web); return; }
+  if (!mobile) {
+    // ordinateur : le lecteur intégré d'abord (jamais deux appareils qui se disputent le son)
+    if (!W.id) emit('toast', { msg: 'Préparation du lecteur Spotify…' });
+    const web = await lecteurWeb();
+    if (web && (!deviceId || deviceId === web)) { await go(web); return; }
+    try { await go(deviceId); return; } catch (e) { if (e.status !== 404) throw e; }
+    const dev = (await spDevices().catch(() => []))[0];
+    if (dev) { await go(dev.id); return; }
+    const e = new Error(lecteurWebErreur() || 'Le lecteur Spotify n’a pas démarré : recharge la page, ou ouvre l’appli Spotify.'); e.status = 0; throw e;
+  }
   try { await go(deviceId); return; }
   catch (e) { if (e.status !== 404) throw e; }
-  // un appareil Spotify ouvert (même inactif)
   const dev = (await spDevices().catch(() => []))[0];
   if (dev) { await go(dev.id); return; }
-  if (web) { await go(web); return; }
-  // sinon (téléphone) : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
+  // téléphone : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
   await reveillerSpotify(uris, go);
 }
 /** À appeler pendant le geste de l'utilisateur (toucher ▶) : le navigateur autorise alors le son du lecteur intégré. */
@@ -147,33 +152,40 @@ export function preparerSon() { try { W.player?.activateElement?.(); } catch { }
 
 // ---- lecteur Spotify intégré (ordinateur, compte Premium) ----
 const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-const W = { id: null, player: null, pret: null, ko: false };
+const W = { id: null, player: null, pret: null, err: '', errAt: 0 };
+const RAISONS = { auth: 'Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes).', compte: 'Le lecteur Spotify intégré demande un compte Premium.', init: 'Ce navigateur ne peut pas faire tourner le lecteur Spotify intégré.', lent: 'Le lecteur Spotify intégré met trop de temps à démarrer : réessaie dans un instant.' };
+export const lecteurWebErreur = () => W.err ? RAISONS[W.err] : '';
 /** Identifiant d'appareil du lecteur intégré, ou null (téléphone, pas Premium, permission manquante…). */
-export function lecteurWeb() {
-  if (mobile || W.ko || !spOn()) return Promise.resolve(null);
+export function lecteurWeb(attendre = 20000) {
+  if (mobile || !spOn()) return Promise.resolve(null);
   if (W.id) return Promise.resolve(W.id);
-  W.pret ||= new Promise(res => {
-    const fin = id => { clearTimeout(t); if (!id) { W.ko = true; W.pret = null; } res(id); };
-    const t = setTimeout(() => fin(null), 12000);
-    const creer = () => {
-      const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: 0.8, getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
-      W.player = pl;
-      pl.addListener('ready', ({ device_id }) => { W.id = device_id; emit('spotify', { on: true, web: true }); fin(device_id); });
-      pl.addListener('not_ready', () => { W.id = null; });
-      pl.addListener('account_error', () => fin(null));
-      pl.addListener('initialization_error', () => fin(null));
-      pl.addListener('authentication_error', () => { if (!store.get('app.spStreamMsg', 0)) { store.set('app.spStreamMsg', Date.now()); emit('toast', { msg: 'Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes).' }); } fin(null); });
-      pl.connect();
-    };
-    if (window.Spotify?.Player) creer();
-    else { window.onSpotifyWebPlaybackSDKReady = creer; const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.onerror = () => fin(null); document.head.appendChild(sc); }
-  });
-  return W.pret;
+  if (W.err && W.err !== 'lent' && Date.now() - W.errAt < 6e5) return Promise.resolve(null);
+  if (!W.pret) {
+    W.pret = new Promise(res => {
+      W.res = res;
+      const echec = r => { W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
+      const creer = () => {
+        if (W.player) { W.player.connect(); return; }
+        const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: 0.8, getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
+        W.player = pl;
+        pl.addListener('ready', ({ device_id }) => { W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
+        pl.addListener('not_ready', () => { W.id = null; });
+        pl.addListener('account_error', () => echec('compte'));
+        pl.addListener('initialization_error', () => echec('init'));
+        pl.addListener('authentication_error', () => echec('auth'));
+        pl.connect();
+      };
+      if (window.Spotify?.Player) creer();
+      else if (!document.getElementById('spSdk')) { window.onSpotifyWebPlaybackSDKReady = creer; const sc = document.createElement('script'); sc.id = 'spSdk'; sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.onerror = () => echec('init'); document.head.appendChild(sc); }
+    });
+  }
+  // on attend le lecteur au plus « attendre » ms, sans l'abandonner : s'il arrive plus tard, il servira au prochain titre
+  return Promise.race([W.pret, new Promise(r => setTimeout(() => { if (!W.id && !W.err) { W.err = 'lent'; W.errAt = Date.now(); } r(W.id); }, attendre))]);
 }
 // le navigateur n'autorise le son qu'après un geste : on « débloque » le lecteur au premier toucher
 addEventListener('pointerdown', () => { try { W.player?.activateElement?.(); } catch { } }, { capture: true });
 // sur ordinateur, on prépare le lecteur intégré dès que Spotify est connecté (il apparaît alors comme appareil)
-if (!mobile) setTimeout(() => { if (spOn()) lecteurWeb(); }, 2500);
+if (!mobile) setTimeout(() => { if (spOn()) lecteurWeb(); }, 1500);
 
 // ---- réveiller l'appli Spotify (téléphone, ou ordinateur sans lecteur intégré) ----
 let attente = null;
