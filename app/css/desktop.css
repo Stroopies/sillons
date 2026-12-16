@@ -7,7 +7,7 @@
   body{display:grid;grid-template-columns:88px minmax(0,1fr) 360px;min-height:100vh}
   body .mini{display:none!important}
   main{grid-column:2;min-width:0}
-  .toast,.pop{left:auto;right:384px;bottom:24px;margin:0;width:420px}
+  .toast,.pop{left:112px;right:384px;bottom:24px;margin:0 auto;width:auto;max-width:420px}
   body[data-route="accueil"] .toast,body[data-route="accueil"] .pop{bottom:24px}
   .net{left:calc(50% - 140px)}
 
