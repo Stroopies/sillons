@@ -22,6 +22,24 @@ VARIABLE = "FIREBASE_SERVICE_ACCOUNT"
 PROJET = "sillons-d139d"
 
 
+def message_sur(e, brut=""):
+    """Message d'erreur sans aucun extrait de la clé (ni clé privée, ni identifiants du compte)."""
+    m = f"{type(e).__name__}: {e}"
+    try:
+        info = json.loads(brut) if brut else {}
+    except Exception:
+        info = {}
+    for champ in ("private_key", "private_key_id", "client_id", "client_email"):
+        v = info.get(champ)
+        if isinstance(v, str) and v:
+            for morceau in [v] + [l for l in v.splitlines() if len(l) > 8]:
+                m = m.replace(morceau, "[masqué]")
+    import re as _re
+    m = _re.sub(r"-----BEGIN[^-]*-----.*?-----END[^-]*-----", "[masqué]", m, flags=_re.S)
+    m = _re.sub(r"[A-Za-z0-9+/=]{40,}", "[masqué]", m)
+    return m[:300]
+
+
 def cle_disponible():
     return bool((os.environ.get(VARIABLE) or "").strip())
 
@@ -41,8 +59,8 @@ def lire_resumes(max_age_jours=60, client=None):
             info = json.loads(brut)
             cred = service_account.Credentials.from_service_account_info(info)
             client = firestore.Client(project=info.get("project_id") or PROJET, credentials=cred)
-        except Exception as e:  # on ne journalise jamais le message (il pourrait citer la clé)
-            return None, {"etat": f"connexion impossible ({type(e).__name__})"}
+        except Exception as e:  # message nettoyé de tout extrait de la clé
+            return None, {"etat": f"connexion impossible ({message_sur(e, brut)})"}
     limite = (time.time() - max_age_jours * 86400) * 1000
     utilisateurs = []
     try:
@@ -74,6 +92,6 @@ def lire_resumes(max_age_jours=60, client=None):
                 compteurs["resumes_lus"] += 1
                 utilisateurs.append({"u": str(len(utilisateurs) + 1), "artistes": arts})
     except Exception as e:
-        return None, {**compteurs, "etat": f"lecture impossible ({type(e).__name__})"}
+        return None, {**compteurs, "etat": f"lecture impossible ({message_sur(e, (os.environ.get(VARIABLE) or '').strip())})"}
     compteurs["etat"] = "ok"
     return utilisateurs, compteurs
