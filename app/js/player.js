@@ -2,14 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.16-11';
-import { emit, on } from './events.js?v=2026.12.16-11';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-11';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-11';
-import { keysOf } from './util.js?v=2026.12.16-11';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog } from './spotify.js?v=2026.12.16-11';
-import { safeImg } from './util.js?v=2026.12.16-11';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-11';
+import { store, session } from './store.js?v=2026.12.16-12';
+import { emit, on } from './events.js?v=2026.12.16-12';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-12';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-12';
+import { keysOf } from './util.js?v=2026.12.16-12';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.16-12';
+import { safeImg } from './util.js?v=2026.12.16-12';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-12';
 
 export const P = {
   queue: [], i: -1,
@@ -20,7 +20,7 @@ export const P = {
   device: '',              // nom de l'appareil Spotify
   ext: null,               // titre joué sur Spotify hors de notre file
 };
-const audio = new Audio(); audio.preload = 'auto';
+const audio = new Audio(); audio.preload = 'auto'; audio.volume = Math.max(0, Math.min(1, store.get('app.volume', 1) ?? 1));
 export const audioEl = audio;
 
 export const current = () => (P.src === 'spotify' && P.ext) || P.queue[P.i] || null;
@@ -220,4 +220,11 @@ function media() {
 if ('mediaSession' in navigator) {
   const h = { play: () => { spLog('touche média : lecture'); toggle(); }, pause: () => { spLog('touche média : pause'); toggle(); }, nexttrack: () => { spLog('touche média : suivant'); next(); }, previoustrack: () => { spLog('touche média : précédent'); prev(); } };
   for (const [k, f] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, f); } catch { } }
+}
+
+/** Volume (0 à 1), mémorisé : extraits 30 s et Spotify (lecteur intégré ou appareil Spotify). */
+export const volume = () => audio.volume;
+export function setVolume(v) {
+  v = Math.max(0, Math.min(1, +v || 0)); audio.volume = v; store.set('app.volume', v);
+  if (P.src === 'spotify') spVolume(v);
 }

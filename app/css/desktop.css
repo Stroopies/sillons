@@ -67,6 +67,8 @@
   .full .frow #fWith,.full .frow #fQBtn{display:none}
   .full .frow button{min-height:40px}
   .full .srcrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+  .full .volrow{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--mut)}
+  .full .volrow input{flex:1;accent-color:var(--ac);min-height:32px;cursor:pointer}
   .full .srcrow .sw2{border-color:var(--fg)}
   .full .srcrow .sw2 button{color:var(--fg);min-height:36px}
   .full .srcrow .sw2 button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}

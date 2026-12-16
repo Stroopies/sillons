@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-11';
-import { norm } from './util.js?v=2026.12.16-11';
-import { emit, on } from './events.js?v=2026.12.16-11';
-import { dz } from './deezer.js?v=2026.12.16-11';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-11';
+import { store } from './store.js?v=2026.12.16-12';
+import { norm } from './util.js?v=2026.12.16-12';
+import { emit, on } from './events.js?v=2026.12.16-12';
+import { dz } from './deezer.js?v=2026.12.16-12';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-12';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -173,7 +173,7 @@ export function lecteurWeb(attendre = 20000) {
       const echec = r => { spLog('lecteur : échec ' + r); W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
       const creer = () => {
         if (W.player) { W.player.connect(); return; }
-        const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: 0.8, getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
+        const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: Math.max(0, Math.min(1, store.get('app.volume', 0.8) ?? 0.8)), getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
         W.player = pl;
         pl.addListener('ready', ({ device_id }) => { spLog('lecteur : prêt'); if (W.err === 'auth') return; W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
         pl.addListener('not_ready', () => { spLog('lecteur : plus prêt'); W.id = null; });
@@ -230,3 +230,11 @@ async function chercherAppareil(ms) {
 /** État complet du lecteur Spotify (appareil, titre, position), ou null si rien ne joue. */
 export const spState = () => spApi('/me/player');
 
+
+/** Volume Spotify : lecteur intégré directement, sinon l'appareil Spotify actif (envoi regroupé). */
+let volT = 0;
+export function spVolume(v) {
+  if (W.player && W.id) { W.player.getCurrentState().then(st => { if (st) W.player.setVolume(v); else envoyer(); }).catch(envoyer); return; }
+  envoyer();
+  function envoyer() { clearTimeout(volT); volT = setTimeout(() => spApi('/me/player/volume?volume_percent=' + Math.round(v * 100), { method: 'PUT' }).catch(() => { }), 300); }
+}
