@@ -9,21 +9,27 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.16-9';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.16-9';
-import { R, alreadyKnown } from './rates.js?v=2026.12.16-9';
-import { norm, keysOf } from './util.js?v=2026.12.16-9';
-import * as base from './base.js?v=2026.12.16-9';
+import { store } from './store.js?v=2026.12.16-10';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.16-10';
+import { R, alreadyKnown } from './rates.js?v=2026.12.16-10';
+import { norm, keysOf } from './util.js?v=2026.12.16-10';
+import * as base from './base.js?v=2026.12.16-10';
 
 const CACHE = 'app.surprise';
 const FRESH = 3 * 864e5;
 const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, link: it.link, isrc: it.isrc, spUri: it.spUri, spArtist: it.spArtist, ecoutes: it.ecoutes, year: it.year, why: it.why, world: 'accueil' });
 
+/** Tri pondéré au hasard : les mieux notés restent devant le plus souvent, mais l'ordre change à chaque lancement. */
+const ALEA = new WeakMap();
+const alea = o => { let r = ALEA.get(o); if (r == null) { r = .35 + Math.random() * 1.3; ALEA.set(o, r); } return r; };
+const parHasard = k => (a, b) => b[k] * alea(b) - a[k] * alea(a);
+const melanger = L => L.map((x, i) => [x, (i + 3) * (.3 + Math.random() * 1.4)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+
 /** File gardée de la visite précédente (sans les titres notés depuis). */
 export function cached() {
   const c = store.get(CACHE, null);
   if (!c || !Array.isArray(c.items) || Date.now() - c.at > FRESH) return null;
-  const L = c.items.filter(it => !alreadyKnown(it)).map(it => ({ ...it, preview: '' })); // les liens d'extraits expirent : on les redemandera
+  const L = melanger(c.items.filter(it => !alreadyKnown(it))).map(it => ({ ...it, preview: '' })); // les liens d'extraits expirent : on les redemandera
   return L.length >= 3 ? L : null;
 }
 export function saveCache(items) { store.set(CACHE, { at: Date.now(), items: items.slice(0, 60).map(slimIt) }); }
@@ -36,14 +42,14 @@ function seedsFromRates() {
   for (const e of Object.values(R.rates)) { const k = { like: 1, meh: .2, dislike: -1.5 }[e.r] * w(e.at); if (!isFinite(k)) continue; (e.artists || []).forEach((a, i) => add(a, i ? k / 2 : k)); }
   for (const f of Object.values(R.follows)) add(f.name, 2);
   for (const k of Object.keys(R.excl.artists)) score.set(k, -99);
-  const seeds = [...score].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([n, v]) => ({ n, v, name: label.get(n) }));
+  const seeds = [...score].filter(([, v]) => v > 0).map(([n, v]) => [n, v, v * (.5 + Math.random())]).sort((a, b) => b[2] - a[2]).slice(0, 20).map(([n, v]) => ({ n, v, name: label.get(n) }));
   return { seeds, score };
 }
 
 /** Le top mondial Deezer, en secours (une seule requête, gardée 6 h). */
 async function chart(prio = 0) {
   const d = await dz(`/playlist/${WORLD_CHART}/tracks?limit=100`, { prio });
-  return (d.data || []).map((t, i) => ({ ...fromDz(t), why: `Top mondial · n° ${i + 1}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
+  return melanger((d.data || []).map((t, i) => ({ ...fromDz(t), why: `Top mondial · n° ${i + 1}`, world: 'accueil' })).filter(it => !alreadyKnown(it)));
 }
 
 /** Mélange léger : un titre par artiste d'abord, pour varier le haut de la file. */
@@ -69,7 +75,7 @@ async function buildBase({ onPartial } = {}) {
   const known = n => (score.get(norm(n)) || 0) !== 0;
   if (!seeds.length) { // aucune note : le Top 50 Monde Spotify
     const t = await base.top50('global'); if (!t?.titres?.length) return null;
-    const L = t.titres.map(x => ({ ...base.pisteClassement(x), why: `Top 50 Monde Spotify · n° ${x.rang}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
+    const L = melanger(t.titres).map(x => ({ ...base.pisteClassement(x), why: `Top 50 Monde Spotify · n° ${x.rang}`, world: 'accueil' })).filter(it => !alreadyKnown(it));
     if (L.length) { saveCache(L); onPartial?.(L); } return L;
   }
   try { const L = await buildCompact({ onPartial, seeds, score, known }); if (L && L.length >= 5) return L; }
@@ -89,7 +95,7 @@ async function buildBase({ onPartial } = {}) {
       const val = s.v * (1 - i / 25) * (known(nom) ? .25 : 1); o.score += val; o.because.set(s.name, (o.because.get(s.name) || 0) + val);
     });
   }
-  const top = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 30);
+  const top = [...rec.values()].sort(parHasard('score')).slice(0, 30);
   const out = [], why = o => 'Parce que tu aimes ' + [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' et ');
   const take = (F, list) => {
     for (const o of list) {
@@ -102,7 +108,7 @@ async function buildBase({ onPartial } = {}) {
   const F1 = await base.artistes(top.slice(0, 12).map(o => o.id), { maxSeaux: 4 });
   take(F1, top.slice(0, 12));
   let emitted = false;
-  if (out.length >= 6) { emitted = true; onPartial?.(spread(out.slice().sort((a, b) => b.fy - a.fy))); }
+  if (out.length >= 6) { emitted = true; onPartial?.(spread(out.slice().sort(parHasard('fy')))); }
   // 2e lot : le reste, plus la radio Spotify de tes artistes quand la base l'a
   const [F2, R2] = await Promise.all([base.artistes(top.slice(12).map(o => o.id), { maxSeaux: 4 }), base.radios()]);
   take(F2, top.slice(12));
@@ -110,7 +116,7 @@ async function buildBase({ onPartial } = {}) {
     const r = R2?.radios?.[s.hit[0]]; if (!r) continue;
     r.titres.forEach((t, i) => { if (known(t.artistes?.[0]?.[1])) return; const it = { ...base.piste(t), why: `Radio Spotify de ${r.nom}`, fy: s.v * .6 * (1 - i / 60), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
   }
-  const L = spread(out.sort((a, b) => b.fy - a.fy));
+  const L = spread(out.sort(parHasard('fy')));
   if (L.length) saveCache(L);
   if (!emitted) onPartial?.(L);
   return L;
@@ -132,7 +138,7 @@ async function buildCompact({ onPartial, seeds, score, known }) {
     let o = rec.get(k); if (!o) { o = { k, score: 0, because: new Map() }; rec.set(k, o); }
     const val = s.v * (1 - i / 14); o.score += val; o.because.set(s.name, (o.because.get(s.name) || 0) + val);
   });
-  const top = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 40);
+  const top = [...rec.values()].sort(parHasard('score')).slice(0, 40);
   const rows = await base.compactParK(top.map(o => o.k), ids);
   const tr = new Set([...rows.values()].map(x => x.t));
   const T = new Map(); await Promise.all([...tr].map(async t => T.set(t, await base.compactTitres(t))));
@@ -144,7 +150,7 @@ async function buildCompact({ onPartial, seeds, score, known }) {
     const w = o.score * (known(a.nom) ? .25 : 1), why = 'Parce que tu aimes ' + [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]).join(' et ');
     (T.get(x.t)?.get(o.k) || []).forEach((tt, i) => { const it = { ...base.pisteCompact(tt, a), why, fy: w * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
   }
-  const L = spread(out.sort((a, b) => b.fy - a.fy));
+  const L = spread(out.sort(parHasard('fy')));
   if (L.length) { saveCache(L); onPartial?.(L); }
   return L;
 }
@@ -173,18 +179,18 @@ async function buildDeezer({ onPartial, prio = 0 } = {}) {
       const d = await dz(`/artist/${o.id}/top?limit=5`, { prio: p });
       const bec = [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
       (d.data || []).forEach((t, i) => { const it = { ...fromDz(t), why: 'Parce que tu aimes ' + bec.join(' et '), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
-      if (!emitted && out.length >= 6 && onPartial) { emitted = true; onPartial(spread(out.slice().sort((a, b) => b.fy - a.fy))); }
+      if (!emitted && out.length >= 6 && onPartial) { emitted = true; onPartial(spread(out.slice().sort(parHasard('fy')))); }
     } catch { }
   };
   // 1) les 5 artistes les plus forts, vite
   await Promise.all(seeds.slice(0, 5).map(relate));
-  const first = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 8);
+  const first = [...rec.values()].sort(parHasard('score')).slice(0, 8);
   await Promise.all(first.map(o => topOf(o, prio)));
   // 2) le reste, plus calmement
   await Promise.all(seeds.slice(5).map(relate));
-  const all = [...rec.values()].sort((a, b) => b.score - a.score).slice(0, 30);
+  const all = [...rec.values()].sort(parHasard('score')).slice(0, 30);
   await Promise.all(all.map(o => topOf(o, Math.max(prio, 1))));
-  let L = spread(out.sort((a, b) => b.fy - a.fy));
+  let L = spread(out.sort(parHasard('fy')));
   if (L.length < 5) { try { L = L.concat(await chart(prio)); } catch { } }
   if (L.length) saveCache(L);
   if (!emitted) onPartial?.(L);
