@@ -235,13 +235,73 @@ l'ancienne appli (ceux qui ont un identifiant Wikidata).
  "pays": {"fr": {"nom": "France", "wikidata": "Q142", "cases": {"1950": 42, "1960": 100, …}}, …}}
 
 // hier/fr/1980.json
-{"pays": "fr", "decennie": 1980, "titres": [ titre compact, … ]}   // au plus 100, les plus écoutés d'abord
+{"pays": "fr", "decennie": 1980, "titres": [ titre compact, … ]}   // au plus 100, dans l'ordre de la case
+```
+Chaque titre porte `source` et **`origine`** (`pays` | `audience` | `inconnu` | `etranger`, mêmes
+règles que l'Ailleurs, § 6 ; ici le pays Wikidata de l'artiste principal est cherché parmi les
+54 pays de Hier). Les titres `source: "classement"` ont en plus, si connus :
+
+```json
+{"titre": "Woman In Love", "id": "…", "artistes": [["…", "Barbra Streisand"]], "ecoutes": 123456789,
+ "pochette": "…", "annee": 1980,          // année du classement (pas de la sortie Spotify)
+ "source": "classement", "semaines_n1": 4, // semaines à la 1re place dans ce pays sur la décennie
+ "rang": 2,                                // meilleur rang de fin d'année (classement annuel)
+ "pic": 1,                                 // meilleure place (pages « top 10 », ex. Royaume-Uni)
+ "origine": "etranger", "deezer": 1234567}
 ```
 **Trouver une case** : `fetch(BASE + 'hier/' + iso + '/' + decennie + '.json')` (réponse
 immédiate, fichier de quelques dizaines de Ko). Pour un pays de l'ancienne appli, passer
 du Q Wikidata à l'ISO avec `hier/index.json`.
 
-Comment les cases sont remplies :
+**But** : faire entendre ce qu'on écoutait à l'époque dans le pays (à la radio, dans les
+classements), tubes étrangers compris — pas ce qui y est populaire aujourd'hui (la musique locale
+de toutes époques est servie par l'Ailleurs, § 6).
+
+Ordre d'une case (pays ayant des classements d'époque) :
+1. **titres des classements d'époque** de la décennie (`source: "classement"`), par importance à
+   l'époque : score = somme sur les années et les pages de 30 + 10 × semaines à la 1re place
+   (listes de numéros un), 5 + 55 × (101 − rang) / 100 (classement de fin d'année),
+   5 + 2 × semaines dans le top 10 + 2 × (11 − pic) (pages « top 10 ») ; au plus 6 titres par artiste
+   (`classements_epoque.max_par_artiste`) ;
+2. puis les titres des **playlists rétro** officielles Spotify du pays (`source: "playlist"`), par écoutes ;
+3. puis seulement, en complément, les titres phares d'**artistes du pays** (`wikidata`, `album`),
+   par écoutes, et enfin `approx` si la case a moins de 50 titres.
+
+Les pays sans classements trouvés (ou une décennie sans aucun titre rapproché) gardent l'ancien
+ordre : tout mêlé par écoutes Spotify actuelles (étapes ci-dessous).
+
+**Classements d'époque** (robot/classements.py, réglages `classements_epoque` de config.json) :
+- Source : Wikipédia (API MediaWiki, `action=parse`, HTML rendu ; tables `wikitable` analysées avec
+  rowspan / colspan, colonnes reconnues par leur en-tête : titre / single / song, artiste,
+  semaines, rang, pic, date). Pages par pays et par année, ex. France : fr « Liste des titres musicaux
+  numéro un en France en {année} » (depuis 1958) ; Royaume-Uni : « List of UK singles chart number
+  ones of the {décennie}s » + « List of UK top-ten singles in {année} » ; États-Unis : numéros un
+  Billboard + « Billboard Year-End Hot 100 singles of {année} » ; Allemagne, Autriche, Suisse,
+  Flandre, Pays-Bas, Italie, Espagne, Irlande, Suède, Norvège, Danemark, Finlande, Canada, Mexique,
+  Japon (Oricon), Corée, Australie, Nouvelle-Zélande (liste complète : `classements_epoque.sources`).
+- Coût : existence des pages vérifiée par lots de 50 titres (`action=query`, redirections suivies,
+  une page de décennie n'est lue qu'une fois) ; 1 requête par seconde au plus, une à la fois, au plus
+  `pages_par_passage` (400) pages par passage complet, en parallèle du reste jusqu'à 50 % du budget ;
+  pays tour à tour et décennies entrelacées. Une page d'une année passée n'est **lue qu'une fois**
+  (relue seulement si l'analyseur change, `VERSION_ANALYSE`) ; année en cours et précédente : tous les
+  7 jours ; page absente : revérifiée après 180 jours (20 pour les années récentes).
+- Rapprochement Spotify **strict** (étape 4 bis, jusqu'à 62 % du budget, au plus
+  `recherches_par_passage` = 1 200 titres, les 150 plus importants de chaque case, cases tour à tour) :
+  recherche « titre + artiste », puis on ne garde que les pistes au **même titre normalisé**
+  (`cle_titre`), dont un artiste est l'artiste principal du classement, durée entre 1 et 15 min,
+  **sans** live / remix / acoustique / karaoké / reprise / tribute / réenregistrement / « version 20xx »
+  (dans le titre ou l'album) sauf si le classement les nomme ; parmi les 3 premières, lecture de la
+  piste et préférence à la version **sortie entre l'année du classement − 3 et + 1**, hors compilation,
+  puis la plus écoutée. L'id Deezer est cherché ensuite comme pour tous les titres de Hier.
+- État (branche `donnees`) : `etat/classements/pages.json` (`candidats` : titre de page → page réelle
+  ou absente ; `pages` : entrées extraites `[titre, artiste, année, semaines_n1, rang, pic, semaines_top10]`)
+  et `etat/classements/spotify.json` (clé « artiste|titre » normalisée → titre Spotify ou `null` ;
+  réussite gardée 180 jours, échec retenté après 60 jours).
+- `meta.hier.classements` : pages lues, pays couverts, rapprochements, titres publiés par origine.
+- Essai sans passage complet : `ESSAI_PAYS=fr,gb ESSAI_DECENNIES=1980,1990 python robot/classements.py`
+  (voir l'en-tête du fichier ; `ESSAI_SPOTIFY=0` pour ne pas interroger Spotify).
+
+Comment les titres d'artistes du pays et des playlists rétro sont trouvés :
 1. Wikidata donne, par pays, les artistes (nationalité P27, pays d'origine P495 ou lieu de
    formation P740) qui ont un **identifiant Spotify** (P1902), avec leur début d'activité
    (P2031, sinon création du groupe P571, sinon naissance + 20 ans) ; et les dates de
@@ -253,7 +313,7 @@ Comment les cases sont remplies :
    (`source: "album"`).
 3. S'y ajoutent les titres des playlists rétro officielles Spotify du pays (« 80s France »,
    « Années 80 … », `source: "playlist"`).
-4. Tri par **écoutes Spotify réelles**, au plus 4 titres par artiste, 100 par case.
+4. Tri par **écoutes Spotify réelles** à l'intérieur de chaque groupe, au plus 4 titres par artiste, 100 par case.
 5. Si la case a moins de 50 titres, on complète avec des titres d'artistes ayant débuté
    dans la décennie mais dont l'année exacte est inconnue (`source: "approx"`, pas d'`annee`).
 
@@ -444,6 +504,7 @@ Budget d'un passage complet : `budget_minutes` (robot/config.json). Ordre :
 2. artistes perso (1 fois par jour, sorties détaillées) + leurs radios + leurs proches ;
 3. artistes des Top 50 (principaux tous les 3 jours, invités tous les 7 jours), jusqu'à 35 % du budget ;
 4. Hier : artistes Wikidata case par case (relus tous les 60 jours), jusqu'à 55 % ;
+   4 bis. Hier : rapprochement Spotify des classements d'époque (Wikipédia lu en parallèle depuis le début), jusqu'à 62 % ;
 5. Ailleurs : playlists de chaque pays (chaque semaine) puis playlists rétro (chaque mois), jusqu'à 78 % ;
 6. Demain : exploration du graphe (artistes jamais lus ou lus il y a plus de 30 jours), puis
    rafraîchissement des fiches les plus anciennes (plus de 14 jours), jusqu'à 90 % ;

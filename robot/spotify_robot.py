@@ -35,6 +35,7 @@ from outils import (  # noqa: E402
     JOUR, Appels, HttpPoli, Journal, age_jours, champ, chemin, cle_titre, date_sortie,
     ecrire_json, identifiant, lire_json, nombre, normaliser, petite_image, seau,
 )
+import classements as classements_epoque  # noqa: E402
 import firestore_gouts  # noqa: E402
 import gouts  # noqa: E402
 import ia  # noqa: E402
@@ -449,12 +450,42 @@ def distances(fiches, perso_ids, max_dist=8, exclus=frozenset()):
 # Construction de Hier / Ailleurs
 # ---------------------------------------------------------------------------
 
-def construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus=frozenset()):
+def pays_wikidata(wd_cache):
+    """id Spotify d'artiste → pays Wikidata (parmi les 54 pays de Hier)."""
+    out = {}
+    for iso, e in wd_cache.items():
+        for sp in (e.get("artistes") or {}):
+            out.setdefault(sp, set()).add(iso)
+    return out
+
+
+def construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus=frozenset(), cl_cases=None, cl_cache=None, classements=None):
+    """Cases Hier. Ordre (FORMAT.md § 5) : titres des classements d'époque du pays (source « classement »), puis
+    playlists rétro officielles, puis titres phares d'artistes du pays ; pays sans classements : ancien ordre."""
     max_case = int(conf.get("hier_titres_par_case", 100))
     par_artiste = int(conf.get("hier_max_par_artiste", 4))
+    par_artiste_cl = int((conf.get("classements_epoque") or {}).get("max_par_artiste", 6))
+    cl_cases, cl_cache = cl_cases or {}, cl_cache or {}
+    pays_wd = pays_wikidata(wd_cache)
+    top50_de = {}
+    for iso_c, c in (classements or {}).items():
+        for t in c.get("titres") or []:
+            for a in t.get("artistes") or []:
+                top50_de.setdefault(identifiant(a.get("uri")), set()).add(iso_c)
     hier = {}
     for p in pays54:
         iso = p[0]
+        cache_origine = {}
+
+        def origine(aid, iso=iso, cache_origine=cache_origine):
+            if aid not in cache_origine:
+                if aid in pays_wd:
+                    cache_origine[aid] = "pays" if iso in pays_wd[aid] else "etranger"
+                else:
+                    autres = top50_de.get(aid, set()) - {iso, "global"}
+                    cache_origine[aid] = origine_artiste(fiches.get(aid), iso, bool(autres))
+            return cache_origine[aid]
+
         wd = wd_cache.get(iso) or {}
         annees_titres, annees_chansons = {}, {}
         for sp, cle, an, spt in wd.get("chansons") or []:
@@ -501,19 +532,35 @@ def construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus=frozenset(
         sortie = {}
         for d in DECENNIES:
             choisis, compte, ids = [], {}, set()
-            for liste, plafond in ((sorted(cases[d].values(), key=lambda t: -(t.get("ecoutes") or 0)), max_case),
-                                   (sorted(approx[d].values(), key=lambda t: -(t.get("ecoutes") or 0)), 50)):
+            par_ecoutes = lambda v: sorted(v, key=lambda t: -(t.get("ecoutes") or 0))  # noqa: E731
+            du_classement = []
+            try:
+                titres_cl = classements_epoque.titres_classement(cl_cases.get(iso) or {}, cl_cache, d)
+            except Exception as e:  # un souci dans les classements ne doit jamais bloquer Hier
+                print(f"  ! Hier {iso} {d} : classements ignorés ({type(e).__name__}: {e})", flush=True)
+                titres_cl = []
+            for t in titres_cl:
+                if t.get("artistes") and not any(a[0] in exclus for a in t["artistes"]):
+                    du_classement.append({**t, "_a": t["artistes"][0][0]})
+            if du_classement:  # classements d'époque, puis playlists rétro, puis artistes du pays
+                listes = ((du_classement, max_case, par_artiste_cl),
+                          (par_ecoutes(t for t in cases[d].values() if t.get("source") == "playlist"), max_case, par_artiste),
+                          (par_ecoutes(t for t in cases[d].values() if t.get("source") != "playlist"), max_case, par_artiste),
+                          (par_ecoutes(approx[d].values()), 50, par_artiste))
+            else:  # comportement d'avant : tout mêlé, par écoutes actuelles
+                listes = ((par_ecoutes(cases[d].values()), max_case, par_artiste), (par_ecoutes(approx[d].values()), 50, par_artiste))
+            for liste, plafond, max_a in listes:
                 for t in liste:
                     if len(choisis) >= plafond:
                         break
                     a = t.get("_a")
                     double = (cle_titre(t["titre"]), t.get("ecoutes"))
-                    if t["id"] in ids or double in ids or compte.get(a, 0) >= par_artiste:
+                    if t["id"] in ids or double in ids or compte.get(a, 0) >= max_a:
                         continue
                     compte[a] = compte.get(a, 0) + 1
                     ids.add(t["id"])
                     ids.add(double)
-                    choisis.append({k: v for k, v in t.items() if k != "_a"})
+                    choisis.append({**{k: v for k, v in t.items() if k != "_a"}, "origine": origine(a) if a else "inconnu"})
             sortie[d] = choisis
         hier[iso] = sortie
     return hier
@@ -846,6 +893,9 @@ async def principal(journal, meta, conf):
     meta["artistes_au_depart"] = len(fiches)
     etat_pays = charger_dossier("pays")
     wd_cache = charger_dossier("wikidata")
+    cl_etat = charger_dossier("classements")  # classements d'époque (Wikipédia) : pages lues et rapprochements Spotify
+    cl_etat.setdefault("pages", {})
+    cl_etat.setdefault("spotify", {})
     deezer_cache = lire_json(ETAT_IN / "etat" / "deezer.json", {})
     radios = lire_json(ETAT_IN / "demain" / "radios.json", {}).get("radios", {})
     cache_sorties = lire_json(ETAT_IN / "etat" / "sorties.json", {})
@@ -867,7 +917,7 @@ async def principal(journal, meta, conf):
     R = {"classements": charts_prec.get("pays", {}), "viraux": charts_prec.get("viral", {}), "fiches": fiches,
          "perso_ids": [], "memo": memo, "etat_pays": etat_pays, "wd": wd_cache, "deezer": deezer_cache,
          "radios": radios, "pays_tous": pays_tous, "pays54": pays54, "dz": None, "rythme": R_rythme,
-         "sorties": cache_sorties, "graines": []}
+         "sorties": cache_sorties, "graines": [], "cl": cl_etat}
 
     try:
         from importlib.metadata import version
@@ -901,6 +951,13 @@ async def principal(journal, meta, conf):
 
     tache_dz = asyncio.create_task(dz.travailler(deezer_continue))
     tache_wd = asyncio.create_task(wikidata.tache_wikidata(http_wd, [] if leger else pays54, wd_cache, journal, lambda: journal.reste(0.6) > 0))
+    conf_cl = conf.get("classements_epoque") or {}
+    tache_cl = None
+    if conf_cl.get("actif", True) and not leger:  # Wikipédia, en parallèle (pages d'années passées lues une seule fois)
+        http_wp = HttpPoli("wikipedia", journal, par_seconde=float(conf_cl.get("wikipedia_par_seconde", 1)), concurrence=1, timeout=60)
+        lecteur = classements_epoque.LecteurWikipedia(http_wp, cl_etat["pages"], journal)
+        tache_cl = asyncio.create_task(lecteur.lire(classements_epoque.pages_candidates(conf_cl, [p[0] for p in pays54]),
+                                                    lambda: journal.reste(0.5) > 0, int(conf_cl.get("pages_par_passage", 400))))
 
     try:
         async with Catalogue(language="fr-FR") as spotify:
@@ -1028,6 +1085,18 @@ async def principal(journal, meta, conf):
                 appliquer_wikidata(fiches, wd_cache)
                 journal.phase("hier_artistes_s", t0)
 
+                # 4 bis) Hier : rapprochement Spotify des titres des classements d'époque (Wikipédia)
+                t0 = time.time()
+                if tache_cl is not None:
+                    try:
+                        cl_cases = {p[0]: classements_epoque.titres_par_case(cl_etat["pages"].get("pages") or {}, p[0]) for p in pays54}
+                        await classements_epoque.phase_rapprochement(
+                            appel, cl_cases, cl_etat["spotify"], journal, lambda: journal.reste(0.62) > 0,
+                            int(conf_cl.get("recherches_par_passage", 1200)), int(conf_cl.get("titres_par_case_max", 150)))
+                    except Exception as e:
+                        journal.erreur(f"Classements d'époque (Spotify) : {type(e).__name__}: {e}")
+                journal.phase("hier_classements_s", t0)
+
                 # 5) Ailleurs (playlists par pays, hebdomadaire) et playlists rétro de Hier (mensuel)
                 t0 = time.time()
                 locaux = locaux_par_pays(fiches)
@@ -1078,10 +1147,17 @@ async def principal(journal, meta, conf):
         pass
     if not tache_wd.done():
         tache_wd.cancel()
+    if tache_cl is not None and not tache_cl.done():
+        tache_cl.cancel()
     appliquer_wikidata(fiches, wd_cache)
     R["ia"] = ia.classer(fiches, conf, R.get("ia_connus") or {}, {})
     exclus = frozenset(R["ia"])
-    R["hier"] = construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus)
+    try:
+        cl_cases = {p[0]: classements_epoque.titres_par_case(cl_etat["pages"].get("pages") or {}, p[0]) for p in pays54}
+    except Exception as e:
+        journal.erreur(f"Classements d'époque : {type(e).__name__}: {e}")
+        cl_cases = {}
+    R["hier"] = construire_hier(pays54, wd_cache, fiches, etat_pays, conf, exclus, cl_cases, cl_etat["spotify"], R["classements"])
     R["ailleurs"] = construire_ailleurs(pays_tous, R["classements"], R["viraux"], etat_pays, fiches, conf, exclus)
     for cases in R["hier"].values():
         for titres in cases.values():
@@ -1219,10 +1295,25 @@ def ecrire_tout(R, journal, meta, conf):
                 pleines += 1
             else:
                 pauvres.append(f"{iso}-{d}:{len(titres)}")
+    cl = R.get("cl") or {}
+    tailles["etat/classements/pages.json"] = ecrire_json(SORTIE / "etat" / "classements" / "pages.json", cl.get("pages") or {})
+    tailles["etat/classements/spotify.json"] = ecrire_json(SORTIE / "etat" / "classements" / "spotify.json", cl.get("spotify") or {})
+    pages_cl = (cl.get("pages") or {}).get("pages") or {}
+    n_cl = {}
+    for cases in (R.get("hier") or {}).values():
+        for titres in cases.values():
+            for t in titres:
+                if t.get("source") == "classement":
+                    n_cl[t.get("origine")] = n_cl.get(t.get("origine"), 0) + 1
+    meta_cl = {"pages_lues": len(pages_cl), "pays": sorted({v.get("pays") for v in pages_cl.values() if v.get("entrees")}),
+               "rapprochements": sum(1 for v in (cl.get("spotify") or {}).values() if v.get("t")),
+               "sans_correspondance": sum(1 for v in (cl.get("spotify") or {}).values() if not v.get("t")),
+               "titres_classement_publies": sum(n_cl.values()), "par_origine": n_cl}
     tailles["hier/index.json"] = ecrire_json(SORTIE / "hier" / "index.json", {"genere_le": gen, "decennies": DECENNIES, "pays": index_hier})
     meta["hier"] = {"cases": sum(len(v["cases"]) for v in index_hier.values()), "cases_30_titres_ou_plus": pleines,
                     "cases_non_vides": sum(1 for v in index_hier.values() for n in v["cases"].values() if n),
-                    "titres": sum(n for v in index_hier.values() for n in v["cases"].values()), "cases_pauvres": pauvres}
+                    "titres": sum(n for v in index_hier.values() for n in v["cases"].values()), "cases_pauvres": pauvres,
+                    "classements": meta_cl}
 
     # Ailleurs
     index_ailleurs = {}
