@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-10';
-import { store } from '../store.js?v=2026.12.16-10';
-import { on } from '../events.js?v=2026.12.16-10';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.16-10';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.16-10';
-import { header } from '../ui/header.js?v=2026.12.16-10';
-import { toast } from '../ui/toast.js?v=2026.12.16-10';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-10';
-import { dz, fromDz } from '../deezer.js?v=2026.12.16-10';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-10';
-import { distances } from '../gouts.js?v=2026.12.16-10';
-import * as base from '../base.js?v=2026.12.16-10';
-import { VERSION } from '../version.js?v=2026.12.16-10';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-11';
+import { store } from '../store.js?v=2026.12.16-11';
+import { on } from '../events.js?v=2026.12.16-11';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.16-11';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.16-11';
+import { header } from '../ui/header.js?v=2026.12.16-11';
+import { toast } from '../ui/toast.js?v=2026.12.16-11';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-11';
+import { dz, fromDz } from '../deezer.js?v=2026.12.16-11';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-11';
+import { distances } from '../gouts.js?v=2026.12.16-11';
+import * as base from '../base.js?v=2026.12.16-11';
+import { VERSION } from '../version.js?v=2026.12.16-11';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -149,6 +149,9 @@ const BANK = {
   calme: { kick: 'Tour du monde des n° 1', h: ['Rien ne bouge : la planète retient son souffle', 'Calme plat au sommet : tour du monde des n° 1'] },
 };
 function composerUne(S) {
+  // la une est fixée pour toute la journée : noter ses titres ne la fait ni disparaître ni changer
+  const jour = iso10(new Date()), sv = store.get('app.auj.une', null);
+  if (sv?.jour === jour && sv.une?.hl) return sv.une;
   const day = Math.floor(Date.now() / 864e5), g = J.charts?.pays || {};
   const W = g.global;
   let une = null;
@@ -170,6 +173,7 @@ function composerUne(S) {
   const H = b.h.map(fill); let hl = H[day % H.length];
   if (hl.length > 58) hl = H.reduce((a, x) => x.length < a.length ? x : a);
   une.kick = fill(b.kick); une.hl = hl;
+  store.set('app.auj.une', { jour, une });
   return une;
 }
 function tourDuMonde() {
@@ -419,7 +423,7 @@ async function titresPhares(r, sauf) {
   return (f?.top || []).map(t => ({ ...base.pisteTop(f, t), world: 'aujourdhui', why: `${f.nom} · titre phare` })).filter(t => !sauf.some(s => memeTitre(s.title, t.title))).slice(0, 5);
 }
 async function ouvrirSortie(uri, from) {
-  const r = J.S.toutes.find(x => x.uri === uri) || J.S.mines.find(x => x.uri === uri); if (!r) return;
+  const r = J.S.toutes.find(x => x.uri === uri) || J.S.mines.find(x => x.uri === uri) || (J.une?.rel?.uri === uri ? J.une.rel : null); if (!r) return;
   const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article : ${esc(r.an)}, ${esc(r.nom)}"><div class="dim"></div><div class="scroll"><div class="clipw"><span class="scis" aria-hidden="true">✂</span><div class="clip"><div class="artIn"><p class="loadp">On découpe l’article…</p></div></div></div></div><button type="button" class="x" aria-label="Fermer l’article">✕</button></div>`);
   ouvrir(w, from);
   const [S0, f] = await Promise.all([sortieComplete(r), r.aid ? base.artiste(r.aid).catch(() => null) : null]);
