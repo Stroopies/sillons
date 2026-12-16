@@ -1,5 +1,5 @@
 // Monde Ailleurs : voyager. Une destination = une station (maquette moodboard-v5, notes 09-identite-v4 et 11-identite-v5).
-//  - en-tête : la carte d'embarquement (VNE ✈ code de la destination), talon « EN CONTINU » et passeport ;
+//  - en-tête : la carte d'embarquement (port d'attache de l'utilisateur ✈ code de la destination), talon « EN CONTINU » et passeport ;
 //  - choisir : le tableau des départs à palettes + la carte murale en aplats (sans noms), dans une fenêtre
 //    ouverte le temps de choisir (téléphone) ou à gauche en grand (ordinateur large) ;
 //  - la station : un flux continu de cartes postales du pays, une par morceau (titre en grosses lettres, scène
@@ -9,19 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.15-2';
-import { store } from '../store.js?v=2026.12.15-2';
-import { on } from '../events.js?v=2026.12.15-2';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.15-2';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.15-2';
-import { header } from '../ui/header.js?v=2026.12.15-2';
-import { toast } from '../ui/toast.js?v=2026.12.15-2';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.15-2';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.15-2';
-import * as base from '../base.js?v=2026.12.15-2';
-import { GEO, VANNES, km, heureLocale } from './ailleurs-geo.js?v=2026.12.15-2';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.15-2';
-import { VERSION } from '../version.js?v=2026.12.15-2';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-1';
+import { store } from '../store.js?v=2026.12.16-1';
+import { on } from '../events.js?v=2026.12.16-1';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-1';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-1';
+import { header } from '../ui/header.js?v=2026.12.16-1';
+import { toast } from '../ui/toast.js?v=2026.12.16-1';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-1';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-1';
+import * as base from '../base.js?v=2026.12.16-1';
+import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-1';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-1';
+import { VERSION } from '../version.js?v=2026.12.16-1';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -45,6 +45,8 @@ const A = {
   ix: null, pool: [], pi: 0, name: '', view: null, num: 1, loading: false, flipped: false, topKey: null, wx: null,
 };
 const passeport = () => store.get('app.passeport', {});
+choisirDepart(store.get('app.depart', null));
+const DV = () => DEPART.g[0], DC = () => DEPART.g[3];
 function tamponner(iso, champ) {
   const p = passeport(), e = p[iso] || { premier: Date.now(), visites: 0, gardes: 0 };
   e[champ] = (e[champ] || 0) + 1; e.dernier = Date.now(); p[iso] = e; store.set('app.passeport', p);
@@ -167,7 +169,7 @@ async function meteo(iso) {
 export function renderAilleurs(view) {
   A.view = view; A.topKey = null; A.prevKey = null; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e; view.className = 'view ail w-ail';
   view.innerHTML = `${header({ titre: 'Ailleurs', monde: 'ailleurs' })}
-  <div class="a-stamps" aria-hidden="true"><i class="s1">VANNES<br>${today()}<br>✦</i><i class="s3">PAR<br>AVION</i></div>
+  <div class="a-stamps" aria-hidden="true"><i class="s1">${esc(DV().toUpperCase())}<br>${today()}<br>✦</i><i class="s3">PAR<br>AVION</i></div>
   <div class="a-grid">
     <section class="a-term-in" id="aTermIn" aria-label="Tableau des départs"></section>
     <div class="a-body">
@@ -176,7 +178,7 @@ export function renderAilleurs(view) {
       <div class="vrow" id="aInfo"></div>
       <div class="deck" id="aDeck" aria-live="polite"></div>
       <div class="acts"><button type="button" id="aPass">${ic('next')}Passer</button><button type="button" id="aFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Retourner</button><button type="button" class="kp2" id="aKeep" aria-pressed="false">${ic('heartFull')}Garder</button></div>
-      <div class="flight"><b aria-hidden="true">VNE</b><div class="route" id="aRoute"><i id="aPlane" aria-hidden="true">${PLANE}</i></div><b id="aFlD" aria-hidden="true"></b><span id="aLeft" aria-hidden="true"></span></div>
+      <div class="flight"><b aria-hidden="true">${DC()}</b><div class="route" id="aRoute"><i id="aPlane" aria-hidden="true">${PLANE}</i></div><b id="aFlD" aria-hidden="true"></b><span id="aLeft" aria-hidden="true"></span></div>
     </div>
   </div>`;
   bind(view);
@@ -204,8 +206,8 @@ function paintTicket() {
   el.innerHTML = `<div class="m">
       ${g ? `<i class="tstamp" aria-hidden="true">${esc(ville(A.iso).toUpperCase())}<br>ARRIVÉE<br>${today()}</i>` : ''}
       <div class="k"><span>CARTE D’EMBARQUEMENT</span><span>${d}</span></div>
-      <div class="codes" aria-label="${g ? `Vannes vers ${esc(ville(A.iso))}` : 'Destination à choisir'}"><b>VNE</b>${PLANE}<b>${g ? g[3] : '???'}</b></div>
-      <div class="det">${g ? `Vannes → ${esc(ville(A.iso))}, ${esc(nomPays(A.iso))} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km` : 'Choisis ta destination au tableau des départs'}</div>
+      <div class="codes" aria-label="${g ? `${esc(DV())} vers ${esc(ville(A.iso))}` : 'Destination à choisir'}"><b>${DC()}</b>${PLANE}<b>${g ? g[3] : '???'}</b></div>
+      <div class="det">${g ? `${esc(DV())} → ${esc(ville(A.iso))}, ${esc(nomPays(A.iso))} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km` : 'Choisis ta destination au tableau des départs'}</div>
       <button type="button" class="chg" id="aOpen">${PLANE}${g ? 'Changer de destination' : 'Choisir une destination'}</button>
     </div>
     <div class="stub"><span class="live"><i></i>EN CONTINU</span><small>CARTE N°</small><b>${g ? A.num : '–'}</b><button type="button" id="aPassBtn" aria-label="Ouvrir le passeport (${n} pays)">PASSE-<br>PORT · ${n}</button></div>`;
@@ -246,7 +248,7 @@ function carte(it, n) {
 function verso(it, T, an, col, src) {
   return `<div class="face r"><div><div class="note">${esc(it.artists[0])}, ${esc(src)}.</div>
       <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
-      <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>Vannes</div><div>France</div></div></div>`;
+      <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>${esc(DV())}</div><div>${esc(nomPays(DEPART.iso))}</div></div></div>`;
 }
 // les événements du lecteur arrivent en rafale (chargement, lecture, file allongée…) : on ne redessine qu'une fois
 // le calme revenu, et jamais pendant l'envol de la carte passée
@@ -343,10 +345,10 @@ function ordreDest() {
 }
 function termHTML(inline) {
   return `<div class="a-term ${inline ? 'inline' : ''}">
-    <div class="hd"><div><h2 id="aTermH">Départs</h2><p>VANNES · TERMINAL SILLONS · <span class="aClock"></span></p></div>${inline ? '' : '<button type="button" class="x" data-close aria-label="Fermer le tableau">✕</button>'}</div>
+    <div class="hd"><div><h2 id="aTermH">Départs</h2><p>${esc(DV().toUpperCase())} · TERMINAL SILLONS · <span class="aClock"></span></p></div>${inline ? '' : '<button type="button" class="x" data-close aria-label="Fermer le tableau">✕</button>'}</div>
     <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 -20 921.6 360" preserveAspectRatio="xMidYMid meet"><path class="land" d="${TERRES}"/><path class="hole" d="${LACS}"/>
       <g class="dots"></g><path class="rt" d=""/><rect class="home" x="0" y="0" width="12" height="12" rx="2"/><circle class="dsth" r="9"/><circle class="dst" r="7"/></svg>
-      <span class="lg">■ VANNES  ● DESTINATION</span></div>
+      <span class="lg">■ ${esc(DV().toUpperCase())}  ● DESTINATION</span></div>
     <label class="srch"><span class="sr">Chercher une destination</span><input type="search" class="aQ" placeholder="Chercher une destination…" autocomplete="off"></label>
     <div class="board" role="group" aria-label="Destinations"><div class="bh"><span>DESTINATION · VOL · PORTE</span><b>À L’HEURE</b></div><div class="rows"></div></div>
     <div class="st"><span class="aGate"></span><b>EMBARQUEMENT</b></div>
@@ -364,7 +366,7 @@ function paintBoard() {
     host.innerHTML = termHTML(wide());
     const dots = host.querySelector('.dots');
     dots.innerHTML = destinations().map(i => { const [x, y] = proj(GEO[i][2], GEO[i][1]); return `<circle class="pt" data-iso="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"><title>${esc(nomPays(i))}</title></circle>`; }).join('');
-    const [hx, hy] = proj(VANNES[2], VANNES[1]); const h = host.querySelector('.home'); h.setAttribute('x', hx - 6); h.setAttribute('y', hy - 6);
+    const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]); const h = host.querySelector('.home'); h.setAttribute('x', hx - 6); h.setAttribute('y', hy - 6);
     host.addEventListener('click', e => {
       const r = e.target.closest('[data-iso]'); if (r) { choisir(r.dataset.iso, host); if (e.detail > 1 && r.classList.contains('brow')) monter(); return; }
       if (e.target.closest('[data-board]')) monter();
@@ -381,7 +383,7 @@ function choisir(iso, host, calme) {
   if (!iso || !GEO[iso]) { host.querySelector('.aBoardTx').textContent = 'Choisis une destination'; host.querySelector('[data-board]').disabled = true; return; }
   A.pick = iso;
   $$('.brow', host).forEach(b => b.setAttribute('aria-pressed', b.dataset.iso === iso));
-  const [x, y] = proj(GEO[iso][2], GEO[iso][1]), [hx, hy] = proj(VANNES[2], VANNES[1]);
+  const [x, y] = proj(GEO[iso][2], GEO[iso][1]), [hx, hy] = proj(DEPART.g[2], DEPART.g[1]);
   const mx = (hx + x) / 2, my = Math.max(-10, Math.min(hy, y) - Math.abs(x - hx) * .22 - 20);
   host.querySelector('.rt').setAttribute('d', `M${hx} ${hy} Q${mx} ${my} ${x} ${y}`);
   host.querySelectorAll('.dst,.dsth').forEach(c => { c.setAttribute('cx', x); c.setAttribute('cy', y); });
@@ -421,6 +423,7 @@ function openPasseport(from) {
   if (!pass) {
     pass = document.createElement('section'); pass.className = 'a-sheet pass-sh'; pass.hidden = true; pass.setAttribute('role', 'dialog'); pass.setAttribute('aria-modal', 'true'); pass.setAttribute('aria-labelledby', 'aPassH');
     document.body.appendChild(pass);
+    pass.addEventListener('change', e => { const sel = e.target.closest('[data-depart]'); if (!sel) return; store.set('app.depart', sel.value); choisirDepart(sel.value); const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`; if ($('#aTermIn')) $('#aTermIn').innerHTML = ''; if (term) term.innerHTML = ''; paint(); paintBoard(); openPasseport(); pass.querySelector('[data-depart]')?.focus(); });
     pass.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(pass); const b = e.target.closest('[data-go]'); if (b) { closeLayer(pass); A.pick = b.dataset.go; embarquer(b.dataset.go); } });
   }
   const P0 = passeport(), L = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (a[1].premier || 0) - (b[1].premier || 0));
@@ -434,7 +437,7 @@ function openPasseport(from) {
   const FORMES = ['rond', 'rect', 'ovale', 'hexa'];
   const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
   pass.innerHTML = `<button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button>
-    <div class="pp-cov"><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · TITULAIRE : TOI · PORT D’ATTACHE : VANNES</p></div>
+    <div class="pp-cov"><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · TITULAIRE : TOI · PORT D’ATTACHE : ${esc(DV().toUpperCase())}</p><label class="pp-dep">Port d’attache <select data-depart>${Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr')).map(i => `<option value="${i}" ${i === DEPART.iso ? 'selected' : ''}>${esc(GEO[i][0])}</option>`).join('')}</select></label></div>
     <dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}</dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Cartes gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + ' k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>
     ${recents.length ? `<h3 class="pp-h">Derniers voyages</h3><ul class="pp-rec">${recents.map(([i, e]) => `<li><b>${esc(ville(i))}</b><span>${esc(nomPays(i))} · ${depuis(e.dernier || e.premier)} · ${pl(e.gardes || 0, 'carte')} gardée${(e.gardes || 0) > 1 ? 's' : ''}</span><button type="button" data-go="${i}" aria-label="Retourner à ${esc(ville(i))}">${PLANE}Y retourner</button></li>`).join('')}</ul>` : ''}
     <h3 class="pp-h">Visas et tampons</h3>

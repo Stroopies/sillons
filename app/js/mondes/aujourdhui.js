@@ -9,18 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.15-2';
-import { store } from '../store.js?v=2026.12.15-2';
-import { on } from '../events.js?v=2026.12.15-2';
-import { current, setQueue, source } from '../player.js?v=2026.12.15-2';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.15-2';
-import { header } from '../ui/header.js?v=2026.12.15-2';
-import { toast } from '../ui/toast.js?v=2026.12.15-2';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.15-2';
-import { dz, fromDz } from '../deezer.js?v=2026.12.15-2';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.15-2';
-import * as base from '../base.js?v=2026.12.15-2';
-import { VERSION } from '../version.js?v=2026.12.15-2';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-1';
+import { store } from '../store.js?v=2026.12.16-1';
+import { on } from '../events.js?v=2026.12.16-1';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.16-1';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.16-1';
+import { header } from '../ui/header.js?v=2026.12.16-1';
+import { toast } from '../ui/toast.js?v=2026.12.16-1';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-1';
+import { dz, fromDz } from '../deezer.js?v=2026.12.16-1';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-1';
+import { distances } from '../gouts.js?v=2026.12.16-1';
+import * as base from '../base.js?v=2026.12.16-1';
+import { VERSION } from '../version.js?v=2026.12.16-1';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -108,16 +109,15 @@ function sorties() {
     if (estIA({ artists: [an], spArtist: aid })) continue;   // jamais de musique générée par IA
     const g = A.get(k), d = aid ? J.reseau?.get(aid) : null, pop = aid ? enTop.get(aid) : null, R2 = [];
     if (g?.suivi) R2.push([60, `Tu suis ${an}.`]);
-    if (g?.aime) R2.push([12 * Math.min(g.aime, 5), `Tu as aimé ${g.aime > 1 ? g.aime + ' de ses titres' : 'un de ses titres'}.`]);
-    if (g?.sp || ids.has(aid)) R2.push([6 * Math.min(g?.sp || 1, 5), `Tu as liké ${an} sur Spotify.`]);
-    if (x.perso) R2.push([40, `${an} fait partie de tes artistes Spotify.`]);
-    if (d === 1) R2.push([25, `${an} est proche de tes artistes.`]); else if (d === 2) R2.push([12, `${an} est à deux pas de tes goûts.`]); else if (d === 3) R2.push([5, `${an} est à trois pas de tes goûts.`]);
+    if (g?.aime) R2.push([20 + 8 * (Math.min(g.aime, 5) - 1), `Tu as aimé ${g.aime > 1 ? g.aime + ' de ses titres' : 'un de ses titres'}.`]);
+    if (g?.sp || ids.has(aid)) R2.push([12 + 2 * Math.min(g?.sp || 1, 5), `Tu as liké ${an} sur Spotify.`]);
+    if (d === 1) R2.push([10, `${an} est proche de tes artistes.`]); else if (d === 2) R2.push([5, `${an} est à deux pas de tes goûts.`]); else if (d === 3) R2.push([2, `${an} est à trois pas de tes goûts.`]);
     if (pop) R2.push([Math.min(10, 2 * pop.length), `${an} est dans le Top 50 ${pop.map(c => c === 'global' ? 'Monde' : J.charts.pays[c]?.nom).filter(Boolean).slice(0, 3).join(', ')} aujourd’hui.`]);
     if (!R2.length) continue;
     let score = R2.reduce((s, r) => s + r[0], 0) + (x.type === 'album' ? 3 : 0) - (Date.parse(today) - Date.parse(x.date)) / 864e5 / J.duree * 5;
     if (g?.rejet && !g.aime && !g.suivi) score -= 50;
-    const mien = R2.some(r => r[0] >= 12) && !(g?.rejet && !g.aime && !g.suivi);
-    out.push({ ...x, aid, an, mien, tes: !!(g?.suivi || g?.aime || g?.sp || ids.has(aid) || x.perso), score, why: R2.sort((a, b) => b[0] - a[0])[0][1], tops: pop || [] });
+    const mien = R2.some(r => r[0] >= 10) && !(g?.rejet && !g.aime && !g.suivi);
+    out.push({ ...x, aid, an, mien, tes: !!(g?.suivi || g?.aime || g?.sp || ids.has(aid)), score, why: R2.sort((a, b) => b[0] - a[0])[0][1], tops: pop || [] });
   }
   out.sort((a, b) => b.score - a.score);
   const mines = out.filter(x => x.mien);
@@ -125,14 +125,9 @@ function sorties() {
 }
 /** Proximité réseau (distance aux goûts) des artistes des sorties : lignes compactes des tranches utiles. */
 async function chargerReseau() {
-  if (J.reseau || !(await base.compactDispo().catch(() => false))) return;
-  const ids = await base.compactIds(); if (!ids?.ids) return;
-  const rev = new Map(); ids.ids.forEach((v, k) => { if (v) rev.set(v[0], [k, v[1]]); });
-  const want = new Map();
-  for (const x of J.rels?.sorties || []) { const r = rev.get(x.artiste?.[0]); if (r) { if (!want.has(r[1])) want.set(r[1], new Set()); want.get(r[1]).add(r[0]); } }
-  const m = new Map();
-  for (const t of ['e', 'd', 'c', 'b', 'a']) if (want.has(t)) { const f = await base.compactTranche(t).catch(() => null); const S = want.get(t); for (const row of f?.artistes || []) if (S.has(row[0]) && row[6] != null) m.set(ids.ids[row[0]][0], row[6]); }
-  J.reseau = m;
+  if (J.reseau) return;
+  const D = await distances().catch(() => null);   // distance propre à cet utilisateur (gouts.js)
+  J.reseau = D && !D.demarrage ? D.parId : new Map();
 }
 /** Au-delà de 60 jours : albums Deezer de tes artistes suivis (la clé « follows » est indexée par id Deezer). */
 async function chargerDzRel() {
@@ -282,7 +277,7 @@ function uneVisuel() {
 // p. 2 : la cote
 function ongletsPays(sel) {
   const g = J.charts.pays, P0 = store.get('app.passeport', {});
-  const L = [...new Set(['global', pays0, 'fr', ...Object.keys(P0), 'us', 'gb', 'br', 'jp', 'kr', 'ng', 'es', 'de'])].filter(c => g[c]).slice(0, 9);
+  const L = [...new Set(['global', pays0, ...Object.keys(P0), 'us', 'gb', 'br', 'jp', 'kr', 'ng', 'es', 'de'])].filter(c => g[c]).slice(0, 9);
   if (!L.includes(sel)) L.push(sel);
   const autres = Object.keys(g).filter(c => !L.includes(c)).sort((a, b) => g[a].nom.localeCompare(g[b].nom, 'fr'));
   return L.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === sel}">${esc(c === 'global' ? 'Monde' : g[c].nom)}</button>`).join('')
@@ -362,61 +357,104 @@ function ouvrirToutes(from) {
   ouvrir(w, from);
   w.onclick = e => { const b = e.target.closest('.rart'); if (b) ouvrirSortie(b.dataset.u, b); };
 }
-/** Titre comparable : sans « (feat. …) », « - Remastered », « [Live] »… (pour faire correspondre sortie et titres). */
-const nt = t => norm(base.titreLisible(String(t || '')).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ''));
+/** Titre comparable : sans « (feat. …) », « - Remastered », « [Live] », casse, accents ni apostrophes. */
+const nt = t => norm(base.titreLisible(String(t || '')).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[’'`´]/g, ' '));
+const memeTitre = (a, b) => { const x = nt(a), y = nt(b); return !!x && (x === y || (Math.min(x.length, y.length) >= 4 && (x.startsWith(y + ' ') || y.startsWith(x + ' ')))); };
+const spLien = uri => { const [, type, id] = String(uri || '').split(':'); return id && (type === 'track' || type === 'album') ? `https://open.spotify.com/${type}/${id}` : ''; };
 /**
- * Titres d'une sortie. 1) l'album dans le catalogue d'écoute ; 2) un single : le titre du même nom (titres phares de
- * l'artiste dans la base, puis recherche par titre) ; 3) sinon les titres phares, en le disant (r.horsEcoute).
- * Chaque titre trouvé porte .sortie = true (il appartient vraiment à la sortie).
+ * La sortie elle-même, dans l'ordre : single → uniquement son titre ; album / EP → toutes les pistes.
+ *  1) pistes fournies par le robot (releases.json › pistes : n, titre, uri, duree_ms, artistes, deezer) ;
+ *  2) sinon l'album correspondant dans le catalogue d'écoute (titre normalisé, même artiste, date la plus proche) ;
+ *  3) single introuvable comme album : le titre lui-même (recherche par titre, puis titres phares de la base).
+ * Renvoie { pistes, trouve } ; une piste sans extrait reste listée (.sansExtrait), jamais remplacée par autre chose.
  */
-async function titresSortie(r) {
+async function sortieComplete(r) {
   const why = `${TYPE[r.type] || 'Sortie'} « ${r.nom} » · sorti ${quand(r.date)}`, cover = r.pochette ? big(r.pochette) : '';
+  const single = r.type === 'single';
+  const garder = L => { if (!single) return L; const m = L.find(t => memeTitre(t.title, r.nom)); return [m || L[0]].filter(Boolean); };
+  // 1) le robot
+  if (r.pistes?.length) {
+    const L = [...r.pistes].sort((a, b) => (a.n || 0) - (b.n || 0)).map(p => {
+      const arts = (p.artistes || []).map(a => Array.isArray(a) ? a : [idOf(a.uri || a.id || ''), a.nom || a.name || '']);
+      return { ...base.piste({ titre: p.titre, id: idOf(p.uri), artistes: arts.length ? arts : [[r.aid || '', r.an]], deezer: p.deezer, pochette: r.pochette }), cover, world: 'aujourdhui', why, dur: p.duree_ms ? Math.round(p.duree_ms / 1000) : 0, sortie: true, spUrl: spLien(p.uri) };
+    });
+    return { pistes: garder(L), trouve: true };
+  }
+  // 2) l'album dans le catalogue d'écoute
+  const q0 = base.titreLisible(r.nom).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '');
   try {
     let al = r.dzAlbum ? { id: r.dzAlbum } : null;
-    if (!al) { const q = `artist:"${r.an}" album:"${r.nom}"`, d = await dz(`/search/album?limit=5&q=${encodeURIComponent(q)}`, { prio: 0 }); al = (d.data || []).find(a => nt(a.title) === nt(r.nom) && norm(a.artist?.name || '') === norm(r.an)); }
+    if (!al) {
+      const cands = [];
+      for (const q of [`artist:"${r.an}" album:"${q0}"`, `${r.an} ${q0}`]) {
+        const d = await dz(`/search/album?limit=10&q=${encodeURIComponent(q)}`, { prio: 0 }).catch(() => null);
+        cands.push(...(d?.data || []).filter(a => memeTitre(a.title, r.nom) && norm(a.artist?.name || '') === norm(r.an)));
+        if (cands.length) break;
+      }
+      const ecart = a => a.release_date ? Math.abs(Date.parse(a.release_date) - Date.parse(r.date)) : 9e15;
+      al = cands.sort((a, b) => ecart(a) - ecart(b))[0] || null;
+    }
     if (al) {
-      const t = await dz(`/album/${al.id}/tracks?limit=40`, { prio: 0 });
-      const L = (t.data || []).map(x => ({ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true }));
-      if (L.length) return L;
+      const t = await dz(`/album/${al.id}/tracks?limit=100`, { prio: 0 });
+      const L = (t.data || []).map(x => ({ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true, sansExtrait: !x.preview || x.readable === false }));
+      if (L.length) return { pistes: garder(L), trouve: true };
     }
   } catch { }
+  // 3) un single : le titre lui-même
+  if (single) {
+    try {
+      const d = await dz(`/search?limit=10&q=${encodeURIComponent(`artist:"${r.an}" track:"${q0}"`)}`, { prio: 0 });
+      const x = (d.data || []).find(x => memeTitre(x.title, r.nom) && norm(x.artist?.name || '') === norm(r.an));
+      if (x) return { pistes: [{ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true, sansExtrait: !x.preview }], trouve: true };
+    } catch { }
+    const f = r.aid ? await base.artiste(r.aid).catch(() => null) : null;
+    const t = (f?.top || []).find(t => memeTitre(t.titre, r.nom));
+    if (t) return { pistes: [{ ...base.pisteTop(f, t), cover, world: 'aujourdhui', why, sortie: true, spUrl: spLien('spotify:track:' + t.id) }], trouve: true };
+  }
+  return { pistes: [], trouve: false };
+}
+/** Rubrique secondaire, jamais présentée comme la sortie : les titres phares de l'artiste. */
+async function titresPhares(r, sauf) {
   const f = r.aid ? await base.artiste(r.aid).catch(() => null) : null;
-  const top = (f?.top || []).map(t => ({ ...base.pisteTop(f, t), world: 'aujourdhui', why: `${f.nom} · titre phare` }));
-  // un single (ou un EP) porte en général le nom de son titre : on le cherche dans les titres phares
-  const meme = top.filter(t => nt(t.title) === nt(r.nom)).map(t => ({ ...t, why, sortie: true }));
-  if (meme.length) return [...meme, ...top.filter(t => !meme.some(m => m.key === t.key))].slice(0, 6);
-  try {
-    const d = await dz(`/search?limit=5&q=${encodeURIComponent(`artist:"${r.an}" track:"${r.nom}"`)}`, { prio: 0 });
-    const x = (d.data || []).find(x => nt(x.title) === nt(r.nom) && norm(x.artist?.name || '') === norm(r.an));
-    if (x) return [{ ...fromDz(x), artists: [x.artist?.name || r.an], cover, world: 'aujourdhui', why, dur: x.duration, sortie: true }, ...top].slice(0, 6);
-  } catch { }
-  const L = top.slice(0, 5); L.horsEcoute = true; return L;
+  return (f?.top || []).map(t => ({ ...base.pisteTop(f, t), world: 'aujourdhui', why: `${f.nom} · titre phare` })).filter(t => !sauf.some(s => memeTitre(s.title, t.title))).slice(0, 5);
 }
 async function ouvrirSortie(uri, from) {
   const r = J.S.toutes.find(x => x.uri === uri) || J.S.mines.find(x => x.uri === uri); if (!r) return;
   const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article : ${esc(r.an)}, ${esc(r.nom)}"><div class="dim"></div><div class="scroll"><div class="clipw"><span class="scis" aria-hidden="true">✂</span><div class="clip"><div class="artIn"><p class="loadp">On découpe l’article…</p></div></div></div></div><button type="button" class="x" aria-label="Fermer l’article">✕</button></div>`);
   ouvrir(w, from);
-  const [L, f] = await Promise.all([titresSortie(r), r.aid ? base.artiste(r.aid) : null]);
+  const [S0, f] = await Promise.all([sortieComplete(r), r.aid ? base.artiste(r.aid).catch(() => null) : null]);
+  const L = S0.pistes, PH = await titresPhares(r, L);
   if (w.hidden) return;
   // mémorise les titres de la sortie : l'article ne disparaît que quand tous ont été notés
-  const S = L.filter(t => t.sortie); if (S.length) { const V = store.get('app.auj.vus', {}); V[r.uri] = S.map(t => ({ key: t.key, title: t.title, artists: t.artists })); const ks = Object.keys(V); for (const k of ks.slice(0, Math.max(0, ks.length - 300))) delete V[k]; store.set('app.auj.vus', V); }
-  const body = [`${r.an} a publié ${({ album: 'un album', single: 'un single', ep: 'un EP', compilation: 'une compilation' })[r.type] || 'une nouveauté'}, « ${r.nom} », ${quand(r.date)}.`];
+  if (L.length) { const V = store.get('app.auj.vus', {}); V[r.uri] = L.map(t => ({ key: t.key, title: t.title, artists: t.artists })); const ks = Object.keys(V); for (const k of ks.slice(0, Math.max(0, ks.length - 300))) delete V[k]; store.set('app.auj.vus', V); }
+  const genre = ({ album: 'un album', single: 'un single', ep: 'un EP', compilation: 'une compilation' })[r.type] || 'une nouveauté';
+  const body = [`${r.an} a publié ${genre}, « ${r.nom} », ${quand(r.date)}.`];
   if (f?.auditeurs) body.push(`${f.nom} compte ${f.auditeurs.toLocaleString('fr-FR')} auditeurs par mois sur Spotify${f.tendance === 1 ? ', en hausse' : f.tendance === -1 ? ', en légère baisse' : ''}${f.villes?.[0] ? ', surtout à ' + f.villes[0][0] : ''}.`);
-  body.push(r.tops?.length ? `On le retrouve aujourd’hui dans le Top 50 ${r.tops.map(nomC).join(', ')}.` : 'Pas encore de trace dans les classements : à toi de juger.');
-  const nS = L.filter(t => t.sortie).length;
-  if (L.horsEcoute) body.push(`Pas encore d’extrait de cette sortie : voici les titres phares de ${r.an}.`);
-  else if (nS) body.push(`${nS > 1 ? nS + ' titres' : 'Le titre'} de la sortie${L.length > nS ? ', puis des titres phares de ' + r.an : ''}, à écouter en extraits de 30 secondes.`);
+  // dans les classements du jour : un titre de la sortie, sinon l'artiste ; rien n'est affirmé sans vérification
+  const enTop = []; for (const [c, ch] of Object.entries(J.charts?.pays || {})) if ((ch.titres || []).some(t => (t.artistes || []).some(a => norm(a.nom) === norm(r.an)) && L.some(p => memeTitre(p.title, t.titre)))) enTop.push(c);
+  if (enTop.length) body.push(`La sortie est déjà dans le Top 50 ${enTop.slice(0, 4).map(nomC).join(', ')}${enTop.length > 4 ? ' et d’autres' : ''}.`);
+  else if (r.tops?.length) body.push(`On retrouve ${r.an} aujourd’hui dans le Top 50 ${r.tops.map(nomC).join(', ')}.`);
+  else if (J.charts?.pays) body.push(`${r.an} n’est dans aucun Top 50 du jour : à toi de juger.`);
+  if (S0.trouve) body.push(r.type === 'single' ? 'Le titre est à écouter ci-dessous.' : `${L.length} titre${L.length > 1 ? 's' : ''}, dans l’ordre ${r.type === 'ep' ? 'de l’EP' : 'de l’album'}.`);
+  else body.push('Cette sortie n’est pas encore en écoute ici.');
   const mm = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
+  const spAlb = spLien(r.uri), sp = P.src === 'spotify';
+  const ligneT = (t, i, cl) => t.sansExtrait && !sp
+    ? `<a class="tlx" href="${esc(t.spUrl || spAlb)}" target="_blank" rel="noopener"><i aria-hidden="true">↗</i><b>${esc(t.title)}</b><span>Ouvrir dans Spotify</span></a>`
+    : `<button type="button" data-${cl}="${i}"><i>${PLSVG}</i><b>${esc(t.title)}</b><span>${mm(t.dur) || esc(t.artists[0])}</span></button>`;
   $('.artIn', w).innerHTML = `<div class="k">${TYPE[r.type] || 'Sortie'} · sorti ${quand(r.date)}</div><h2>${esc(r.an)} : « ${esc(r.nom)} »</h2>
     <div class="by"><span>De notre envoyé spécial</span><span>${r.date.split('-').reverse().join('/')}</span></div>
     <figure style="margin:0"><div class="fig tram">${img(r.pochette, 'cvimg', 'Pochette de ' + r.nom).replace('class="cvimg"', 'class="cvimg" style="position:absolute;inset:0;width:100%;height:100%"')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<div class="stamp slam">EXCLUSIF</div>' : ''}</div><figcaption>La pochette de « ${esc(r.nom)} ». Document Spotify.</figcaption></figure>
+    <h3 class="tlh">${r.type === 'single' ? 'Le single' : r.type === 'ep' ? 'L’EP, dans l’ordre' : 'L’album, dans l’ordre'}</h3>
+    <div class="tl">${L.map((t, i) => ligneT(t, i, 'i')).join('') || (spAlb ? `<a class="tlx" href="${esc(spAlb)}" target="_blank" rel="noopener"><i aria-hidden="true">↗</i><b>« ${esc(r.nom)} »</b><span>Ouvrir dans Spotify</span></a>` : '<p class="empty">Pas encore disponible.</p>')}</div>
+    ${L.length > 1 ? `<button type="button" class="keep">▶ Écouter ${r.type === 'ep' ? 'tout l’EP' : 'tout l’album'}</button>` : ''}
     <div class="body">${body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="why"><b>Pourquoi on t’en parle</b>${esc(r.why)}</div>
-    <div class="tl">${L.map((t, i) => `<button type="button" data-i="${i}"><i>${PLSVG}</i><b>${esc(t.title)}</b><span>${mm(t.dur) || esc(t.artists[0])}</span></button>`).join('') || '<p class="empty">Pas encore d’extrait pour cette sortie.</p>'}</div>
-    ${L.length ? '<button type="button" class="keep">▶ Écouter toute la sortie</button>' : ''}`;
+    ${PH.length ? `<h3 class="tlh sec">Pour aller plus loin : les titres phares de ${esc(r.an)}</h3><div class="tl sec">${PH.map((t, i) => ligneT(t, i, 'p')).join('')}</div>` : ''}`;
   w.onclick = e => {
-    const b = e.target.closest('.tl button[data-i]'), k = e.target.closest('.keep');
-    if (b || k) setQueue(L, { ctx: { label: `Aujourd’hui · ${r.an}`, world: 'aujourdhui' }, start: b ? +b.dataset.i : 0, autoplay: true });
+    const b = e.target.closest('.tl button[data-i]'), k = e.target.closest('.keep'), ph = e.target.closest('.tl button[data-p]');
+    if (b || k) setQueue(L, { ctx: { label: `Aujourd’hui · ${r.an} · ${r.nom}`, world: 'aujourdhui', kind: 'sortie' }, start: b ? +b.dataset.i : 0, autoplay: true });
+    else if (ph) setQueue(PH, { ctx: { label: `Aujourd’hui · ${r.an}`, world: 'aujourdhui' }, start: +ph.dataset.p, autoplay: true });
   };
 }
 // article de la une (montée, n° 1, tour du monde)
@@ -478,16 +516,21 @@ function necro() {
 
 // p. 5 : petites annonces (pépites du réseau, format compact)
 const RUB = [['Offres', ['{N}, {AB} abonnés, cherche oreilles curieuses pour longue relation.', 'Vds titre neuf, peu servi : « {T} ». Faire offre.']],
-  ['Rencontres', ['Toi + {N} ? À {D} pas de tes goûts. Premier rendez-vous : 30 secondes.', '{N} cherche auditeur fidèle. {AU} auditeurs par mois, pas un de plus.']],
-  ['Perdu / trouvé', ['Trouvé refrain de {N} : « {T} ». Le réclamer à la rédaction.', 'Perdu de vue : {N}. Vu pour la dernière fois à {D} pas de tes goûts.']]];
+  ['Rencontres', ['Toi + {N} ? À {D} pas {G}. Premier rendez-vous : 30 secondes.', '{N} cherche auditeur fidèle. {AU} auditeurs par mois, pas un de plus.']],
+  ['Perdu / trouvé', ['Trouvé refrain de {N} : « {T} ». Le réclamer à la rédaction.', 'Perdu de vue : {N}. Vu pour la dernière fois à {D} pas {G}.']]];
 async function annonces() {
   const el = J.view && $('.pList', J.view); if (!el) return;
   if (!J.pa && !J.paBusy) {
     J.paBusy = true;
     try {
-      const L = await base.reseauCompact({ dmin: 1, dmax: 3, abonnesMax: 30000, tranches: ['b'] });
-      const okL = (L || []).filter(a => a.titres?.length && a.id).sort((a, b) => hash(a.id + iso10(new Date())) - hash(b.id + iso10(new Date())));
-      J.pa = okL.slice(0, 7);
+      // pépites à 1-3 pas des goûts de CET utilisateur (gouts.js), entre 5 000 et 30 000 abonnés
+      const D = await distances(['b']);
+      const [ix, ids, T] = await Promise.all([base.compactIndex(), base.compactIds(), base.compactTitres('b')]);
+      const f = await base.compactTranche('b');
+      const L = (f?.artistes || []).filter(r => { const d = D?.parK.get(r[0])?.d; return d >= 1 && d <= 3 && (r[5] ?? 0) < 30000 && !D.graines.has(r[2]); })
+        .map(r => ({ ...base.compactArtiste(r, ids, ix), distance: D.parK.get(r[0]).d, titres: T?.get(r[0]) || [] }));
+      const okL = L.filter(a => a.titres?.length && a.id && !estIA({ artists: [a.nom] })).sort((a, b) => hash(a.id + iso10(new Date())) - hash(b.id + iso10(new Date())));
+      J.pa = okL.slice(0, 7); J.paDem = !!D?.demarrage;
     } catch { J.pa = []; }
     J.paBusy = false;
   }
@@ -496,11 +539,11 @@ async function annonces() {
   if (!A.length) { el.innerHTML = '<p class="empty">Pas d’annonce aujourd’hui : la rédaction n’a pas reçu de pépite (réseau d’artistes indisponible).</p>'; return; }
   let n = 0;
   el.innerHTML = RUB.map(([h, tpl]) => { const items = A.slice(n, n + 2); n += 2; if (!items.length) return '';
-    return `<h4>${h}</h4>${items.map((a, j) => { const t = a.titres[0]; const txt = tpl[j % tpl.length].replace('{N}', a.nom).replace('{AB}', (a.abonnes || 0).toLocaleString('fr-FR')).replace('{AU}', (a.auditeurs || 0).toLocaleString('fr-FR')).replace('{T}', t[0]).replace('{D}', a.distance);
+    return `<h4>${h}</h4>${items.map((a, j) => { const t = a.titres[0]; const txt = tpl[j % tpl.length].replace('{N}', a.nom).replace('{AB}', (a.abonnes || 0).toLocaleString('fr-FR')).replace('{AU}', (a.auditeurs || 0).toLocaleString('fr-FR')).replace('{T}', t[0]).replace('{D}', a.distance).replace('{G}', J.paDem ? 'des tubes du moment' : 'de tes goûts');
       return `<button type="button" data-pa="${A.indexOf(a)}"><b>${esc(txt.split(' ')[0])}</b> ${esc(txt.split(' ').slice(1).join(' '))} <i>Réf. ${hash(a.id) % 9000 + 1000}</i></button>`; }).join('')}`; }).join('')
-    + (A[6] ? `<button type="button" class="box" data-pa="6"><b>Pépite !</b>${esc(A[6].nom)} : moins de ${((A[6].abonnes || 0) < 5000 ? '5 000' : '30 000')} abonnés, tout près de tes goûts. Écouter ›</button>` : '');
+    + (A[6] ? `<button type="button" class="box" data-pa="6"><b>Pépite !</b>${esc(A[6].nom)} : moins de ${((A[6].abonnes || 0) < 5000 ? '5 000' : '30 000')} abonnés, tout près ${J.paDem ? 'des tubes du moment' : 'de tes goûts'}. Écouter ›</button>` : '');
 }
-const pistesPA = () => (J.pa || []).map(a => ({ ...base.pisteCompact(a.titres[0], a), world: 'aujourdhui', why: `Petite annonce · ${a.nom}, ${(a.abonnes || 0).toLocaleString('fr-FR')} abonnés, à ${a.distance} pas de tes goûts` }));
+const pistesPA = () => (J.pa || []).map(a => ({ ...base.pisteCompact(a.titres[0], a), world: 'aujourdhui', why: `Petite annonce · ${a.nom}, ${(a.abonnes || 0).toLocaleString('fr-FR')} abonnés, à ${a.distance} pas ${J.paDem ? 'des tubes du moment' : 'de tes goûts'}` }));
 
 // ---------------- gestes ----------------
 function bind() {
@@ -542,7 +585,7 @@ source('aujourdhui', async (ctx, { neuf }) => {
   const g = J.charts.pays, vir = J.charts.viral?.[ctx.code];
   const listes = [];
   if (vir?.titres?.length) listes.push(vir.titres.map(t => ({ ...base.pisteClassement(t), world: 'aujourdhui', why: `Viral 50 ${nomC(ctx.code)} · n° ${t.rang}` })));
-  const ordre = [...new Set(['global', pays0, 'fr', ...Object.keys(g)])].filter(c => c !== ctx.code && g[c]);
+  const ordre = [...new Set(['global', pays0, ...Object.keys(g)])].filter(c => c !== ctx.code && g[c]);
   for (const c of ordre) listes.push(g[c].titres.map(t => pisteDe(c, t)));
   for (const L of listes) { const ok = L.filter(neuf); if (ok.length >= 5) return ok; }
   return [];

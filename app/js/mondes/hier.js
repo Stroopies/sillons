@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.15-2';
-import { store } from '../store.js?v=2026.12.15-2';
-import { on } from '../events.js?v=2026.12.15-2';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.15-2';
-import { header } from '../ui/header.js?v=2026.12.15-2';
-import { toast } from '../ui/toast.js?v=2026.12.15-2';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.15-2';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.15-2';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.15-2';
-import * as base from '../base.js?v=2026.12.15-2';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.15-2';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-1';
+import { store } from '../store.js?v=2026.12.16-1';
+import { on } from '../events.js?v=2026.12.16-1';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-1';
+import { header } from '../ui/header.js?v=2026.12.16-1';
+import { toast } from '../ui/toast.js?v=2026.12.16-1';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-1';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-1';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-1';
+import * as base from '../base.js?v=2026.12.16-1';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-1';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -28,7 +28,7 @@ const H = (() => {
   const c = NAME[s?.c] ? s.c : old?.c && NAME[old.c] ? old.c : 'Q142';
   const of = num(old?.from), ot = num(old?.to);
   const y = num(s?.y) ?? (of && ot ? Math.round((of + ot) / 2) : of ?? 1978);
-  return { c, year: Math.max(Y_MIN, Math.min(Y_MAX, y)), recent: store.get('app.hier.recent', []), view: null, busy: false, ac: null, meta: null };
+  return { c, cAuto: !NAME[s?.c] && !(old?.c && NAME[old.c]), year: Math.max(Y_MIN, Math.min(Y_MAX, y)), recent: store.get('app.hier.recent', []), view: null, busy: false, ac: null, meta: null };
 })();
 H.rot = (H.year - Y_MIN) * DPY; H.era = eraOf(H.year); H.shown = H.era;
 const save = () => store.set('app.hier', { c: H.c, y: H.year });
@@ -91,7 +91,11 @@ function drawHier(view) {
   for (let y = Y_MIN; y <= Y_MAX; y += 5) { const s = document.createElement('span'); s.dataset.y = y; s.textContent = y % 10 ? '·' : y; s.style.transform = `rotate(${-(y - Y_MIN) * DPY}deg) translateY(-136px)`; $('#hRing', view).appendChild(s); }
   $$('.h-sup', view)[H.shown].classList.add('on');
   buildStrip(); bind(view); fit(); render(); loop();
-  base.hierIndex().then(() => { if (hvis()) renderMeta(); });
+  base.hierIndex().then(ix => {
+    // premier passage : le pays de l'utilisateur (région de la langue du navigateur) plutôt qu'un pays imposé
+    if (H.cAuto && ix?.pays) { H.cAuto = false; const reg = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean)?.toLowerCase(); const q = reg && ix.pays[reg]?.wikidata; if (q && NAME[q] && q !== H.c && hvis()) { setCountry(q); return; } }
+    if (hvis()) renderMeta();
+  });
   setTimeout(prefetch, 1200);
 }
 

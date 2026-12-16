@@ -1,19 +1,20 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.15-2';
-import { on, emit } from '../events.js?v=2026.12.15-2';
-import { store, session } from '../store.js?v=2026.12.15-2';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.15-2';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.15-2';
-import { P, setSource, defaultSource } from '../player.js?v=2026.12.15-2';
-import { header, meDisc } from './header.js?v=2026.12.15-2';
-import { toast } from './toast.js?v=2026.12.15-2';
-import { openGuide } from './guide.js?v=2026.12.15-2';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.15-2';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.15-2';
-import { discHtml } from './lecteur.js?v=2026.12.15-2';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.15-2';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-1';
+import { on, emit } from '../events.js?v=2026.12.16-1';
+import { store, session } from '../store.js?v=2026.12.16-1';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-1';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.16-1';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.16-1';
+import { header, meDisc } from './header.js?v=2026.12.16-1';
+import { toast } from './toast.js?v=2026.12.16-1';
+import { openGuide } from './guide.js?v=2026.12.16-1';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-1';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-1';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-1';
+import { discHtml } from './lecteur.js?v=2026.12.16-1';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-1';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -84,6 +85,11 @@ function draw() {
 
     <div class="pt"><h2 id="syH">Synchro entre appareils</h2></div>
     <div class="card sync-c" aria-labelledby="syH">
+      <p class="muted">Connecte-toi avec ton compte Google : tes notes, tes artistes suivis et tes réglages te suivent automatiquement sur ton téléphone et ton ordinateur. Sans compte, tout reste dans ce navigateur.</p>
+      <p class="sy-st" role="status">${NU.user ? (NU.etat === 'erreur' ? `Connecté (${esc(NU.user.email || NU.user.nom)}), mais la synchro a échoué : ${esc(NU.err)}.` : NU.etat === 'synchro' ? `Synchronisation de ${esc(NU.user.email || NU.user.nom)}…` : `Connecté : <b>${esc(NU.user.email || NU.user.nom)}</b>${NU.at ? ' · à jour à ' + new Date(NU.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}.`) : NU.etat === 'connexion' ? 'Connexion…' : 'Pas connecté.'}${NU.err && !NU.user ? `<br><span class="err">${esc(NU.err)}</span>` : ''}</p>
+      <div class="sy-b">${NU.user ? '<button type="button" class="pill" id="nuNow">Synchroniser maintenant</button><button type="button" class="pill" id="nuOut">Se déconnecter</button>' : '<button type="button" class="pill go" id="nuIn">Continuer avec Google</button>'}</div>
+      <details class="sy-gh"${ghOn() && !NU.user ? ' open' : ''}><summary>Synchro par dépôt GitHub (ancienne méthode, partagée avec le Labo)</summary>
+
       <p class="muted">Tes notes et tes artistes suivis, identiques sur ton téléphone et ton ordinateur, grâce à un dépôt GitHub privé à toi. C’est la même synchro que le Labo : si elle y est déjà réglée sur cet appareil, elle marche ici aussi.</p>
       <p class="sy-st" role="status">${ghOn() ? (SY.busy ? `Synchronisation avec ${esc(gh.repo)}…` : SY.err ? `Connecté à ${esc(gh.repo)}, mais la dernière synchro a échoué : ${esc(SY.err)}.` : `Connecté à <b>${esc(gh.repo)}</b>${SY.at ? ' · dernière synchro à ' + new Date(SY.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}.`) : 'Pas de synchro sur cet appareil : tes notes restent dans ce navigateur.'}${ui.syMsg ? `<br><span class="${ui.syErr ? 'err' : ''}">${esc(ui.syMsg)}</span>` : ''}</p>
       <form id="syForm" class="sy-f" autocomplete="off">
@@ -92,6 +98,7 @@ function draw() {
         <button type="submit" class="pill">${ghOn() ? 'Mettre à jour' : 'Connecter'}</button>
       </form>
       ${ghOn() ? '<div class="sy-b"><button type="button" class="pill" id="syNow">Synchroniser maintenant</button><button type="button" class="pill" id="syOff">Désactiver sur cet appareil</button></div>' : ''}
+          </details>
     </div>
 
     <div class="pt"><h2>Comptes</h2></div>
@@ -140,6 +147,9 @@ function bind() {
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
     else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
     else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }
+    else if (t.id === 'nuIn') { await nuConnecter(); draw(); }
+    else if (t.id === 'nuOut') { await nuDeconnecter(); toast('Déconnecté : tes notes restent sur cet appareil.'); draw(); }
+    else if (t.id === 'nuNow') { await synchroniserMaintenant(); toast('Synchronisé.'); draw(); }
     else if (t.id === 'syNow') { ui.syMsg = ''; await tirer(); draw(); }
     else if (t.id === 'syOff') { desactiver(); ui.syMsg = 'Synchro désactivée sur cet appareil (tes notes restent dans le dépôt).'; ui.syErr = false; draw(); }
     else if (t.dataset.unia) { signalerIA(t.dataset.unia, false); }
@@ -165,4 +175,5 @@ bind();
 on('rates', () => { if (view?.isConnected) draw(); });
 on('spotify', () => { if (view?.isConnected) draw(); });
 on('install', () => { if (view?.isConnected) draw(); });
+on('nuage', () => { if (view?.isConnected) draw(); });
 on('synchro', () => { if (view?.isConnected && !view.contains(document.activeElement?.closest?.('#syForm'))) draw(); });

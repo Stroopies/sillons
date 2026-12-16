@@ -3,11 +3,15 @@
 // autoLike, autoSp, spPl, relSeen, mode, dz2.* (cache Deezer).
 // Les clés propres à la nouvelle app commencent par « sillons.app. » : on les lit avec store.get('app.xxx').
 
+const ecoute = new Set();
+/** Être prévenu de chaque écriture (synchro entre appareils). */
+export const surEcriture = f => ecoute.add(f);
 export const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('sillons.' + k)) ?? d; } catch { return d; } },
   set(k, v) {
     try { v === null ? localStorage.removeItem('sillons.' + k) : localStorage.setItem('sillons.' + k, JSON.stringify(v)); }
     catch (e) { console.warn('Stockage local plein ou indisponible', k); }
+    for (const f of ecoute) try { f(k); } catch { }
   },
 };
 

@@ -8,16 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.15-2';
-import { store } from '../store.js?v=2026.12.15-2';
-import { on } from '../events.js?v=2026.12.15-2';
-import { P, current, setQueue, next, source } from '../player.js?v=2026.12.15-2';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.15-2';
-import { header } from '../ui/header.js?v=2026.12.15-2';
-import { toast } from '../ui/toast.js?v=2026.12.15-2';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.15-2';
-import * as base from '../base.js?v=2026.12.15-2';
-import { VERSION } from '../version.js?v=2026.12.15-2';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.16-1';
+import { store } from '../store.js?v=2026.12.16-1';
+import { on } from '../events.js?v=2026.12.16-1';
+import { P, current, setQueue, next, source } from '../player.js?v=2026.12.16-1';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.16-1';
+import { header } from '../ui/header.js?v=2026.12.16-1';
+import { toast } from '../ui/toast.js?v=2026.12.16-1';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-1';
+import { distances } from '../gouts.js?v=2026.12.16-1';
+import * as base from '../base.js?v=2026.12.16-1';
+import { VERSION } from '../version.js?v=2026.12.16-1';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -74,22 +75,6 @@ const stationNom = () => ST[D.lvl][D.slot];
 const freq = () => FQ[D.lvl][D.slot];
 const save = () => store.set('app.dem', { lvl: D.lvl, slot: D.slot });
 
-// ---------------- tes goûts ----------------
-function gouts() {
-  const noms = new Map(), mal = new Map(), bien = new Set();
-  const add = (n, why, w) => { const k = base.normaliser(n); if (!k) return; const o = noms.get(k); if (!o || o.w < w) noms.set(k, { nom: n, why, w }); };
-  for (const f of Object.values(R.follows)) add(f.name, 'que tu suis', 3);
-  for (const e of Object.values(R.rates)) for (const a of (e.artists || []).slice(0, 1)) {
-    const k = base.normaliser(a);
-    if (e.r === 'like') { add(a, 'que tu aimes', 2); bien.add(k); }
-    if (e.r === 'dislike') mal.set(k, (mal.get(k) || 0) + 1);
-  }
-  for (const l of R.likes) for (const a of (l.artists || []).slice(0, 1)) add(a, 'que tu as liké sur Spotify', 1);
-  // un artiste dont tu n'aimes aucun titre mais en as rejeté un : on ne te le repropose pas
-  const rejetes = new Set([...mal.keys()].filter(k => !bien.has(k)));
-  return { noms, rejetes };
-}
-
 // ---------------- la base, une tranche à la fois ----------------
 async function tranche(t) {
   if (D.data.has(t)) return D.data.get(t);
@@ -98,38 +83,21 @@ async function tranche(t) {
   const d = { rows: f.artistes || [], titres: T || new Map(), ids, ix, byK: new Map((f.artistes || []).map(r => [r[0], r])) };
   D.data.set(t, d); return d;
 }
-/** Graines : tes artistes retrouvés dans les tranches déjà utiles (e, d, c : les plus écoutées). */
-let seedsP = null;
-function graines(G) {
-  if (!seedsP) seedsP = (async () => {
-    const noms = [...G.noms.values()].sort((a, b) => b.w - a.w).slice(0, 60).map(x => x.nom);
-    const m = noms.length ? await base.compactParNoms(noms, { max: 3 }).catch(() => null) : null;
-    return m || new Map();
-  })();
-  return seedsP;
-}
-
 /** Construit une station (cran du soleil × niveau) : 40 titres d'artistes différents, avec une raison réelle. */
 async function construire(lvl, slot, { exclure = new Set(), sansArtistes = new Set() } = {}) {
   if (!(await base.compactDispo().catch(() => false))) return null;
   const L = LV[lvl], d = await tranche(L.t); if (!d) return null;
-  const G = gouts(), seeds = await graines(G);
-  // distance locale (tes notes et artistes suivis) : voisins directs de tes artistes = 1, leurs voisins = 2
-  const seedK = new Map();                                 // k d'une graine → { nom, why }
-  for (const [nn, { row }] of seeds) seedK.set(row[0], { nom: row[1], why: G.noms.get(nn)?.why || 'que tu aimes' });
-  for (const r of d.rows) if (G.noms.has(r[2]) && !seedK.has(r[0])) seedK.set(r[0], { nom: r[1], why: G.noms.get(r[2]).why });
-  const lien = new Map();                                  // k → graine qui y mène (distance locale 1)
-  for (const [, { row }] of seeds) for (const pk of row[8] || []) if (!lien.has(pk)) lien.set(pk, seedK.get(row[0]));
-  for (const r of d.rows) { if (lien.has(r[0])) continue; for (const pk of r[8] || []) if (seedK.has(pk)) { lien.set(r[0], seedK.get(pk)); break; } }
-  const lien2 = new Map();                                 // k → voisin (distance locale 2)
-  for (const r of d.rows) if (!lien.has(r[0])) for (const pk of r[8] || []) if (lien.has(pk)) { const v = d.byK.get(pk); if (v) { lien2.set(r[0], { via: v[1], g: lien.get(pk) }); break; } }
-  const distEff = r => Math.min(r[6] ?? 99, lien.has(r[0]) ? 1 : 99, lien2.has(r[0]) ? 2 : 99);
+  // distance propre à cet utilisateur (ses artistes suivis, aimés, likés), jamais celle du compte du robot
+  const DS = await distances([L.t]); if (!DS) return null;
+  const G = { noms: DS.graines, rejetes: DS.rejetes };
+  const info = r => DS.parK.get(r[0]);
+  const distEff = r => info(r)?.d ?? 99;
   const vus = new Set(store.get('app.dem.vus', []));
-  const connu = r => r[6] === 0 || seedK.has(r[0]) || G.noms.has(r[2]) || G.rejetes.has(r[2]) || isExcludedArtist({ artists: [r[1]] });
+  const connu = r => (!DS.demarrage && distEff(r) === 0) || G.noms.has(r[2]) || G.rejetes.has(r[2]) || isExcludedArtist({ artists: [r[1]] });
   const garde = (r, ok) => !connu(r) && ok(distEff(r)) && d.titres.get(r[0])?.length;
   // paliers : le réglage exact, puis élargi d'un cran, puis de deux (jamais vers l'inconnu pour les 3 premiers niveaux)
   const PALIERS = [
-    [x => x === 1, x => x <= 2, x => x <= 3],
+    [x => x === 1, x => x >= 1 && x <= 2, x => x >= 1 && x <= 3],
     [x => x === 2, x => x >= 1 && x <= 3, x => x >= 1 && x <= 4],
     [x => x >= 3 && x < 99, x => x >= 2 && x < 99, x => x >= 1 && x < 99],
     [x => x === 99, () => true, () => true],
@@ -144,7 +112,7 @@ async function construire(lvl, slot, { exclure = new Set(), sansArtistes = new S
   if (neufs.length) pool = neufs;   // sinon seulement : d'autres titres des mêmes artistes (titres déjà passés exclus)
   const frais = pool.filter(r => !vus.has(d.ids.ids?.[r[0]]?.[0]));
   if (frais.length >= 12) pool = frais;
-  const score = r => Math.random() * (r[4] === 1 ? 1.5 : 1) * (lien.has(r[0]) ? 1.3 : 1);
+  const score = r => Math.random() * (r[4] === 1 ? 1.5 : 1) * (distEff(r) === 1 ? 1.3 : 1);
   pool = pool.map(r => [score(r), r]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   const out = [], noms = new Set();
   for (const r of pool) {
@@ -156,23 +124,19 @@ async function construire(lvl, slot, { exclure = new Set(), sansArtistes = new S
       const it = { ...base.pisteCompact(tt, art), world: 'demain', spArtist: art.id || '' };
       if (exclure.has(it.key) || alreadyKnown(it) || getRate(it)?.r === 'dislike') continue;
       if (art.image && !it.cover) it.cover = art.image;
-      it.why = raison(r, art, tt, slot, distEff(r), lien, lien2, d);
+      it.why = raison(art, info(r), DS.demarrage);
       it.demain = { id: art.id, lvl, slot };
       out.push(it); noms.add(r[2]); break;
     }
   }
   return { items: out, faible };
 }
-function raison(r, art, tt, slot, de, lien, lien2, d) {
+function raison(art, x, demarrage) {
   let a;
-  if (lien.has(r[0])) { const g = lien.get(r[0]); a = `Proche ${deNom(g.nom)}, ${g.why}`; }
-  else if (lien2.has(r[0])) { const x = lien2.get(r[0]); a = `À deux pas ${deNom(x.g.nom)}, via ${x.via}`; }
-  else if (de === 99) a = 'Hors de ton réseau : aucun lien connu avec tes goûts';
-  else {
-    const via = (r[8] || []).map(k => d.byK.get(k)).find(v => v && v[6] != null && v[6] < de);
-    a = de === 1 ? (via ? `Proche ${deNom(via[1])}, un de tes artistes` : 'Voisin direct de tes artistes')
-      : `À ${de} pas de tes goûts${via ? ', via ' + via[1] : ''}`;
-  }
+  if (!x) a = 'Hors de ton réseau : aucun lien connu avec tes goûts';
+  else if (x.d <= 1) a = demarrage ? `Proche ${deNom(x.via)}, ${x.why}` : `Proche ${deNom(x.via)}, ${x.why}`;
+  else if (x.d === 2) a = `À deux pas ${deNom(x.via)}${x.par ? ', via ' + x.par : ''}`;
+  else a = `À ${x.d} pas ${demarrage ? 'des Top 50 du jour' : 'de tes goûts'}${x.par ? ', via ' + x.par : ''}`;
   const f = [`${nfr(art.abonnes || 0)} abonnés`, `${court(art.auditeurs || 0)} auditeurs par mois${art.tendance === 1 ? ', en hausse' : ''}`];
   return a + ' · ' + f.join(' · ');
 }

@@ -2,7 +2,6 @@
 // ses coordonnées, un code d'aéroport (pour la carte d'embarquement) et son fuseau horaire (heure locale, hublot).
 // Ce ne sont pas des données de la base Spotify : seulement de quoi dessiner le voyage.
 // [ville, latitude, longitude, code, fuseau]
-export const VANNES = ['Vannes', 47.66, -2.76, 'VNE', 'Europe/Paris'];
 export const GEO = {
   fr: ['Paris', 48.86, 2.35, 'CDG', 'Europe/Paris'], be: ['Bruxelles', 50.85, 4.35, 'BRU', 'Europe/Brussels'],
   ch: ['Zurich', 47.37, 8.54, 'ZRH', 'Europe/Zurich'], ca: ['Montréal', 45.5, -73.57, 'YUL', 'America/Toronto'],
@@ -48,9 +47,21 @@ export const GEO = {
   cu: ['La Havane', 23.11, -82.37, 'HAV', 'America/Havana'], pr: ['San Juan', 18.47, -66.11, 'SJU', 'America/Puerto_Rico'],
   cn: ['Pékin', 39.9, 116.4, 'PEK', 'Asia/Shanghai'],
 };
-/** Distance en km depuis Vannes (formule de haversine). */
+/**
+ * Port d'attache de l'utilisateur (point de départ des voyages) : celui qu'il a choisi (sillons.app.depart), sinon
+ * la ville de son fuseau horaire, sinon celle du pays de sa langue, sinon Paris. Propre à chaque appareil.
+ */
+export const DEPART = { iso: 'fr', g: null };
+export function choisirDepart(iso) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const reg = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean)?.toLowerCase();
+  const auto = Object.keys(GEO).find(k => GEO[k][4] === tz) || (reg && GEO[reg] ? reg : 'fr');
+  DEPART.iso = iso && GEO[iso] ? iso : auto; DEPART.g = GEO[DEPART.iso]; DEPART.auto = auto;
+  return DEPART;
+}
+/** Distance en km depuis le port d'attache (formule de haversine). */
 export function km(lat, lon) {
-  const R = 6371, r = Math.PI / 180, [p1, l1] = [VANNES[1], VANNES[2]];
+  const R = 6371, r = Math.PI / 180, [p1, l1] = [DEPART.g[1], DEPART.g[2]];
   const h = Math.sin((lat - p1) * r / 2) ** 2 + Math.cos(p1 * r) * Math.cos(lat * r) * Math.sin((lon - l1) * r / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 }
@@ -63,3 +74,4 @@ export function heureLocale(tz, lon) {
     const d = new Date(Date.now() + Math.round(lon / 15) * 36e5); return { h: d.getUTCHours(), m: d.getUTCMinutes() };
   }
 }
+

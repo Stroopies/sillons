@@ -337,3 +337,11 @@ html.rm .qj .unehead h1.print,html.rm .qj .flap.unf,html.rm .qj .paper.folded.ar
 @media (min-width:700px){.qj .rcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .qj .allr .rcols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .qj.q-wrap[hidden]{display:none}
+/* article de sortie : la sortie dans l'ordre ; titres phares en rubrique séparée ; pistes sans extrait → Spotify */
+.qj .clip .tlh{margin:14px 0 4px;font:400 17px/1.1 var(--f-shout);letter-spacing:.04em;text-transform:uppercase;border-top:2px solid #1B1714;padding-top:8px}
+.qj .clip .tlh.sec{margin-top:20px;font:italic 400 15px/1.2 var(--f-old);text-transform:none;letter-spacing:0;border-top:1px dotted #7d7263}
+.qj .clip .tl.sec button b{font-weight:500}
+.qj .clip .tl .tlx{width:100%;min-height:52px;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border-bottom:1px dotted #7d7263;color:inherit;text-decoration:none;padding:4px 0}
+.qj .clip .tl .tlx i{width:40px;height:40px;border-radius:50%;border:1.5px solid #1B1714;display:grid;place-items:center;font-style:normal;font-weight:700}
+.qj .clip .tl .tlx span{font:700 12px/1.2 var(--f-ui);text-decoration:underline}
+.qj .art .clip .fig{max-width:260px}

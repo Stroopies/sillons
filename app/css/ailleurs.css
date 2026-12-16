@@ -281,3 +281,5 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .flight .route{cursor:pointer;touch-action:none}
 .flight .route:after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
 .flight .route:focus-visible{outline:3px solid #E8553D;outline-offset:6px}
+.pass-sh .pp-dep{display:flex;align-items:center;gap:8px;margin-top:8px;font:700 11px/1.3 var(--f-stamp);letter-spacing:.1em;text-transform:uppercase;color:#E8DCC0}
+.pass-sh .pp-dep select{min-height:44px;border-radius:10px;border:1.5px solid #F2D9A0;background:#0E2547;color:#fff;padding:0 8px;font:600 14px/1 var(--f-ui);text-transform:none;letter-spacing:0}

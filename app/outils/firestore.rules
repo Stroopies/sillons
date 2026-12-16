@@ -1,0 +1,14 @@
+rules_version = '2';
+// Sillons : chaque utilisateur connecté ne lit et n'écrit que son propre dossier utilisateurs/{uid}/…
+// (notes, suivis, réglages, profil de goûts anonyme). Tout le reste est fermé.
+// Le robot lira les profils de goûts avec un compte de service (Admin SDK), qui ne passe pas par ces règles.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /utilisateurs/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
