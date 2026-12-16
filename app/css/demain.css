@@ -97,3 +97,7 @@ html.rm .dem .dial.tune .win:after,html.rm .dem .dial .trail{display:none}
 .dem.court .dm-now{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;min-height:0}
 .dem.court .pre-h{margin-top:8px}
 .dem.court .dial{margin-top:6px}
+/* soleil déplacé : la nouvelle station attend ▶ (le titre en cours continue) */
+.dem .seek.invite{animation:dmInvite 1.6s ease-in-out 3}
+@keyframes dmInvite{0%,100%{box-shadow:0 0 0 0 rgba(255,138,76,0)}50%{box-shadow:0 0 0 6px rgba(255,138,76,.55),0 0 18px rgba(255,138,76,.6)}}
+@media (prefers-reduced-motion:reduce){.dem .seek.invite{animation:none;outline:2px solid #FF8A4C}}

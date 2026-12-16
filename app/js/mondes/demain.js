@@ -8,17 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.16-29';
-import { store } from '../store.js?v=2026.12.16-29';
-import { on } from '../events.js?v=2026.12.16-29';
-import { P, current, setQueue, next, source } from '../player.js?v=2026.12.16-29';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.16-29';
-import { header } from '../ui/header.js?v=2026.12.16-29';
-import { toast } from '../ui/toast.js?v=2026.12.16-29';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-29';
-import { distances } from '../gouts.js?v=2026.12.16-29';
-import * as base from '../base.js?v=2026.12.16-29';
-import { VERSION } from '../version.js?v=2026.12.16-29';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.16-30';
+import { store } from '../store.js?v=2026.12.16-30';
+import { on } from '../events.js?v=2026.12.16-30';
+import { P, current, setQueue, next, source } from '../player.js?v=2026.12.16-30';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.16-30';
+import { header } from '../ui/header.js?v=2026.12.16-30';
+import { toast } from '../ui/toast.js?v=2026.12.16-30';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-30';
+import { distances } from '../gouts.js?v=2026.12.16-30';
+import * as base from '../base.js?v=2026.12.16-30';
+import { VERSION } from '../version.js?v=2026.12.16-30';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -479,7 +479,12 @@ function lancer() {
   retenir(items.slice(0, 1));
   paintRadio();
 }
-function changer() { radio.burst(); radio.tune(); radio.tweenTo(freq()); paintRadio(); preparer(true); }
+/** Le soleil a changé de cran : la radio se règle sur la nouvelle station, sans couper le titre en cours ;
+ *  c'est ▶ qui la fait passer à l'antenne (le bouton s'allume pour le signaler). */
+function changer() {
+  radio.burst(); radio.tune(); radio.tweenTo(freq()); paintRadio(); preparer(false);
+  const sk = D.view && $('.seek', D.view); if (sk && P.playing && !ecoute()) { sk.classList.remove('invite'); void sk.offsetWidth; sk.classList.add('invite'); }
+}
 function retenir(items) {
   const vus = store.get('app.dem.vus', []);
   for (const it of items) if (it.demain?.id) { const i = vus.indexOf(it.demain.id); if (i >= 0) vus.splice(i, 1); vus.push(it.demain.id); }
@@ -537,7 +542,7 @@ function bind() {
   dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end); dial.addEventListener('lostpointercapture', end);
   dial.addEventListener('keydown', e => { const m = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (m) { e.preventDefault(); setSlot(D.slot + m); } });
   $$('.pre button', v).forEach((b, i) => b.addEventListener('click', () => setSlot(i)));
-  $('.seek', v).addEventListener('click', () => { vu(); if (ecoute()) { radio.burst(260); next(); } else preparer(true); });
+  $('.seek', v).addEventListener('click', e => { e.currentTarget.classList.remove('invite'); vu(); if (ecoute()) { radio.burst(260); next(); } else preparer(true); });
 }
 /** Raccourcis du monde (ordinateur) : ↑ ↓ le soleil, ← → le niveau. */
 export function demainKey(e) {
