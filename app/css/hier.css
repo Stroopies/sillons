@@ -157,23 +157,87 @@ html.rm .h-bg.b6 .halo{animation:none}
 .h-meta{position:absolute;left:18px;right:18px;top:calc(var(--by) + 210px + 3 * var(--g));z-index:10;text-align:center;font:italic 400 14px/1.3 var(--f-serif);color:var(--mut);transition:color .45s;min-height:40px}
 .h-meta button{font:600 13.5px/1 var(--f-ui);font-style:normal;min-height:40px;padding:0 14px;margin:6px 4px 0;border-radius:99px;border:1.5px solid var(--ink);background:var(--base);color:var(--ink)}
 
-/* ---------- annuaire des stations (fenêtre, aux couleurs de l'époque) ---------- */
-.h-dir{position:fixed;left:50%;top:max(60px,8vh);bottom:calc(var(--bar-h) + 30px + var(--safe-b));width:min(366px,calc(100vw - 24px));transform:translate(-50%,16px);z-index:85;background-color:var(--base);color:var(--ink);border:1.5px solid var(--ink);border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.45);padding:18px 16px 12px;display:flex;flex-direction:column;opacity:0;transition:opacity .25s,transform .25s;font-family:var(--f-ui)}
-.h-dir.on{opacity:1;transform:translate(-50%,0)}
-.h-dir h2{margin:0;font-family:var(--h-f);font-weight:var(--h-w);font-style:var(--h-st);font-size:25px;line-height:1.05;text-align:center;color:var(--h-em);letter-spacing:var(--h-ls);font-variation-settings:"SOFT" 100}
-.h-dir[data-e="3"] h2{font-size:18px}
-.h-dir .sub{font:italic 400 14px/1.3 var(--f-serif);color:var(--mut);text-align:center;margin:6px 0 12px}
-.h-dir input{width:100%;height:48px;border-radius:0;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);font:500 18px var(--f-ui);padding:0 4px;outline:none}
-.h-dir input:focus-visible{border-bottom-color:var(--ac);box-shadow:0 2px 0 var(--ac)}
-.h-dir input::placeholder{color:var(--mut)}
-.h-dir .az{display:flex;flex-wrap:wrap;gap:0;margin:8px 0 6px}
-.h-dir .az button{min-width:44px;height:44px;border:0;background:none;color:var(--ink);font:500 13px var(--f-mono);border-radius:10px}
-.h-dir .az button[aria-pressed="true"]{background:var(--ink);color:var(--base)}
-.h-dir ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
-.h-dir li button{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:16px;padding:0 4px;text-align:left}
-.h-dir li button small{font:500 11.5px var(--f-mono);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-.h-dir li.none{padding:14px 4px;color:var(--mut)}
-.h-dir .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px}
+/* ---------- annuaire des stations : carnet d'époque qui sort de derrière le cadran ----------
+   Pendant le mouvement : transform et opacity seulement (voile plein écran = opacité, carte = translation/rotation).
+   Les ombres et arrondis restent fixes. Interruption : les transitions CSS repartent de l'état courant. */
+.h-dir{position:fixed;inset:0;z-index:85;font-family:var(--f-ui);color:var(--ink);pointer-events:none}
+.h-dir.on{pointer-events:auto}
+.h-dir .bd{position:absolute;inset:0;background-color:var(--base);opacity:0;transition:opacity .22s ease-in}
+.h-dir.on .bd{opacity:.8;transition:opacity .32s ease-out}
+.h-dir .card{position:absolute;left:var(--dx,50%);top:max(56px,7vh);bottom:calc(var(--bar-h) + 26px + var(--safe-b));width:min(392px,calc(100vw - 20px));margin-left:calc(min(392px,calc(100vw - 20px)) / -2);
+  display:flex;flex-direction:column;background-color:var(--base);color:var(--ink);border:1.5px solid var(--ink);border-radius:min(var(--dl-r),18px);
+  box-shadow:0 2px 0 var(--line),0 26px 50px -18px rgba(0,0,0,.5);overflow:hidden;
+  transform-origin:30% 100%;transform:translate3d(0,56px,0) rotate(-2.4deg) scale(.97);opacity:0;
+  transition:transform .22s cubic-bezier(.4,0,.9,.6),opacity .18s ease-in .04s}
+.h-dir.on .card{transform:none;opacity:1;transition:transform .46s cubic-bezier(.16,.9,.24,1.04),opacity .2s ease-out}
+/* papier de l'époque : un filet de couleur en tête, comme une fiche imprimée */
+.h-dir .card:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background-color:var(--ac);z-index:2}
+.h-dir header{position:relative;padding:18px 58px 10px 18px}
+.h-dir .eyb{margin:0 0 3px;font:var(--c-w) 11px/1.3 var(--c-f);letter-spacing:var(--c-ls);text-transform:uppercase;color:var(--mut)}
+.h-dir h2{margin:0;white-space:nowrap;font-family:var(--h-f);font-weight:var(--h-w);font-style:var(--h-st);text-transform:var(--h-tt);letter-spacing:var(--h-ls);font-size:calc(var(--h-s) * .62);line-height:1.1;color:var(--ink);font-variation-settings:"SOFT" 100,"opsz" 96;text-shadow:var(--h-sh)}
+.h-dir[data-e="0"] h2{font-size:32px}
+.h-dir[data-e="3"] h2{font-size:16px;text-shadow:2px 2px 0 #FF8FB8}
+.h-dir[data-e="4"] h2{font-size:27px}
+.h-dir[data-e="2"] h2{text-shadow:2px 2px 0 #D9622B}
+.h-dir h2:first-letter{color:var(--h-em)}
+.h-dir .x{position:absolute;right:8px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center}
+.h-dir .x svg,.h-dir .clr svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+/* la vitre du cadran : on « règle » en tapant */
+.h-dir .vitre{position:relative;display:flex;align-items:center;margin:4px 14px 10px;height:58px;padding:12px 6px 0 40px;border-radius:min(var(--dl-r),16px);border:var(--dl-bw) solid var(--dl-bdc);background-color:var(--dl-bg);box-shadow:inset 0 2px 10px rgba(0,0,0,.18)}
+.h-dir .vitre:before{content:"";position:absolute;left:10px;right:10px;top:7px;height:6px;background:repeating-linear-gradient(90deg,var(--dl-ink) 0 1px,transparent 1px 12px);opacity:.5;pointer-events:none}
+.h-dir[data-e="0"] .vitre{box-shadow:inset 0 5px 0 #C8202F,inset 0 2px 10px rgba(0,0,0,.12)}
+.h-dir .needle{position:absolute;left:30px;top:0;bottom:0;width:2px;background-color:var(--dl-n);pointer-events:none}
+.h-dir .lp{position:absolute;left:8px;top:24px;width:17px;height:17px;stroke:var(--dl-ink);stroke-width:2.2;fill:none}
+.h-dir .vitre input{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--dl-on);caret-color:var(--dl-n);font:var(--dl-w) max(17px,calc(var(--dl-fs) * 1.4))/1 var(--dl-f);letter-spacing:.04em;padding:0 4px;outline:none}
+.h-dir .vitre input::placeholder{color:var(--dl-ink);opacity:1;font-size:.86em}
+.h-dir .vitre:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.h-dir .clr{width:44px;height:44px;flex:none;border:0;background:none;color:var(--dl-on);display:grid;place-items:center;border-radius:50%}
+/* bandes (continents) : touches de poste, la bande en cours est enfoncée */
+.h-dir .bandes{display:flex;margin:0 14px 6px;border:1.5px solid var(--ink);border-radius:min(var(--dl-r),12px);overflow:hidden}
+.h-dir .bandes button{flex:1;min-width:0;height:44px;border:0;border-left:1.5px solid var(--ink);background:transparent;color:var(--ink);font:var(--c-w) 11.5px/1 var(--c-f);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;padding:0 2px;white-space:nowrap;overflow:hidden}
+.h-dir .bandes button:first-child{border-left:0}
+.h-dir .bandes button[aria-pressed="true"]{background-color:var(--ink);color:var(--base)}
+.h-dir .bandes button:disabled{opacity:.4}
+.h-dir .bandes button:focus-visible,.h-dir .x:focus-visible,.h-dir .clr:focus-visible,.h-dir .sug button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--base)}
+/* la liste : fiches à indicatif, pointillés jusqu'au nombre de titres */
+.h-dir .liste{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 0 10px;-webkit-overflow-scrolling:touch}
+.h-dir .grp{padding:0 14px}
+.h-dir .gh{position:sticky;top:0;z-index:1;margin:0;display:flex;align-items:center;gap:8px;padding:12px 4px 6px;background-color:var(--base);font:var(--c-w) 11px/1.2 var(--c-f);letter-spacing:var(--c-ls);text-transform:uppercase;color:var(--ink)}
+.h-dir .gh:before{content:"";width:12px;height:3px;background-color:var(--ac);flex:none}
+.h-dir .gh:after{content:"";flex:1;height:1px;background-color:var(--line)}
+.h-dir .gh i{order:2;font:500 10.5px/1 var(--f-mono);font-style:normal;color:var(--mut);letter-spacing:0}
+.h-dir [role="option"]{position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 8px 0 6px;border-radius:min(var(--dl-r),10px);cursor:pointer;color:var(--ink)}
+.h-dir [role="option"]+[role="option"]:after{content:"";position:absolute;left:50px;right:6px;top:0;height:1px;background-color:var(--line)}
+.h-dir .ind{flex:none;width:34px;height:24px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:min(var(--dl-r),6px);font:600 11.5px/1 var(--f-mono);letter-spacing:.06em}
+.h-dir .nm{flex:none;font-size:16.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.h-dir .pt{flex:1;min-width:12px;height:1px;margin-top:6px;background:radial-gradient(circle,var(--mut) 0 .9px,transparent 1.2px) 0 0/6px 2px repeat-x;opacity:.7}
+.h-dir .nb{flex:none;font:500 11px/1 var(--f-mono);color:var(--mut);letter-spacing:.02em}
+.h-dir .nb b{font-size:14px;font-weight:600;color:var(--ink)}
+.h-dir .nb0{font-size:14px}
+.h-dir .ant{flex:none;font:var(--c-w) 10.5px/1 var(--c-f);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding:5px 7px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.h-dir [role="option"].on .ind{background-color:var(--ink);color:var(--base)}
+.h-dir [role="option"].on .nm{font-weight:700}
+@media (hover:hover){.h-dir [role="option"]:hover{background-color:color-mix(in srgb,var(--ink) 7%,transparent)}}
+/* station allumée (clavier ou saisie) : l'aiguille du cadran s'y pose */
+.h-dir [role="option"].act{background-color:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 0 0 0 2px var(--ink)}
+.h-dir [role="option"].act:before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:2px;background-color:var(--dl-n)}
+.h-dir [role="option"].act:after,.h-dir [role="option"].act+[role="option"]:after{display:none}
+/* aucune station : un bout de friture, puis des pistes */
+.h-dir .vide{padding:26px 22px 10px;text-align:center;color:var(--mut)}
+.h-dir .vide svg{display:block;margin:0 auto;width:120px;height:40px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round;opacity:.55}
+.h-dir .vide p{margin:6px auto 0;max-width:30ch;font:italic 400 15px/1.35 var(--f-serif)}
+.h-dir .vide .t{font:var(--c-w) 13px/1.3 var(--c-f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);font-style:normal;margin-top:10px}
+.h-dir .sug{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.h-dir .sug button{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:500 15px var(--f-ui)}
+.h-dir .sug .ind{width:30px;height:22px}
+.h-dir .aide{display:none;margin:0;padding:9px 16px 11px;border-top:1px solid var(--line);font:500 11px/1 var(--f-mono);color:var(--mut);text-align:center;letter-spacing:.02em}
+.h-dir kbd{display:inline-block;min-width:18px;padding:3px 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;font:inherit;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.h-dir .aide{display:block}}
+.h-dir .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:1100px){.h-dir .card{top:64px;bottom:40px;max-height:720px;width:420px;margin-left:-210px}}
+/* mouvement réduit : fondus courts, sans déplacement */
+html.rm .h-dir .card{transform:none!important;transition:opacity .16s!important}
+html.rm .h-dir .bd{transition:opacity .16s!important}
 
 /* réduire les animations : fondu simple et court */
 html.rm .h-bg,html.rm .h-sup{transition:opacity .3s!important}

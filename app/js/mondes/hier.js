@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-34';
-import { store } from '../store.js?v=2026.12.16-34';
-import { on } from '../events.js?v=2026.12.16-34';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-34';
-import { header } from '../ui/header.js?v=2026.12.16-34';
-import { toast } from '../ui/toast.js?v=2026.12.16-34';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-34';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-34';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-34';
-import * as base from '../base.js?v=2026.12.16-34';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-34';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-37';
+import { store } from '../store.js?v=2026.12.16-37';
+import { on } from '../events.js?v=2026.12.16-37';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-37';
+import { header } from '../ui/header.js?v=2026.12.16-37';
+import { toast } from '../ui/toast.js?v=2026.12.16-37';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-37';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-37';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-37';
+import * as base from '../base.js?v=2026.12.16-37';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-37';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -298,35 +298,128 @@ function bind(v) {
   });
 }
 
-// ---------------- annuaire des stations : saisie + index A-Z ----------------
-let dir = null, letter = '';
+// ---------------- annuaire des stations : un carnet d'époque qui sort de derrière le cadran ----------------
+// Le champ de saisie est la vitre du cadran (on « règle » en tapant) ; les stations sont rangées par bande
+// (continent), avec leur indicatif (code pays) et les titres déjà prêts pour la décennie affichée.
+// Clavier : ↑ ↓ (Début / Fin, Page) parcourent, Entrée règle, Échap ferme (couches.js).
+const ISO = { Q142: 'FR', Q31: 'BE', Q39: 'CH', Q16: 'CA', Q30: 'US', Q145: 'GB', Q27: 'IE', Q183: 'DE', Q40: 'AT', Q55: 'NL', Q38: 'IT', Q29: 'ES', Q45: 'PT', Q41: 'GR', Q34: 'SE', Q20: 'NO', Q35: 'DK', Q33: 'FI', Q189: 'IS', Q36: 'PL', Q213: 'CZ', Q218: 'RO', Q212: 'UA', Q159: 'RU', Q43: 'TR', Q801: 'IL', Q822: 'LB', Q262: 'DZ', Q1028: 'MA', Q948: 'TN', Q79: 'EG', Q1041: 'SN', Q1008: 'CI', Q1009: 'CM', Q974: 'CD', Q1033: 'NG', Q117: 'GH', Q258: 'ZA', Q766: 'JM', Q241: 'CU', Q1183: 'PR', Q96: 'MX', Q739: 'CO', Q717: 'VE', Q419: 'PE', Q298: 'CL', Q414: 'AR', Q155: 'BR', Q668: 'IN', Q148: 'CN', Q17: 'JP', Q884: 'KR', Q408: 'AU', Q664: 'NZ' };
+const BANDES = [
+  ['eu', 'Europe', 'Europe', 'Q142 Q31 Q39 Q145 Q27 Q183 Q40 Q55 Q38 Q29 Q45 Q41 Q34 Q20 Q35 Q33 Q189 Q36 Q213 Q218 Q212 Q159 Q43'],
+  ['af', 'Afrique', 'Afrique & Moyen-Orient', 'Q801 Q822 Q262 Q1028 Q948 Q79 Q1041 Q1008 Q1009 Q974 Q1033 Q117 Q258'],
+  ['am', 'Amériques', 'Amériques', 'Q16 Q30 Q766 Q241 Q1183 Q96 Q739 Q717 Q419 Q298 Q414 Q155'],
+  ['as', 'Asie', 'Asie & Océanie', 'Q668 Q148 Q17 Q884 Q408 Q664'],
+].map(([id, court, nom, L]) => ({ id, court, nom, L: L.split(' ') }));
+for (const [q] of COUNTRIES) if (!BANDES.some(b => b.L.includes(q))) BANDES[0].L.push(q); // un pays ajouté plus tard ne disparaît pas
+let dir = null, dirOpts = [], dirAct = -1;
+const decTx = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
+function nbTitres(q) {
+  const dm = decOf(H.year), nb = base.caseConnue(q, dm); if (nb >= 12) return nb;
+  const [f, t] = windows(H.year)[0], hit = cachedTitles(q, f, t); return hit?.length || nb || 0;
+}
+function placeDir() {
+  if (!dir) return;
+  const r = H.view?.isConnected && matchMedia('(min-width:1100px)').matches ? H.view.getBoundingClientRect() : null;
+  dir.style.setProperty('--dx', r ? (r.left + r.width / 2).toFixed(0) + 'px' : '50%');
+}
+addEventListener('resize', placeDir);
 function openDir(from) {
   if (!dir) {
     dir = document.createElement('section'); dir.className = 'h-dir hier-vars'; dir.id = 'hDir'; dir.hidden = true;
     dir.setAttribute('role', 'dialog'); dir.setAttribute('aria-modal', 'true'); dir.setAttribute('aria-labelledby', 'hDirH');
-    const letters = [...new Set(COUNTRIES.map(([, n]) => nf(n)[0]))].sort();
-    dir.innerHTML = `<button type="button" class="x" data-close aria-label="Fermer l'annuaire">✕</button><h2 id="hDirH">Annuaire des stations</h2><p class="sub">Tape un pays, ou choisis une initiale</p>
-      <input id="hQ" type="search" placeholder="ex. Maroc, Japon…" autocomplete="off" aria-label="Pays" data-autofocus>
-      <div class="az" role="group" aria-label="Initiale">${letters.map(l => `<button type="button" data-l="${l}" aria-pressed="false" aria-label="Pays en ${l.toUpperCase()}">${l.toUpperCase()}</button>`).join('')}</div>
-      <ul id="hList"></ul>`;
+    dir.innerHTML = `<div class="bd" data-close aria-hidden="true"></div>
+      <div class="card">
+        <header><p class="eyb" id="hDirSub"></p><h2 id="hDirH">Annuaire des stations</h2>
+          <button type="button" class="x" data-close aria-label="Fermer l’annuaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+        <label class="vitre"><span class="needle" aria-hidden="true"></span><svg class="lp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input id="hQ" type="text" inputmode="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="Régler sur… Maroc, JP" role="combobox" aria-expanded="true" aria-controls="hList" aria-autocomplete="list" aria-label="Chercher une station (pays ou code)" data-autofocus>
+          <button type="button" class="clr" aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
+        <nav class="bandes" aria-label="Bandes (continents)">${BANDES.map(b => `<button type="button" data-b="${b.id}" aria-pressed="false">${b.court}</button>`).join('')}</nav>
+        <div class="liste" id="hList" role="listbox" aria-label="Stations"></div>
+        <p class="aide" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> parcourir · <kbd>Entrée</kbd> régler · <kbd>Échap</kbd> fermer</p>
+        <p class="vh" id="hDirLive" aria-live="polite"></p>
+      </div>`;
     document.body.appendChild(dir);
-    $('#hQ', dir).addEventListener('input', () => { letter = ''; list(); });
-    $('#hQ', dir).addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#hList button', dir); if (b) b.click(); } e.stopPropagation(); });
+    const q = $('#hQ', dir), ls = $('#hList', dir);
+    q.addEventListener('input', () => dirList());
+    q.addEventListener('keydown', e => {
+      const n = dirOpts.length, k = e.key;
+      const mv = { ArrowDown: 1, ArrowUp: -1, PageDown: 6, PageUp: -6 }[k];
+      if (mv && n) { e.preventDefault(); dirActive(Math.max(0, Math.min(n - 1, (dirAct < 0 ? (mv > 0 ? -1 : n) : dirAct) + mv))); }
+      else if ((k === 'Home' || k === 'End') && n && !q.value) { e.preventDefault(); dirActive(k === 'Home' ? 0 : n - 1); }
+      else if (k === 'Enter') { e.preventDefault(); if (dirAct >= 0) dirPick(dirOpts[dirAct].dataset.q); } // preventDefault : sinon Entrée « clique » aussi la loupe qui reprend le focus, et l'annuaire se rouvre
+      if (k !== 'Escape' && k !== 'Tab') e.stopPropagation();
+    });
+    $('.clr', dir).addEventListener('click', () => { q.value = ''; dirList(); q.focus(); });
+    ls.addEventListener('click', e => { const o = e.target.closest('[data-q]'); if (o) dirPick(o.dataset.q); const s = e.target.closest('[data-s]'); if (s) { q.value = ''; dirList(); dirPick(s.dataset.s); } });
+    ls.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'); if (o && e.pointerType === 'mouse') dirActive(dirOpts.indexOf(o), false); });
+    ls.addEventListener('scroll', () => dirBande(), { passive: true });
     dir.addEventListener('click', e => {
       if (e.target.closest('[data-close]')) { closeLayer(dir); return; }
-      const l = e.target.closest('[data-l]'); if (l) { letter = letter === l.dataset.l ? '' : l.dataset.l; $('#hQ', dir).value = ''; list(); return; }
-      const p = e.target.closest('[data-q]'); if (p) { closeLayer(dir); setCountry(p.dataset.q, { pushRecent: true }); toast(`Station réglée : ${NAME[p.dataset.q]}`); }
+      const b = e.target.closest('[data-b]'); if (!b || b.disabled) return;
+      const g = $(`#hG-${b.dataset.b}`, dir); if (!g) return;
+      ls.scrollTo({ top: g.offsetTop, behavior: motion.reduced ? 'auto' : 'smooth' });
+      const first = $('[role="option"]', g); if (first) dirActive(dirOpts.indexOf(first), false);
     });
   }
-  dir.dataset.c = H.era; dir.dataset.e = H.shown; letter = ''; $('#hQ', dir).value = ''; list();
-  openLayer(dir, from);
+  dir.dataset.c = H.era; dir.dataset.e = H.shown;
+  $('#hDirSub', dir).textContent = `${H.year} · titres prêts, ${decTx(decOf(H.year))}`;
+  $('#hQ', dir).value = ''; placeDir(); dirList();
+  $('#hList', dir).scrollTop = 0;
+  openLayer(dir, from); dirBande(); // la carte est visible : les positions des bandes sont justes
 }
-function list() {
-  const q = nf($('#hQ', dir).value.trim()), ul = $('#hList', dir);
-  const res = COUNTRIES.filter(([, n]) => q ? nf(n).includes(q) : letter ? nf(n)[0] === letter : true).sort((a, b) => a[1].localeCompare(b[1], 'fr'));
-  $$('.az button', dir).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === letter));
-  ul.innerHTML = res.length ? res.map(([qq, n]) => { const W = windows(H.year)[0], hit = cachedTitles(qq, W[0], W[1]), nb = base.caseConnue(qq, decOf(H.year)); return `<li><button type="button" data-q="${qq}"><span>${esc(n)}</span><small>${qq === H.c ? 'réglé' : nb >= 12 ? nb + ' titres prêts' : hit ? hit.length + ' titres prêts' : ''}</small></button></li>`; }).join('')
-    : '<li class="none">Aucun pays à ce nom. Essaie en français : « Allemagne », « Japon »…</li>';
+function dirPick(q) {
+  if (!NAME[q]) return;
+  closeLayer(dir); const changed = q !== H.c;
+  setCountry(q, { pushRecent: true });
+  if (changed) toast(`Station réglée : ${NAME[q]}`);
+}
+function dirActive(i, scroll = true) {
+  dirAct = i; const q = $('#hQ', dir);
+  dirOpts.forEach((o, j) => o.classList.toggle('act', j === i));
+  const o = dirOpts[i];
+  if (o) { q.setAttribute('aria-activedescendant', o.id); if (scroll) o.scrollIntoView({ block: 'nearest' }); }
+  else q.removeAttribute('aria-activedescendant');
+}
+/** Onglet de bande allumé : celle dont l'en-tête est en haut de la liste. */
+function dirBande() {
+  const ls = $('#hList', dir), top = ls.scrollTop + 8; let cur = null;
+  for (const g of $$('.grp[data-b]', ls)) if (g.offsetTop <= top) cur = g.dataset.b;
+  if (!cur) cur = $('.grp[data-b]', ls)?.dataset.b;
+  $$('.bandes button', dir).forEach(b => b.setAttribute('aria-pressed', b.dataset.b === cur));
+}
+function dirList() {
+  const qv = $('#hQ', dir).value.trim(), q = nf(qv), ls = $('#hList', dir);
+  $('.clr', dir).hidden = !qv;
+  const rank = n => { if (!q) return 1; const x = nf(NAME[n]), c = ISO[n]?.toLowerCase(); return c === q ? 3 : x.startsWith(q) || x.split(/[\s'-]/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 1 : 0; };
+  const row = (n, pre) => {
+    const nb = nbTitres(n), on = n === H.c;
+    return `<div role="option" id="hO-${pre}${n}" data-q="${n}" aria-selected="${on}" class="${on ? 'on' : ''}"><span class="ind">${ISO[n] || '··'}</span><span class="nm">${esc(NAME[n])}</span><span class="pt" aria-hidden="true"></span>${on ? '<span class="ant">à l’antenne</span>' : nb ? `<span class="nb"><b>${nb}</b> titres</span>` : '<span class="nb nb0" aria-label="titres à chercher en ligne">—</span>'}</div>`;
+  };
+  let html = '', tot = 0;
+  const rec = H.recent.filter(n => NAME[n]).slice(0, 4);
+  if (!q && rec.length) html += `<div class="grp rec" role="group" aria-labelledby="hG-recH"><p class="gh" id="hG-recH" role="presentation"><span>Dernières stations</span></p>${rec.map(n => row(n, 'r')).join('')}</div>`;
+  // en recherche, la bande qui contient la meilleure station passe devant (Entrée règle la première)
+  const best = b => Math.max(0, ...b.L.filter(n => NAME[n]).map(rank));
+  for (const b of q ? [...BANDES].sort((x, y) => best(y) - best(x)) : BANDES) {
+    const L = b.L.filter(n => NAME[n] && rank(n)).sort((x, y) => rank(y) - rank(x) || NAME[x].localeCompare(NAME[y], 'fr'));
+    $(`.bandes [data-b="${b.id}"]`, dir).disabled = !L.length;
+    if (!L.length) continue; tot += L.length;
+    html += `<div class="grp" role="group" id="hG-${b.id}" data-b="${b.id}" aria-labelledby="hG-${b.id}H"><p class="gh" id="hG-${b.id}H" role="presentation"><span>${b.nom}</span><i>${L.length}</i></p>${L.map(n => row(n, '')).join('')}</div>`;
+  }
+  if (!tot) {
+    const sug = RICH.filter(n => n !== H.c).slice(0, 3);
+    html = `<div class="vide" role="presentation"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 20h14l3-9 4 18 3-14 3 10 3-6 3 3h8l2-12 3 22 3-16 2 8 3-4h10l3-6 3 9 2-4h40"/></svg>
+      <p class="t">Aucune station sur «&nbsp;${esc(qv)}&nbsp;»</p><p>Essaie le nom en français («&nbsp;Allemagne&nbsp;», «&nbsp;Japon&nbsp;») ou son code (DE, JP).</p>
+      <div class="sug">${sug.map(n => `<button type="button" data-s="${n}"><span class="ind">${ISO[n]}</span>${esc(NAME[n])}</button>`).join('')}</div></div>`;
+  }
+  ls.innerHTML = html;
+  dirOpts = $$('[role="option"]', ls);
+  $('#hQ', dir).setAttribute('aria-expanded', !!dirOpts.length);
+  // au repos : rien d'allumé (on lit) ; dès qu'on tape : la meilleure station s'allume, Entrée la règle
+  dirActive(q && dirOpts.length ? 0 : -1, false);
+  if (q) ls.scrollTop = 0;
+  dirBande();
+  $('#hDirLive', dir).textContent = q ? (tot ? `${tot} station${tot > 1 ? 's' : ''}` : 'Aucune station') : '';
 }
 
 // ---------------- écouter ----------------
