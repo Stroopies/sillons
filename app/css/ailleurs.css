@@ -297,3 +297,6 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .ail .deck .tampon:after{content:"";position:absolute;left:0;top:58px;width:66px;height:46px;border-radius:5px;background:linear-gradient(#8A5A2E,#6A3F1C 68%,#C8312B 70%,#9E241F);box-shadow:0 6px 10px rgba(20,49,92,.3)}
 .ail .deck .a-go{z-index:7}
 .face .kept-stamp{transform:rotate(-14deg)}
+/* les cartes de l'historique dépassent un peu sous la pile : les boutons restent devant, avec un peu d'air */
+.ail .acts{position:relative;z-index:10;margin-top:26px}
+@media (max-height:760px){.ail .acts{margin-top:22px}}
