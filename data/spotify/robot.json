@@ -1,24 +1,24 @@
 {
- "genere_le": "2026-12-16T06:36:23+00:00",
+ "genere_le": "2026-12-16T09:30:20+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
   "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
@@ -125,7 +125,7 @@
     {
      "rang": 8,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
+     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -133,7 +133,7 @@
       }
      ],
      "ecoutes": 1133915060,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
     },
     {
      "rang": 9,
@@ -535,7 +535,7 @@
     {
      "rang": 34,
      "titre": "Iris",
-     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -543,7 +543,7 @@
       }
      ],
      "ecoutes": 3937578855,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 35,
@@ -2605,7 +2605,7 @@
     {
      "rang": 26,
      "titre": "It's Beginning to Look a Lot like Christmas",
-     "uri": "spotify:track:1rv46mRwDqMEhOBZ7vODg3",
+     "uri": "spotify:track:3it2BvJfyhPEWF3kD2TZJ1",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -2613,7 +2613,7 @@
       }
      ],
      "ecoutes": 1455391961,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b601df2f604eabf6f1302337"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
     },
     {
      "rang": 27,
@@ -2670,7 +2670,7 @@
     {
      "rang": 31,
      "titre": "Iris",
-     "uri": "spotify:track:3zslQ5Mhpez7nivcOs3dXn",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -2678,7 +2678,7 @@
       }
      ],
      "ecoutes": 3937578855,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512748f509e64e6a5267fbe923"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 32,
@@ -2872,7 +2872,7 @@
     {
      "rang": 45,
      "titre": "Sweater Weather",
-     "uri": "spotify:track:0cQVqPuHQP4KEwc7ZUQmj6",
+     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
      "artistes": [
       {
        "nom": "The Neighbourhood",
@@ -2880,12 +2880,12 @@
       }
      ],
      "ecoutes": 5104488775,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c91ed3bc3c8d484f532fab2f"
+     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
     },
     {
      "rang": 46,
      "titre": "Another Love",
-     "uri": "spotify:track:7jtQIBanIiJOMS6RyCx6jZ",
+     "uri": "spotify:track:3JvKfv6T31zO0ini8iNItO",
      "artistes": [
       {
        "nom": "Tom Odell",
@@ -2893,7 +2893,7 @@
       }
      ],
      "ecoutes": 3810914907,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511b51f809c31f0d98f67c0b7d"
+     "pochette": "https://i.scdn.co/image/ab67616d000048511917a0f3f4152622a040913f"
     },
     {
      "rang": 47,
@@ -2945,7 +2945,7 @@
     {
      "rang": 50,
      "titre": "Holly Jolly Christmas",
-     "uri": "spotify:track:6tjituizSxwSmBB5vtgHZE",
+     "uri": "spotify:track:6rqn19AqjcM5wgI1hCYciJ",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -2953,7 +2953,7 @@
       }
      ],
      "ecoutes": 980067909,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851811d5066c4493519176fb687"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
     }
    ]
   },
@@ -3358,7 +3358,7 @@
     {
      "rang": 29,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3366,7 +3366,7 @@
       }
      ],
      "ecoutes": 1160190253,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 30,
@@ -3483,7 +3483,7 @@
     {
      "rang": 38,
      "titre": "Run Away With Me",
-     "uri": "spotify:track:7aTOuXRPYaDXVSwhuA3Eie",
+     "uri": "spotify:track:7xGfFoTpQ2E7fRF5lN10tr",
      "artistes": [
       {
        "nom": "Carly Rae Jepsen",
@@ -3491,7 +3491,7 @@
       }
      ],
      "ecoutes": 226320840,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ef47c9fe64a125374bac43ad"
+     "pochette": "https://i.scdn.co/image/ab67616d000048515618ee6467c0becf0dd23d68"
     },
     {
      "rang": 39,
@@ -3574,7 +3574,7 @@
     {
      "rang": 45,
      "titre": "Run Rudolph Run",
-     "uri": "spotify:track:1B7EyrgjmaUxyMSdy4li1m",
+     "uri": "spotify:track:4Y3e4fEIH4lrk4AKlHXlCp",
      "artistes": [
       {
        "nom": "Chuck Berry",
@@ -3582,7 +3582,7 @@
       }
      ],
      "ecoutes": 520918104,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851308badf11daf5dd3187f7284"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a9c7e0731c7735d426b89aa1"
     },
     {
      "rang": 46,
@@ -6322,6 +6322,6 @@
    ]
   }
  ],
- "duree_s": 94.7,
+ "duree_s": 64.5,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
