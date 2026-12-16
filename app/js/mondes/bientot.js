@@ -1,7 +1,7 @@
 // Écran provisoire d'un monde (étape 1) : aux couleurs du monde, avec son disque, ce qui arrive, et la musique qui continue.
-import { esc, ic } from '../util.js?v=2026.12.16-24';
-import { MONDE } from './index.js?v=2026.12.16-24';
-import { header } from '../ui/header.js?v=2026.12.16-24';
+import { esc, ic } from '../util.js?v=2026.12.16-25';
+import { MONDE } from './index.js?v=2026.12.16-25';
+import { header } from '../ui/header.js?v=2026.12.16-25';
 
 export function renderMonde(view, k) {
   const m = MONDE[k];
