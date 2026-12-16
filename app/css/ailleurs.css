@@ -405,3 +405,14 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
   .rm .pp-fiche .fc{transform:translateY(-50%)}
   .pass-sh .page{grid-template-columns:repeat(4,1fr)}
 }
+
+/* sommaire collant du passeport */
+.pp-som{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 12px;margin:0 0 14px;background:rgba(15,37,70,.94);border-bottom:1px solid rgba(232,200,120,.25)}
+.pp-som::-webkit-scrollbar{display:none}
+.pp-som button{flex:0 0 auto;min-height:44px;display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:22px;border:1.5px solid rgba(232,200,120,.45);background:transparent;color:#F3E6C4;font:700 14px/1 var(--f-ui,inherit);cursor:pointer;transition:background-color .2s,color .2s}
+.pp-som button i{font:700 11px/1 var(--f-stamp);font-style:normal;opacity:.75}
+.pp-som button[aria-current]{background:#E8C878;color:#14315C;border-color:#E8C878}
+.pp-som button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (min-width:960px){.pp-som{justify-content:center;border-radius:0 0 12px 12px}}
+.pp-som .xs{margin-left:auto;width:44px;padding:0;justify-content:center;font-size:16px}
+@media (max-width:540px){.pp-som{gap:4px;padding:10px 8px}.pp-som button{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:13px}.pp-som button i{display:none}.pp-som .xs{flex:0 0 40px;width:40px}}

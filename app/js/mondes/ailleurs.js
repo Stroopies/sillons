@@ -9,20 +9,20 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-42';
-import { store } from '../store.js?v=2026.12.16-42';
-import { on } from '../events.js?v=2026.12.16-42';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-42';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-42';
-import { header } from '../ui/header.js?v=2026.12.16-42';
-import { toast } from '../ui/toast.js?v=2026.12.16-42';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-42';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-42';
-import * as base from '../base.js?v=2026.12.16-42';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-42';
-import { distances } from '../gouts.js?v=2026.12.16-42';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-42';
-import { VERSION } from '../version.js?v=2026.12.16-42';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-43';
+import { store } from '../store.js?v=2026.12.16-43';
+import { on } from '../events.js?v=2026.12.16-43';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-43';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-43';
+import { header } from '../ui/header.js?v=2026.12.16-43';
+import { toast } from '../ui/toast.js?v=2026.12.16-43';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-43';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-43';
+import * as base from '../base.js?v=2026.12.16-43';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-43';
+import { distances } from '../gouts.js?v=2026.12.16-43';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-43';
+import { VERSION } from '../version.js?v=2026.12.16-43';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -674,6 +674,11 @@ function openPasseport(from) {
     pass.addEventListener('change', e => { const sel = e.target.closest('[data-depart]'); if (!sel) return; store.set('app.depart', sel.value); choisirDepart(sel.value); const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`; if ($('#aTermIn')) $('#aTermIn').innerHTML = ''; if (term) term.innerHTML = ''; paint(); paintBoard(); openPasseport(); pass.querySelector('[data-depart]')?.focus(); });
     pass.addEventListener('click', e => {
       if (e.target.closest('[data-close]')) { closeLayer(pass); return; }
+      const so = e.target.closest('[data-page]'); if (so) { // sommaire : aller à la page (sous la barre collante)
+        const el = $('.' + so.dataset.page, pass), nav = $('.pp-som', pass); if (!el) return;
+        for (const x of nav.querySelectorAll('[data-page]')) x.toggleAttribute('aria-current', x === so); pass._cible = so.dataset.page;
+        pass.scrollTo({ top: el.getBoundingClientRect().top - pass.getBoundingClientRect().top + pass.scrollTop - nav.offsetHeight - 10, behavior: document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        return; }
       const b = e.target.closest('[data-go]'); if (b) { partir(b.dataset.go); return; }
       const f = e.target.closest('[data-fiche]'); if (f) { openFiche(f.dataset.fiche, f); return; }
       const svg = e.target.closest('.pp-mapsvg'); if (svg) { // toucher la carte : le pays le plus proche du doigt (rayon 26 px)
@@ -694,6 +699,7 @@ function openPasseport(from) {
   pass.innerHTML = `<div class="pp-book">
     <header class="pp-cov">${CREST}<div><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · LIBRE CIRCULATION DES ÉCOUTES</p></div>
       <button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button></header>
+    <nav class="pp-som" aria-label="Pages du passeport">${[['pp-idt', 'Titulaire'], ['pp-vis', 'Visas'], ['pp-map', 'Carte'], ['pp-dfs', 'Défis'], ['pp-tps', 'Tampons']].map(([c, t], k) => `<button type="button" data-page="${c}"${k ? '' : ' aria-current="true"'}><i>${k + 1}</i>${t}</button>`).join('')}<button type="button" class="xs" data-close aria-label="Fermer le passeport">✕</button></nav>
     <div class="pp-pages">
     ${pg(1, 'pp-idt', 0, 'Titulaire', `<div class="idg"><div class="ph" aria-hidden="true"><i></i></div><dl>
         <div><dt>Nom</dt><dd>TOI</dd></div><div><dt>Délivré le</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
@@ -714,6 +720,15 @@ function openPasseport(from) {
       ${L.length ? '' : '<p class="pp-sub">Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.</p>'}`)}
     </div></div>`;
   openLayer(pass, from);
+  { // sommaire : la page visible est marquée pendant le défilement
+    const nav = $('.pp-som', pass), pages = [...pass.querySelectorAll('.pp-pg')];
+    const maj = () => { if (pass._cible) return; const lim = nav.getBoundingClientRect().bottom + 60; let cur = pages[0];
+      for (const pgEl of pages) if (pgEl.getBoundingClientRect().top <= lim) cur = pgEl;
+      const [av, der] = pages.slice(-2); if (pass.scrollTop + pass.clientHeight >= pass.scrollHeight - 4 && der.getBoundingClientRect().top > av.getBoundingClientRect().top + 2) cur = der; // en double page, Défis et Tampons partagent la même rangée
+      for (const b of nav.querySelectorAll('[data-page]')) { if (cur.classList.contains(b.dataset.page)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } };
+    if (pass._som) pass.removeEventListener('scroll', pass._som); pass._som = () => requestAnimationFrame(maj); pass.addEventListener('scroll', pass._som, { passive: true });
+    if (!pass._lache) { pass._lache = () => { pass._cible = null; }; for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) pass.addEventListener(t, e => { if (!e.target.closest?.('[data-page]')) pass._lache(); }, { passive: true }); }
+  }
   visasConseilles().then(V => {
     const ul = pass && $('.pp-visas', pass); if (!ul) return;
     ul.removeAttribute('aria-busy');
