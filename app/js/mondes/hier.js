@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-13';
-import { store } from '../store.js?v=2026.12.16-13';
-import { on } from '../events.js?v=2026.12.16-13';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-13';
-import { header } from '../ui/header.js?v=2026.12.16-13';
-import { toast } from '../ui/toast.js?v=2026.12.16-13';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-13';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-13';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-13';
-import * as base from '../base.js?v=2026.12.16-13';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-13';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-14';
+import { store } from '../store.js?v=2026.12.16-14';
+import { on } from '../events.js?v=2026.12.16-14';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-14';
+import { header } from '../ui/header.js?v=2026.12.16-14';
+import { toast } from '../ui/toast.js?v=2026.12.16-14';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-14';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-14';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-14';
+import * as base from '../base.js?v=2026.12.16-14';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-14';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -336,6 +336,17 @@ const toItems = (L, name, y) => L.map(it => {
   return { ...it, world: 'hier', era: eraOf(Math.max(Y_MIN, Math.min(Y_MAX, yy))), why: `${name} · ${quand}${ec}` };
 });
 const decOf = v => Math.max(1950, Math.min(2020, Math.floor(v / 10) * 10));
+/** Tirage « radio » : chaque titre a un poids (succès d'époque > playlists rétro > reste, puis écoutes) et l'ordre est
+ *  tiré au hasard selon ce poids : jamais deux fois le même ordre, les tubes passent juste un peu plus souvent devant. */
+function radio(L, get) {
+  const poids = x => {
+    if (!x) return 1;
+    let w = x.source === 'classement' ? 3 + Math.min(4, (x.semaines_n1 || 0) / 3) + (x.rang ? Math.max(0, 2 - x.rang / 25) : 0) : x.source === 'playlist' ? 2 : 1;
+    if (x.ecoutes) w += Math.min(2, Math.log10(x.ecoutes + 1) / 5);
+    return w;
+  };
+  return L.map(o => [o, Math.pow(Math.random(), 1 / poids(get(o)))]).sort((a, b) => b[1] - a[1]).map(z => z[0]);
+}
 /**
  * Titres de la base Spotify pour un pays autour d'une année : cases précalculées pays × décennie (réponse immédiate).
  * D'abord les titres datés dans la fenêtre (année ±2), classés par écoutes Spotify, puis le reste de la décennie.
@@ -347,9 +358,9 @@ async function baseTitles(c, y) {
   const cases = await Promise.all(decs.map(d => base.hierCase(iso, d).then(L => L.map(x => ({ x, d })))));
   const seen = new Set(), all = [];
   for (const o of cases.flat()) { if (seen.has(o.x.id)) continue; seen.add(o.x.id); all.push(o); }
-  const by = (a, b) => (b.x.ecoutes || 0) - (a.x.ecoutes || 0);
-  const inWin = all.filter(o => o.x.annee >= f && o.x.annee <= t).sort(by);
-  const rest = all.filter(o => o.d === dm && !(o.x.annee >= f && o.x.annee <= t)).sort(by);
+  // comme à la radio : ordre au hasard, les gros succès de l'époque revenant plus souvent en tête
+  const inWin = radio(all.filter(o => o.x.annee >= f && o.x.annee <= t), o => o.x);
+  const rest = radio(all.filter(o => o.d === dm && !(o.x.annee >= f && o.x.annee <= t)), o => o.x);
   const items = [...inWin, ...rest].map(o => { const it = base.piste(o.x); if (!o.x.annee) it.approxDec = o.d; return it; });
   return { items, nWin: inWin.length, f, t, dm };
 }
@@ -360,7 +371,7 @@ source('hier', async (ctx, { neuf }) => {
   const dm = decOf(ctx.y), decs = [0, 10, -10, 20, -20, 30, -30].map(d => dm + d).filter(d => d >= 1950 && d <= 2020);
   for (const d of decs) {
     const L = (await base.hierCase(iso, d).catch(() => [])).map(x => { const it = base.piste(x); if (!x.annee) it.approxDec = d; return it; }).filter(neuf);
-    if (L.length >= 5) return toItems(L.slice(0, 40), NAME[ctx.c] || '', ctx.y);
+    if (L.length >= 5) return toItems(radio(L, it => it).slice(0, 40), NAME[ctx.c] || '', ctx.y);
   }
   return [];
 });
