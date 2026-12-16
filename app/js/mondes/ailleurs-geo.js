@@ -75,3 +75,14 @@ export function heureLocale(tz, lon) {
   }
 }
 
+/** Continents des destinations (défis du passeport) : [nom, codes ISO]. */
+export const CONTINENTS = [
+  ['Europe', 'fr be ch gb ie de at nl lu it es pt gr se no dk fi is ee lv lt pl cz sk hu ro bg ua by ru'.split(' ')],
+  ['Afrique', 'ma dz tn eg sn ci gh ng cm cd za'.split(' ')],
+  ['Moyen-Orient', 'tr il lb sa ae'.split(' ')],
+  ['Asie', 'kz pk in cn hk tw kr jp ph vn th my sg id'.split(' ')],
+  ['Amérique du Nord', 'ca us mx gt hn sv ni cr pa cu jm do pr'.split(' ')],
+  ['Amérique du Sud', 'co ve ec pe bo br py uy ar cl'.split(' ')],
+  ['Océanie', 'au nz'.split(' ')],
+];
+export const continentDe = iso => CONTINENTS.find(([, L]) => L.includes(iso))?.[0] || null;

@@ -6,22 +6,23 @@
 //    parmi six ambiances) ; on la retourne (verso : artiste, raison, écoutes, année), on la garde (tampon GARDÉ =
 //    J'aime) ou on la passe ; hublot au ciel de l'heure locale, heure et météo de là-bas, étiquette de bagage,
 //    petit avion qui avance pendant le morceau ;
-//  - le passeport (écran secondaire) : pays visités et tampons.
+//  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-37';
-import { store } from '../store.js?v=2026.12.16-37';
-import { on } from '../events.js?v=2026.12.16-37';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-37';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-37';
-import { header } from '../ui/header.js?v=2026.12.16-37';
-import { toast } from '../ui/toast.js?v=2026.12.16-37';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-37';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-37';
-import * as base from '../base.js?v=2026.12.16-37';
-import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-37';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-37';
-import { VERSION } from '../version.js?v=2026.12.16-37';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-42';
+import { store } from '../store.js?v=2026.12.16-42';
+import { on } from '../events.js?v=2026.12.16-42';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-42';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-42';
+import { header } from '../ui/header.js?v=2026.12.16-42';
+import { toast } from '../ui/toast.js?v=2026.12.16-42';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-42';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-42';
+import * as base from '../base.js?v=2026.12.16-42';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-42';
+import { distances } from '../gouts.js?v=2026.12.16-42';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-42';
+import { VERSION } from '../version.js?v=2026.12.16-42';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -555,34 +556,197 @@ function openBoard(from) {
 matchMedia('(min-width:1360px)').addEventListener('change', () => { if (vis()) { $('#aTermIn').innerHTML = ''; if (term) { closeLayer(term); term.innerHTML = ''; } paintBoard(); } });
 
 // ---------------- passeport ----------------
-let pass = null;
+// Deux usages : 1) des VISAS pour des pays jamais visités, choisis d'après tes goûts, et des défis par continent ;
+// 2) la CARTE DU MONDE de tes écoutes (pays colorés selon l'activité, favori, découvertes du mois, fiche par pays).
+// Données : sillons.app.passeport = { iso: { premier, dernier, visites, gardes } } (inchangé).
+let pass = null, fiche = null, visasMem = null;
+const W_D = [1, .6, .35, .15];
+/**
+ * Visas conseillés. Affinité d'un pays jamais visité = somme pondérée (1 artiste suivi/aimé, .6 à un pas, .35 à deux,
+ * .15 à trois dans gouts.distances) des artistes LOCAUX de son Top 50 (hors Top 50 Monde, artistes présents dans
+ * ≥ 3 Top 50 de pays et stars à ≥ 30 M d'auditeurs), divisée par max(8, nb d'artistes locaux) ; raison = l'artiste le plus proche de tes goûts. Un par continent d'abord ; jamais ton port d'attache.
+ * Les 6 meilleurs sont ensuite vérifiés sur le stock local du pays (même calcul sur ses artistes « pays »/« audience »).
+ * Sans goûts (ou sans réseau) : visas « du jour », un par continent, parmi les stations les mieux fournies.
+ */
+async function visasConseilles() {
+  const P0 = passeport(), D = destinations().filter(i => !P0[i] && i !== DEPART.iso), sig = D.join() + DEPART.iso;
+  if (visasMem?.sig === sig) return visasMem.v;
+  const [c, dist] = await Promise.all([base.classements().catch(() => null), distances().catch(() => null)]);
+  const out = [];
+  if (c?.pays && dist && !dist.demarrage && dist.graines?.size) {
+    const kParNom = new Map(); for (const r of dist.rows.values()) if (!kParNom.has(r[2])) kParNom.set(r[2], r[0]);
+    const noms = iso => { const m = new Map(); for (const t of c.pays[iso]?.titres || []) for (const a of t.artistes || []) { const n = base.normaliser(a.nom); if (n && !m.has(n)) m.set(n, a.nom); } return m; };
+    const freq = new Map(); for (const iso of Object.keys(c.pays)) if (iso !== 'global') for (const n of noms(iso).keys()) freq.set(n, (freq.get(n) || 0) + 1);
+    const monde = new Set(noms('global').keys());
+    for (const iso of D) {
+      if (!c.pays[iso]) continue;
+      const L = [...noms(iso)].filter(([n]) => !monde.has(n) && (freq.get(n) || 0) < 3);
+      let s = 0, best = null;
+      for (const [n, nom] of L) {
+        const k = kParNom.get(n), v = k != null && dist.parK.get(k); if (!v || v.d > 3) continue;
+        if ((dist.rows.get(k)?.[3] || 0) >= 3e7) continue; // star mondiale (≥ 30 M d'auditeurs) : ne dit rien du pays
+        s += W_D[v.d]; if (!best || v.d < best.d) best = { ...v, nom };
+      }
+      if (best) out.push({ iso, conseil: true, aff: s / Math.max(8, L.length), nom: best.nom,
+        raison: best.d === 0 ? `fait partie des artistes ${best.why}` : `${best.d === 1 ? 'est proche de' : 'gravite autour de'} ${best.via}, ${best.why}` });
+    }
+    // vérification sur le stock local des 6 meilleurs (artistes « pays »/« audience » de ailleurs/<iso>.json, le même
+    // fichier que la station chargera) : l'affinité devient la part pondérée de SES artistes locaux proches de tes goûts
+    out.sort((a, b) => b.aff - a.aff);
+    const vus0 = new Set(), cand = [...out.filter(v => !vus0.has(continentDe(v.iso)) && vus0.add(continentDe(v.iso))), ...out].filter((v, i, L) => L.indexOf(v) === i).slice(0, 6);
+    const ids = await base.compactIds().catch(() => null), kDe = new Map();
+    if (ids?.ids) for (const [k, x] of Object.entries(ids.ids)) if (x?.[0]) kDe.set(x[0], +k);
+    await Promise.all(cand.map(async v => {
+      const st = await base.ailleurs(v.iso).catch(() => null), arts = new Map();
+      for (const t of st?.titres || []) if (t.origine !== 'etranger') for (const [id, nom] of (t.artistes || []).slice(0, 1)) if (id && (!arts.has(id) || t.origine === 'pays')) arts.set(id, [nom, t.origine === 'audience' ? .5 : 1]);
+      let sc = 0, best = null; // un artiste « audience » (très écouté là-bas, pas du pays) compte moitié
+      for (const [id, [nom, w]] of arts) { const pk = dist.parK.get(kDe.get(id)); if (!pk || pk.d > 3) continue; sc += W_D[pk.d] * w; if (!best || pk.d + (1 - w) * 2 < best.d + (1 - best.w) * 2) best = { ...pk, nom, w }; }
+      v.local = arts.size ? sc / Math.max(15, arts.size) : 0;
+      if (best) { v.nom = best.nom; v.ou = best.w < 1 ? 'très écouté là-bas' : 'artiste du pays'; v.raison = best.d === 0 ? `fait partie des artistes ${best.why}` : `${best.d === 1 ? 'est proche de' : 'gravite autour de'} ${best.via}, ${best.why}`; }
+    }));
+    cand.sort((a, b) => (b.local - a.local) || (b.aff - a.aff));
+    const vus = new Set(), tri = [...cand.filter(v => !vus.has(continentDe(v.iso)) && vus.add(continentDe(v.iso))), ...cand];
+    out.length = 0; for (const v of tri) if (out.length < 3 && !out.includes(v)) out.push(v);
+  }
+  // complément neutre : pays variés (un par continent) et populaires (stations les mieux fournies), tournant chaque jour
+  const jour = new Date().toDateString(), pris = new Set(out.map(v => v.iso));
+  const conts = CONTINENTS.map(([nom, L]) => [nom, L.filter(i => D.includes(i) && !pris.has(i)).sort((a, b) => (A.ix.pays[b].titres || 0) - (A.ix.pays[a].titres || 0))]).filter(([, L]) => L.length);
+  conts.sort((a, b) => hash(jour + a[0]) - hash(jour + b[0]));
+  for (const [nom, L] of conts) {
+    if (out.length >= 3) break;
+    const iso = L[hash(jour + nom) % Math.min(4, L.length)], vierge = !Object.keys(P0).some(i => continentDe(i) === nom);
+    out.push({ iso, conseil: false, raison: `station bien fournie (${A.ix.pays[iso].titres} titres locaux)${vierge ? ` · premier pas ${nom === 'Moyen-Orient' ? 'au' : 'en'} ${nom}` : ''}` });
+  }
+  visasMem = { sig, v: out };
+  return out;
+}
+const dtc = t => { if (!t) return '—'; const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}·${MOIS[d.getMonth()]}·${String(d.getFullYear()).slice(2)}`; };
+const dtl = t => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const pl = (n, m, f = '') => `${n} ${m}${n > 1 ? 's' : ''}${f ? ' ' + f + (n > 1 ? 's' : '') : ''}`;
+/** Niveau d'activité d'un pays sur la carte : 0 jamais, 1 escale, 2 habitué, 3 coup de cœur (score = visites + 2 × gardées). */
+const niveau = e => { if (!e) return 0; const s = (e.visites || 1) + 2 * (e.gardes || 0); return s >= 8 ? 3 : s >= 3 ? 2 : 1; };
+const NIV = ['Pas encore', 'Escale', 'Habitué', 'Coup de cœur'];
+const favori = P0 => Object.entries(P0).filter(([i, e]) => GEO[i] && e.gardes).sort((a, b) => (b[1].gardes - a[1].gardes) || ((b[1].visites || 0) - (a[1].visites || 0)))[0]?.[0] || null;
+const duMois = (P0) => { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return Object.entries(P0).filter(([i, e]) => GEO[i] && (e.premier || 0) >= m0).sort((a, b) => a[1].premier - b[1].premier).map(([i]) => i); };
+const CREST = `<svg class="pp-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M3 32h58M32 3c-9 8-9 50 0 58M32 3c9 8 9 50 0 58" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
+const MAPVB = [8, -14, 906, 342];
+
+function carteHTML(P0, fav, neufs) {
+  const D = destinations(), [hx, hy] = proj(DEPART.g[2], DEPART.g[1]);
+  const pts = D.map(i => { const [x, y] = proj(GEO[i][2], GEO[i][1]), n = niveau(P0[i]); return { i, x, y, n }; }).sort((a, b) => a.n - b.n);
+  const R = matchMedia('(min-width:960px)').matches ? [2.6, 5, 7, 9] : [3.6, 7, 9.5, 12]; // plus gros sur téléphone (carte réduite)
+  return `<svg class="pp-mapsvg" viewBox="${MAPVB.join(' ')}" role="img" aria-label="Planisphère de tes voyages : ${Object.keys(P0).filter(i => GEO[i]).length} pays visités">
+    <defs><pattern id="ppGrat" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="rgba(20,49,92,.07)" stroke-width="1"/></pattern></defs>
+    <rect x="${MAPVB[0]}" y="${MAPVB[1]}" width="${MAPVB[2]}" height="${MAPVB[3]}" fill="url(#ppGrat)"/>
+    <path class="land" d="${TERRES}"/><path class="hole" d="${LACS}"/>
+    ${pts.map(p => `<circle class="pd n${p.n}${neufs.includes(p.i) ? ' neuf' : ''}" data-iso="${p.i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${R[p.n]}"/>`).join('')}
+    ${fav ? (() => { const [x, y] = proj(GEO[fav][2], GEO[fav][1]); return `<circle class="fav" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R[3] + 6}"/><text class="favt" x="${x.toFixed(1)}" y="${(y - R[3] - 10).toFixed(1)}">★</text>`; })() : ''}
+    <rect class="home" x="${hx - 5}" y="${hy - 5}" width="10" height="10" rx="2"/>
+  </svg>`;
+}
+function visaHTML(v, k) {
+  const i = v.iso, g = GEO[i], c = STAMP_C[hash(i) % STAMP_C.length];
+  return `<li class="pp-visa" style="--c:${c}">
+    <div class="vh"><span>${v.conseil ? 'VISA CONSEILLÉ' : 'VISA DU JOUR'}</span><span>N° ${String(hash(i + 'v') % 90000 + 10000)}</span></div>
+    <div class="vb"><b>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span>
+      <p>${v.conseil ? `Proche de ce que tu aimes : <em>${esc(v.nom)}</em>, ${esc(v.ou || 'au Top 50 du pays')}, ${esc(v.raison)}.` : `Pour voir du pays : <em>${esc(v.raison)}</em>.`}</p></div>
+    <i class="slot" aria-hidden="true">À<br>TAMPONNER</i>
+    <button type="button" class="vgo" data-go="${i}">${PLANE}Embarquer pour ${esc(g[0])}</button>
+    <span class="mrz" aria-hidden="true">V&lt;SLN${esc(g[3])}&lt;&lt;${esc(pad(nomPays(i), 12).replace(/ /g, '<'))}&lt;&lt;${k + 1}</span>
+  </li>`;
+}
+function defisHTML(P0, D) {
+  return CONTINENTS.map(([nom, L]) => {
+    const dispo = L.filter(i => D.includes(i)); if (!dispo.length) return '';
+    const vus = dispo.filter(i => P0[i]).length, but = Math.min(5, dispo.length), ok = vus >= but;
+    const proch = dispo.filter(i => !P0[i] && i !== DEPART.iso).sort((a, b) => (A.ix.pays[b].titres || 0) - (A.ix.pays[a].titres || 0))[hash(new Date().toDateString() + nom) % 3] || dispo.find(i => !P0[i]);
+    return `<li class="pp-def${ok ? ' ok' : ''}">
+      <div class="dt"><b>${esc(nom)}</b><span>${Math.min(vus, but)}/${but} pays${ok && vus < dispo.length ? ` · ${vus}/${dispo.length} en tout` : ''}</span></div>
+      <span class="dots" role="img" aria-label="${Math.min(vus, but)} sur ${but}">${Array.from({ length: but }, (_, k) => `<i class="${k < vus ? 'on' : ''}"></i>`).join('')}</span>
+      ${ok ? `<i class="medal" aria-label="Défi ${esc(nom)} réussi">✦<br>${esc(nom.toUpperCase())}<br>VALIDÉ</i>` : proch ? `<button type="button" class="dgo" data-go="${proch}" aria-label="Prochaine escale en ${esc(nom)} : ${esc(ville(proch))}, ${esc(nomPays(proch))}">${esc(ville(proch))} ›</button>` : ''}
+    </li>`;
+  }).join('');
+}
 function openPasseport(from) {
   if (!pass) {
     pass = document.createElement('section'); pass.className = 'a-sheet pass-sh'; pass.hidden = true; pass.setAttribute('role', 'dialog'); pass.setAttribute('aria-modal', 'true'); pass.setAttribute('aria-labelledby', 'aPassH');
     document.body.appendChild(pass);
     pass.addEventListener('change', e => { const sel = e.target.closest('[data-depart]'); if (!sel) return; store.set('app.depart', sel.value); choisirDepart(sel.value); const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`; if ($('#aTermIn')) $('#aTermIn').innerHTML = ''; if (term) term.innerHTML = ''; paint(); paintBoard(); openPasseport(); pass.querySelector('[data-depart]')?.focus(); });
-    pass.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(pass); const b = e.target.closest('[data-go]'); if (b) { closeLayer(pass); A.pick = b.dataset.go; embarquer(b.dataset.go); } });
+    pass.addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) { closeLayer(pass); return; }
+      const b = e.target.closest('[data-go]'); if (b) { partir(b.dataset.go); return; }
+      const f = e.target.closest('[data-fiche]'); if (f) { openFiche(f.dataset.fiche, f); return; }
+      const svg = e.target.closest('.pp-mapsvg'); if (svg) { // toucher la carte : le pays le plus proche du doigt (rayon 26 px)
+        const r = svg.getBoundingClientRect(), sx = r.width / MAPVB[2]; let best = null, bd = 26;
+        for (const c of svg.querySelectorAll('.pd')) { const d = Math.hypot(r.left + (c.cx.baseVal.value - MAPVB[0]) * sx - e.clientX, r.top + (c.cy.baseVal.value - MAPVB[1]) * sx - e.clientY) - (c.classList.contains('n0') ? 6 : 0); if (d < bd) { bd = d; best = c.dataset.iso; } }
+        if (best) openFiche(best, $('.pp-maptip', pass));
+      }
+    });
   }
-  const P0 = passeport(), L = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (a[1].premier || 0) - (b[1].premier || 0));
+  const P0 = passeport(), D = destinations(), L = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (a[1].premier || 0) - (b[1].premier || 0));
   const g = L.reduce((s, [, e]) => s + (e.gardes || 0), 0), v = L.reduce((s, [, e]) => s + (e.visites || 0), 0);
   const kmTot = L.reduce((s, [i, e]) => s + km(GEO[i][1], GEO[i][2]) * (e.visites || 1), 0);
-  const vides = Math.max(6, Math.ceil((L.length + 2) / 3) * 3) - L.length;
-  const blanc = destinations().filter(i => !P0[i]); const sug = blanc[hash(new Date().toDateString()) % (blanc.length || 1)];
-  const dt = t => { if (!t) return '—'; const d = new Date(t); return `${d.getDate()}·${MOIS[d.getMonth()]}·${String(d.getFullYear()).slice(2)}`; };
-  const depuis = t => { const j = Math.floor((Date.now() - t) / 864e5); return j <= 0 ? 'aujourd’hui' : j === 1 ? 'hier' : `il y a ${j} jours`; };
-  const recents = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (b[1].dernier || 0) - (a[1].dernier || 0)).slice(0, 3);
-  const FORMES = ['rond', 'rect', 'ovale', 'hexa'];
-  const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
-  pass.innerHTML = `<button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button>
-    <div class="pp-cov"><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · TITULAIRE : TOI · PORT D’ATTACHE : ${esc(DV().toUpperCase())}</p><label class="pp-dep">Port d’attache <select data-depart>${Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr')).map(i => `<option value="${i}" ${i === DEPART.iso ? 'selected' : ''}>${esc(GEO[i][0])}</option>`).join('')}</select></label></div>
-    <dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}</dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Cartes gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + ' k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>
-    ${recents.length ? `<h3 class="pp-h">Derniers voyages</h3><ul class="pp-rec">${recents.map(([i, e]) => `<li><b>${esc(ville(i))}</b><span>${esc(nomPays(i))} · ${depuis(e.dernier || e.premier)} · ${pl(e.gardes || 0, 'carte')} gardée${(e.gardes || 0) > 1 ? 's' : ''}</span><button type="button" data-go="${i}" aria-label="Retourner à ${esc(ville(i))}">${PLANE}Y retourner</button></li>`).join('')}</ul>` : ''}
-    <h3 class="pp-h">Visas et tampons</h3>
-    <div class="page" role="list">${L.map(([i, e], k) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
-      return `<button type="button" role="listitem" class="tp ${f}" data-go="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte')} gardée${(e.gardes || 0) > 1 ? 's' : ''}. Y retourner">
-        <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dt(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }).join('')}${'<i class="empty" aria-hidden="true">VISA</i>'.repeat(vides)}</div>
-    <div class="visa">${L.length ? '' : '<b>Pas encore de tampon.</b> Embarque pour une destination : elle se tamponne ici, avec la date et les cartes gardées.<br>'}${sug ? `<b>Page blanche</b> : ${esc(nomPays(sug))}. <button type="button" class="lnk2" data-go="${sug}">Embarquer pour ${esc(ville(sug))} ›</button>` : ''}</div>`;
+  const fav = favori(P0), neufs = duMois(P0), FORMES = ['rond', 'rect', 'ovale', 'hexa'];
+  const vides = Math.max(6, Math.ceil((L.length + 1) / 3) * 3) - L.length;
+  const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' });
+  const sel = `<select data-depart aria-label="Port d’attache">${Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr')).map(i => `<option value="${i}" ${i === DEPART.iso ? 'selected' : ''}>${esc(GEO[i][0])}</option>`).join('')}</select>`;
+  const pg = (n, cls, i, h, body) => `<section class="pp-pg ${cls}" style="--i:${i}" aria-labelledby="ppH${n}"><h3 class="pp-h" id="ppH${n}">${h}</h3>${body}<span class="pp-no" aria-hidden="true">— ${n} —</span></section>`;
+  pass.innerHTML = `<div class="pp-book">
+    <header class="pp-cov">${CREST}<div><h2 id="aPassH">PASSEPORT MUSICAL</h2><p>SILLONS · LIBRE CIRCULATION DES ÉCOUTES</p></div>
+      <button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button></header>
+    <div class="pp-pages">
+    ${pg(1, 'pp-idt', 0, 'Titulaire', `<div class="idg"><div class="ph" aria-hidden="true"><i></i></div><dl>
+        <div><dt>Nom</dt><dd>TOI</dd></div><div><dt>Délivré le</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
+        <div class="dep"><dt>Port d’attache</dt><dd>${sel}</dd></div></dl></div>
+      <dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}<small>/${D.length}</small></dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + 'k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>
+      <span class="wm" aria-hidden="true">${CREST}</span><p class="mrz" aria-hidden="true">P&lt;SLN${esc(pad(DV(), 9).replace(/ /g, '<'))}&lt;&lt;TOI&lt;&lt;&lt;${String(L.length).padStart(3, '0')}&lt;${String(g).padStart(4, '0')}&lt;&lt;</p>`)}
+    ${pg(2, 'pp-vis', 1, 'Visas', `<p class="pp-sub">Des pays où tu n’es jamais allé, choisis d’après tes goûts. Embarque : le visa est tamponné.</p><ul class="pp-visas" aria-busy="true"><li class="pp-wait">Le consulat étudie ton dossier…</li></ul>`)}
+    ${pg(3, 'pp-map', 2, 'Carte de tes écoutes', `<div class="pp-mapw">${carteHTML(P0, fav, neufs)}</div><p class="pp-maptip" tabindex="-1">Touche un pays sur la carte pour ouvrir sa fiche.</p>
+      <ul class="pp-lg" aria-label="Légende">${[1, 2, 3].map(n => `<li><i class="sw n${n}" aria-hidden="true"></i>${NIV[n]}</li>`).join('')}<li><i class="sw n0" aria-hidden="true"></i>Pas encore</li><li><i class="sw neuf" aria-hidden="true"></i>Nouveau ce mois</li><li><i class="sw home" aria-hidden="true"></i>${esc(DV())}</li></ul>
+      <div class="pp-hl">
+        <div class="fav"><small>Pays favori</small>${fav ? `<button type="button" data-fiche="${fav}"><b>★ ${esc(nomPays(fav))}</b><span>${pl(P0[fav].gardes, 'carte', 'gardée')}</span></button>` : '<p>Garde des cartes : le pays qui en a le plus devient ton favori.</p>'}</div>
+        <div class="neufs"><small>Découvertes de ${esc(mois)}</small>${neufs.length ? `<ul>${neufs.map(i => `<li><button type="button" data-fiche="${i}">${esc(nomPays(i))}</button></li>`).join('')}</ul>` : '<p>Aucun nouveau pays ce mois-ci : un visa t’attend ci-dessous.</p>'}</div>
+      </div>`)}
+    ${pg(4, 'pp-dfs', 3, 'Défis par continent', `<ul class="pp-defis">${defisHTML(P0, D)}</ul>`)}
+    ${pg(5, 'pp-tps', 4, 'Tampons d’entrée', `<div class="page" role="list">${L.map(([i, e]) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
+      return `<button type="button" role="listitem" class="tp ${f}" data-fiche="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte', 'gardée')}. Ouvrir la fiche">
+        <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dtc(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }).join('')}${'<i class="empty" aria-hidden="true">VISA</i>'.repeat(vides)}</div>
+      ${L.length ? '' : '<p class="pp-sub">Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.</p>'}`)}
+    </div></div>`;
   openLayer(pass, from);
+  visasConseilles().then(V => {
+    const ul = pass && $('.pp-visas', pass); if (!ul) return;
+    ul.removeAttribute('aria-busy');
+    const sub = $('.pp-vis .pp-sub', pass); if (sub && !V.some(x => x.conseil)) sub.textContent = 'Des pays où tu n’es jamais allé, variés et bien fournis. Note ou suis des artistes : les visas suivront tes goûts.';
+    ul.innerHTML = V.length ? V.map(visaHTML).join('') : '<li class="pp-wait">Tous les visas sont tamponnés : tu as fait le tour du monde.</li>';
+  });
+}
+function partir(iso) {
+  if (fiche && !fiche.hidden) closeLayer(fiche);
+  if (pass && !pass.hidden) closeLayer(pass);
+  A.pick = iso; embarquer(iso);
+}
+/** Fiche d'un pays : dates, visites, cartes gardées, « Y retourner » (ou « Embarquer » s'il n'est pas encore visité). */
+function openFiche(iso, from) {
+  if (!GEO[iso]) return;
+  if (!fiche) {
+    fiche = document.createElement('section'); fiche.className = 'pp-fiche ail-sheet'; fiche.hidden = true; fiche.setAttribute('role', 'dialog'); fiche.setAttribute('aria-modal', 'true'); fiche.setAttribute('aria-labelledby', 'ppFicheH');
+    document.body.appendChild(fiche);
+    fiche.addEventListener('click', e => { if (e.target.closest('[data-fclose]')) closeLayer(fiche); const b = e.target.closest('[data-go]'); if (b) partir(b.dataset.go); });
+  }
+  const e = passeport()[iso], g = GEO[iso], c = STAMP_C[hash(iso) % STAMP_C.length], fav = favori(passeport()) === iso;
+  fiche.innerHTML = `<div class="fb" data-fclose aria-hidden="true"></div>
+    <div class="fc" style="--c:${c}">
+      <button type="button" class="x" data-fclose aria-label="Fermer la fiche">✕</button>
+      <span class="fk">${e ? 'FICHE D’ENTRÉE' : 'PAYS À DÉCOUVRIR'} · ${esc(continentDe(iso) || '')}</span>
+      <h3 id="ppFicheH">${esc(nomPays(iso))}${fav ? ' <span class="fv">★ favori</span>' : ''}</h3>
+      <p class="fcity">${esc(g[0])} · ${esc(g[3])} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km de ${esc(DV())}</p>
+      ${e ? `<dl><div><dt>Première visite</dt><dd>${dtl(e.premier)}</dd></div><div><dt>Dernière visite</dt><dd>${dtl(e.dernier || e.premier)}</dd></div>
+        <div><dt>Visites</dt><dd>${e.visites || 1}</dd></div><div><dt>Cartes gardées</dt><dd>${e.gardes || 0}</dd></div></dl>
+        <i class="fst" aria-hidden="true">${esc(g[3])}<br>${dtc(e.premier)}<br>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}</i>` : `<p class="fnone">Pas encore de tampon pour ce pays. ${A.ix?.pays?.[iso]?.titres ? `Sa station compte ${A.ix.pays[iso].titres} titres locaux.` : ''}</p>`}
+      <button type="button" class="fgo" data-go="${iso}">${PLANE}${e ? 'Y retourner' : 'Embarquer pour ' + esc(g[0])}</button>
+    </div>`;
+  openLayer(fiche, from);
 }
 
 // ---------------- mémoire de la station (sillons.app.ailleurs) ----------------
@@ -608,6 +772,6 @@ on('progress', () => { if (vis()) paintFlight(); });
 on('rates', () => { if (vis()) { const it = stationJoue() ? current() : A.pool[0]; if (it) { const g = getRate(it)?.r === 'like'; $('#aKeep')?.setAttribute('aria-pressed', g); $('#aDeck .pc.top .kept-stamp')?.classList.toggle('on', g); } } });
 setInterval(() => { if (vis() && !document.hidden) paintInfo(); }, 30000);
 // en quittant Ailleurs (retour, raccourci, autre monde), ses fenêtres se ferment
-on('route', r => { if (r === 'ailleurs') return; for (const el of [term, pass]) if (el && !el.hidden) closeLayer(el); });
+on('route', r => { if (r === 'ailleurs') return; for (const el of [fiche, term, pass]) if (el && !el.hidden) closeLayer(el); });
 export const ailleursState = A;
 
