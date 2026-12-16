@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-2';
-import { norm } from './util.js?v=2026.12.16-2';
-import { emit, on } from './events.js?v=2026.12.16-2';
-import { dz } from './deezer.js?v=2026.12.16-2';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-2';
+import { store } from './store.js?v=2026.12.16-3';
+import { norm } from './util.js?v=2026.12.16-3';
+import { emit, on } from './events.js?v=2026.12.16-3';
+import { dz } from './deezer.js?v=2026.12.16-3';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-3';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -129,18 +129,21 @@ export async function syncLikes() {
 // ---- lecture sur l'appareil Spotify actif ----
 export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
 export async function spPlayUris(uris, deviceId) {
-  const go = id => spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: { uris } });
+  const go = (id, pos) => spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } });
+  // sur ordinateur, le lecteur intégré est prioritaire dès qu'il est prêt : jamais deux appareils qui se disputent le son
+  const web = mobile ? null : await lecteurWeb();
+  if (web && (!deviceId || deviceId === web)) { await go(web); return; }
   try { await go(deviceId); return; }
   catch (e) { if (e.status !== 404) throw e; }
-  // 1) un appareil Spotify ouvert (même inactif)
+  // un appareil Spotify ouvert (même inactif)
   const dev = (await spDevices().catch(() => []))[0];
   if (dev) { await go(dev.id); return; }
-  // 2) sur ordinateur : le lecteur Spotify intégré à Sillons
-  const web = await lecteurWeb();
   if (web) { await go(web); return; }
-  // 3) sinon : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
+  // sinon (téléphone) : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
   await reveillerSpotify(uris, go);
 }
+/** À appeler pendant le geste de l'utilisateur (toucher ▶) : le navigateur autorise alors le son du lecteur intégré. */
+export function preparerSon() { try { W.player?.activateElement?.(); } catch { } }
 
 // ---- lecteur Spotify intégré (ordinateur, compte Premium) ----
 const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -182,7 +185,11 @@ async function reveillerSpotify(uris, go) {
   try { location.href = tr.startsWith('spotify:') ? tr : 'spotify:'; } catch { }
   const id = await chercherAppareil(25000);
   if (!id) { const e = new Error('Spotify ne s’est pas ouvert'); e.status = 404; throw e; }
-  attente = null; await go(id);
+  attente = null;
+  // l'appli joue déjà le titre : on garde le même appareil et la même position, on y ajoute seulement la suite
+  const st = await spApi('/me/player').catch(() => null);
+  if (st?.device?.id === id && st?.item?.uri === tr) await go(id, st.progress_ms || 0);
+  else await go(id);
 }
 async function chercherAppareil(ms) {
   const fin = Date.now() + ms;
