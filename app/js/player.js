@@ -2,14 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.16-43';
-import { emit, on } from './events.js?v=2026.12.16-43';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-43';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-43';
-import { keysOf } from './util.js?v=2026.12.16-43';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.16-43';
-import { safeImg } from './util.js?v=2026.12.16-43';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-43';
+import { store, session } from './store.js?v=2026.12.16-48';
+import { emit, on } from './events.js?v=2026.12.16-48';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-48';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-48';
+import { keysOf } from './util.js?v=2026.12.16-48';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.16-48';
+import { safeImg } from './util.js?v=2026.12.16-48';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-48';
 
 export const P = {
   queue: [], i: -1,
