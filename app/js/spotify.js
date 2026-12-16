@@ -3,13 +3,13 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-1';
-import { norm } from './util.js?v=2026.12.16-1';
-import { emit, on } from './events.js?v=2026.12.16-1';
-import { dz } from './deezer.js?v=2026.12.16-1';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-1';
+import { store } from './store.js?v=2026.12.16-2';
+import { norm } from './util.js?v=2026.12.16-2';
+import { emit, on } from './events.js?v=2026.12.16-2';
+import { dz } from './deezer.js?v=2026.12.16-2';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-2';
 
-const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify';
+const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
 const onLocal = location.origin === 'http://127.0.0.1:8888';
 export const canSpotify = onLocal || location.protocol === 'https:';
@@ -59,7 +59,7 @@ export function spLogout() { sp.tok = null; store.set('spTok', null); emit('spot
 export function spErrMsg(e) {
   if (e.status === 403 && e.reason === 'PREMIUM_REQUIRED') return 'Spotify refuse : la lecture demande un compte Premium.';
   if (e.status === 403) return 'Spotify refuse l\'action : il faut un compte Premium autorisé sur l\'appli Sillons.';
-  if (e.status === 404) return 'Aucun appareil Spotify actif : ouvre l\'appli Spotify (téléphone ou ordinateur), puis réessaie.';
+  if (e.status === 404) return 'Spotify n’a pas répondu : ouvre l’appli Spotify, puis touche ▶ à nouveau.';
   return e.message || 'Erreur Spotify';
 }
 
@@ -129,13 +129,69 @@ export async function syncLikes() {
 // ---- lecture sur l'appareil Spotify actif ----
 export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
 export async function spPlayUris(uris, deviceId) {
-  const q = deviceId ? '?device_id=' + encodeURIComponent(deviceId) : '';
-  try { await spApi('/me/player/play' + q, { method: 'PUT', body: { uris } }); }
-  catch (e) {
-    if (e.status !== 404) throw e;
-    const dev = (await spDevices())[0]; if (!dev) throw e;
-    await spApi('/me/player/play?device_id=' + encodeURIComponent(dev.id), { method: 'PUT', body: { uris } });
+  const go = id => spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: { uris } });
+  try { await go(deviceId); return; }
+  catch (e) { if (e.status !== 404) throw e; }
+  // 1) un appareil Spotify ouvert (même inactif)
+  const dev = (await spDevices().catch(() => []))[0];
+  if (dev) { await go(dev.id); return; }
+  // 2) sur ordinateur : le lecteur Spotify intégré à Sillons
+  const web = await lecteurWeb();
+  if (web) { await go(web); return; }
+  // 3) sinon : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
+  await reveillerSpotify(uris, go);
+}
+
+// ---- lecteur Spotify intégré (ordinateur, compte Premium) ----
+const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const W = { id: null, player: null, pret: null, ko: false };
+/** Identifiant d'appareil du lecteur intégré, ou null (téléphone, pas Premium, permission manquante…). */
+export function lecteurWeb() {
+  if (mobile || W.ko || !spOn()) return Promise.resolve(null);
+  if (W.id) return Promise.resolve(W.id);
+  W.pret ||= new Promise(res => {
+    const fin = id => { clearTimeout(t); if (!id) { W.ko = true; W.pret = null; } res(id); };
+    const t = setTimeout(() => fin(null), 12000);
+    const creer = () => {
+      const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: 0.8, getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
+      W.player = pl;
+      pl.addListener('ready', ({ device_id }) => { W.id = device_id; emit('spotify', { on: true, web: true }); fin(device_id); });
+      pl.addListener('not_ready', () => { W.id = null; });
+      pl.addListener('account_error', () => fin(null));
+      pl.addListener('initialization_error', () => fin(null));
+      pl.addListener('authentication_error', () => { if (!store.get('app.spStreamMsg', 0)) { store.set('app.spStreamMsg', Date.now()); emit('toast', { msg: 'Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes).' }); } fin(null); });
+      pl.connect();
+    };
+    if (window.Spotify?.Player) creer();
+    else { window.onSpotifyWebPlaybackSDKReady = creer; const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.onerror = () => fin(null); document.head.appendChild(sc); }
+  });
+  return W.pret;
+}
+// le navigateur n'autorise le son qu'après un geste : on « débloque » le lecteur au premier toucher
+addEventListener('pointerdown', () => { try { W.player?.activateElement?.(); } catch { } }, { capture: true });
+// sur ordinateur, on prépare le lecteur intégré dès que Spotify est connecté (il apparaît alors comme appareil)
+if (!mobile) setTimeout(() => { if (spOn()) lecteurWeb(); }, 2500);
+
+// ---- réveiller l'appli Spotify (téléphone, ou ordinateur sans lecteur intégré) ----
+let attente = null;
+async function reveillerSpotify(uris, go) {
+  attente = { uris, go, at: Date.now() };
+  emit('toast', { msg: 'Ouverture de Spotify… la lecture démarre dès qu’il est prêt.' });
+  const tr = String(uris[0] || '');
+  // ouvrir l'appli sur le bon titre : elle commence à jouer, puis Sillons reprend la main sur la suite
+  try { location.href = tr.startsWith('spotify:') ? tr : 'spotify:'; } catch { }
+  const id = await chercherAppareil(25000);
+  if (!id) { const e = new Error('Spotify ne s’est pas ouvert'); e.status = 404; throw e; }
+  attente = null; await go(id);
+}
+async function chercherAppareil(ms) {
+  const fin = Date.now() + ms;
+  while (Date.now() < fin) {
+    await new Promise(r => setTimeout(r, document.hidden ? 1500 : 1200));
+    if (document.hidden) continue;
+    const d = (await spDevices().catch(() => []))[0]; if (d) return d.id;
   }
+  return null;
 }
 /** État complet du lecteur Spotify (appareil, titre, position), ou null si rien ne joue. */
 export const spState = () => spApi('/me/player');
