@@ -1,20 +1,20 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-16';
-import { on, emit } from '../events.js?v=2026.12.16-16';
-import { store, session } from '../store.js?v=2026.12.16-16';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-16';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.16-16';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.16-16';
-import { header, meDisc } from './header.js?v=2026.12.16-16';
-import { toast } from './toast.js?v=2026.12.16-16';
-import { openGuide } from './guide.js?v=2026.12.16-16';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-16';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-16';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-16';
-import { discHtml } from './lecteur.js?v=2026.12.16-16';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-16';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-18';
+import { on, emit } from '../events.js?v=2026.12.16-18';
+import { store, session } from '../store.js?v=2026.12.16-18';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-18';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.16-18';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.16-18';
+import { header, meDisc } from './header.js?v=2026.12.16-18';
+import { toast } from './toast.js?v=2026.12.16-18';
+import { openGuide } from './guide.js?v=2026.12.16-18';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-18';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-18';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-18';
+import { discHtml } from './lecteur.js?v=2026.12.16-18';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-18';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -24,9 +24,40 @@ export function renderProfil(v) { view = v; v.className = 'view profil P'; draw(
 
 function tg(id, on, label) { return `<button type="button" class="tg" role="switch" id="${id}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`; }
 
-const notesListe = () => Object.values(R.rates).filter(e => e.r === ui.tab).sort((a, b) => (b.at || 0) - (a.at || 0));
+const nf = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const filtre = (L, q) => { q = nf(q).trim(); return q ? L.filter(e => nf(e.title + ' ' + (e.artists || []).join(' ')).includes(q)) : L; };
+const notesListe = () => filtre(Object.values(R.rates).filter(e => e.r === ui.tab).sort((a, b) => (b.at || 0) - (a.at || 0)), ui.nq);
+const melange = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+/** Joue le titre choisi, puis le reste de la liste dans un ordre aléatoire. */
+function jouerChoisi(L, i, label) { const it = L[i]; if (!it) return; setQueue([it, ...melange(L.filter((_, j) => j !== i))], { ctx: { label, tout: true }, autoplay: true }); }
+const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why });
 /** Playlists Spotify : chargées une fois à l'ouverture du profil. */
 function chargerPlaylists() { if (!spOn() || ui.pls !== undefined) return; ui.pls = null; spPlaylists().then(L => { ui.pls = L; }).catch(e => { ui.pls = { err: spErrMsg(e) }; }).finally(() => { if (view?.isConnected) draw(); }); }
+
+function playlistsHtml() {
+  if (!spOn()) return '<p class="muted">Connecte Spotify (Profil › Comptes) pour retrouver tes playlists ici.</p>';
+  if (ui.plOpen != null) {
+    if (!ui.plT) return `<button type="button" class="pill sm" id="plBack">‹ Mes playlists</button><p class="muted">Chargement de « ${esc(ui.plNom)} »…</p>`;
+    const L = filtre(ui.plT, ui.plQ);
+    return `<div class="pl-h"><button type="button" class="pill sm" id="plBack">‹ Mes playlists</button><b>${esc(ui.plNom)}</b><button type="button" class="pill sm" id="plShuffle">${ic('play')} Lecture aléatoire</button></div>
+      <label class="rch"><span class="sr">Chercher dans la playlist</span><input type="search" id="plQ" placeholder="Chercher dans « ${esc(ui.plNom)} »…" autocomplete="off" value="${esc(ui.plQ || '')}"></label>
+      <ul class="nl pl-tl">${L.slice(0, ui.plShown || 100).map((e, i) => `<li><button type="button" class="pl-row" data-plt="${i}">${discHtml(e)}<span class="pl-t"><b>${esc(e.title)}</b><small>${esc((e.artists || []).join(', '))}</small></span></button></li>`).join('') || '<li class="empty">Aucun titre.</li>'}</ul>`;
+  }
+  const P0 = R.likes?.length ? [{ id: 'likes', nom: 'Titres likés', n: R.likes.length, img: '' , likes: true }] : [];
+  const pls = P0.concat(Array.isArray(ui.pls) ? ui.pls : []);
+  const etat = ui.pls == null ? '<p class="muted">Chargement de tes playlists…</p>' : ui.pls.err ? `<p class="muted">${esc(ui.pls.err)}</p>` : '';
+  return `${pls.length ? `<ul class="pl-l">${pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i${p.likes ? ' pl-like' : ''}" ${p.img ? `style="background-image:url('${esc(p.img)}')"` : ''}>${p.likes ? ic('heartFull') : ''}</span><span class="pl-t"><b>${esc(p.nom)}</b><small>${nfr(p.n)} titre${p.n > 1 ? 's' : ''}</small></span><span class="pl-go" aria-hidden="true">›</span></button></li>`).join('')}</ul>` : ''}${etat}`;
+}
+async function ouvrirPlaylist(i) {
+  const P0 = R.likes?.length ? [{ id: 'likes', nom: 'Titres likés', likes: true }] : [];
+  const p = P0.concat(Array.isArray(ui.pls) ? ui.pls : [])[+i]; if (!p) return;
+  ui.plOpen = p.id; ui.plNom = p.nom; ui.plQ = ''; ui.plT = null; draw();
+  try {
+    const L = p.likes ? R.likes.map(l => ({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year })) : await spPlaylistTitres(p.id, 1000);
+    ui.plT = L.map(x => enItem(x, 'Ta playlist · ' + p.nom));
+  } catch (err) { toast(spErrMsg(err), { err: true }); ui.plOpen = null; }
+  draw();
+}
 
 function draw() {
   chargerPlaylists();
@@ -72,11 +103,12 @@ function draw() {
     </div>
 
     <div class="pt"><h2 id="plH">Mes playlists</h2></div>
-    <div class="card pl-c" aria-labelledby="plH">${!spOn() ? '<p class="muted">Connecte Spotify (Profil › Comptes) pour retrouver tes playlists ici.</p>' : ui.pls == null ? '<p class="muted">Chargement de tes playlists…</p>' : ui.pls.err ? `<p class="muted">${esc(ui.pls.err)}</p>` : !ui.pls.length ? '<p class="muted">Aucune playlist sur ton compte Spotify.</p>' : `<ul class="pl-l">${ui.pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i" ${p.img ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><span class="pl-t"><b>${esc(p.nom)}</b><small>${nfr(p.n)} titre${p.n > 1 ? 's' : ''}</small></span><span class="pl-go" aria-hidden="true">${ic('play')}</span></button></li>`).join('')}</ul>`}</div>
+    <div class="card pl-c" aria-labelledby="plH">${playlistsHtml()}</div>
 
-    <div class="pt"><h2>Mes notes</h2><span>${nfr(c.total)}</span><button type="button" class="pill sm" id="notesPlay">${ic('play')} Écouter cet onglet</button></div>
+    <div class="pt"><h2>Mes notes</h2><span>${nfr(c.total)}</span><button type="button" class="pill sm" id="notesPlay">${ic('play')} Lecture aléatoire</button></div>
+    <label class="rch"><span class="sr">Chercher dans mes notes</span><input type="search" id="notesQ" placeholder="Chercher un titre ou un artiste dans mes notes…" autocomplete="off" value="${esc(ui.nq || '')}"></label>
     <div class="tabs" role="tablist" aria-label="Mes notes">${['like', 'meh', 'dislike'].map(r => `<button type="button" role="tab" id="tab-${r}" aria-controls="notesList" aria-selected="${ui.tab === r}" tabindex="${ui.tab === r ? 0 : -1}" data-tab="${r}">${ic(r === 'like' ? 'heart' : r === 'meh' ? 'meh' : 'nope')}${LAB[r]} <small>${nfr(c[r] || 0)}</small></button>`).join('')}</div>
-    <ul class="nl" id="notesList" role="tabpanel" aria-labelledby="tab-${ui.tab}">${list.slice(0, ui.shown).map((e, i) => `<li><button type="button" class="nl-play" data-play="${i}" aria-label="Écouter ${esc(e.title)}">${discHtml(e)}</button><div><b>${esc(e.title)}</b><span>${esc((e.artists || []).join(', '))}${e.src === 'spotify' ? ' · like Spotify' : ''}</span></div>
+    <ul class="nl" id="notesList" role="tabpanel" aria-labelledby="tab-${ui.tab}">${list.slice(0, ui.shown).map((e, i) => `<li><button type="button" class="nl-play" data-play="${i}" aria-hidden="true" tabindex="-1">${discHtml(e)}</button><button type="button" class="nl-txt" data-play="${i}" aria-label="Écouter ${esc(e.title)}, ${esc((e.artists || []).join(', '))}"><b>${esc(e.title)}</b><span>${esc((e.artists || []).join(', '))}${e.src === 'spotify' ? ' · like Spotify' : ''}</span></button>
       <span class="mini-seg" role="group" aria-label="Changer la note">${['dislike', 'meh', 'like'].map(r => `<button type="button" data-k="${esc(e.key)}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${LAB[r]}">${ic(r === 'like' ? 'heart' : r === 'meh' ? 'meh' : 'nope')}</button>`).join('')}</span></li>`).join('') || '<li class="empty">Aucune note ici pour l’instant.</li>'}</ul>
     ${list.length > ui.shown ? `<button type="button" class="more" id="notesMore">Afficher plus (${nfr(list.length - ui.shown)})</button>` : ''}
 
@@ -141,6 +173,12 @@ function draw() {
   });
   const q = $('#folQ', view), res = $('#folRes', view);
   if (q) { brancherRecherche(q, res); q.addEventListener('input', () => { ui.folQ = q.value; }); if (ui.folQ) q.dispatchEvent(new Event('input')); }
+  // recherche dans mes notes / dans une playlist : on redessine, puis on rend le curseur où il était
+  for (const [id, k] of [['notesQ', 'nq'], ['plQ', 'plQ']]) {
+    const inp = $('#' + id, view); if (!inp) continue;
+    let tq = 0;
+    inp.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { ui[k] = inp.value; const pos = inp.selectionStart; draw(); const n = $('#' + id, view); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { } } }, 200); });
+  }
 }
 
 function bind() {
@@ -153,8 +191,12 @@ function bind() {
     else if (t.id === 'phReset') { store.set('app.portraitHide', null); draw(); }
     else if (t.dataset.tab) { ui.tab = t.dataset.tab; ui.shown = 30; draw(); $(`#tab-${ui.tab}`)?.focus(); }
     else if (t.dataset.k && t.dataset.r) { const e2 = R.rates[t.dataset.k]; if (!e2) return; setRate(e2, e2.r === t.dataset.r ? null : t.dataset.r); }
-    else if (t.dataset.play != null || t.id === 'notesPlay') { const L = notesListe().map(e => ({ ...e, preview: '', why: 'Tes notes · ' + LAB[ui.tab] })); if (!L.length) return; setQueue(L, { ctx: { label: 'Mes notes · ' + LAB[ui.tab], tout: true }, start: t.id === 'notesPlay' ? 0 : +t.dataset.play, autoplay: true }); }
-    else if (t.dataset.pl != null) { const p = ui.pls?.[+t.dataset.pl]; if (!p) return; t.disabled = true; try { const L = await spPlaylistTitres(p.id); if (!L.length) { toast('Cette playlist est vide.'); } else setQueue(L.map(x => ({ ...x, why: 'Ta playlist · ' + p.nom })), { ctx: { label: 'Playlist · ' + p.nom, tout: true }, autoplay: true }); } catch (err) { toast(spErrMsg(err), { err: true }); } t.disabled = false; }
+    else if (t.dataset.play != null) { const L = notesListe().map(e => enItem(e, 'Tes notes · ' + LAB[ui.tab])); jouerChoisi(L, +t.dataset.play, 'Mes notes · ' + LAB[ui.tab]); }
+    else if (t.id === 'notesPlay') { const L = melange(notesListe().map(e => enItem(e, 'Tes notes · ' + LAB[ui.tab]))); if (L.length) setQueue(L, { ctx: { label: 'Mes notes · ' + LAB[ui.tab] + ' (aléatoire)', tout: true }, autoplay: true }); }
+    else if (t.dataset.pl != null) { await ouvrirPlaylist(t.dataset.pl); }
+    else if (t.id === 'plBack') { ui.plOpen = null; ui.plT = null; ui.plQ = ''; draw(); }
+    else if (t.dataset.plt != null) { const L = filtre(ui.plT || [], ui.plQ); jouerChoisi(L, +t.dataset.plt, 'Playlist · ' + ui.plNom); }
+    else if (t.id === 'plShuffle') { const L = melange(filtre(ui.plT || [], ui.plQ)); if (L.length) setQueue(L, { ctx: { label: 'Playlist · ' + ui.plNom + ' (aléatoire)', tout: true }, autoplay: true }); }
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }
     else if (t.dataset.src) { setSource(t.dataset.src, true); draw(); }
     else if (t.id === 'tgOther') { profile.paused = !profile.paused; session.set('other', profile.paused); emit('player', P); draw(); }

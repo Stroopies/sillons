@@ -1,8 +1,8 @@
 // Transition d'entrée dans un monde : un cercle aux couleurs du monde s'ouvre depuis le disque touché,
 // le disque arrive en tournant et un compteur défile (années, heure, embarquement…), puis l'écran du monde s'affiche.
 // Avec « réduire les animations » : on passe directement au monde.
-import { $, motion } from '../util.js?v=2026.12.16-16';
-import { MONDE } from '../mondes/index.js?v=2026.12.16-16';
+import { $, motion } from '../util.js?v=2026.12.16-18';
+import { MONDE } from '../mondes/index.js?v=2026.12.16-18';
 
 let raf = 0, tmo = 0, cible = null;
 /** Une entrée animée vers ce monde est-elle en cours ? (la route qui arrive ne doit alors pas l'interrompre) */
