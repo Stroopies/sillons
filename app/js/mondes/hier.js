@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-14';
-import { store } from '../store.js?v=2026.12.16-14';
-import { on } from '../events.js?v=2026.12.16-14';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-14';
-import { header } from '../ui/header.js?v=2026.12.16-14';
-import { toast } from '../ui/toast.js?v=2026.12.16-14';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-14';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-14';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-14';
-import * as base from '../base.js?v=2026.12.16-14';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-14';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.16-15';
+import { store } from '../store.js?v=2026.12.16-15';
+import { on } from '../events.js?v=2026.12.16-15';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.16-15';
+import { header } from '../ui/header.js?v=2026.12.16-15';
+import { toast } from '../ui/toast.js?v=2026.12.16-15';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-15';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.16-15';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.16-15';
+import * as base from '../base.js?v=2026.12.16-15';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.16-15';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -349,7 +349,7 @@ function radio(L, get) {
 }
 /**
  * Titres de la base Spotify pour un pays autour d'une année : cases précalculées pays × décennie (réponse immédiate).
- * D'abord les titres datés dans la fenêtre (année ±2), classés par écoutes Spotify, puis le reste de la décennie.
+ * D'abord les titres datés dans la fenêtre (année ±2), dans un ordre tiré au hasard (pondéré par le succès), puis le reste de la décennie.
  * null si le pays n'est pas dans la base.
  */
 async function baseTitles(c, y) {
@@ -391,7 +391,7 @@ async function ecouter({ from = 0 } = {}) {
         total = B.items; start(B.items);
         if (B.items.length >= 12) {
           const dt = 'années ' + (B.dm >= 2000 ? B.dm : String(B.dm).slice(2));
-          setMeta(`${B.items.length} titres · ${esc(name)}, ${B.nWin >= 6 ? `${B.f}–${B.t} puis ${dt}` : dt} · classés par écoutes Spotify`);
+          setMeta(`${B.items.length} titres · ${esc(name)}, ${B.nWin >= 6 ? `${B.f}–${B.t} puis ${dt}` : dt} · comme à la radio`);
           idle(() => { const n = decOf(y + 10); base.isoDe(c).then(iso => iso && base.hierCase(iso, n)); }, 5000);
           return;
         }
