@@ -1,10 +1,10 @@
 // Mini-guide du premier lancement : trois cartes avec un projecteur sur la zone concernée.
 // « Passer » toujours visible, Échap ferme, se revoit avec le « ? » (ou Profil › Réglages).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.16-5';
-import { store } from '../store.js?v=2026.12.16-5';
-import { MONDES } from '../mondes/index.js?v=2026.12.16-5';
-import { selectWorld } from './accueil.js?v=2026.12.16-5';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.16-5';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.16-6';
+import { store } from '../store.js?v=2026.12.16-6';
+import { MONDES } from '../mondes/index.js?v=2026.12.16-6';
+import { selectWorld } from './accueil.js?v=2026.12.16-6';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.16-6';
 
 const STEPS = [
   { el: () => $('#hNow'), k: 'Bienvenue', h: 'Ça joue déjà.', b: '<p>Sillons te propose de la musique dès l’ouverture : Surprends-moi. Garde ce qui te plaît (♥), écarte le reste (⊘) : l’appli apprend de tes choix.</p>' },
