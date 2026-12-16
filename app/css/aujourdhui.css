@@ -23,9 +23,9 @@
 .qj .feed::-webkit-scrollbar{display:none}
 /* le papier */
 .qj .paper{position:relative;color:#1B1714;background:var(--grain),var(--news);padding:10px 12px 18px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
-.qj .paper:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;margin-left:-7px;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent,rgba(80,60,30,.07) 45%,rgba(255,255,255,.35) 52%,transparent);opacity:0;transition:opacity .6s}
+.qj .paper:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;margin-left:-7px;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent,rgba(80,60,30,.07) 45%,rgba(255,255,255,.35) 52%,transparent);opacity:1}
 .qj .paper.open:before{opacity:1}
-.qj .paper.folded{transform:translate(0px,30px) rotate(-2.2deg);cursor:pointer;box-shadow:0 3px 0 #D9CFBA,0 6px 0 #C8BDA6,0 9px 0 #B8AC94}
+.qj .paper.folded{transform:translate(0px,30px) rotate(-2.2deg);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.2),1.5px 2.5px 0 -.5px #DCD2BC,-1px 4.5px 0 -1px #CEC3AB,.5px 6.5px 0 -1.5px #BFB39A}
 .qj .paper.folded .rest{display:none}
 .qj .paper.folded .flapwrap{height:0}
 .qj .paper.folded .flap{visibility:hidden}
@@ -53,7 +53,7 @@
 @keyframes inkset{0%{opacity:0;filter:blur(5px) url(#bleed);transform:scale(1.04)}40%{opacity:1;filter:blur(1.6px) url(#bleed)}100%{filter:url(#bleed);transform:none}}
 .qj .stamp{position:absolute;right:-4px;top:-6px;z-index:4;font:400 21px/1 var(--f-shout);letter-spacing:.12em;color:var(--red);border:3px solid var(--red);padding:5px 8px 4px;transform:rotate(14deg);box-shadow:inset 0 0 0 2px var(--news),inset 0 0 0 3.5px var(--red);background:rgba(238,230,211,.35);
   -webkit-mask:var(--worn);mask:var(--worn);pointer-events:none}
-.qj .stamp.slam{animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
+.qj .stamp.slam{animation:none}
 
 @keyframes slam{0%{transform:rotate(30deg) scale(2.6);opacity:0}60%{opacity:1}100%{transform:rotate(14deg) scale(1)}}
 .qj{--worn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23w)'/%3E%3C/svg%3E")}
@@ -173,15 +173,15 @@
 /* ---------- surcouches : article (coupure), supplément, page des sorties ---------- */
 .qj .ov{position:absolute;inset:0;z-index:60;visibility:hidden}
 .qj .ov.on{visibility:visible}
-.qj .ov .dim{position:absolute;inset:0;background:rgba(20,15,10,.72)}
+.qj .ov .dim{position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 40%,rgba(12,8,3,.5),rgba(12,8,3,.86))}
 .qj .ov .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:58px 12px 130px}
 .qj .ov .scroll::-webkit-scrollbar{display:none}
 .qj .x{position:absolute;top:54px;right:14px;z-index:5;width:44px;height:44px;border-radius:50%;border:2px solid #1B1714;background:#FFFBF2;color:#1B1714;font:700 20px/1 var(--f-ui);box-shadow:2px 2px 0 #1B1714}
 /* la coupure de presse */
-.qj .clipw{position:relative;transform:rotate(-.6deg);filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
-.qj .clip{position:relative;color:#1B1714;background:var(--grain),var(--news);padding:24px 16px 22px;
-  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x;
-  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x}
+.qj .clipw{position:relative;transform:rotate(-.6deg);transform-origin:0 0}
+.qj .clip{position:relative;color:#1B1714;background:var(--grain),var(--news);padding:24px 16px 22px;}
+
+
 .qj .clipw .scis{position:absolute;top:-14px;left:0;z-index:3;font:24px/1 'DejaVu Sans',sans-serif;color:#F1E8D6;opacity:0;pointer-events:none}
 .qj .clip .k{font:italic 400 15px/1.2 var(--f-old);color:var(--red)}
 .qj .clip h2{margin:6px 0 8px;font:400 40px/.98 var(--f-shout);text-transform:uppercase;letter-spacing:.005em}
@@ -322,32 +322,61 @@
 .qj .paper.folded>.ombre.pres{box-shadow:0 22px 30px rgba(0,0,0,.55),0 4px 8px rgba(0,0,0,.35)}
 .qj .paper>.ombre.loin{box-shadow:0 40px 70px rgba(0,0,0,.45);opacity:0}
 /* vieillissement du papier (bords jaunis), en calque pour pouvoir le fondre au dépliage */
-.qj .paper:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 0,transparent 55%,rgba(150,110,50,.16))}
-.qj .paper.folded:after{display:none}
-/* rabat : verso (dernière page vue à l'envers) et ombre du pli, visibles seulement pendant le dépliage */
-.qj .flap>.pliO,.qj .flap>.verso{display:none}
-.qj .paper.depli{background:none;box-shadow:none}
-.qj .paper.depli:before{opacity:0;transition:none}
-.qj .paper.depli>.ombre.pres{opacity:0}
-.qj .paper.depli .top{position:relative;z-index:2}
-.qj .paper.depli .top:before{content:"";position:absolute;inset:-10px -12px 0;z-index:-1;background:var(--grain),var(--news)}
-.qj .paper.depli .top:after{content:"";position:absolute;inset:-10px -12px 0;z-index:-2;box-shadow:0 16px 28px rgba(0,0,0,.5)}
-.qj .paper.depli .flapwrap{z-index:1}
-.qj .paper.depli .flap{transform-style:preserve-3d;box-shadow:0 16px 26px rgba(0,0,0,.45)}
-.qj .paper.depli .flap>.uvis{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.qj .paper.depli .flap>.pliO,.qj .paper.depli .flap>.verso{display:block;position:absolute;inset:0;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.qj .paper.depli .flap>.pliO{z-index:3;background:linear-gradient(rgba(30,20,8,.75),rgba(30,20,8,.3) 70%,rgba(30,20,8,.18));opacity:0}
-.qj .paper.depli .flap>.verso{transform:translateZ(-1px) rotateX(180deg);background:linear-gradient(rgba(30,20,8,.35),rgba(30,20,8,.05)),linear-gradient(90deg,transparent 0 31%,var(--news) 31% 35%,transparent 35% 65%,var(--news) 65% 69%,transparent 69%),repeating-linear-gradient(rgba(27,23,20,.13) 0 2px,transparent 2px 7px),var(--grain),var(--news);background-clip:content-box,content-box,content-box,border-box,border-box;padding:14px 16px}
-.qj .paper.depli .rest{position:relative}
-.qj .paper.depli .rest:before{content:"";position:absolute;inset:0 -12px -18px;z-index:-1;background:var(--grain),var(--news);background-position:0 var(--gy,0)}
-.qj .paper.depli .rest{z-index:0}
+.qj .paper:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(150% 1500px at 50% 0,transparent 55%,rgba(150,110,50,.16))}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* le petit annonceur entouré au stylo rouge */
 .qj .pa button{position:relative}
-.qj .pa .stylo{position:absolute;inset:-3px -4px;border:2px solid var(--red);border-radius:48% 52% 46% 54%/55% 45% 55% 45%;transform:rotate(-2deg);pointer-events:none;opacity:.9}
+.qj .pa .stylo{position:absolute;left:-5px;top:-4px;width:calc(100% + 10px);height:calc(100% + 8px);overflow:visible;pointer-events:none}
+.qj .pa .stylo path{fill:none;stroke:var(--red);stroke-width:2.2px;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;opacity:.9}
 /* rejouer l'arrivée du journal (bouton de test, discret, sous le journal) */
 .qj .rejouer{display:block;margin:22px auto 0;min-height:44px;padding:0 16px;border:1px dashed rgba(241,232,214,.32);border-radius:99px;background:none;color:#BFB29C;font:600 12.5px/1 var(--f-ui);letter-spacing:.02em;cursor:pointer}
 .qj .rejouer:hover{color:#F1E8D6;border-color:rgba(241,232,214,.6)}
 .qj .paper.folded~.rejouer,.qj .paper.depli~.rejouer{visibility:hidden}
 /* page des sorties : ombre de la page qui tourne ; supplément : rien à ajouter */
-.qj .allr .sheetx:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,12,4,.05),rgba(20,12,4,.45));opacity:0}
+
 .qj .ov.sort{pointer-events:none}
+
+/* ---------- direction « Papier » (retours fondateur n° 4) ----------
+   Le pli qui roule : bande ombrée qui suit la courbure (repliée en bas du journal plié, puis descend au dépliage),
+   ombre portée sur la table juste sous le pli. Rien n'apparaît en fondu : tout est imprimé sur la feuille. */
+.qj .paper>.pli{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:6;pointer-events:none;display:none;
+  background:linear-gradient(rgba(255,250,240,0),rgba(255,250,240,.3) 22%,rgba(60,40,20,.10) 48%,rgba(40,25,10,.42) 82%,rgba(30,18,6,.7))}
+.qj .paper.folded>.pli{display:block}
+.qj .paper.depli>.pli{display:block;top:0;bottom:auto;height:22px;box-shadow:0 1px 0 rgba(30,18,6,.35)}
+.qj .plisol{position:absolute;height:46px;pointer-events:none;z-index:0;background:radial-gradient(ellipse 56% 100% at 50% 0,rgba(0,0,0,.5),rgba(0,0,0,.18) 45%,transparent 72%)}
+@media (min-width:1100px){.qj .paper.depli>.pli{height:30px}.qj .plisol{height:60px}}
+/* trame d'encre sur la photo de une, au premier dépliage du jour */
+@property --dot{syntax:'<length>';inherits:false;initial-value:3px}
+.qj .pic.encrage{-webkit-mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/4px 4px;mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/4px 4px}
+/* coupure de presse : ombre sous la coupure (suit son déroulé), pli qui roule ; trou laissé dans le journal */
+.qj .clipw>.csh{position:absolute;inset:0;transform-origin:50% 0;pointer-events:none;box-shadow:0 16px 30px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.35)}
+.qj .clip>.pli{position:absolute;left:0;right:0;top:0;height:22px;z-index:3;opacity:0;pointer-events:none;
+  background:linear-gradient(rgba(255,250,240,0),rgba(255,250,240,.32) 22%,rgba(60,40,20,.10) 48%,rgba(40,25,10,.4) 84%,rgba(30,18,6,.66))}
+.qj .decoupe{position:relative}
+.qj .decoupe:after{content:"";position:absolute;inset:-3px;z-index:6;pointer-events:none;background:repeating-linear-gradient(transparent 0 7px,rgba(27,23,20,.12) 7px 9px),#CBBFA6;box-shadow:inset 0 2px 7px rgba(40,25,10,.5),inset 0 0 0 1px rgba(40,25,10,.25)}
+/* page des sorties : la table sous la page, le verso de la page qui tourne et son ombre */
+.qj .ov.allr{overflow:hidden}
+.qj .allr .fond{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#3A3027,#211B15 75%)}
+.qj .allr .remo,.qj .allr .feuille{position:absolute;inset:0;pointer-events:none;clip-path:polygon(0 0,0 0,0 0)}
+.qj .allr .remo{z-index:2}
+.qj .allr .feuille{z-index:3;background:var(--grain),#E6DDC9}
+.qj .allr .fs,.qj .allr .op{position:absolute;left:0;top:0;width:3000px;height:170px;transform-origin:0 0}
+.qj .allr .fs{background:linear-gradient(rgba(70,45,20,.32),rgba(255,250,240,.26) 9px,rgba(255,250,240,.06) 50px,rgba(40,25,10,0) 120px,rgba(40,25,10,.08))}
+.qj .allr .op{height:80px;background:linear-gradient(rgba(25,12,0,.5),rgba(25,12,0,.18) 40%,rgba(25,12,0,0))}

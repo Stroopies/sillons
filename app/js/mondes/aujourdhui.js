@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-21';
-import { store } from '../store.js?v=2026.12.16-21';
-import { on } from '../events.js?v=2026.12.16-21';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.16-21';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.16-21';
-import { header } from '../ui/header.js?v=2026.12.16-21';
-import { toast } from '../ui/toast.js?v=2026.12.16-21';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-21';
-import { dz, fromDz } from '../deezer.js?v=2026.12.16-21';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-21';
-import { distances } from '../gouts.js?v=2026.12.16-21';
-import * as base from '../base.js?v=2026.12.16-21';
-import { VERSION } from '../version.js?v=2026.12.16-21';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-23';
+import { store } from '../store.js?v=2026.12.16-23';
+import { on } from '../events.js?v=2026.12.16-23';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.16-23';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.16-23';
+import { header } from '../ui/header.js?v=2026.12.16-23';
+import { toast } from '../ui/toast.js?v=2026.12.16-23';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-23';
+import { dz, fromDz } from '../deezer.js?v=2026.12.16-23';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-23';
+import { distances } from '../gouts.js?v=2026.12.16-23';
+import * as base from '../base.js?v=2026.12.16-23';
+import { VERSION } from '../version.js?v=2026.12.16-23';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -216,7 +216,7 @@ function dessiner() {
         <div class="devise">« Tout ce qui tourne, tout ce qui sort, imprimé pour toi seul »</div>
         <div class="unehead"><div class="kick">${esc(J.une.kick)}</div><h1 class="hl ink">${esc(J.une.hl)}</h1><div class="stamp ustamp" ${J.une.g === 'sortie' ? '' : 'hidden'}>EXCLUSIF</div></div>
       </div>
-      <div class="flapwrap"><div class="flap"><div class="uvis">${uneVisuel()}</div><i class="pliO" aria-hidden="true"></i><i class="verso" aria-hidden="true"></i></div></div>
+      <div class="flapwrap"><div class="flap"><div class="uvis">${uneVisuel()}</div></div></div>
     </div>
     <div class="rest">
       <nav class="somm" aria-label="Sommaire"><b>Sommaire</b>
@@ -243,7 +243,7 @@ function dessiner() {
       <button type="button" class="coupon"><b>Bon à découper : abonnement à vie</b>Prix : 0 F. Tes données restent chez toi. Découpe selon le pointillé.</button>
       <div class="colo">Imprimé ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')} d’après les classements Spotify du ${J.charts.pays.global?.maj || '—'}.<br>Tirage : 1 exemplaire, le tien. Ne pas jeter sur la voie publique.</div>
     </div>
-    <i class="ombre loin" aria-hidden="true"></i><i class="ombre pres" aria-hidden="true"></i>
+    <i class="ombre loin" aria-hidden="true"></i><i class="ombre pres" aria-hidden="true"></i><i class="pli" aria-hidden="true"></i>
   </article>
   <button type="button" class="rejouer">↻ Rejouer l’arrivée du journal</button>`;
   renderCote(); renderRels(); bind();
@@ -323,7 +323,7 @@ function surcouche(nom, html) {
   const w = wraps[nom]; w.innerHTML = html; return w;
 }
 function ouvrir(w, from) {
-  const ov = $('.ov', w); w.hidden = false; ov.classList.add('on'); openLayer(w, from);
+  const ov = $('.ov', w); w._src?.classList.remove('decoupe'); w._src = srcDe(from); w.hidden = false; ov.classList.add('on'); openLayer(w, from);
   $('.scroll', ov).scrollTop = 0;
   $('.x', ov).onclick = () => fermer(w); $('.dim', ov).onclick = () => fermer(w);
   entree(ov);
@@ -362,11 +362,11 @@ function renderRels() {
   $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, matchMedia('(min-width:700px)').matches ? 3 : 4).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
 }
 function ouvrirToutes(from) {
-  const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="scroll"><div class="sheetx">
+  const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="fond" aria-hidden="true"></div><div class="scroll"><div class="sheetx">
     <div style="text-align:center;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">Page spéciale</div><h2>Toutes les sorties</h2>
     <div class="sub">${J.S.mines.length ? `${J.S.toutes.length} nouveautés de tes artistes, ${(DUREES.find(d => d[0] === J.duree)?.[1] || '').replace(/^/, 'sur ')}, de la plus proche de tes goûts à la moins proche` : `${J.S.toutes.length} nouveautés d’artistes des classements`}</div>
     <div class="rcols">${J.S.toutes.map((r, i) => carteSortie(r, i === 0)).join('')}</div></div></div>
-    <button type="button" class="x" aria-label="Fermer la page des sorties">✕</button></div>`);
+    <div class="remo" aria-hidden="true"><i class="op"></i></div><div class="feuille" aria-hidden="true"><i class="fs"></i></div><button type="button" class="x" aria-label="Fermer la page des sorties">✕</button></div>`);
   ouvrir(w, from);
   w.onclick = e => { const b = e.target.closest('.rart'); if (b) ouvrirSortie(b.dataset.u, b); };
 }
@@ -433,7 +433,7 @@ async function titresPhares(r, sauf) {
 }
 async function ouvrirSortie(uri, from) {
   const r = J.S.toutes.find(x => x.uri === uri) || J.S.mines.find(x => x.uri === uri) || (J.une?.rel?.uri === uri ? J.une.rel : null); if (!r) return;
-  const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article : ${esc(r.an)}, ${esc(r.nom)}"><div class="dim"></div><div class="scroll"><div class="clipw"><span class="scis" aria-hidden="true">✂</span><div class="clip"><div class="artIn"><p class="loadp">On découpe l’article…</p></div></div></div></div><button type="button" class="x" aria-label="Fermer l’article">✕</button></div>`);
+  const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article : ${esc(r.an)}, ${esc(r.nom)}"><div class="dim"></div><div class="scroll"><div class="clipw"><i class="csh" aria-hidden="true"></i><div class="clip"><div class="artIn"><p class="loadp">On découpe l’article…</p></div><i class="pli" aria-hidden="true"></i></div></div></div><button type="button" class="x" aria-label="Fermer l’article">✕</button></div>`);
   ouvrir(w, from);
   const [S0, f] = await Promise.all([sortieComplete(r), r.aid ? base.artiste(r.aid).catch(() => null) : null]);
   const L = S0.pistes, PH = await titresPhares(r, L);
@@ -464,6 +464,7 @@ async function ouvrirSortie(uri, from) {
     <div class="body">${body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="why"><b>Pourquoi on t’en parle</b>${esc(r.why)}</div>
     ${PH.length ? `<h3 class="tlh sec">Pour aller plus loin : les titres phares de ${esc(r.an)}</h3><div class="tl sec">${PH.map((t, i) => ligneT(t, i, 'p')).join('')}</div>` : ''}`;
+  derouler($('.ov', w));
   w.onclick = e => {
     const b = e.target.closest('.tl button[data-i]'), k = e.target.closest('.keep'), ph = e.target.closest('.tl button[data-p]');
     if (b || k) setQueue(L, { ctx: { label: `Aujourd’hui · ${r.an} · ${r.nom}`, world: 'aujourdhui', kind: 'sortie' }, start: b ? +b.dataset.i : 0, autoplay: true });
@@ -488,13 +489,13 @@ function ouvrirUne(from) {
     why = u.g === 'montee' ? 'La plus forte hausse depuis ta dernière lecture du journal.' : 'Un nouveau n° 1 mondial depuis ta dernière lecture du journal.';
     L = [pisteDe(code, t)];
   }
-  const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article de la une"><div class="dim"></div><div class="scroll"><div class="clipw"><span class="scis" aria-hidden="true">✂</span><div class="clip"><div class="artIn">
+  const w = surcouche('art', `<div class="ov art" role="dialog" aria-modal="true" aria-label="Article de la une"><div class="dim"></div><div class="scroll"><div class="clipw"><i class="csh" aria-hidden="true"></i><div class="clip"><div class="artIn">
     <div class="k">${esc(k)}</div><h2>${esc(u.hl)}</h2><div class="by"><span>De notre envoyé spécial</span><span>${new Date().toLocaleDateString('fr-FR')}</span></div>
     <figure style="margin:0"><div class="fig tram">${fig}</div></figure>
     <div class="body">${body.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="why"><b>Pourquoi on t’en parle</b>${esc(why)}</div>
-    <div class="tl">${L.map((t, i) => `<button type="button" data-i="${i}"><i>${PLSVG}</i><b>${esc(t.title)}</b><span>${esc(t.artists[0] || '')}</span></button>`).join('')}</div></div></div></div></div>
+    <div class="tl">${L.map((t, i) => `<button type="button" data-i="${i}"><i>${PLSVG}</i><b>${esc(t.title)}</b><span>${esc(t.artists[0] || '')}</span></button>`).join('')}</div></div><i class="pli" aria-hidden="true"></i></div></div></div>
     <button type="button" class="x" aria-label="Fermer l’article">✕</button></div>`);
-  ouvrir(w, from);
+  ouvrir(w, from); derouler($('.ov', w));
   w.onclick = e => { const b = e.target.closest('.tl button[data-i]'); if (b) setQueue(L, { ctx: { label: 'Aujourd’hui · à la une', world: 'aujourdhui' }, start: +b.dataset.i, autoplay: true }); };
 }
 
@@ -558,73 +559,95 @@ async function annonces() {
 }
 const pistesPA = () => (J.pa || []).map(a => ({ ...base.pisteCompact(a.titres[0], a), world: 'aujourdhui', why: `Petite annonce · ${a.nom}, ${(a.abonnes || 0).toLocaleString('fr-FR')} abonnés, à ${a.distance} pas ${J.paDem ? 'des tubes du moment' : 'de tes goûts'}` }));
 
-// ---------------- mise en scène ----------------
-// Tous les mouvements d'Aujourd'hui passent par la Web Animations API : transform et opacity seulement (composités,
-// 60 i/s, aucune mise en page pendant le mouvement), interrompables, et ignorés par les règles CSS « html.rm ».
+// ---------------- mise en scène : direction « Papier » ----------------
+// Un seul matériau, du papier journal, sous une seule lumière (lampe en haut à gauche). Règles : un objet n'apparaît
+// ni ne disparaît en fondu (l'opacité est réservée à la lumière, à l'ombre et à l'encre) ; il sort de l'endroit touché
+// et y retourne ; entrée en décélération, sortie en accélération, jamais de rebond élastique.
+// Les mouvements physiques (chute, pli qui roule, page cornée) sont calculés ici puis échantillonnés en images clés
+// Web Animations : joués hors du fil principal quand c'est possible, interrompables, réglables image par image.
 // Mouvement réduit (préférence système ou réglage) : fondus courts uniquement.
 const anime = (el, kf, o) => el ? el.animate(kf, { fill: 'both', ...o }) : null;
 const fini = L => Promise.all(L.filter(Boolean).map(a => a.finished.catch(() => { })));
 const lacher = L => fini(L).then(() => L.forEach(a => a?.cancel()));   // l'état final est celui du CSS : on rend la main
 const fondu = (el, d = 180) => anime(el, [{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: 'ease-out' });
-/** Encre fraîche : la colonne réimprimée (autre pays, autre période) apparaît en fondu. */
-const encre = el => el && anime(el, [{ opacity: .12 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', fill: 'none' });
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, tr = (t, a, b) => clamp((t - a) / (b - a));
+const px = v => v.toFixed(2) + 'px';
+/** Courbe de Bézier cubique (comme en CSS), pour calculer les mouvements composés. */
+function bz(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 22; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-5) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; } return sy(t); };
+}
+/** Images clés échantillonnées d'une fonction t → style (interpolation linéaire entre deux échantillons). */
+const ech = (n, f) => Array.from({ length: n + 1 }, (_, i) => ({ offset: i / n, ...f(i / n) }));
+const PAPIER = 'cubic-bezier(.45,.05,.25,1)', ENTRE = 'cubic-bezier(.2,.8,.2,1)', SORT = 'cubic-bezier(.5,0,.75,0)';
+const BZ = { papier: bz(.45, .05, .25, 1), page: bz(.45, .05, .2, 1), leve: bz(.3, 0, .2, 1), ax: bz(.25, .8, .25, 1), ay: bz(.6, 0, .3, 1), chute: bz(.55, 0, .85, .45), glisse: bz(.12, .75, .2, 1), air: bz(.25, .35, .6, 1), redr: bz(.3, 0, .25, 1) };
+const desk = () => matchMedia('(min-width:1100px)').matches;
 
-/** Le journal est lancé sur la table : il arrive en l'air (plus grand, ombre loin et pâle), touche, se tasse, glisse un peu et se pose. */
+/** Texte qui change (pays, période, onglets du supplément) : les lignes se recomposent une à une, de gauche à droite. */
+function encre(el) {
+  if (!el) return;
+  if (motion.reduced) return anime(el, [{ opacity: .15 }, { opacity: 1 }], { duration: 160, easing: 'ease-out', fill: 'none' });
+  [...el.children].slice(0, 20).forEach((c, i) => anime(c, [{ clipPath: 'inset(0 100% 0 0)', opacity: .35 }, { clipPath: 'inset(0 0% 0 0)', opacity: 1 }], { duration: 280, delay: i * 35, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' }));
+}
+
+/** Arrivée : le journal est lancé sur la table. Il tombe en accélérant (sa « hauteur » h pilote ensemble l'échelle et
+ *  les deux ombres), touche, son bord arrière claque, puis il glisse en frottant et se pose. */
 function arrivee(p) {
   const v = J.view, hint = $('.hint', v), montrer = () => { if ($('.paper.folded', v) === p) hint.classList.add('on'); };
   if (motion.reduced) { fondu(p, 200); montrer(); return; }
-  const D = 1500, H = innerHeight, W = Math.min(innerWidth, 900);
-  const T = (x, y, r, sx = 1, sy = sx) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`;
+  const D = 1150, H = innerHeight, W = Math.min(innerWidth, 900);
+  const x0 = -W * .3, y0 = -H * .9, r0 = -15, xF = 0, yF = 30, rF = -2.2, xc = xF + (x0 - xF) * .12, yc = yF + (y0 - yF) * .12, rc = -3.6;
+  const etat = t => {
+    if (t < .44) { const u = t / .44, d = BZ.air(u); return { x: lerp(x0, xc, d), y: lerp(y0, yc, d), r: lerp(r0, rc, d), h: 1 - BZ.chute(u), f: lerp(6, 3, u) }; }
+    const g = BZ.glisse(tr(t, .44, 1)), w = tr(t, .44, .64);
+    return { x: lerp(xc, xF, g), y: lerp(yc, yF, g), r: lerp(rc, rF, g), h: 0, f: 3 * (1 - w) * Math.cos(Math.PI * w * 1.5) };
+  };
+  const N = 46, o = { duration: D, easing: 'linear' };
   const L = [
-    anime(p, [
-      { offset: 0, transform: T(-W * .28, -H * .95, -19, 1.18), easing: 'cubic-bezier(.25,.6,.4,1)' },   // lancé, en l'air
-      { offset: .46, transform: T(7, 36, -.4, 1.004), easing: 'cubic-bezier(.3,0,.4,1)' },              // touche la table
-      { offset: .56, transform: T(4, 32, -1.3, 1.008, .986), easing: 'cubic-bezier(.3,0,.3,1)' },       // le papier se tasse
-      { offset: .74, transform: T(1, 29, -2.45, .999, 1.003), easing: 'ease-in-out' },                  // glisse encore, frotte
-      { offset: 1, transform: T(0, 30, -2.2) }], { duration: D }),
-    anime($('.ombre.loin', p), [
-      { offset: 0, opacity: .5, transform: 'translate(70px,120px) scale(1.12)' },
-      { offset: .38, opacity: .35, transform: 'translate(14px,26px) scale(1.03)' },
-      { offset: .5, opacity: 0, transform: 'translate(0px,0px) scale(1)' }, { offset: 1, opacity: 0, transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: 'cubic-bezier(.25,.6,.4,1)' }),
-    anime($('.ombre.pres', p), [{ offset: 0, opacity: 0 }, { offset: .3, opacity: 0 }, { offset: .47, opacity: 1 }, { offset: 1, opacity: 1 }], { duration: D }),
+    anime(p, ech(N, t => { const s = etat(t); return { transform: `translate(${px(s.x)},${px(s.y)}) rotate(${s.r.toFixed(3)}deg) scale(${(1 + .16 * s.h).toFixed(4)}) perspective(1400px) rotateX(${s.f.toFixed(2)}deg)` }; }), o),
+    anime($('.ombre.loin', p), ech(N, t => { const h = etat(t).h; return { opacity: (.9 * h).toFixed(3), transform: `translate(${px(h * 40)},${px(h * 64)}) scale(${(1 + h * .06).toFixed(4)})` }; }), o),
+    anime($('.ombre.pres', p), ech(N, t => ({ opacity: Math.pow(1 - etat(t).h, 3).toFixed(3) })), o),
   ];
   lacher(L); setTimeout(montrer, D - 250);
 }
 
-/** Dépliage : le rabat (bas de la une, plié derrière) pivote sur son pli et retombe devant, l'ombre du pli s'éclaircit
- *  avec l'angle ; le journal se redresse ; les pages intérieures sortent ensuite. Une seule mise en page, avant le mouvement. */
+/** Dépliage : le pli roule. La moitié repliée sous la une se déroule par une courbure continue qui descend le long de
+ *  la feuille (bande ombrée qui suit la courbe, ombre portée sur la table juste dessous) ; tout ce qui est imprimé plus
+ *  bas (une, cote, sorties…) est révélé par ce pli, rien n'apparaît après coup. Le journal se redresse en même temps.
+ *  Au premier dépliage du jour, l'encre de la photo de une finit de se déposer (trame qui se referme). */
 function depliage(paper) {
-  const v = J.view; paper.getAnimations({ subtree: true }).forEach(a => a.cancel());   // arrivée interrompue
-  const flap = $('.flap', paper), rest = $('.rest', paper), st = $('.ustamp', paper);
-  if (motion.reduced) { paper.classList.remove('folded'); paper.classList.add('open'); fitHl(); fondu($('.flapwrap', paper)); fondu(rest, 220); return; }
-  // le journal plié pivote autour de son propre centre, pas de celui de la feuille entière (sinon il saute de côté)
-  paper.style.transformOrigin = `50% ${Math.round(paper.offsetHeight / 2)}px`;
-  paper.classList.remove('folded'); paper.classList.add('open', 'depli');
-  // grain du papier calé sur celui de la feuille entière (pas de saut de texture à la fin)
-  const y0 = el => { let y = 0; for (let e = el; e && e !== paper; e = e.offsetParent) y += e.offsetTop; return y; };
-  flap.style.backgroundPosition = `0 ${-y0(flap)}px`; rest.style.setProperty('--gy', `${-y0(rest)}px`);
-  const R = 560;    // les pages intérieures sortent quand le rabat touche
+  paper.getAnimations({ subtree: true }).forEach(a => a.cancel());   // arrivée interrompue
+  const jour = iso10(new Date()), premier = store.get('app.auj.trame', '') !== jour; store.set('app.auj.trame', jour);
+  if (motion.reduced) { paper.classList.remove('folded'); paper.classList.add('open'); fitHl(); fondu($('.flapwrap', paper)); fondu($('.rest', paper), 220); return; }
+  const f0 = paper.offsetHeight;
+  paper.style.transformOrigin = `50% ${Math.round(f0 / 2)}px`;
+  paper.classList.remove('folded'); paper.classList.add('open', 'depli'); fitHl();
+  const H = paper.offsetHeight, top = paper.getBoundingClientRect().top, r = desk() ? 30 : 22;
+  const e0 = f0, e1 = Math.min(H, Math.max(e0 + 160, innerHeight - top + 110));
+  const D = Math.round(clamp(620 + (e1 - e0) * 1.1, 900, 1500)), eAt = t => lerp(e0, e1, BZ.papier(t));
+  const redresse = t => { const u = BZ.redr(tr(t, 0, .6)), l = Math.sin(Math.PI * tr(t, 0, .6)); return `translate(0px,${px(30 * (1 - u))}) rotate(${(-2.2 * (1 - u)).toFixed(3)}deg) scale(${(1 + .006 * l).toFixed(4)})`; };
+  // ombre portée par la courbure sur la table (hors de la feuille, qui est découpée sous le pli)
+  const sol = document.createElement('i'); sol.className = 'plisol'; sol.setAttribute('aria-hidden', 'true');
+  Object.assign(sol.style, { left: paper.offsetLeft + 'px', top: paper.offsetTop + 'px', width: paper.offsetWidth + 'px', transformOrigin: paper.style.transformOrigin });
+  paper.after(sol);
+  const N = 40, o = { duration: D, easing: 'linear' }, op = { duration: D, easing: PAPIER };
   const L = [
-    anime(paper, [
-      { offset: 0, transform: 'translate(0px,30px) rotate(-2.2deg) scale(1)', easing: 'cubic-bezier(.3,0,.3,1)' },
-      { offset: .4, transform: 'translate(0px,10px) rotate(-.7deg) scale(1.012)', easing: 'cubic-bezier(.3,.6,.3,1)' },
-      { offset: 1, transform: 'translate(0px,0px) rotate(0deg) scale(1)' }], { duration: 1000 }),
-    anime(flap, [
-      { offset: 0, transform: 'rotateX(-178deg)', easing: 'cubic-bezier(.45,0,.75,.35)' },   // décolle lentement de derrière
-      { offset: .58, transform: 'rotateX(-14deg)', easing: 'cubic-bezier(.2,.6,.35,1)' },  // retombe
-      { offset: .76, transform: 'rotateX(2.5deg)', easing: 'ease-in-out' },                  // touche, à peine de rebond
-      { offset: .88, transform: 'rotateX(-.8deg)', easing: 'ease-in-out' },
-      { offset: 1, transform: 'rotateX(0deg)' }], { duration: 960, delay: 60 }),
-    anime($('.pliO', flap), [{ offset: 0, opacity: .9 }, { offset: .42, opacity: .85 }, { offset: .6, opacity: .3 }, { offset: .76, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: 960, delay: 60 }),
-    anime($('.verso', flap), [{ offset: 0, opacity: 1 }, { offset: .4, opacity: 1 }, { offset: .5, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: 960, delay: 60 }),
-    anime(rest, [{ opacity: 0, transform: 'translate(0px,-22px)' }, { opacity: 1, transform: 'translate(0px,0px)' }], { duration: 560, delay: R, easing: 'cubic-bezier(.2,.7,.3,1)' }),
-    anime($('.ombre.pres', paper), [{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: R, easing: 'ease-out' }),
-    anime(paper, [{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: R, easing: 'ease-out', pseudoElement: '::after' }),
-    anime($('.top', paper), [{ opacity: 1 }, { opacity: 0 }], { duration: 560, delay: R, easing: 'ease-out', pseudoElement: '::after' }),
+    anime(paper, ech(N, t => ({ transform: redresse(t) })), o),
+    anime(paper, [{ clipPath: `inset(-80px -80px ${px(H - e0)} -80px)` }, { clipPath: `inset(-80px -80px ${px(H - e1)} -80px)` }], op),
+    anime($('.pli', paper), [{ transform: `translateY(${px(e0 - r)})` }, { transform: `translateY(${px(e1 - r)})` }], op),
+    anime(sol, ech(N, t => ({ transform: `${redresse(t)} translateY(${px(eAt(t))})` })), o),
   ];
-  if (st && !st.hidden) L.push(anime(st, [{ transform: 'rotate(34deg) scale(2.4)', opacity: 0 }, { offset: .55, opacity: 1 }, { transform: 'rotate(14deg) scale(1)', opacity: 1 }], { duration: 420, delay: 900, easing: 'cubic-bezier(.2,1.5,.4,1)' }));
+  // trame d'encre : la photo est imprimée pâle (points fins) et l'encre se dépose quand le pli la découvre
+  const pic = premier ? $('.uvis .pic img', paper)?.closest('.pic') : null;
+  if (pic) {
+    let y = 0; for (let e = pic; e && e !== paper; e = e.offsetParent) y += e.offsetTop;
+    let tp = 1; for (let i = 0; i <= 100; i++) if (eAt(i / 100) >= y + 30) { tp = i / 100; break; }
+    pic.classList.add('encrage');
+    L.push(anime(pic, [{ '--dot': '1.1px' }, { '--dot': '2.9px' }], { duration: 900, delay: Math.round(tp * D), easing: 'cubic-bezier(.3,0,.2,1)' }));
+  }
   fini(L).then(() => {
-    paper.classList.remove('depli'); paper.style.transformOrigin = ''; flap.style.backgroundPosition = ''; rest.style.removeProperty('--gy');
+    paper.classList.remove('depli'); paper.style.transformOrigin = ''; pic?.classList.remove('encrage'); sol.remove();
     L.forEach(a => a?.cancel()); fitHl();
   });
 }
@@ -632,76 +655,167 @@ function depliage(paper) {
 /** Bouton de test : remet le journal du jour « pas encore déplié » et rejoue son arrivée (la une du jour ne change pas). */
 function rejouer() {
   for (const w of Object.values(wraps)) if (!w.hidden) fermer(w, true);
-  store.set('app.auj.deplie', null);
+  store.set('app.auj.deplie', null); store.set('app.auj.trame', null);
   scrollTo({ top: 0, behavior: 'auto' });
   dessiner();
   $('.paper .top', J.view)?.focus({ preventScroll: true });
 }
 
-/** Ouverture d'une surcouche, selon sa nature : coupure posée puis découpée, encart saumon qui glisse hors du journal,
- *  page qu'on tourne. */
+/** L'élément du journal d'où sort une surcouche (et où elle retourne). */
+function srcDe(el) {
+  if (!el?.closest) return null;
+  return el.closest('.rart') || (el.closest('.lireUne') ? el.closest('.uvis') : null) || el.closest('.unehead') || el.closest('.openTop, .morel') || null;
+}
+const sansT = (el, f) => { const t = el.style.transform; el.style.transform = 'none'; const r = f(); el.style.transform = t; return r; };
+
+/** Ouverture d'une surcouche selon sa nature : coupure de presse, encart saumon tiré de sous le journal, page cornée. */
 function entree(ov) {
   ov.classList.remove('sort'); delete ov.dataset.sort;
   if (motion.reduced) return fondu(ov, 160);
-  const H = innerHeight, x = $('.x', ov);
-  anime($('.dim', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-  anime(x, [{ opacity: 0, transform: 'scale(.5) rotate(-90deg)' }, { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: 320, delay: 280, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-  if (ov.classList.contains('art')) {
-    const cw = $('.clipw', ov), sc = $('.scis', ov), w = cw.offsetWidth;
-    anime(cw, [
-      { offset: 0, opacity: 0, transform: 'translate(0px,-46px) rotate(-8deg) scale(1.08)', easing: 'cubic-bezier(.25,.7,.4,1)' },
-      { offset: .2, opacity: 1 },
-      { offset: .62, transform: 'translate(0px,3px) rotate(-.1deg) scale(.994)', easing: 'ease-in-out' },
-      { offset: 1, opacity: 1, transform: 'translate(0px,0px) rotate(-.6deg) scale(1)' }], { duration: 640 });
-    // les ciseaux finissent la découpe le long du bord dentelé
-    anime(sc, [
-      { offset: 0, opacity: 0, transform: 'translate(-14px,0px) rotate(0deg)' }, { offset: .08, opacity: 1 },
-      ...[.25, .45, .65, .85].map((o, i) => ({ offset: o, transform: `translate(${w * o}px,${i % 2 ? 0 : 2}px) rotate(${i % 2 ? 0 : -12}deg)` })),
-      { offset: .94, opacity: 1 }, { offset: 1, opacity: 0, transform: `translate(${w}px,0px) rotate(0deg)` }], { duration: 760, delay: 360, easing: 'linear' });
-  } else if (ov.classList.contains('supp')) {
-    anime($('.sheetx', ov), [
-      { offset: 0, transform: `translate(0px,${H}px) rotate(5deg)`, easing: 'cubic-bezier(.2,.75,.3,1)' },
-      { offset: .72, transform: 'translate(0px,-7px) rotate(-.4deg)', easing: 'ease-in-out' },
-      { offset: 1, transform: 'translate(0px,0px) rotate(0deg)' }], { duration: 660 });
-  } else if (ov.classList.contains('allr')) {
-    const sh = $('.sheetx', ov); sh.style.transformOrigin = `0 ${Math.round(H / 2 - sh.getBoundingClientRect().top)}px`;
-    anime(sh, [
-      { offset: 0, opacity: 0, transform: 'perspective(1800px) rotateY(-86deg)', easing: 'cubic-bezier(.3,.6,.35,1)' },
-      { offset: .1, opacity: 1 },
-      { offset: .74, transform: 'perspective(1800px) rotateY(2.5deg)', easing: 'ease-in-out' },
-      { offset: 1, opacity: 1, transform: 'perspective(1800px) rotateY(0deg)' }], { duration: 760 });
-    anime(sh, [{ opacity: 1 }, { offset: .7, opacity: .15 }, { opacity: 0 }], { duration: 760, easing: 'ease-out', pseudoElement: '::after' });
-  }
+  const src = ov.parentElement?._src?.isConnected ? ov.parentElement._src : null, allr = ov.classList.contains('allr');
+  // la lumière baisse autour (la lampe se resserre) ; pour la page, seulement quand elle a fini de tourner
+  anime($('.dim', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: allr ? 300 : 480, delay: allr ? 760 : ov.classList.contains('supp') ? 280 : 0, easing: 'ease-out' });
+  anime($('.x', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 520, easing: 'ease-out' });
+  if (ov.classList.contains('art')) coupure(ov, src);
+  else if (ov.classList.contains('supp')) encart(ov, src, false);
+  else if (allr && !page(ov, false)) fondu($('.scroll', ov), 200);
 }
-/** Fermeture : la coupure s'envole, l'encart retourne dans le journal, la page se tourne à nouveau. Puis la couche est masquée. */
+
+/** Coupure de presse : elle se soulève de sa place (le trou reste dans le journal), vient vers soi en arc à la taille de
+ *  lecture, encore pliée à la hauteur de l'élément d'origine ; puis elle se déroule (derouler) quand l'article est prêt. */
+function coupure(ov, src) {
+  const cw = $('.clipw', ov), clip = $('.clip', ov), pli = $('.pli', clip), csh = $('.csh', cw);
+  ov._geo = null;
+  if (!src) { anime(cw, [{ transform: `translate(0px,${px(innerHeight * .7)}) rotate(3deg)` }, { transform: 'translate(0px,0px) rotate(-.6deg)' }], { duration: 480, easing: ENTRE }); return; }
+  const s = src.getBoundingClientRect(), d = sansT(cw, () => cw.getBoundingClientRect()), H = cw.offsetHeight;
+  const k = s.width / d.width, e0 = Math.max(48, s.height / k), dx = s.left - d.left, dy = s.top - d.top, D = 620;
+  if (src.matches('.rart, .uvis, .unehead')) src.classList.add('decoupe');
+  ov._geo = { e0, top: d.top };
+  ov._cw = anime(cw, ech(30, t => {
+    const l = BZ.leve(tr(t, 0, .32)), m = tr(t, .32, 1);
+    return { transform: `translate(${px(lerp(dx - 3 * l, 0, BZ.ax(m)))},${px(lerp(dy - 7 * l, 0, BZ.ay(m)))}) scale(${lerp(k * (1 + .03 * l), 1, BZ.ax(m)).toFixed(4)}) rotate(${lerp(.9 * l, -.6, BZ.ax(m)).toFixed(3)}deg)` };
+  }), { duration: D, easing: 'linear' });
+  const pose = `inset(0 0 calc(100% - ${px(e0)}) 0)`;
+  ov._hold = [anime(clip, [{ clipPath: pose }, { clipPath: pose }], { duration: D }),
+    anime(pli, [{ opacity: 1, transform: `translateY(${px(e0 - 22)})` }, { opacity: 1, transform: `translateY(${px(e0 - 22)})` }], { duration: D }),
+    anime(csh, [{ transform: `scaleY(${(e0 / H).toFixed(4)})` }, { transform: `scaleY(${(e0 / H).toFixed(4)})` }], { duration: D })];
+}
+/** La coupure se déroule : le pli roule vers le bas et découvre l'article (même geste que le journal). */
+function derouler(ov) {
+  if (motion.reduced || !ov?._geo || ov.dataset.sort || !ov.isConnected) return;
+  const cw = $('.clipw', ov), clip = $('.clip', ov), pli = $('.pli', clip), csh = $('.csh', cw), H = cw.offsetHeight, { e0, top } = ov._geo;
+  const e1 = Math.min(H, Math.max(e0 + 120, innerHeight - top + 80));
+  const reste = Math.max(0, 620 - (ov._cw?.currentTime || 0) - 120);
+  const D = Math.round(clamp(480 + (e1 - e0) * .8, 640, 1100)), o = { duration: D, delay: reste, easing: PAPIER };
+  ov._hold?.forEach(a => a?.cancel()); ov._roll?.forEach(a => a?.cancel());
+  const L = ov._roll = [
+    anime(clip, [{ clipPath: `inset(0 0 calc(100% - ${px(e0)}) 0)` }, { clipPath: `inset(0 0 calc(100% - ${px(e1)}) 0)` }], o),
+    anime(pli, [{ opacity: 1, transform: `translateY(${px(e0 - 22)})` }, { opacity: 1, transform: `translateY(${px(e1 - 22)})` }], o),
+    anime(csh, [{ transform: `scaleY(${(e0 / H).toFixed(4)})` }, { transform: `scaleY(${(e1 / H).toFixed(4)})` }], o)];
+  lacher(L);
+}
+/** Fermeture de la coupure : elle se replie (le pli remonte), retourne à sa place et s'y pose ; le trou disparaît sous elle. */
+function rangerCoupure(ov, src) {
+  const cw = $('.clipw', ov), clip = $('.clip', ov), pli = $('.pli', clip), csh = $('.csh', cw);
+  [cw, clip, pli, csh].forEach(e => e.getAnimations().forEach(a => a.cancel()));
+  const H = cw.offsetHeight, d = sansT(cw, () => cw.getBoundingClientRect());
+  if (!src) return [anime(cw, [{ transform: 'rotate(-.6deg)' }, { transform: `translate(0px,${px(innerHeight)}) rotate(4deg)` }], { duration: 340, easing: SORT })];
+  const s = src.getBoundingClientRect(), k = s.width / d.width, e0 = Math.max(48, s.height / k), eF = clamp(innerHeight - d.top + 40, e0, H);
+  const dx = s.left - d.left, dy = s.top - d.top, D = 720, o = { duration: D };
+  const roule = 'cubic-bezier(.5,0,.6,1)';
+  return [
+    anime(clip, [{ clipPath: `inset(0 0 calc(100% - ${px(eF)}) 0)`, easing: roule }, { offset: .4, clipPath: `inset(0 0 calc(100% - ${px(e0)}) 0)` }, { clipPath: `inset(0 0 calc(100% - ${px(e0)}) 0)` }], o),
+    anime(pli, [{ opacity: 1, transform: `translateY(${px(eF - 22)})`, easing: roule }, { offset: .4, opacity: 1, transform: `translateY(${px(e0 - 22)})` }, { opacity: 1, transform: `translateY(${px(e0 - 22)})` }], o),
+    anime(csh, [{ transform: `scaleY(${(eF / H).toFixed(4)})`, easing: roule }, { offset: .4, transform: `scaleY(${(e0 / H).toFixed(4)})` }, { transform: `scaleY(${(e0 / H).toFixed(4)})` }], o),
+    anime(cw, [{ transform: 'translate(0px,0px) scale(1) rotate(-.6deg)' }, { offset: .34, transform: 'translate(0px,0px) scale(1) rotate(-.6deg)', easing: 'cubic-bezier(.45,0,.4,1)' },
+      { offset: .86, transform: `translate(${px(dx - 3)},${px(dy - 7)}) scale(${(k * 1.03).toFixed(4)}) rotate(.6deg)`, easing: 'cubic-bezier(.3,0,.2,1)' },
+      { transform: `translate(${px(dx)},${px(dy)}) scale(${k.toFixed(4)}) rotate(0deg)` }], o),
+  ];
+}
+
+/** Encart saumon : on le tire de sous le journal (il en sort par le bord droit, à la hauteur de la cote), il se soulève
+ *  et vient se poser devant soi. Fermeture : le chemin inverse, il se range sous le journal. Renvoie les animations. */
+function encart(ov, src, retour) {
+  const sh = $('.sheetx', ov), pa = J.view && $('.paper', J.view)?.getBoundingClientRect();
+  if (!src || !pa) return [anime(sh, retour ? [{ transform: 'none' }, { transform: `translate(0px,${px(innerHeight)})` }] : [{ transform: `translate(0px,${px(innerHeight)})` }, { transform: 'none' }], { duration: retour ? 340 : 480, easing: retour ? SORT : ENTRE })];
+  const d = sansT(sh, () => sh.getBoundingClientRect()), s = src.getBoundingClientRect(), W = d.width;
+  const dy = s.top - d.top, t0 = pa.right - W - d.left, t1 = pa.right + 16 - d.left;
+  const T = (x, y, r) => `translate(${px(x)},${px(y)}) rotate(${r}deg)`, C = l => `inset(-60px -60px -60px ${px(l)})`, sous = x => Math.min(W + 60, pa.right - d.left - x);
+  // téléphone : le journal touche presque le bord de l'écran, on ne voit l'encart sortir que sur quelques pixels : geste plus court
+  const k = innerWidth - pa.right < 60 ? .24 : .38, D = k < .3 ? 760 : 900;
+  if (!retour) return [
+    anime(sh, [{ transform: T(t0, dy, 0), easing: 'cubic-bezier(.45,0,.25,1)' }, { offset: k, transform: T(t1, dy - 10, 2), easing: ENTRE }, { transform: T(0, 0, 0) }], { duration: D }),
+    anime(sh, [{ clipPath: C(sous(t0)), easing: 'cubic-bezier(.45,0,.25,1)' }, { offset: k, clipPath: C(sous(t1)) }, { clipPath: C(-60) }], { duration: D })];
+  return [
+    anime(sh, [{ transform: T(0, 0, 0), easing: 'cubic-bezier(.45,0,.55,1)' }, { offset: .5, transform: T(t1, dy - 10, 2), easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: T(t0, dy, 0) }], { duration: 620 }),
+    anime(sh, [{ clipPath: C(-60), easing: 'cubic-bezier(.45,0,.55,1)' }, { offset: .5, clipPath: C(sous(t1)), easing: 'cubic-bezier(.2,.7,.3,1)' }, { clipPath: C(sous(t0)) }], { duration: 620 })];
+}
+
+/** Coupe un polygone convexe par le demi-plan f(X) ≤ 0. */
+function clipHalf(poly, f) { const out = []; for (let i = 0; i < poly.length; i++) { const A = poly[i], B = poly[(i + 1) % poly.length], fa = f(A), fb = f(B); if (fa <= 0) out.push(A); if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) { const t = fa / (fa - fb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } } return out; }
+/** « Voir plus » : la page visible du journal se corne par le coin bas-droit et tourne vers la gauche ; dessous, la page
+ *  spéciale posée sur la table. Ligne de pli calculée, verso éclairé, ombre portée sur la page découverte. Fermeture :
+ *  la page du journal revient. Renvoie les animations, ou null si le journal n'est pas à l'écran. */
+function page(ov, retour) {
+  const pr = J.view && $('.paper', J.view)?.getBoundingClientRect(), or = ov.getBoundingClientRect();
+  if (!pr) return null;
+  const x0 = Math.max(pr.left, or.left) - or.left, x1 = Math.min(pr.right, or.right) - or.left, y0 = Math.max(pr.top, or.top) - or.top, y1 = Math.min(pr.bottom, or.bottom) - or.top;
+  const W = x1 - x0, H = y1 - y0; if (W < 80 || H < 80) return null;
+  const fond = $('.fond', ov), sc = $('.scroll', ov), remo = $('.remo', ov), feuille = $('.feuille', ov);
+  const rect = [[0, 0], [W, 0], [W, H], [0, H]], N = 40, D = retour ? 700 : 960;
+  const poly = P => { P = P.length ? P.slice() : [[W, H]]; while (P.length < 6) P.push(P[P.length - 1]); return 'polygon(' + P.map(p => px(p[0] + x0) + ' ' + px(p[1] + y0)).join(',') + ')'; };
+  const geo = p => {
+    if (p < .002) return { rem: [], flap: [], M: [W, H], n: [.7071, .7071], lift: 0 };
+    const P = [W - (2 * W + 80) * p, H - .22 * H * Math.sin(Math.PI * Math.min(1, p * 1.05))];
+    const dx = W - P[0], dy = H - P[1], L = Math.hypot(dx, dy), n = [dx / L, dy / L], M = [(W + P[0]) / 2, (H + P[1]) / 2];
+    const f = X => (X[0] - M[0]) * n[0] + (X[1] - M[1]) * n[1], rem = clipHalf(rect, X => -f(X));
+    return { rem, flap: rem.map(X => { const d = f(X); return [X[0] - 2 * d * n[0], X[1] - 2 * d * n[1]]; }), M, n, lift: Math.sin(Math.PI * p) };
+  };
+  const G = ech(N, t => geo(retour ? 1 - BZ.page(t) : BZ.page(t))), o = { duration: D, easing: 'linear' };
+  const kf = f => G.map(g => ({ offset: g.offset, ...f(g) }));
+  const L = [
+    anime(fond, kf(g => ({ clipPath: poly(g.rem) })), o),
+    anime(sc, kf(g => ({ clipPath: poly(g.rem) })), o),
+    anime(remo, kf(g => ({ clipPath: poly(g.rem) })), o),
+    anime(feuille, kf(g => ({ clipPath: poly(g.flap) })), o),
+    // reflet du verso, le long du pli (dans la partie qui tourne)
+    anime($('.fs', feuille), kf(g => ({ transform: `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(g.n[0], -g.n[1]).toFixed(4)}rad) translate(-1500px,0px)` })), o),
+    // ombre portée sur la page découverte, d'autant plus large que la feuille est levée
+    anime($('.op', remo), kf(g => ({ opacity: Math.min(1, g.lift * 3).toFixed(3), transform: `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(-g.n[0], g.n[1]).toFixed(4)}rad) translate(-1500px,0px) scaleY(${(.4 + g.lift).toFixed(3)})` })), o),
+  ];
+  // la page spéciale reste à la place de la page du journal (jamais révélée hors de ce cadre)
+  if (!retour) fini(L).then(() => { if (ov.dataset.sort) return; fond.style.clipPath = sc.style.clipPath = poly(rect); L.forEach(a => a?.cancel()); });
+  return L;
+}
+
+/** Fermeture : coupure rangée, encart glissé sous le journal, page qui revient. Puis la couche est masquée. */
 function sortie(w) {
   const ov = $('.ov', w); if (!ov || ov.dataset.sort) return;
   const fin = () => {
     if (!ov.isConnected || w.classList.contains('on')) return;          // rouverte entre-temps
     ov.getAnimations({ subtree: true }).forEach(a => a.cancel()); ov.classList.remove('on', 'sort'); delete ov.dataset.sort; w.hidden = true; w._vite = false;
+    for (const e of $$('.fond, .scroll', ov)) e.style.clipPath = '';
+    w._src?.classList.remove('decoupe');
   };
   if (w._vite || !ov.classList.contains('on')) return fin();
   ov.dataset.sort = '1'; ov.classList.add('sort');
-  const H = innerHeight, L = [];
+  const L = [], src = w._src?.isConnected ? w._src : null;
   if (motion.reduced) L.push(anime(ov, [{ opacity: 0 }], { duration: 140, easing: 'ease-in' }));
   else {
-    L.push(anime($('.dim', ov), [{ opacity: 0 }], { duration: 340, easing: 'ease-in' }), anime($('.x', ov), [{ opacity: 0 }], { duration: 140 }));
-    if (ov.classList.contains('art')) L.push(anime($('.clipw', ov), [{ offset: 1, opacity: 0, transform: 'translate(0px,-34px) rotate(3deg) scale(1.04)' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,0)' }));
-    else if (ov.classList.contains('supp')) L.push(anime($('.sheetx', ov), [{ offset: .7, opacity: 1 }, { offset: 1, opacity: 0, transform: `translate(0px,${Math.round(H * .75)}px) rotate(4deg)` }], { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)' }));
-    else if (ov.classList.contains('allr')) {
-      const sh = $('.sheetx', ov); sh.style.transformOrigin = `0 ${Math.round(H / 2 - sh.getBoundingClientRect().top)}px`;
-      L.push(anime(sh, [{ offset: .75, opacity: 1 }, { offset: 1, opacity: 0, transform: 'perspective(1800px) rotateY(-80deg)' }], { duration: 360, easing: 'cubic-bezier(.45,0,.7,.3)' }),
-        anime(sh, [{ opacity: .5 }], { duration: 360, pseudoElement: '::after' }));
-    }
+    L.push(anime($('.dim', ov), [{ opacity: 0 }], { duration: 340, easing: 'ease-in' }), anime($('.x', ov), [{ opacity: 0 }], { duration: 120 }));
+    if (ov.classList.contains('art')) L.push(...rangerCoupure(ov, src));
+    else if (ov.classList.contains('supp')) L.push(...encart(ov, src, true));
+    else if (ov.classList.contains('allr')) L.push(...(page(ov, true) || [anime(ov, [{ opacity: 0 }], { duration: 200, easing: 'ease-in' })]));
   }
   fini(L).then(fin);
 }
-/** La petite annonce choisie est entourée au stylo rouge. */
+/** La petite annonce choisie est entourée au stylo rouge : le trait est tracé, d'un seul geste. */
 function entourer(b) {
   $$('.pa .stylo', J.view).forEach(x => x.remove());
-  const s = document.createElement('span'); s.className = 'stylo'; s.setAttribute('aria-hidden', 'true'); b.appendChild(s);
-  if (motion.reduced) fondu(s, 160);
-  else anime(s, [{ opacity: 0, transform: 'rotate(-16deg) scale(.8)' }, { opacity: .9, transform: 'rotate(-2deg) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+  b.insertAdjacentHTML('beforeend', '<svg class="stylo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 58C5 28 36 7 62 9 88 12 98 33 95 56 92 81 63 95 38 92 13 89 2 68 8 46 11 37 18 30 26 25"/></svg>');
+  const s = b.lastElementChild.firstElementChild;
+  if (motion.reduced) fondu(b.lastElementChild, 160);
+  else anime(s, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 480, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'backwards' });
 }
 
 // ---------------- gestes ----------------
