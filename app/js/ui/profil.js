@@ -1,20 +1,20 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-4';
-import { on, emit } from '../events.js?v=2026.12.16-4';
-import { store, session } from '../store.js?v=2026.12.16-4';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-4';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg } from '../spotify.js?v=2026.12.16-4';
-import { P, setSource, defaultSource } from '../player.js?v=2026.12.16-4';
-import { header, meDisc } from './header.js?v=2026.12.16-4';
-import { toast } from './toast.js?v=2026.12.16-4';
-import { openGuide } from './guide.js?v=2026.12.16-4';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-4';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-4';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-4';
-import { discHtml } from './lecteur.js?v=2026.12.16-4';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-4';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.16-5';
+import { on, emit } from '../events.js?v=2026.12.16-5';
+import { store, session } from '../store.js?v=2026.12.16-5';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.16-5';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal } from '../spotify.js?v=2026.12.16-5';
+import { P, setSource, defaultSource } from '../player.js?v=2026.12.16-5';
+import { header, meDisc } from './header.js?v=2026.12.16-5';
+import { toast } from './toast.js?v=2026.12.16-5';
+import { openGuide } from './guide.js?v=2026.12.16-5';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.16-5';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.16-5';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.16-5';
+import { discHtml } from './lecteur.js?v=2026.12.16-5';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.16-5';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };
@@ -106,7 +106,8 @@ function draw() {
       <div class="li"><div>Spotify<small>${spOn() ? `Connecté${me?.name ? ' (' + esc(me.name) + ')' : ''} · ${nfr(R.likes.length)} likes${store.get('spLikesAt', 0) ? ', synchronisés le ' + new Date(store.get('spLikesAt', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}` : canSpotify ? 'Non connecté. Les extraits de 30 s marchent sans compte.' : 'La connexion se fait sur la version en ligne de Sillons.'}</small></div>
         ${spOn() ? '<button type="button" class="pill" id="spOut">Se déconnecter</button>' : `<button type="button" class="pill dark" id="spIn" ${canSpotify ? '' : 'disabled'}>Connecter</button>`}</div>
       ${spOn() ? `<div class="li"><div>Synchroniser mes likes Spotify<small>Ils deviennent des J’aime (déjà fait toutes les 12 h).</small></div><button type="button" class="pill" id="spSync">Synchroniser</button></div>
-      <div class="li"><div>Mes J’aime → titres likés Spotify<small>Chaque J’aime est aussi liké sur Spotify.</small></div>${tg('tgAutoLike', store.get('autoLike', true), 'Envoyer mes J’aime vers Spotify')}</div>` : ''}
+      <div class="li"><div>Mes J’aime → titres likés Spotify<small>Chaque J’aime est aussi liké sur Spotify.</small></div>${tg('tgAutoLike', store.get('autoLike', true), 'Envoyer mes J’aime vers Spotify')}</div>
+      <details class="sp-diag"><summary>Diagnostic du lecteur Spotify</summary><pre id="spDiag" style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto">${esc(spJournal.join('\n') || 'Rien pour l’instant : lance un titre en mode Spotify, puis reviens ici.')}</pre><button type="button" class="pill" id="spDiagCopy">Copier le diagnostic</button></details>` : ''}
     </div>
 
     <div class="pt"><h2>Réglages</h2></div>
@@ -155,6 +156,7 @@ function bind() {
     else if (t.dataset.unia) { signalerIA(t.dataset.unia, false); }
     else if (t.dataset.unf) { await basculerSuivi({ nom: t.dataset.unf }); draw(); }
     else if (t.dataset.unex) { const [kind, k] = t.dataset.unex.split('|'); unexclude(kind, k); }
+    else if (t.id === 'spDiagCopy') { try { await navigator.clipboard.writeText(spJournal.join('\n')); toast('Diagnostic copié.'); } catch { toast('Copie impossible : sélectionne le texte à la main.', { err: true }); } }
     else if (t.id === 'spIn') { try { await spLogin(); } catch (err) { toast(err.message, { err: true }); } }
     else if (t.id === 'spOut') { spLogout(); toast('Spotify déconnecté sur cet appareil.'); draw(); }
     else if (t.id === 'spSync') { t.disabled = true; t.textContent = 'Synchronisation…'; try { const n = await syncLikes(); toast(`${nfr(R.likes.length)} likes synchronisés${n ? `, dont ${n} nouveaux J’aime` : ''}.`); } catch (err) { toast(spErrMsg(err), { err: true }); } draw(); }

@@ -2,14 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.16-4';
-import { emit, on } from './events.js?v=2026.12.16-4';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-4';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-4';
-import { keysOf } from './util.js?v=2026.12.16-4';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon } from './spotify.js?v=2026.12.16-4';
-import { safeImg } from './util.js?v=2026.12.16-4';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-4';
+import { store, session } from './store.js?v=2026.12.16-5';
+import { emit, on } from './events.js?v=2026.12.16-5';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.16-5';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.16-5';
+import { keysOf } from './util.js?v=2026.12.16-5';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog } from './spotify.js?v=2026.12.16-5';
+import { safeImg } from './util.js?v=2026.12.16-5';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.16-5';
 
 export const P = {
   queue: [], i: -1,
@@ -141,6 +141,7 @@ async function playSpotify(it, g) {
     const batch = P.queue.slice(P.i, P.i + 10);
     const uris = (await Promise.all(batch.map(x => spUri(x).catch(() => null)))).filter(Boolean);
     if (g !== gen) return;
+    spLog('demandé : ' + it.title + ' — ' + (it.artists || []).join(', ') + ' → ' + (it.spUri ? 'trouvé' : 'introuvable') + (uris[0] && uris[0] !== it.spUri ? ' (1er envoyé ≠ demandé)' : ''));
     if (!it.spUri) { P.loading = false; toast(`« ${it.title} » est introuvable sur Spotify : on passe au suivant.`); return play(P.i + 1); }
     await spPlayUris(uris, session.get('spDevice', null));
     P.playing = true; P.loading = false; P.dur = 0; changed(); media();
@@ -149,6 +150,7 @@ async function playSpotify(it, g) {
 }
 export async function toggle() {
   if (P.src === 'spotify') {
+    spLog('bouton lecture/pause (' + (P.playing ? 'pause' : 'reprise') + ')');
     try {
       if (P.playing) { await spApi('/me/player/pause', { method: 'PUT' }); P.playing = false; }
       else if (P.spStarted) { await spApi('/me/player/play', { method: 'PUT' }); P.playing = true; }
@@ -160,7 +162,7 @@ export async function toggle() {
   if (!audio.src || P.blocked) return play(Math.max(0, P.i));
   audio.paused ? audio.play().catch(() => play(P.i)) : audio.pause();
 }
-export const next = () => play(P.i + 1);
+export const next = () => { if (P.src === 'spotify') spLog('suivant'); return play(P.i + 1); };
 export const prev = () => { if (P.src === 'preview' && audio.currentTime > 4) { audio.currentTime = 0; return; } return play(Math.max(0, P.i - 1)); };
 /** Se déplacer dans le titre en cours (0 → 1) : extrait 30 s ou appareil Spotify. */
 export function seekTo(f) {
@@ -216,6 +218,6 @@ function media() {
   } catch { }
 }
 if ('mediaSession' in navigator) {
-  const h = { play: () => toggle(), pause: () => toggle(), nexttrack: () => next(), previoustrack: () => prev() };
+  const h = { play: () => { spLog('touche média : lecture'); toggle(); }, pause: () => { spLog('touche média : pause'); toggle(); }, nexttrack: () => { spLog('touche média : suivant'); next(); }, previoustrack: () => { spLog('touche média : précédent'); prev(); } };
   for (const [k, f] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, f); } catch { } }
 }

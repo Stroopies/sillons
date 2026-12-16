@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.16-4';
-import { norm } from './util.js?v=2026.12.16-4';
-import { emit, on } from './events.js?v=2026.12.16-4';
-import { dz } from './deezer.js?v=2026.12.16-4';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-4';
+import { store } from './store.js?v=2026.12.16-5';
+import { norm } from './util.js?v=2026.12.16-5';
+import { emit, on } from './events.js?v=2026.12.16-5';
+import { dz } from './deezer.js?v=2026.12.16-5';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.16-5';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -129,7 +129,7 @@ export async function syncLikes() {
 // ---- lecture sur l'appareil Spotify actif ----
 export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
 export async function spPlayUris(uris, deviceId) {
-  const go = (id, pos) => spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } });
+  const go = (id, pos) => (spLog('commande lecture → ' + (id === W.id ? 'navigateur' : id ? 'autre appareil' : 'appareil actif') + ' · ' + uris.length + ' titres'), spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } }));
   if (!mobile) {
     // ordinateur : le lecteur intégré d'abord (jamais deux appareils qui se disputent le son)
     if (!W.id) emit('toast', { msg: 'Préparation du lecteur Spotify…' });
@@ -153,6 +153,9 @@ export function preparerSon() { try { W.player?.activateElement?.(); } catch { }
 // ---- lecteur Spotify intégré (ordinateur, compte Premium) ----
 const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const W = { id: null, player: null, pret: null, err: '', errAt: 0 };
+/** Journal de diagnostic du lecteur Spotify (40 dernières lignes, sans jeton ni donnée personnelle). */
+export const spJournal = [];
+export function spLog(m) { spJournal.push(new Date().toLocaleTimeString('fr-FR') + ' ' + m); if (spJournal.length > 40) spJournal.shift(); }
 const RAISONS = { auth: 'Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes).', compte: 'Le lecteur Spotify intégré demande un compte Premium.', init: 'Ce navigateur ne peut pas faire tourner le lecteur Spotify intégré.', lent: 'Le lecteur Spotify intégré met trop de temps à démarrer : réessaie dans un instant.' };
 export const lecteurWebErreur = () => W.err ? RAISONS[W.err] : '';
 /** Identifiant d'appareil du lecteur intégré, ou null (téléphone, pas Premium, permission manquante…). */
@@ -163,13 +166,17 @@ export function lecteurWeb(attendre = 20000) {
   if (!W.pret) {
     W.pret = new Promise(res => {
       W.res = res;
-      const echec = r => { W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
+      const echec = r => { spLog('lecteur : échec ' + r); W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
       const creer = () => {
         if (W.player) { W.player.connect(); return; }
         const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: 0.8, getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
         W.player = pl;
-        pl.addListener('ready', ({ device_id }) => { W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
-        pl.addListener('not_ready', () => { W.id = null; });
+        pl.addListener('ready', ({ device_id }) => { spLog('lecteur : prêt'); W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
+        pl.addListener('not_ready', () => { spLog('lecteur : plus prêt'); W.id = null; });
+        pl.addListener('autoplay_failed', () => { spLog('lecteur : son bloqué par le navigateur'); emit('toast', { msg: 'Le navigateur a bloqué le son : touche ▶ une fois.', err: true }); });
+        pl.addListener('playback_error', ({ message }) => { spLog('lecteur : erreur de lecture (' + message + ')'); });
+        let dernier = '';
+        pl.addListener('player_state_changed', st => { if (!st) { spLog('lecteur : état vide'); return; } const t = st.track_window?.current_track; const l = (st.paused ? 'pause' : 'lecture') + ' · ' + (t ? t.name + ' — ' + (t.artists || []).map(a => a.name).join(', ') : '?') + ' · ' + Math.round((st.position || 0) / 1000) + ' s'; if (l.replace(/ · \d+ s$/, '') !== dernier) { dernier = l.replace(/ · \d+ s$/, ''); spLog('état : ' + l); } });
         pl.addListener('account_error', () => echec('compte'));
         pl.addListener('initialization_error', () => echec('init'));
         pl.addListener('authentication_error', () => echec('auth'));
