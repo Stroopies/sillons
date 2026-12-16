@@ -1,28 +1,28 @@
 {
- "genere_le": "2026-12-16T09:30:20+00:00",
+ "genere_le": "2026-12-16T15:20:12+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
+  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
  ],
  "classements": [
   {
@@ -535,7 +535,7 @@
     {
      "rang": 34,
      "titre": "Iris",
-     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
+     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -543,7 +543,7 @@
       }
      ],
      "ecoutes": 3937578855,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
     },
     {
      "rang": 35,
@@ -1620,8 +1620,8 @@
     },
     {
      "rang": 8,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1629,7 +1629,7 @@
       }
      ],
      "ecoutes": 820137270,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 9,
@@ -1908,8 +1908,8 @@
     },
     {
      "rang": 28,
-     "titre": "Deck The Hall - Remastered 1999",
-     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
+     "titre": "Deck The Hall",
+     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1917,7 +1917,7 @@
       }
      ],
      "ecoutes": 382763442,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 29,
@@ -2132,7 +2132,7 @@
     {
      "rang": 43,
      "titre": "This Christmas",
-     "uri": "spotify:track:7MSYSOobsombc1mbDWFxtD",
+     "uri": "spotify:track:6LspPxblJ0cVijJYZokX49",
      "artistes": [
       {
        "nom": "Donny Hathaway",
@@ -2140,7 +2140,7 @@
       }
      ],
      "ecoutes": 283777868,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485115b4801ea97bec74170e35b0"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485199290e9599c0fc31c77ba5dc"
     },
     {
      "rang": 44,
@@ -2213,8 +2213,8 @@
     },
     {
      "rang": 49,
-     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
+     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
+     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2226,7 +2226,7 @@
       }
      ],
      "ecoutes": 388338528,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
     },
     {
      "rang": 50,
@@ -3290,7 +3290,7 @@
     {
      "rang": 25,
      "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -3298,7 +3298,7 @@
       }
      ],
      "ecoutes": 1634600819,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
      "rang": 26,
@@ -3344,8 +3344,8 @@
     },
     {
      "rang": 28,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -3353,12 +3353,12 @@
       }
      ],
      "ecoutes": 820137270,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 29,
      "titre": "Mistletoe",
-     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
+     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3366,7 +3366,7 @@
       }
      ],
      "ecoutes": 1160190253,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
     },
     {
      "rang": 30,
@@ -3574,7 +3574,7 @@
     {
      "rang": 45,
      "titre": "Run Rudolph Run",
-     "uri": "spotify:track:4Y3e4fEIH4lrk4AKlHXlCp",
+     "uri": "spotify:track:1B7EyrgjmaUxyMSdy4li1m",
      "artistes": [
       {
        "nom": "Chuck Berry",
@@ -3582,7 +3582,7 @@
       }
      ],
      "ecoutes": 520918104,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a9c7e0731c7735d426b89aa1"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851308badf11daf5dd3187f7284"
     },
     {
      "rang": 46,
@@ -6322,6 +6322,6 @@
    ]
   }
  ],
- "duree_s": 64.5,
+ "duree_s": 61.1,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }

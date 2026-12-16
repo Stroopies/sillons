@@ -1,41 +1,45 @@
 {
- "genere_le": "2026-12-16T09:30:20+00:00",
+ "genere_le": "2026-12-16T15:20:12+00:00",
  "date": "2026-12-16",
  "version": "3.0",
  "spotapi": "2.1.3",
  "ok": true,
  "budget_s": 3000.0,
  "erreurs": [
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
+  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
  ],
  "etat_precedent": "branche donnees",
  "artistes_au_depart": 34645,
  "mode": "complet",
  "base_pleine": false,
  "gouts": {
-  "actif": false,
-  "utilisateurs": 1,
+  "actif": true,
+  "source": "firestore",
+  "etat": "pas de clé (goûts partagés ignorés)",
+  "utilisateurs_pris_en_compte": 1,
   "graines": 8,
-  "graines_hors_fondateur": 0
+  "graines_hors_fondateur": 0,
+  "noms_resolus_par_recherche": 0,
+  "noms_non_resolus": 0
  },
  "sorties": {
   "sorties": 4000,
@@ -126,7 +130,7 @@
  },
  "ailleurs": {
   "pays": 85,
-  "titres": 49834,
+  "titres": 49846,
   "titres_origine_pays": 33719,
   "min": 50,
   "mediane": 792,
@@ -175,7 +179,7 @@
    "abonnes_min": 30000,
    "abonnes_max": 150000,
    "artistes": 5561,
-   "octets_gzip": 330589,
+   "octets_gzip": 330590,
    "titres_octets_gzip": 689143
   },
   "d": {
@@ -238,16 +242,16 @@
   ]
  },
  "deezer": {
-  "titres_testes": 131466,
-  "titres_avec_id": 108435
+  "titres_testes": 131467,
+  "titres_avec_id": 108436
  },
  "wikidata": {
   "pays_en_cache": 54,
   "artistes": 40606,
   "chansons": 118095
  },
- "taille_totale_octets": 188284071,
- "nombre_de_fichiers": 937,
+ "taille_totale_octets": 188287295,
+ "nombre_de_fichiers": 936,
  "plus_gros_fichiers_mo": [
   [
    6.43,
@@ -283,7 +287,7 @@
   ]
  ],
  "tailles_octets": {
-  "charts.json": 1572195,
+  "charts.json": 1572460,
   "artistes/000.json": 404729,
   "artistes/001.json": 432884,
   "artistes/002.json": 454403,
@@ -332,7 +336,7 @@
   "artistes/045.json": 441049,
   "artistes/046.json": 524394,
   "artistes/047.json": 413624,
-  "artistes/048.json": 531976,
+  "artistes/048.json": 531978,
   "artistes/049.json": 533141,
   "artistes/050.json": 500377,
   "artistes/051.json": 469155,
@@ -448,7 +452,7 @@
   "artistes/161.json": 480826,
   "artistes/162.json": 449027,
   "artistes/163.json": 509911,
-  "artistes/164.json": 505530,
+  "artistes/164.json": 505529,
   "artistes/165.json": 484569,
   "artistes/166.json": 429746,
   "artistes/167.json": 459926,
@@ -533,20 +537,20 @@
   "artistes/246.json": 525408,
   "artistes/247.json": 422462,
   "artistes/248.json": 455167,
-  "artistes/249.json": 488062,
+  "artistes/249.json": 488061,
   "artistes/250.json": 436434,
   "artistes/251.json": 390761,
   "artistes/252.json": 430937,
   "artistes/253.json": 449347,
   "artistes/254.json": 484341,
   "artistes/255.json": 420148,
-  "artistes/index.json": 1896380,
+  "artistes/index.json": 1896168,
   "releases.json": 3628368,
   "hier/index.json": 7354,
   "ailleurs/index.json": 12546,
-  "demain/reseau.json": 557215,
+  "demain/reseau.json": 557003,
   "demain/radios.json": 99104,
-  "etat/deezer.json": 6431270,
+  "etat/deezer.json": 6431321,
   "compact/ids.json": 1073859,
   "compact/a.json": 1741017,
   "compact/a-titres.json": 2545305,
@@ -562,7 +566,8 @@
  },
  "compteurs": {
   "spotify_requetes": 200,
-  "deezer_requetes": 21,
+  "deezer_requetes": 23,
+  "deezer_trouves": 1,
   "ia_sondes": 3,
   "sorties_a_traiter": 0,
   "classements_artistes_reportes": 0,
@@ -668,17 +673,17 @@
  ],
  "durees": {
   "wikidata_s": 0.0,
-  "classements_s": 12.2,
+  "classements_s": 11.1,
   "viral_s": 0.6,
-  "ia_s": 15.7,
-  "perso_s": 5.8,
+  "ia_s": 17.4,
+  "perso_s": 6.4,
   "sorties_s": 0.1,
   "artistes_classements_s": 0.0,
-  "hier_artistes_s": 14.2,
+  "hier_artistes_s": 15.3,
   "ailleurs_retro_s": 0.1,
-  "exploration_s": 0.1,
-  "construction_deezer_s": 4.8,
-  "ecriture_s": 6.5
+  "exploration_s": 0.0,
+  "construction_deezer_s": 3.2,
+  "ecriture_s": 4.2
  },
- "duree_s": 64.5
+ "duree_s": 61.1
 }
