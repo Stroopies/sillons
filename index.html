@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* retour de connexion Spotify lancée depuis la nouvelle appli : on masque le Labo le temps de repartir vers app/ */
+if(/[?&]state=app\b/.test(location.search)){document.documentElement.style.background='#14110f';document.write('<style>body{visibility:hidden!important}</style>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17121c">
 <title>Sillons — découverte musicale</title>
