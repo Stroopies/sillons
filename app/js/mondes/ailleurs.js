@@ -9,19 +9,19 @@
 //  - le passeport (écran secondaire) : pays visités et tampons.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-25';
-import { store } from '../store.js?v=2026.12.16-25';
-import { on } from '../events.js?v=2026.12.16-25';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-25';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-25';
-import { header } from '../ui/header.js?v=2026.12.16-25';
-import { toast } from '../ui/toast.js?v=2026.12.16-25';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-25';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-25';
-import * as base from '../base.js?v=2026.12.16-25';
-import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-25';
-import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-25';
-import { VERSION } from '../version.js?v=2026.12.16-25';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-28';
+import { store } from '../store.js?v=2026.12.16-28';
+import { on } from '../events.js?v=2026.12.16-28';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.16-28';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.16-28';
+import { header } from '../ui/header.js?v=2026.12.16-28';
+import { toast } from '../ui/toast.js?v=2026.12.16-28';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-28';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-28';
+import * as base from '../base.js?v=2026.12.16-28';
+import { GEO, DEPART, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.16-28';
+import { TERRES, LACS, proj } from './ailleurs-carte.js?v=2026.12.16-28';
+import { VERSION } from '../version.js?v=2026.12.16-28';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {

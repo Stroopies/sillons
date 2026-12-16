@@ -380,3 +380,4 @@
 .qj .allr .fs,.qj .allr .op{position:absolute;left:0;top:0;width:3000px;height:170px;transform-origin:0 0}
 .qj .allr .fs{background:linear-gradient(rgba(70,45,20,.32),rgba(255,250,240,.26) 9px,rgba(255,250,240,.06) 50px,rgba(40,25,10,0) 120px,rgba(40,25,10,.08))}
 .qj .allr .op{height:80px;background:linear-gradient(rgba(25,12,0,.5),rgba(25,12,0,.18) 40%,rgba(25,12,0,0))}
+.qj .ov.tiroir .scroll{overflow:visible}

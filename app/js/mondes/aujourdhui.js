@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-25';
-import { store } from '../store.js?v=2026.12.16-25';
-import { on } from '../events.js?v=2026.12.16-25';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.16-25';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.16-25';
-import { header } from '../ui/header.js?v=2026.12.16-25';
-import { toast } from '../ui/toast.js?v=2026.12.16-25';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-25';
-import { dz, fromDz } from '../deezer.js?v=2026.12.16-25';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-25';
-import { distances } from '../gouts.js?v=2026.12.16-25';
-import * as base from '../base.js?v=2026.12.16-25';
-import { VERSION } from '../version.js?v=2026.12.16-25';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.16-28';
+import { store } from '../store.js?v=2026.12.16-28';
+import { on } from '../events.js?v=2026.12.16-28';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.16-28';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.16-28';
+import { header } from '../ui/header.js?v=2026.12.16-28';
+import { toast } from '../ui/toast.js?v=2026.12.16-28';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.16-28';
+import { dz, fromDz } from '../deezer.js?v=2026.12.16-28';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.16-28';
+import { distances } from '../gouts.js?v=2026.12.16-28';
+import * as base from '../base.js?v=2026.12.16-28';
+import { VERSION } from '../version.js?v=2026.12.16-28';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -733,20 +733,35 @@ function rangerCoupure(ov, src) {
   ];
 }
 
-/** Encart saumon : la cote imprimée se soulève de la page (comme la coupure d'un article) et vient se poser devant soi,
- *  en grandissant ; à la fermeture, il redescend exactement sur la cote de la page et s'y dépose. Jamais à travers le
- *  journal : le chemin reste au-dessus du papier. Renvoie les animations. */
+/** Encart saumon : on le tire de sous le journal (il en sort par le bord droit, à la hauteur de la cote), il se soulève
+ *  et vient se poser devant soi. Fermeture : le chemin inverse, il se range sous le journal. Renvoie les animations. */
 function encart(ov, src, retour) {
-  const sh = $('.sheetx', ov);
-  if (!src) return [anime(sh, retour ? [{ transform: 'none' }, { transform: `translate(0px,${px(innerHeight)})` }] : [{ transform: `translate(0px,${px(innerHeight)})` }, { transform: 'none' }], { duration: retour ? 340 : 480, easing: retour ? SORT : ENTRE })];
-  const d = sansT(sh, () => sh.getBoundingClientRect()), s = src.getBoundingClientRect();
-  const k = Math.max(.2, Math.min(1, s.width / d.width)), dx = s.left - d.left, dy = s.top - d.top;
-  const T = (x, y, sc, r) => `translate(${px(x)},${px(y)}) scale(${sc.toFixed(4)}) rotate(${r}deg)`;
-  const pose = { transformOrigin: '0 0', transform: T(dx, dy, k, 0) }, leve = { transformOrigin: '0 0', transform: T(dx - 6, dy - 18, k * 1.04, -.8) }, ici = { transformOrigin: '0 0', transform: T(0, 0, 1, 0) };
-  if (!retour) return [
-    anime(sh, [{ ...pose, opacity: 0, easing: 'cubic-bezier(.3,0,.4,1)' }, { offset: .14, ...pose, opacity: 1, easing: 'cubic-bezier(.3,0,.4,1)' }, { offset: .32, ...leve, easing: 'cubic-bezier(.25,.1,.2,1)' }, { ...ici, opacity: 1 }], { duration: 820 })];
+  const sh = $('.sheetx', ov), pa = J.view && $('.paper', J.view)?.getBoundingClientRect();
+  if (!src || !pa) return [anime(sh, retour ? [{ transform: 'none' }, { transform: `translate(0px,${px(innerHeight)})` }] : [{ transform: `translate(0px,${px(innerHeight)})` }, { transform: 'none' }], { duration: retour ? 340 : 480, easing: retour ? SORT : ENTRE })];
+  const d = sansT(sh, () => sh.getBoundingClientRect()), s = src.getBoundingClientRect(), W = d.width;
+  ov.classList.add('tiroir'); setTimeout(() => ov.classList.remove('tiroir'), retour ? 760 : 960);
+  const dy = s.top - d.top, t0 = pa.right - W - d.left, t1 = pa.right + 16 - d.left;
+  const T = (x, y, r) => `translate(${px(x)},${px(y)}) rotate(${r}deg)`, ovR = ov.getBoundingClientRect().right, sous = x => Math.min(W + 60, pa.right - d.left - x + 6);
+  // découpe : à gauche, la partie encore sous le journal ; à droite, la partie au-delà de la table (sous la platine)
+  const C = (l, x) => `inset(-60px ${px(d.left + x + W - ovR)} -60px ${px(l)})`;
+  // téléphone : le journal touche presque le bord de l'écran, on ne voit l'encart sortir que sur quelques pixels : geste plus court
+  const k = innerWidth - pa.right < 60 ? .24 : .38, D = k < .3 ? 760 : 900;
+  // l'encart soulevé (plus grand, ombre ample) ne passe au-dessus du journal qu'une fois sorti de dessous ; agrandi
+  // depuis son bord droit pour que la découpe de droite reste exacte
+  const S = (x, y, sc) => `translate(${px(x)},${px(y)}) scale(${sc})`, O = '100% 50%';
+  const bas = '0 6px 14px rgba(0,0,0,.45)', haut = '0 34px 60px rgba(0,0,0,.55)', pose = '0 -10px 30px rgba(0,0,0,.5)';
+  const xm = t1 * .45, ym = (dy - 10) * .45;
+  if (!retour) {
+    const m = k + (1 - k) * .45;
+    return [
+      anime(sh, [{ transformOrigin: O, transform: S(t0, dy, 1), boxShadow: bas, easing: 'cubic-bezier(.45,0,.25,1)' }, { offset: k, transformOrigin: O, transform: S(t1, dy - 10, 1), boxShadow: bas, easing: 'cubic-bezier(.3,0,.3,1)' },
+        { offset: m, transformOrigin: O, transform: S(xm, ym, 1.035), boxShadow: haut, easing: 'cubic-bezier(.2,.6,.3,1)' }, { transformOrigin: O, transform: S(0, 0, 1), boxShadow: pose }], { duration: D }),
+      anime(sh, [{ clipPath: C(sous(t0), t0), easing: 'cubic-bezier(.45,0,.25,1)' }, { offset: k, clipPath: C(sous(t1), t1), easing: 'cubic-bezier(.3,0,.3,1)' }, { offset: m, clipPath: C(-60, xm), easing: 'cubic-bezier(.2,.6,.3,1)' }, { clipPath: C(-60, 0) }], { duration: D })];
+  }
   return [
-    anime(sh, [{ ...ici, opacity: 1, easing: 'cubic-bezier(.45,0,.3,1)' }, { offset: .72, ...leve, easing: 'cubic-bezier(.3,0,.5,1)' }, { offset: .88, ...pose, opacity: 1, easing: 'ease-in' }, { ...pose, opacity: 0 }], { duration: 640 })];
+    anime(sh, [{ transformOrigin: O, transform: S(0, 0, 1), boxShadow: pose, easing: 'cubic-bezier(.4,0,.6,1)' }, { offset: .26, transformOrigin: O, transform: S(xm, ym, 1.035), boxShadow: haut, easing: 'cubic-bezier(.4,0,.5,1)' },
+      { offset: .52, transformOrigin: O, transform: S(t1, dy - 10, 1), boxShadow: bas, easing: 'cubic-bezier(.3,.4,.3,1)' }, { transformOrigin: O, transform: S(t0, dy, 1), boxShadow: bas }], { duration: 720 }),
+    anime(sh, [{ clipPath: C(-60, 0), easing: 'cubic-bezier(.4,0,.6,1)' }, { offset: .26, clipPath: C(-60, xm), easing: 'cubic-bezier(.4,0,.5,1)' }, { offset: .52, clipPath: C(sous(t1), t1), easing: 'cubic-bezier(.3,.4,.3,1)' }, { clipPath: C(sous(t0), t0) }], { duration: 720 })];
 }
 
 /** Coupe un polygone convexe par le demi-plan f(X) ≤ 0. */
