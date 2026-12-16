@@ -2,17 +2,17 @@
 // Le bac reprend la maquette moodboard-v5 : pochettes en profondeur (Hier au fond, Demain devant), décalées et
 // inclinées ; au toucher, la pochette s'éclaire et son disque va se poser debout derrière le bac (« EN ÉCOUTE ») ;
 // un second toucher, le disque ou « Entrer » ouvre le monde. Clavier : flèches + Entrée. Glisser : pochette voisine.
-import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.16-6';
-import { on } from '../events.js?v=2026.12.16-6';
-import { P, current, toggle, next } from '../player.js?v=2026.12.16-6';
-import { getRate } from '../rates.js?v=2026.12.16-6';
-import { store } from '../store.js?v=2026.12.16-6';
-import { MONDES } from '../mondes/index.js?v=2026.12.16-6';
-import { discNav, meLink } from './header.js?v=2026.12.16-6';
-import { love, nope } from './gestes.js?v=2026.12.16-6';
-import { discHtml, poser, openFull } from './lecteur.js?v=2026.12.16-6';
-import { entrerMonde } from './transition.js?v=2026.12.16-6';
-import { openGuide } from './guide.js?v=2026.12.16-6';
+import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.16-7';
+import { on } from '../events.js?v=2026.12.16-7';
+import { P, current, toggle, next } from '../player.js?v=2026.12.16-7';
+import { getRate } from '../rates.js?v=2026.12.16-7';
+import { store } from '../store.js?v=2026.12.16-7';
+import { MONDES } from '../mondes/index.js?v=2026.12.16-7';
+import { discNav, meLink } from './header.js?v=2026.12.16-7';
+import { love, nope } from './gestes.js?v=2026.12.16-7';
+import { discHtml, poser, openFull } from './lecteur.js?v=2026.12.16-7';
+import { entrerMonde } from './transition.js?v=2026.12.16-7';
+import { openGuide } from './guide.js?v=2026.12.16-7';
 
 export const home = { state: 'loading', rel: null, sel: 2, out: false, touched: !!store.get('app.bacTouche', false) };
 
@@ -91,7 +91,7 @@ export function paintNow() {
   for (const b of $$('#hNow .ctl button')) b.disabled = false;
   eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (P.ctx.label || 'Surprends-moi');
   $('#hPlay').classList.toggle('invite', !P.playing && !P.loading);
-  poser($('#hDisc'), it);
+  poser($('#hDisc'), it.world ? it : { ...it, cover: null });   // Surprends-moi : le disque des quatre mondes
   t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
   const pp = $('#hPlay'); pp.innerHTML = ic(P.playing ? 'pause' : 'play'); pp.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
   const r = getRate(it)?.r, lv = $('#hLove');

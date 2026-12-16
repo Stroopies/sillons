@@ -44,7 +44,8 @@
 .dk-cov{--li:27%;--lj:28.5%;--lb:#0b0a0c}
 .dk-cov:after{background:radial-gradient(circle,#050506 0 7.5%,rgba(255,255,255,.35) 8.5% 10%,transparent 11%),var(--lc,#2a2530)}
 /* sans pochette : étiquette orange de Sillons */
-.dk-acc{--li:29%;--lj:31%;--lb:#2a1a14;--lc:radial-gradient(circle,#FFB08F 0 26%,transparent 27%),conic-gradient(#D9B45A 0 25%,#4FA3A8 0 50%,#FF6A3D 0 75%,#2DE2E6 0)}
+/* Surprends-moi : le disque des quatre mondes (logo de Sillons) */
+.dk-acc{--li:26%;--lj:27%;--lb:#1d1922;--lc:radial-gradient(circle,#1d1922 0 14%,transparent 14.5%),conic-gradient(#1d1922 0 4deg,#d9493a 4deg 86deg,#1d1922 86deg 94deg,#2f63c0 94deg 176deg,#1d1922 176deg 184deg,#eadbbd 184deg 266deg,#1d1922 266deg 274deg,#c24fd0 274deg 356deg,#1d1922 356deg)}
 /* « ton disque » : bordure aux couleurs des quatre mondes, initiale ou photo Spotify */
 .dk-me{--li:24%;--lj:28%;--lb:conic-gradient(#D9B45A 0 25%,#1F4FA0 0 50%,#B3261E 0 75%,#FF2A6D 0);--lc:#FBF7F0}
 .dk-me .ini{position:absolute;inset:0;display:grid;place-items:center;font:700 13px/1 var(--f-serif);color:#1A1714;z-index:3}

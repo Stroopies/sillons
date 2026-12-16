@@ -6,9 +6,9 @@
 //  3) pour un artiste à plusieurs pays, le « pays principal » est calculé par points (œuvres, nationalité, formation…).
 // Mêmes requêtes et mêmes clés de cache que l'ancienne app (sillons.wd.*, 7 jours), donc caches partagés.
 // En plus : le résultat final d'une combinaison pays × fenêtre est gardé (sillons.app.hier.<Q>.<de>.<à>, 7 jours).
-import { dz, fromDz } from './deezer.js?v=2026.12.16-6';
-import { norm, sleep } from './util.js?v=2026.12.16-6';
-import { store } from './store.js?v=2026.12.16-6';
+import { dz, fromDz } from './deezer.js?v=2026.12.16-7';
+import { norm, sleep } from './util.js?v=2026.12.16-7';
+import { store } from './store.js?v=2026.12.16-7';
 
 // Pays de l'ancienne app (identifiant Wikidata, nom français)
 export const COUNTRIES = [['Q142', 'France'], ['Q31', 'Belgique'], ['Q39', 'Suisse'], ['Q16', 'Canada'], ['Q30', 'États-Unis'], ['Q145', 'Royaume-Uni'], ['Q27', 'Irlande'], ['Q183', 'Allemagne'], ['Q40', 'Autriche'], ['Q55', 'Pays-Bas'], ['Q38', 'Italie'], ['Q29', 'Espagne'], ['Q45', 'Portugal'], ['Q41', 'Grèce'], ['Q34', 'Suède'], ['Q20', 'Norvège'], ['Q35', 'Danemark'], ['Q33', 'Finlande'], ['Q189', 'Islande'], ['Q36', 'Pologne'], ['Q213', 'Tchéquie'], ['Q218', 'Roumanie'], ['Q212', 'Ukraine'], ['Q159', 'Russie'], ['Q43', 'Turquie'], ['Q801', 'Israël'], ['Q822', 'Liban'], ['Q262', 'Algérie'], ['Q1028', 'Maroc'], ['Q948', 'Tunisie'], ['Q79', 'Égypte'], ['Q1041', 'Sénégal'], ['Q1008', 'Côte d\'Ivoire'], ['Q1009', 'Cameroun'], ['Q974', 'RD Congo'], ['Q1033', 'Nigeria'], ['Q117', 'Ghana'], ['Q258', 'Afrique du Sud'], ['Q766', 'Jamaïque'], ['Q241', 'Cuba'], ['Q1183', 'Porto Rico'], ['Q96', 'Mexique'], ['Q739', 'Colombie'], ['Q717', 'Venezuela'], ['Q419', 'Pérou'], ['Q298', 'Chili'], ['Q414', 'Argentine'], ['Q155', 'Brésil'], ['Q668', 'Inde'], ['Q148', 'Chine'], ['Q17', 'Japon'], ['Q884', 'Corée du Sud'], ['Q408', 'Australie'], ['Q664', 'Nouvelle-Zélande']];
