@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-56';
-import { store } from '../store.js?v=2026.12.17-56';
-import { on } from '../events.js?v=2026.12.17-56';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-56';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-56';
-import { header } from '../ui/header.js?v=2026.12.17-56';
-import { toast } from '../ui/toast.js?v=2026.12.17-56';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-56';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-56';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-56';
-import { distances } from '../gouts.js?v=2026.12.17-56';
-import * as base from '../base.js?v=2026.12.17-56';
-import { VERSION } from '../version.js?v=2026.12.17-56';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-57';
+import { store } from '../store.js?v=2026.12.17-57';
+import { on } from '../events.js?v=2026.12.17-57';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-57';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-57';
+import { header } from '../ui/header.js?v=2026.12.17-57';
+import { toast } from '../ui/toast.js?v=2026.12.17-57';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-57';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-57';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-57';
+import { distances } from '../gouts.js?v=2026.12.17-57';
+import * as base from '../base.js?v=2026.12.17-57';
+import { VERSION } from '../version.js?v=2026.12.17-57';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -885,21 +885,33 @@ function page(ov, retour) {
     const f = X => (X[0] - M[0]) * n[0] + (X[1] - M[1]) * n[1], rem = clipHalf(rect, X => -f(X));
     return { rem, flap: rem.map(X => { const d = f(X); return [X[0] - 2 * d * n[0], X[1] - 2 * d * n[1]]; }), M, n, lift: Math.sin(Math.PI * p) };
   };
-  const G = ech(N, t => geo(retour ? 1 - BZ.page(t) : BZ.page(t))), o = { duration: D, easing: 'linear' };
-  const kf = f => G.map(g => ({ offset: g.offset, ...f(g) }));
-  const L = [
-    anime(fond, kf(g => ({ clipPath: poly(g.rem) })), o),
-    anime(sc, kf(g => ({ clipPath: poly(g.rem) })), o),
-    anime(remo, kf(g => ({ clipPath: poly(g.rem) })), o),
-    anime(feuille, kf(g => ({ clipPath: poly(g.flap), opacity: (retour ? Math.min(1, g.offset / .3, (1 - g.offset) / .08) : Math.min(1, g.offset / .08, (1 - g.offset) / .32)).toFixed(3) })), o),   // le coin naît et s'éteint en fondu (plus d'éclat d'une image dans le coin)
-    // reflet du verso, le long du pli (dans la partie qui tourne)
-    anime($('.fs', feuille), kf(g => ({ transform: `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(g.n[0], -g.n[1]).toFixed(4)}rad) translate(-1500px,0px)` })), o),
-    // ombre portée sur la page découverte, d'autant plus large que la feuille est levée
-    anime($('.op', remo), kf(g => ({ opacity: Math.min(1, g.lift * 3).toFixed(3), transform: `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(-g.n[0], g.n[1]).toFixed(4)}rad) translate(-1500px,0px) scaleY(${(.4 + g.lift).toFixed(3)})` })), o),
-  ];
-  // la page spéciale reste à la place de la page du journal (jamais révélée hors de ce cadre)
-  if (!retour) fini(L).then(() => { if (ov.dataset.sort) return; fond.style.clipPath = sc.style.clipPath = poly(rect); L.forEach(a => a?.cancel()); });
-  return L;
+  // Un seul moteur, image par image : tous les calques (page découverte, ombre, rabat, reflet) reçoivent leur état dans
+  // la même image. Avec plusieurs animations séparées, le navigateur pouvait en avancer une avant les autres pendant
+  // une image : le coin montrait alors la page d'avant (l'« éclat »).
+  ov._tour?.cancel();
+  const fs = $('.fs', feuille), op = $('.op', remo), sty = [fond, sc, remo, feuille, fs, op].filter(Boolean);
+  const pose = p => {
+    const g = geo(p), r = poly(g.rem);
+    fond.style.clipPath = sc.style.clipPath = r; if (remo) remo.style.clipPath = r;
+    if (feuille) feuille.style.clipPath = poly(g.flap);
+    if (fs) fs.style.transform = `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(g.n[0], -g.n[1]).toFixed(4)}rad) translate(-1500px,0px)`;
+    if (op) { op.style.opacity = Math.min(1, g.lift * 3).toFixed(3); op.style.transform = `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(-g.n[0], g.n[1]).toFixed(4)}rad) translate(-1500px,0px) scaleY(${(.4 + g.lift).toFixed(3)})`; }
+  };
+  const net = () => { for (const e of [remo, feuille, fs, op]) if (e) e.style.clipPath = e.style.transform = e.style.opacity = ''; };
+  let t0 = 0, raf = 0, fin, stop = false;
+  const tour = { finished: new Promise(r => fin = r), cancel() { if (stop) return; stop = true; cancelAnimationFrame(raf); net(); fin(); if (ov._tour === tour) ov._tour = null; } };
+  const pas = now => {
+    if (stop) return;
+    if (!t0) t0 = now;
+    const t = Math.min(1, (now - t0) / D);
+    if (t < 1) { pose(retour ? 1 - BZ.page(t) : BZ.page(t)); raf = requestAnimationFrame(pas); return; }
+    // dernière image : état final posé d'un coup, dans la même image que le nettoyage
+    if (retour) pose(0); else { fond.style.clipPath = sc.style.clipPath = poly(rect); net(); }
+    stop = true; if (ov._tour === tour) ov._tour = null; fin();
+  };
+  pose(retour ? 1 : 0);                                         // état de départ posé tout de suite, avant la première image
+  raf = requestAnimationFrame(pas); ov._tour = tour;
+  return [tour];
 }
 
 /** Fermeture : coupure rangée, encart glissé sous le journal, page qui revient. Puis la couche est masquée. */
@@ -907,7 +919,7 @@ function sortie(w) {
   const ov = $('.ov', w); if (!ov || ov.dataset.sort) return;
   const fin = () => {
     if (!ov.isConnected || w.classList.contains('on')) return;          // rouverte entre-temps
-    ov.getAnimations({ subtree: true }).forEach(a => a.cancel()); ov.classList.remove('on', 'sort'); delete ov.dataset.sort; w.hidden = true; w._vite = false;
+    ov._tour?.cancel(); ov.getAnimations({ subtree: true }).forEach(a => a.cancel()); ov.classList.remove('on', 'sort'); delete ov.dataset.sort; w.hidden = true; w._vite = false;
     for (const e of $$('.fond, .scroll', ov)) e.style.clipPath = '';
     w._src?.classList.remove('decoupe');
   };
