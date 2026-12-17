@@ -2,14 +2,14 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.17-13';
-import { emit, on } from './events.js?v=2026.12.17-13';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.17-13';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.17-13';
-import { keysOf } from './util.js?v=2026.12.17-13';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.17-13';
-import { safeImg } from './util.js?v=2026.12.17-13';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.17-13';
+import { store, session } from './store.js?v=2026.12.17-18';
+import { emit, on } from './events.js?v=2026.12.17-18';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.17-18';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.17-18';
+import { keysOf } from './util.js?v=2026.12.17-18';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.17-18';
+import { safeImg } from './util.js?v=2026.12.17-18';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.17-18';
 
 export const P = {
   queue: [], i: -1,
@@ -51,6 +51,7 @@ export function setQueue(items, { ctx, start = 0, autoplay = false } = {}) {
   const cible = items[start], vu = new Set();
   P.queue = items.filter(x => x && !vu.has(x.key) && vu.add(x.key));   // jamais deux fois le même titre dans la file
   P.i = !P.queue.length ? -1 : Math.max(0, cible ? P.queue.findIndex(x => x.key === cible.key) : 0); if (ctx) P.ctx = ctx; P.ext = null;
+  if (autoplay && ctx) emit('lance', { ctx, items: P.queue, i: P.i });   // historique des lancements (lancements.js)
   if (autoplay && P.i >= 0) play(P.i, { auto: true }); else changed();
 }
 /** Ajoute des titres en fin de file (sans doublons). */

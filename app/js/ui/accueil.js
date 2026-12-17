@@ -1,186 +1,300 @@
-// Accueil : Surprends-moi qui joue en haut, le bac de disquaire des 4 mondes, la légende et « Entrer ».
-// Le bac reprend la maquette moodboard-v5 : pochettes en profondeur (Hier au fond, Demain devant), décalées et
-// inclinées ; au toucher, la pochette s'éclaire et son disque va se poser debout derrière le bac (« EN ÉCOUTE ») ;
-// un second toucher, le disque ou « Entrer » ouvre le monde. Clavier : flèches + Entrée. Glisser : pochette voisine.
-import { $, $$, esc, ic, motion } from '../util.js?v=2026.12.17-13';
-import { on } from '../events.js?v=2026.12.17-13';
-import { P, current, toggle, next } from '../player.js?v=2026.12.17-13';
-import { getRate } from '../rates.js?v=2026.12.17-13';
-import { store } from '../store.js?v=2026.12.17-13';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-13';
-import { discNav, meLink } from './header.js?v=2026.12.17-13';
-import { love, nope } from './gestes.js?v=2026.12.17-13';
-import { discHtml, poser, openFull } from './lecteur.js?v=2026.12.17-13';
-import { entrerMonde } from './transition.js?v=2026.12.17-13';
-import { openGuide } from './guide.js?v=2026.12.17-13';
+// Accueil « Le carrefour des sillons » : un seul disque, quatre mondes autour.
+// 1. Le disque au centre = Surprends-moi : le toucher lance / met en pause (ou y revient si autre chose joue) ;
+//    la barre dessous montre ce qui joue, avec suivant / j'aime / j'aime pas.
+// 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
+//    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
+// 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
+import { $, $$, esc, ic } from '../util.js?v=2026.12.17-18';
+import { on } from '../events.js?v=2026.12.17-18';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-18';
+import { getRate, R } from '../rates.js?v=2026.12.17-18';
+import { store } from '../store.js?v=2026.12.17-18';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-18';
+import { meLink } from './header.js?v=2026.12.17-18';
+import { love, nope } from './gestes.js?v=2026.12.17-18';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-18';
+import { entrerMonde } from './transition.js?v=2026.12.17-18';
+import { openGuide } from './guide.js?v=2026.12.17-18';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-18';
+import { cached } from '../surprise.js?v=2026.12.17-18';
+import { NAME } from '../archives.js?v=2026.12.17-18';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-18';
 
-export const home = { state: 'loading', rel: null, sel: 2, out: false, touched: !!store.get('app.bacTouche', false) };
+export const home = { state: 'loading', rel: null, out: false };
 
-// Les quatre pochettes : illustrations reprises de la maquette (décor, aucune donnée inventée).
-const ERAS = '<svg class="eras" viewBox="0 0 208 150" aria-hidden="true"><defs><radialGradient id="hcd"><stop offset=".2" stop-color="#e9ecef"/><stop offset=".55" stop-color="#ffd1ec"/><stop offset=".72" stop-color="#c9ffe0"/><stop offset=".9" stop-color="#bfe3ff"/><stop offset="1" stop-color="#b9bec5"/></radialGradient></defs><g transform="translate(40,26) scale(.82)"><circle cx="70" cy="104" r="21" fill="#151515"/><circle cx="70" cy="104" r="8" fill="#C8202F"/><circle cx="104" cy="98" r="21" fill="#FF8FB8"/><path d="M89,90 L118,84 L120,95 Z" fill="#FFD23F"/><circle cx="104" cy="98" r="6" fill="#151515"/><circle cx="138" cy="92" r="21" fill="url(#hcd)"/><circle cx="138" cy="92" r="6" fill="rgba(255,255,255,.7)" stroke="#9aa1a8" stroke-width=".8"/><circle cx="172" cy="86" r="21" fill="#0f0f11"/><circle cx="172" cy="86" r="14" fill="none" stroke="#FF6B57" stroke-width="1.6" stroke-dasharray="2 3"/><circle cx="172" cy="86" r="17.5" fill="none" stroke="#C9B8FF" stroke-width="1.6" stroke-dasharray="3 4"/><circle cx="172" cy="86" r="7" fill="#1d1d22" stroke="#C9B8FF" stroke-width="1"/></g><g>' +
-  ['#C8202F', '#F26B1D', '#E8A33D', '#FF8FB8', '#C9CDD2', '#55C3F0', '#3D5AFE'].map((c, i) => `<rect x="${(12 + i * 26.3).toFixed(1)}" y="52" width="26.3" height="5" fill="${c}"/>`).join('') + '</g></svg>';
-const ART = {
-  hier: `<div class="art a-hier"><div class="hd"><b>Hier</b><span>Les tubes d’une autre époque</span></div>${ERAS}<small class="yr">1950 → ${new Date().getFullYear()}</small></div>`,
-  ailleurs: `<div class="art a-ail"><div class="in"></div><div class="hd"><b>Ailleurs</b><span>La musique d’un autre pays</span></div><div class="tk">✈ PAR AVION</div><div class="st"><i></i></div></div>`,
-  aujourdhui: `<div class="art a-auj"><div class="hd"><small>Le Quotidien Sillons</small><b>Aujourd’hui</b><span>Ce qui sort, ce qui cartonne</span></div><div class="rule"></div><div class="ph"></div><div class="tx"></div></div><span class="sticker" id="hSticker" hidden></span>`,
-  demain: `<div class="art a-dem"><i class="sunm sun"></i><div class="tw"></div><div class="deep"></div><div class="hd"><b>DEMAIN</b><span>Tes futurs coups de cœur</span></div><small class="fm">RADIO · FM</small></div>`,
-};
-const POS = [['L', -4, 4, 54, .94], ['R', 3, 146, 110, .96], ['L', -2.5, 8, 166, .98], ['R', 2, 144, 222, 1]];
-const TAP = [[150, 68], [285, 174], [150, 182], [285, 238]];
+// ---------------- les sillons gravés ----------------
+// Unités du dessin : le disque central a un rayon de 100. Chaque tuile porte le même SVG (viewBox centré sur 0,0),
+// placé en CSS pour que son centre tombe exactement sur le centre du disque : les cercles se raccordent d'une tuile
+// à l'autre quelle que soit la taille de l'écran. Les plages (TR) et le bord (RIM) sont communs aux quatre mondes.
+const TR = [[112, 128], [132, 150], [154, 169], [173, 190], [194, 208], [212, 230], [234, 250]];
+const RIM = 254, VB = 260;
+const h = i => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+const f1 = n => n.toFixed(1);
+const C = (r, st, w, x = '') => `<circle r="${f1(r)}" stroke="${st}" stroke-width="${f1(w)}"${x}/>`;
+/** Fines rainures serrées d'une plage, pas et épaisseur variables (déterministes). */
+function rainures(a, b, i, st, pas, w) {
+  let o = '', r = a + .9, j = 0;
+  while (r < b - .5) { o += C(r, st, w * (.65 + .7 * h(i * 97 + j))); r += pas * (.8 + .45 * h(i * 31 + j++)); }
+  return o;
+}
+const ERA = ['#3D5AFE', '#55C3F0', '#C9CDD2', '#FF8FB8', '#E8A33D', '#F26B1D', '#C8202F'];   // du centre (2010) au bord (1950)
+function gravure(k) {
+  let d = '', o = '';
+  const gaps = TR.slice(1).map(([a], i) => (TR[i][1] + a) / 2);
+  if (k === 'hier') {
+    o += C(181, '#120b07', 146);
+    TR.forEach(([a, b], i) => { o += C((a + b) / 2, ERA[i], b - a, ' opacity=".82"') + rainures(a, b, i, 'rgba(18,9,4,.55)', 1.7, .7); });
+    gaps.forEach(g => { o += C(g, 'rgba(255,228,190,.22)', .6); });
+    o += C(RIM, 'rgba(255,226,170,.4)', .9) + C(110, 'rgba(255,226,170,.25)', .6);
+  } else if (k === 'ailleurs') {
+    o += C(181, '#F3E9D4', 146);
+    TR.forEach(([a, b], i) => { o += rainures(a, b, i + 10, '#1F4FA0', 2.3, .5).replace(/\/>/g, ' opacity=".3"/>'); });
+    gaps.concat([RIM]).forEach(g => { o += C(g, '#C8312B', 2.6, ' stroke-dasharray="7 7"') + C(g, '#1F4FA0', 2.6, ' stroke-dasharray="7 7" stroke-dashoffset="7"'); });
+    o += C(110, '#14315C', .7, ' opacity=".5"');
+  } else if (k === 'aujourdhui') {
+    d = [.55, .85, 1.15].map((r, i) => `<pattern id="ht${i}" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.8" cy="1.8" r="${r}" fill="#1B1714"/></pattern>`).join('');
+    TR.forEach(([a, b], i) => {
+      o += i % 2 ? rainures(a, b, i + 20, '#1B1714', 2.5, .55).replace(/\/>/g, ' opacity=".5"/>')
+        : C((a + b) / 2, `url(#ht${(i / 2) % 3})`, b - a, ' opacity=".6"');
+    });
+    gaps.forEach((g, i) => { const c = i === 2 ? '#B3261E' : '#1B1714'; o += C(g - 1.2, c, 1.5) + C(g + 1.1, c, .45); });
+    o += C(RIM, '#1B1714', 2.2) + C(RIM - 2.4, '#1B1714', .5) + C(110, '#1B1714', .8);
+  } else {
+    d = '<radialGradient id="dsun" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="252"><stop offset=".44" stop-color="#2DE2E6"/><stop offset=".62" stop-color="#FF2A6D"/><stop offset=".82" stop-color="#FFB347"/><stop offset="1" stop-color="#FFE66B"/></radialGradient>';
+    o += C(181, 'rgba(8,3,18,.55)', 146) + C(181, 'url(#dsun)', 140, ' opacity=".16"');
+    TR.forEach(([a, b], i) => { o += rainures(a, b, i + 30, '#D9A6FF', 1.9, .5).replace(/\/>/g, ' opacity=".22"/>'); });
+    gaps.concat([RIM]).forEach((g, i) => { const c = i % 2 ? '#2DE2E6' : '#FF5AA8'; o += C(g, c, 4.5, ' opacity=".22"') + C(g, c, 1, ' opacity=".95"'); });
+  }
+  return `<svg class="grv" viewBox="${-VB} ${-VB} ${2 * VB} ${2 * VB}" aria-hidden="true" focusable="false">${d ? `<defs>${d}</defs>` : ''}<g fill="none">${o}</g></svg>`;
+}
+
+const POS = { hier: 'tl', ailleurs: 'tr', aujourdhui: 'bl', demain: 'br' };
+const KICK = { hier: 'Sur ta radio', ailleurs: 'Passeport', aujourdhui: 'À la une', demain: 'Sur ton autoradio' };
+const DE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></svg>';
 
 function greeting() { const h = new Date().getHours(); return h < 6 || h >= 18 ? 'Bonsoir' : 'Bonjour'; }
+const dateCourte = () => new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const dateDuJour = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function renderAccueil(view) {
   const me = store.get('spMe', null), name = (me?.name || '').split(' ')[0];
   view.innerHTML = `<div class="H">
-    <div class="glow" aria-hidden="true"></div>
     <header class="top">
       <a class="logo" href="#/" aria-label="Sillons, accueil"><i aria-hidden="true"></i>Sillons</a>
-      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="Chercher un artiste" title="Chercher un artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${discNav('')}${meLink(false)}</div>
+      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="Chercher un artiste" title="Chercher un artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${meLink(false)}</div>
     </header>
-    <p class="hello"><b>${greeting()}${name ? ' ' + esc(name) : ''}.</b> Envie d’autre chose ? Choisis un monde, ou laisse jouer.</p>
+    <div class="hello"><h1>${greeting()}${name ? ' ' + esc(name) : ''}.</h1><span><i class="ct">${esc(dateCourte())}</i><i class="lg">${esc(dateDuJour())} · où va-t-on ?</i></span><button type="button" class="help" id="hHelp" aria-label="Revoir le guide" title="Revoir le guide"><i aria-hidden="true">?</i></button></div>
     <div class="hgrid">
-    <section class="now" id="hNow" aria-labelledby="hTitle" aria-live="polite">
-      <button type="button" class="disc-b" id="hDiscB" aria-label="Ouvrir le lecteur"><span id="hDisc"></span></button>
-      <div class="nw">
-        <div class="eb"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span id="hEb">Surprends-moi</span></div>
-        <h2 id="hTitle">On prépare ta file…</h2>
-        <div class="ar" id="hArt">&nbsp;</div>
-        <div class="why" id="hWhy"></div>
-        <div class="ctl">
-          <button type="button" class="pp" id="hPlay" aria-label="Lecture">${ic('play')}</button>
+    <div class="carre">
+      <section class="cx" id="hMondes" aria-label="Les quatre mondes, et Surprends-moi au centre">
+        ${MONDES.map(m => `<button type="button" class="w ${POS[m.k]} w-${m.k}" id="w-${m.k}" data-k="${m.k}">
+          <span class="geo" aria-hidden="true">${gravure(m.k)}<span class="reflet"></span></span><span class="veil" aria-hidden="true"></span>
+          <span class="tt" aria-hidden="true"><span class="nm">${esc(m.nom)}</span>${m.k === 'aujourdhui' ? '<span class="rule"></span>' : ''}<span class="ac">${esc(m.ligne)}</span></span>
+          <span class="stt" aria-hidden="true"><span class="k">${KICK[m.k]}</span><b id="et-${m.k}"></b><small id="es-${m.k}"></small></span>
+          ${m.k === 'ailleurs' ? '<span class="avion" aria-hidden="true">Par avion</span>' : ''}
+          ${m.k === 'aujourdhui' ? '<span class="sticker" id="hSticker" hidden></span>' : ''}
+        </button>`).join('')}
+        <button type="button" class="cdisc" id="hHub" aria-label="Surprends-moi"><span class="hd" id="hDisc"></span><span class="hpp" id="hPP" aria-hidden="true">${DE}</span></button>
+      </section>
+      <section class="sur" id="hNow" aria-labelledby="hTitle">
+        <span class="sur-d" aria-hidden="true"><i></i></span>
+        <button type="button" class="sur-t" id="hOpen" aria-label="Ouvrir le lecteur">
+          <span class="eb"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span id="hEb">Surprends-moi · au centre</span></span>
+          <span class="tl1"><b id="hTitle">On prépare ta file…</b></span><span class="ar" id="hArt"></span>
+          <span class="why" id="hWhy"></span>
+        </button>
+        <div class="ctl" aria-live="off">
+          <button type="button" class="retry" id="hRetry" hidden>${ic('retry')}Réessayer</button>
           <button type="button" id="hNext" aria-label="Passer (sans noter)">${ic('next')}</button>
           <button type="button" class="kp" id="hLove" data-g="love" aria-label="J’aime" aria-pressed="false">${ic('heart')}</button>
           <button type="button" id="hNope" aria-label="J’aime pas (et passer)">${ic('nope')}</button>
         </div>
-      </div>
-    </section>
-    <div class="bac">
-      <div class="hq"><h2>Choisis un monde</h2><span class="hint" id="hHint">${ic('tap')}touche une pochette</span><button type="button" class="help" id="hHelp" aria-label="Revoir le guide"><i>?</i></button></div>
-      <div class="crate-w" id="crateW">
-        <div class="crate" id="crate" role="listbox" aria-label="Bac à disques : quatre mondes. Touche une pochette pour la sortir, touche-la encore pour entrer." tabindex="0" aria-activedescendant="">
-          <div class="listen" id="hListen"><span class="lt">EN ÉCOUTE</span><i class="dk" id="hLd" role="button" tabindex="-1" aria-label="Disque sorti : entrer dans le monde"></i></div>
-          ${MONDES.map((m, k) => { const [s, r, x, y, sc] = POS[k]; return `<button type="button" class="fan ${s}" id="fan-${m.k}" data-k="${m.k}" role="option" tabindex="-1" style="--r:${r}deg;--x:${x}px;--y:${y}px;--sc:${sc}"><span class="pkw" aria-hidden="true"><i class="pk dk ${m.dk}"></i></span>${ART[m.k]}</button>`; }).join('')}
-          <div class="front" aria-hidden="true"><span style="left:14px">BAC N° 4</span><span style="right:14px">SILLONS</span></div>
-          <div class="tap" id="hTap" aria-hidden="true">${ic('tap')}</div>
-        </div>
-      </div>
-      <div class="cap"><div class="t"><b id="capT"></b><span id="capS"></span></div><button type="button" class="go" id="capGo">Entrer ›</button></div>
+        <span class="sur-p" aria-hidden="true"><i id="hProg"></i></span>
+        <p class="vh" aria-live="polite" id="hLive"></p>
+      </section>
     </div>
+    <section class="rac" id="hRac" aria-labelledby="hRacT">
+      <div class="hq"><h2 id="hRacT">Tes sillons</h2><span class="sub" id="hRacS"></span></div>
+      <div class="rg" id="hRg"></div>
+    </section>
     </div>
   </div>`;
   bindAccueil(view);
 }
 
-// ---------------- carte Surprends-moi ----------------
+// ---------------- Surprends-moi : le disque au centre + la barre ----------------
+let lastLive = '';
 export function paintNow() {
   const it = current(), H = $('.H'); if (!H) return;
   H.classList.toggle('paused', !P.playing);
-  const t = $('#hTitle'), eb = $('#hEb');
+  const t = $('#hTitle'), eb = $('#hEb'), hub = $('#hHub'), pp = $('#hPP'), sur = $('#hNow');
+  const ctl = $$('#hNow .ctl button:not(.retry)');
   if (!it) {
     poser($('#hDisc'), null);
-    if (home.state === 'error') {
-      eb.textContent = 'Hors ligne'; t.textContent = 'Pas de réseau';
-      $('#hArt').textContent = 'Surprends-moi attend la connexion.'; $('#hWhy').innerHTML = `<button type="button" class="retry" id="hRetry">${ic('retry')}Réessayer</button>`;
-    } else { eb.textContent = 'Surprends-moi · on prépare ta file'; t.textContent = 'On cherche pour toi…'; $('#hArt').innerHTML = '<span class="skel"></span>'; $('#hWhy').innerHTML = '<span class="skel s2"></span>'; }
-    $('#hNow').classList.toggle('loading', home.state !== 'error');
-    for (const b of $$('#hNow .ctl button')) b.disabled = true;
+    const err = home.state === 'error';
+    $('#hRetry').hidden = !err; for (const b of ctl) { b.disabled = true; b.hidden = err; }
+    if (err) { eb.textContent = 'Hors ligne'; t.textContent = 'Pas de réseau'; $('#hArt').textContent = ''; $('#hWhy').textContent = 'Surprends-moi attend la connexion.'; }
+    else { eb.textContent = 'Surprends-moi · on prépare ta file'; t.textContent = 'On cherche pour toi…'; $('#hArt').innerHTML = ''; $('#hWhy').innerHTML = '<span class="skel"></span>'; }
+    sur.classList.toggle('loading', !err); H.classList.add('vide-now');
+    hub.setAttribute('aria-label', err ? 'Surprends-moi (hors ligne)' : 'Surprends-moi (préparation)'); pp.innerHTML = DE;
     return;
   }
-  $('#hNow').classList.remove('loading');
-  for (const b of $$('#hNow .ctl button')) b.disabled = false;
-  eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (P.ctx.label || 'Surprends-moi');
-  $('#hPlay').classList.toggle('invite', !P.playing && !P.loading);
+  sur.classList.remove('loading'); H.classList.remove('vide-now');
+  if (P.ctx?.world !== 'accueil') { const g = $('#hProg'); if (g) g.style.transform = 'scaleX(0)'; } $('#hRetry').hidden = true;
+  for (const b of ctl) { b.disabled = false; b.hidden = false; }
+  const autre = P.ctx?.world !== 'accueil'; H.classList.toggle('autre', autre);
+  eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (autre ? (P.ctx?.label || 'ta file') : 'Surprends-moi');
   poser($('#hDisc'), it.world ? it : { ...it, cover: null });   // Surprends-moi : le disque des quatre mondes
   t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
-  const pp = $('#hPlay'); pp.innerHTML = ic(P.playing ? 'pause' : 'play'); pp.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
+  pp.innerHTML = autre ? DE : ic(P.playing ? 'pause' : 'play');
+  { const l = autre ? 'Revenir à Surprends-moi' : P.playing ? 'Pause (Surprends-moi)' : 'Lecture (Surprends-moi)'; hub.setAttribute('aria-label', l); hub.title = l; }
+  hub.classList.toggle('invite', !autre && !P.playing && !P.loading);
   const r = getRate(it)?.r, lv = $('#hLove');
   lv.innerHTML = ic(r === 'meh' ? 'meh' : r === 'like' ? 'heartFull' : 'heart'); lv.setAttribute('aria-pressed', r === 'like' || r === 'meh');
   lv.setAttribute('aria-label', r === 'like' ? 'J’aime (touche encore : Mitigé)' : r === 'meh' ? 'Mitigé (touche pour nuancer)' : 'J’aime');
+  const live = `${it.title}, ${it.artists.join(', ')}`; if (live !== lastLive) { lastLive = live; $('#hLive').textContent = live; }
 }
 export function paintSticker(n) {
   home.rel = n; const s = $('#hSticker'); if (!s) return;
-  s.hidden = !n; if (n) s.innerHTML = n === 1 ? '1<br>nouvelle<br>sortie' : `${n > 99 ? '99+' : n}<br>nouvelles<br>sorties`;
-  const f = $('#fan-aujourdhui'); if (f) f.dataset.extra = n ? `, ${n} nouvelle${n > 1 ? 's' : ''} sortie${n > 1 ? 's' : ''} chez tes artistes` : '';
-  layBac(false);
+  s.hidden = !n; if (n) s.innerHTML = n === 1 ? '1<br>sortie' : `${n > 99 ? '99+' : n}<br>sorties`;
+  paintMondes();
 }
 
-// ---------------- le bac ----------------
-const scaleOf = () => +getComputedStyle($('#crateW')).getPropertyValue('--k') || 1;
-function fitCrate() {
-  const w = $('#crateW'); if (!w) return;
-  const desk = matchMedia('(min-width:1100px)').matches;
-  const k = Math.min(desk ? 1.18 : 1.12, w.clientWidth / 358);
-  w.style.setProperty('--k', k.toFixed(3));
+// ---------------- les quatre mondes : étiquettes vivantes ----------------
+function etiquettes() {
+  const L = lancements(), der = w => L.filter(e => e.world === w).sort((a, b) => b.at - a.at)[0];
+  const h = store.get('app.hier', null), dh = der('hier');
+  const hier = h && NAME[h.c] ? { t: `${NAME[h.c]}, ${h.y}`, s: dh ? 'ta dernière radio' : 'réglée sur' } : { t: 'Un pays, une année', s: 'ses tubes à la radio' };
+  const pp = Object.keys(store.get('app.passeport', {}) || {}).length, da = der('ailleurs');
+  const ail = da ? { t: nomDe(da).t, s: `dernière escale${pp ? ` · ${pp} tampon${pp > 1 ? 's' : ''}` : ''}` } : pp ? { t: `${pp} tampon${pp > 1 ? 's' : ''}`, s: 'sur ton passeport' } : { t: 'Passeport vierge', s: 'pars où tu veux' };
+  const une = store.get('app.auj.une', null), auj0 = new Date().toISOString().slice(0, 10);
+  const auj = home.rel ? { t: `${home.rel} sortie${home.rel > 1 ? 's' : ''} pour toi`, s: 'chez tes artistes' }
+    : une?.jour === auj0 && une.une?.hl ? { t: une.une.hl, s: 'à la une' } : { t: 'L’édition du jour', s: 'les Top 50 du monde' };
+  let dem = { t: 'Radio Passerelle', s: 'tes futurs coups de cœur' };
+  try { const d = demainResume(); dem = { t: `${d.nom}`, s: `${d.fq.toFixed(1).replace('.', ',')} FM · ta station` }; } catch { }
+  return { hier, ailleurs: ail, aujourdhui: auj, demain: dem };
 }
-function placeTap() {
-  const tap = $('#hTap'); if (!tap) return;
-  if (home.touched) { tap.classList.add('gone'); $('#hHint')?.classList.add('gone'); return; }
-  const k = home.sel === 1 ? 0 : 1; tap.style.left = TAP[k][0] + 'px'; tap.style.top = TAP[k][1] + 'px';
+function paintMondes() {
+  const E = etiquettes();
+  for (const m of MONDES) {
+    const el = $('#et-' + m.k), b = $('#w-' + m.k); if (!el) continue; const e = E[m.k];
+    el.textContent = e.t; $('#es-' + m.k).textContent = e.s;
+    b.setAttribute('aria-label', `${m.nom} : ${m.ligne}. ${KICK[m.k]} : ${e.t}, ${e.s}. Entrer`);
+  }
 }
-let lastOut = -1;
-function listen(animate) {
-  const LS = $('#hListen'), LD = $('#hLd'); if (!LS) return;
-  if (!home.out) { LS.classList.remove('on'); LD.tabIndex = -1; lastOut = -1; return; }
-  if (lastOut === home.sel) return; lastOut = home.sel;
-  LD.className = 'dk ' + MONDES[home.sel].dk; LD.tabIndex = 0;
-  LD.setAttribute('aria-label', `Disque sorti (${MONDES[home.sel].nom}) : entrer dans le monde`);
-  const fan = $$('.fan')[home.sel];
-  if (!animate || motion.reduced) { LS.style.transform = 'none'; LS.classList.add('on'); return; }
-  // le disque part de sa pochette et va se poser debout derrière le bac
-  const sc = scaleOf(), a = $('.pk', fan).getBoundingClientRect();
-  LS.style.transition = 'none'; LS.style.transform = 'none';
-  const b = LS.getBoundingClientRect(); LS.style.transform = `translate(${(a.left - b.left) / sc}px,${(a.top - b.top) / sc}px)`;
-  void LS.offsetWidth; LS.style.transition = ''; LS.classList.add('on');
-  requestAnimationFrame(() => { LS.style.transform = 'none'; });
-}
-export function layBac(animate = true) {
-  const fans = $$('.fan'); if (!fans.length) return;
-  fans.forEach((f, k) => {
-    const m = MONDES[k], sel = k === home.sel;
-    f.setAttribute('aria-selected', sel); f.style.zIndex = k + 1; f.classList.toggle('on', home.out && sel);
-    f.setAttribute('aria-label', `${m.nom} : ${m.ligne}${f.dataset.extra || ''}${sel && home.out ? '. Sorti du bac, touche encore pour entrer' : ''}`);
-  });
-  $('#crate').setAttribute('aria-activedescendant', fans[home.sel].id);
-  const m = MONDES[home.sel];
-  $('#capT').textContent = m.nom; $('#capS').textContent = m.cap; $('#capGo').setAttribute('aria-label', 'Entrer dans ' + m.nom);
-  placeTap(); listen(animate);
-}
-export function selectWorld(k, out = true) { home.sel = k; home.out = out; layBac(); }
-function touch() { if (!home.touched) { home.touched = true; store.set('app.bacTouche', true); placeTap(); } }
 
+// ---------------- Tes sillons : les raccourcis gravés sur une face A ----------------
+// Chaque raccourci est une piste de la face (A1, A2…) sur un vinyle noir satiné : numéro, nom, provenance (pictogramme
+// monochrome), ▶. Une plage finement rainurée sépare deux pistes ; la piste est un peu plus haute si on la relance souvent. A1 = Reprendre : le bras est posé
+// sur le sillon, à la place du titre où l'on s'était arrêté.
+const TEINTE = { hier: 'hier', ailleurs: 'ailleurs', aujourdhui: 'aujourdhui', demain: 'demain', spotify: 'spotify' };
+// provenance : un petit pictogramme monochrome (plus de liserés de couleur)
+const GL = {
+  hier: '<rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="15.5" cy="14" r="3"/><path d="M6.5 12.5h4M6.5 15.5h4M8 8l8-5"/>',
+  ailleurs: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/>',
+  aujourdhui: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.5 8.5h9M7.5 12h4M7.5 15.5h4M14 12h2.5v3.5H14z"/>',
+  demain: '<circle cx="12" cy="13" r="2"/><path d="M8.2 9.2a5.4 5.4 0 0 0 0 7.6M15.8 9.2a5.4 5.4 0 0 1 0 7.6M5.4 6.4a9.4 9.4 0 0 0 0 13.2M18.6 6.4a9.4 9.4 0 0 1 0 13.2"/>',
+  spotify: '<path d="M4 7h11M4 12h11M4 17h7M18 5v10.5"/><circle cx="16" cy="16" r="2.4"/>',
+  profil: '<path d="M12 19.5s-7-4.5-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.1-7 9.6-7 9.6z"/>',
+};
+const glyphe = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k] || GL.profil}</g></svg>`;
+const LIB = { jaime: 'Mes notes · J’aime (aléatoire)', likes: 'Playlist · Titres likés (aléatoire)' };
+const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why });
+function listeJaime() { return Object.values(R.rates).filter(e => e.r === 'like').map(e => enItem(e, 'Tes notes · J’aime')); }
+function listeLikes() { return (R.likes || []).map(l => enItem({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }, 'Ta playlist · Titres likés')); }
+/** Sources toujours prêtes, proposées tant que l'historique est court. */
+function suggestions(dejaK) {
+  const S = [];
+  const nJ = Object.values(R.rates).filter(e => e.r === 'like').length;
+  if (nJ >= 3) S.push({ sug: 'jaime', k: cleDe({ label: LIB.jaime }), t: 'Mes J’aime', s: `Tes notes · ${nJ} titres`, world: 'profil', f: 0 });
+  if ((R.likes || []).length >= 3) S.push({ sug: 'likes', k: cleDe({ label: LIB.likes }), t: 'Titres likés', s: `Spotify · ${R.likes.length} titres`, world: 'spotify', f: 0 });
+  return S.filter(x => !dejaK.has(x.k));
+}
+const fois = n => n > 1 ? `${n} écoutes` : n === 1 ? '1 écoute' : 'à graver';
+function piste(x, n, { big = false, now = false } = {}) {
+  const tk = TEINTE[x.world] || 'profil', num = 'A' + n;
+  const pos = big && x.tot ? `titre ${x.pos + 1} sur ${x.tot}` : '';
+  const lab = big ? `Piste ${num}. Reprendre ${x.t} (${x.s})${x.piste ? ', au ' + pos + ' : ' + x.piste : ''}`
+    : `Piste ${num}. ${now ? 'En cours : ' : 'Lancer '}${x.t} (${x.s})${x.n ? ', ' + fois(x.n) : ''}`;
+  const p = big && x.tot > 1 ? Math.min(.96, Math.max(.04, x.pos / (x.tot - 1))) : 0;
+  return `<button type="button" class="rc t-${tk}${big ? ' big' : ''}${now ? ' joue' : ''}" data-lk="${esc(x.k)}"${x.sug ? ` data-sug="${x.sug}"` : ''} aria-label="${esc(lab)}" style="--f:${(x.f || 0).toFixed(2)}${big ? `;--p:${p.toFixed(3)}` : ''}">
+    <span class="sg" aria-hidden="true"></span>
+    <span class="n" aria-hidden="true">${num}</span>
+    <span class="tx" aria-hidden="true">${big ? `<span class="kk">Reprendre${pos ? ' · ' + pos : ''}</span>` : ''}<b>${esc(x.t)}</b><small>${glyphe(tk)}<i class="ori">${esc(x.s)}</i>${big && x.piste ? ` · ${esc(x.piste)}` : ''}</small></span>
+    ${!big && x.n ? `<span class="fq" aria-hidden="true">${x.n}×</span>` : ''}
+    <span class="go" aria-hidden="true">${now ? '<span class="eq"><b></b><b></b><b></b></span>' : ic('play')}</span>
+    ${big ? '<span class="bras" aria-hidden="true"><span class="lu"></span><span class="tige"></span><span class="tete"></span><span class="pivot"></span></span>' : ''}
+  </button>`;
+}
+const VIERGE = `<svg class="vg" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><defs><radialGradient id="vgl" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#3a2c22"/><stop offset=".55" stop-color="#1a130e"/><stop offset="1" stop-color="#0d0907"/></radialGradient></defs>
+  <circle cx="60" cy="60" r="56" fill="url(#vgl)"/><circle cx="60" cy="60" r="55.2" fill="none" stroke="rgba(255,226,190,.25)" stroke-width=".8"/>
+  <path d="M60 4.6a55.4 55.4 0 0 1 55.4 55.4" fill="none" stroke="rgba(255,236,210,.35)" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="none" stroke="rgba(255,226,190,.28)" stroke-width=".6"><circle cx="60" cy="60" r="53"/><circle cx="60" cy="60" r="51.6"/><circle cx="60" cy="60" r="50.2" stroke-dasharray="40 300"/></g>
+  <g fill="none" stroke="rgba(255,226,190,.16)" stroke-dasharray="2 4" stroke-width=".8"><circle cx="60" cy="60" r="43"/><circle cx="60" cy="60" r="34"/></g>
+  <circle cx="60" cy="60" r="19" fill="#FF8A63" opacity=".18"/><circle cx="60" cy="60" r="19" fill="none" stroke="#FF8A63" stroke-dasharray="3 3" stroke-width="1"/><circle cx="60" cy="60" r="2.6" fill="#0d0907"/>
+  <g class="burin"><path d="M118 8 L74 9" stroke="#CDBBA6" stroke-width="2.4" stroke-linecap="round"/><rect x="66" y="5" width="9" height="7" rx="1.5" fill="#E9DCC8"/><path d="M68 12 L70 15.5 L72 12" fill="#FF8A63"/></g></svg>`;
+function paintRaccourcis() {
+  const g = $('#hRg'); if (!g) return;
+  const L = lancements(), now = Date.now(), cur = enCours();
+  const recent = L.slice().sort((a, b) => b.at - a.at);
+  const smax = Math.max(1e-6, ...L.map(e => score(e, now)));
+  const vue = e => {
+    const nm = nomDe(e), i0 = Math.max(0, e.items?.findIndex(x => x.key === e.last) ?? 0), first = e.items?.[i0];
+    const lik = e.k === cleDe({ label: LIB.likes });
+    return { k: e.k, t: nm.t, s: nm.s, world: lik ? 'spotify' : e.world, n: e.n || 0, f: score(e, now) / smax, pos: i0, tot: e.items?.length || 0,
+      piste: first ? `${first.title}${(first.artists || [])[0] ? ' · ' + first.artists[0] : ''}` : '' };
+  };
+  // Reprendre : la dernière source lancée (moins de 10 jours), si ce n'est pas elle qui joue déjà
+  const r0 = recent[0] && now - recent[0].at < 10 * 864e5 && recent[0].k !== cur ? recent[0] : null;
+  const MAXT = r0 ? 5 : 6;
+  const autres = L.filter(e => e !== r0).sort((a, b) => score(b, now) - score(a, now)).slice(0, MAXT).map(vue);
+  const sug = suggestions(new Set(L.map(e => e.k))).slice(0, Math.max(0, MAXT - autres.length));
+  const items = autres.concat(sug);
+  let n = 1, html = r0 ? piste(vue(r0), n++, { big: true }) : '';
+  html += items.map(x => piste(x, n++, { now: x.k === cur })).join('');
+  if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">Disque vierge · face A</span><b>Tes sillons se graveront ici.</b> Lance une radio d’Hier, un pays d’Ailleurs, un Top 50 ou une playlist : chaque source devient une piste, plus large à mesure que tu la relances, et « Reprendre » repose le bras au titre où tu t’étais arrêté.</p></div>`;
+  g.innerHTML = `<span class="lead" aria-hidden="true"></span>${html}<span class="rim" aria-hidden="true"></span>`;
+  g.classList.toggle('vierge', !L.length);
+  $('#hRacS').textContent = L.length ? 'face A · tes plus relancés' : 'face A · à graver';
+}
+function lancerRaccourci(b) {
+  const k = b.dataset.lk, sug = b.dataset.sug;
+  if (k === enCours()) { openFull(b); return; }
+  b.classList.add('lance'); setTimeout(() => b.classList.remove('lance'), 600);
+  if (sug === 'jaime') lancerListe(listeJaime(), LIB.jaime);
+  else if (sug === 'likes') lancerListe(listeLikes(), LIB.likes);
+  else relancer(k);
+}
+
+// ---------------- liaisons ----------------
+function relancerSurprise() {
+  const c = cached();
+  if (c) setQueue(c, { ctx: { label: 'Surprends-moi', world: 'accueil' }, autoplay: true });
+  else document.dispatchEvent(new CustomEvent('retry'));
+}
+function toucherDisque() {
+  if (!current()) { if (home.state === 'error') document.dispatchEvent(new CustomEvent('retry')); return; }
+  if (P.ctx?.world !== 'accueil') relancerSurprise(); else toggle();
+}
 function bindAccueil(view) {
-  const crate = $('#crate', view);
-  // carte Surprends-moi
-  $('#hPlay', view).onclick = () => toggle();
+  $('#hHub', view).onclick = toucherDisque;
   $('#hNext', view).onclick = () => next();
   $('#hLove', view).onclick = () => love();
   $('#hNope', view).onclick = () => nope();
-  $('#hDiscB', view).onclick = e => current() && openFull(e.currentTarget);
-  $('#hNow', view).addEventListener('click', e => { if (e.target.closest('#hRetry')) view.dispatchEvent(new CustomEvent('retry', { bubbles: true })); });
+  $('#hOpen', view).onclick = e => current() && openFull(e.currentTarget);
+  $('#hRetry', view).onclick = () => view.dispatchEvent(new CustomEvent('retry', { bubbles: true }));
   $('#hHelp', view).onclick = () => openGuide();
-  // pochettes
-  $$('.fan', view).forEach((f, k) => f.addEventListener('click', () => { touch(); if (k === home.sel && home.out) entrer(); else { home.sel = k; home.out = true; layBac(); } }));
-  $('#hLd', view).addEventListener('click', () => entrer());
-  $('#hLd', view).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); entrer(); } });
-  $('#capGo', view).onclick = () => entrer();
-  crate.addEventListener('keydown', e => {
-    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (d) { e.preventDefault(); touch(); home.sel = Math.max(0, Math.min(3, home.sel + d)); home.out = true; layBac(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (home.out) entrer(); else { home.out = true; layBac(); } }
-  });
-  // glisser à gauche / à droite : pochette voisine
-  let x0 = null;
-  crate.addEventListener('pointerdown', e => { x0 = e.clientX; });
-  crate.addEventListener('pointerup', e => { if (x0 === null) return; const d = (e.clientX - x0) / scaleOf(); if (Math.abs(d) > 40) { touch(); home.sel = Math.max(0, Math.min(3, home.sel + (d < 0 ? 1 : -1))); home.out = true; layBac(); } x0 = null; });
-  fitCrate(); layBac(false); paintNow(); if (home.rel != null) paintSticker(home.rel);
+  $('#hRg', view).addEventListener('click', e => { const b = e.target.closest('.rc'); if (b) lancerRaccourci(b); });
+  $$('.w', view).forEach(b => b.addEventListener('click', () => entrerMonde(b.dataset.k, b)));
+  lastLive = ''; paintNow(); paintRaccourcis(); paintMondes(); if (home.rel != null) paintSticker(home.rel);
 }
-function entrer() {
-  const fan = $$('.fan')[home.sel], from = home.out ? $('#hLd') : $('.pk', fan);
-  if (!motion.reduced && home.out) { $('#hListen').classList.add('go'); setTimeout(() => $('#hListen')?.classList.remove('go'), 700); }
-  entrerMonde(MONDES[home.sel].k, from);
-}
+/** Le guide montre les mondes : on met une tuile en avant. */
+export function selectWorld(k) { $$('.w').forEach((b, i) => b.classList.toggle('on', i === k)); }
 
-addEventListener('resize', () => { fitCrate(); });
-on('player', paintNow); on('rates', paintNow);
+const vis = () => !!$('#hRg')?.isConnected;
+let lastCtx = null;
+on('player', () => { paintNow(); if (vis() && P.ctx !== lastCtx) { lastCtx = P.ctx; paintRaccourcis(); } });
+on('rates', paintNow);
+on('progress', () => { const g = $('#hProg'); if (!g) return; const f = P.ctx?.world === 'accueil' && P.dur ? Math.min(1, P.t / P.dur) : 0; g.style.transform = `scaleX(${f.toFixed(4)})`; });
+on('lancements', () => { if (vis()) { paintRaccourcis(); paintMondes(); } });
 on('releases', n => paintSticker(n));
