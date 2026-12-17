@@ -3,26 +3,27 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-57';
-import { on, emit } from '../events.js?v=2026.12.17-57';
-import { store, session } from '../store.js?v=2026.12.17-57';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-57';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-57';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-57';
-import { lancements } from '../lancements.js?v=2026.12.17-57';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-57';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-57';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-57';
-import { header } from './header.js?v=2026.12.17-57';
-import { toast } from './toast.js?v=2026.12.17-57';
-import { openGuide } from './guide.js?v=2026.12.17-57';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-57';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-57';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-57';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-57';
-import { discHtml } from './lecteur.js?v=2026.12.17-57';
-import { cachedCount } from '../releases.js?v=2026.12.17-57';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-57';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-58';
+import { on, emit } from '../events.js?v=2026.12.17-58';
+import { store, session } from '../store.js?v=2026.12.17-58';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-58';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-58';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-58';
+import { lancements } from '../lancements.js?v=2026.12.17-58';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-58';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-58';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-58';
+import { header } from './header.js?v=2026.12.17-58';
+import { toast } from './toast.js?v=2026.12.17-58';
+import { openGuide } from './guide.js?v=2026.12.17-58';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.17-58';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-58';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-58';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-58';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-58';
+import { discHtml } from './lecteur.js?v=2026.12.17-58';
+import { cachedCount } from '../releases.js?v=2026.12.17-58';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-58';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -182,7 +183,7 @@ function accHtml(me) {
   if (ui.acc === 'g' && NU.user) p = `<div class="accp${ui.anim === 'acc' ? ' in' : ''}" id="accP" role="region" aria-label="Synchro Google"><p class="sy-st" role="status">${NU.etat === 'erreur' ? `Connecté (${esc(pseudo)}), mais la synchro a échoué : ${esc(NU.err)}.` : `Connecté : <b>${esc(pseudo)}</b>. Tes notes, tes artistes suivis et tes réglages te suivent sur tous tes appareils.`}</p>
     <div class="sy-b"><button type="button" class="pill" id="nuNow">Synchroniser maintenant</button><button type="button" class="pill" id="nuOut">Se déconnecter</button></div></div>`;
   else if (ui.acc === 's' && spOn()) p = `<div class="accp${ui.anim === 'acc' ? ' in' : ''}" id="accP" role="region" aria-label="Spotify"><p class="sy-st">${me?.name ? `Compte <b>${esc(me.name)}</b> · ` : ''}${nfr(R.likes.length)} likes${store.get('spLikesAt', 0) ? ', synchronisés le ' + new Date(store.get('spLikesAt', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}. Ils deviennent des J’aime (déjà fait toutes les 12 h).</p>
-    <div class="sy-b"><button type="button" class="pill" id="spSync">Synchroniser mes likes</button><button type="button" class="pill" id="spOut">Se déconnecter</button></div></div>`;
+    <div class="sy-b"><button type="button" class="pill" id="spSync">Synchroniser mes likes</button><button type="button" class="pill" id="spOut">Se déconnecter</button><button type="button" class="pill" id="spCle">${store.get('spCid', '') ? 'Changer de clé' : 'Utiliser ma propre clé'}</button></div></div>`;
   const err = NU.err && !NU.user ? `<p class="acc-err" role="alert">${esc(NU.err)}</p>` : '';
   const gh2 = ghOn() && !NU.user ? `<p class="acc-note">Synchro par dépôt GitHub active sur cet appareil (Réglages › Avancé).</p>` : '';
   return `<div class="acz" data-z="accs"><div class="accs${NU.user ? "" : " un"}">${g}${s}</div>${p}${err}${gh2}</div>`;
@@ -263,7 +264,8 @@ function reglages(me) {
       <button type="button" class="pill" id="instBtn" ${inst.installed ? 'disabled' : ''}>${inst.installed ? 'Installée' : 'Installer'}</button></div>
       ${ui.instMsg ? `<p class="inst-msg" role="status">${esc(ui.instMsg)}</p>` : ''}</div>
     <div class="li"><div>Version<small>${esc(VERSION)} · vérifiée à chaque ouverture</small></div><button type="button" class="pill" id="majBtn">Chercher une mise à jour</button></div>`;
-  const avance = `<details class="sy-gh sub" data-g="gh"><summary>Synchro par dépôt GitHub <small>ancienne méthode, partagée avec le Labo</small></summary>
+  const avance = `<div class="li"><div>Assistant « Relier Spotify »<small>Temporaire : pour tester le parcours, même déjà connecté</small></div><button type="button" class="pill" id="cleTest">Tester</button></div>
+    <details class="sy-gh sub" data-g="gh"><summary>Synchro par dépôt GitHub <small>ancienne méthode, partagée avec le Labo</small></summary>
       <p class="muted">Tes notes et tes artistes suivis, identiques sur ton téléphone et ton ordinateur, grâce à un dépôt GitHub privé à toi. C’est la même synchro que le Labo : si elle y est déjà réglée sur cet appareil, elle marche ici aussi.</p>
       <p class="sy-st" id="ghSt" role="status"></p>
       <form id="syForm" class="sy-f" autocomplete="off">
@@ -466,12 +468,14 @@ function bind() {
     else if (t.dataset.unf) { await basculerSuivi({ nom: t.dataset.unf }); draw(); }
     else if (t.dataset.unex) { const [kind, k] = t.dataset.unex.split('|'); unexclude(kind, k); }
     else if (t.id === 'spDiagCopy') { try { await navigator.clipboard.writeText(spJournal.join('\n')); toast('Diagnostic copié.'); } catch { toast('Copie impossible : sélectionne le texte à la main.', { err: true }); } }
-    else if (t.id === 'spIn') { try { await spLogin(); } catch (err) { toast(err.message, { err: true }); } }
+    else if (t.id === 'spIn') { if (!aCle()) ouvrirCle({ depuis: 'profil' }); else try { await spLogin(); } catch (err) { toast(err.message, { err: true }); } }
+    else if (t.id === 'spCle') ouvrirCle({ depuis: 'changer' });
     else if (t.id === 'spOut') { spLogout(); ui.acc = null; ui.pls = undefined; ui.plOpen = null; toast('Spotify déconnecté sur cet appareil.'); draw(); }
     else if (t.id === 'spSync') { t.disabled = true; t.textContent = 'Synchronisation…'; try { const n = await syncLikes(); toast(`${nfr(R.likes.length)} likes synchronisés${n ? `, dont ${n} nouveaux J’aime` : ''}.`); } catch (err) { toast(spErrMsg(err), { err: true }); } draw(); }
     else if (t.id === 'tgAutoLike') { store.set('autoLike', !store.get('autoLike', true)); draw(); }
     else if (t.id === 'tgMotion') { const v = !store.get('app.reduceMotion', false); store.set('app.reduceMotion', v); motion.apply(v); draw(); }
     else if (t.id === 'reGuide') openGuide();
+    else if (t.id === 'cleTest') ouvrirCle({ depuis: 'test' });   // temporaire
     else if (t.id === 'instBtn') { const r = await install(); ui.instMsg = r.msg; draw(); }
     else if (t.id === 'majBtn') { t.disabled = true; const v = await checkUpdate(true); toast(v == null ? 'Impossible de vérifier (réseau ?).' : v === VERSION ? 'Sillons est à jour.' : 'Nouvelle version trouvée : touche « Recharger » en haut.'); draw(); }
   });

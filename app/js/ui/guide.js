@@ -1,9 +1,11 @@
 // Mini-guide du premier lancement : trois cartes avec un projecteur sur la zone concernée.
 // « Passer » toujours visible, Échap ferme, se revoit avec le « ? » (ou Profil › Réglages).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-57';
-import { store } from '../store.js?v=2026.12.17-57';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-57';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-57';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-58';
+import { store } from '../store.js?v=2026.12.17-58';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-58';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-58';
+import { ouvrirCle, cleVue } from './cle.js?v=2026.12.17-58';
+import { spOn } from '../spotify.js?v=2026.12.17-58';
 
 const STEPS = [
   { el: () => $('#hNow'), k: 'Bienvenue', h: 'Ça joue déjà.', b: '<p>Le disque au centre, c’est Surprends-moi : de la musique dès l’ouverture. Touche-le pour lancer ou mettre en pause. Garde ce qui te plaît (♥), écarte le reste (⊘) : l’appli apprend de tes choix.</p>' },
@@ -30,7 +32,11 @@ export function openGuide() {
   if (location.hash && location.hash !== '#/' && location.hash !== '#') { location.hash = '#/'; setTimeout(openGuide, 350); return; }
   gi = 0; const G = $('#guide'); openLayer(G, document.activeElement); requestAnimationFrame(show);
 }
-function close() { closeLayer($('#guide')); store.set('app.guideVu', Date.now()); }
+function close() {
+  const premier = !guideSeen(); closeLayer($('#guide')); store.set('app.guideVu', Date.now());
+  // premier lancement : on enchaîne sur la clé Spotify (une seule fois, jamais si Spotify est déjà relié)
+  if (premier && !spOn() && !cleVue()) setTimeout(() => ouvrirCle({ depuis: 'guide' }), 450);
+}
 export function initGuide() {
   $('#gNext').onclick = () => { if (gi < 2) { gi++; show(); } else close(); };
   $('#gSkip').onclick = close;

@@ -1,0 +1,60 @@
+/* Assistant « Ta clé Spotify » (js/ui/cle.js) : même famille que la fenêtre « Tes artistes ». Tout est sous dialog.cle. */
+dialog.cle{border:0;padding:0;border-radius:22px;color:#F5EBDD;width:min(560px,94vw);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,226,190,.14);
+  background:radial-gradient(80% 30% at 50% 0,rgba(30,215,96,.10),transparent 70%),repeating-linear-gradient(90deg,rgba(255,236,210,.018) 0 1px,transparent 1px 6px,rgba(0,0,0,.06) 6px 8px,transparent 8px 19px),linear-gradient(#23180f,#150e0a)}
+dialog.cle[open]{animation:clIn .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes clIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+dialog.cle::backdrop{background:rgba(8,5,3,.72)}
+dialog.cle .cl-w{position:relative;padding:22px 22px 18px}
+dialog.cle .cl-in-w{display:flex;flex-direction:column;gap:12px}
+dialog.cle .cl-x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:#C9B9A6}
+dialog.cle .cl-x:hover{background:rgba(255,226,190,.08);color:#F5EBDD}
+dialog.cle h2{margin:0;padding-right:40px;font:600 27px/1.12 var(--f-serif,serif);color:#F5EBDD}
+dialog.cle p{margin:0;font-size:15px;line-height:1.5;color:#D9CAB8}
+dialog.cle b{color:#F5EBDD;font-weight:650}
+dialog.cle .cl-n{font-size:13.5px;color:#A89786}
+dialog.cle .cl-mot{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:14px;background:rgba(255,226,190,.05);border-left:3px solid #E9C9A0}
+dialog.cle .cl-gain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:#F5EBDD}
+dialog.cle .cl-gain li{display:flex;gap:10px;align-items:baseline}
+dialog.cle .cl-gain li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#1ED760;transform:translateY(-1px)}
+dialog.cle .cl-ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.45;color:#D9CAB8}
+dialog.cle .cl-pas{display:flex;align-items:center;gap:6px;font:500 10.5px/1 var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#A89786}
+dialog.cle .cl-pas i{width:22px;height:4px;border-radius:2px;background:rgba(255,226,190,.16)}
+dialog.cle .cl-pas i.on{background:#1ED760}
+dialog.cle .cl-pas span{margin-left:6px}
+/* une valeur à recopier : étiquette du champ Spotify, valeur, bouton Copier */
+dialog.cle .cl-f{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l b" "v b";align-items:center;column-gap:10px;row-gap:3px;padding:10px 10px 10px 14px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,226,190,.1)}
+dialog.cle .cl-l{grid-area:l;font:500 10.5px/1.2 var(--f-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#E9C9A0}
+dialog.cle .cl-f code{grid-area:v;font:500 14px/1.35 var(--f-mono,monospace);color:#F5EBDD;word-break:break-all;user-select:all}
+dialog.cle .cl-c{grid-area:b;all:unset;grid-area:b;box-sizing:border-box;cursor:pointer;min-width:84px;min-height:40px;padding:0 14px;border-radius:999px;display:grid;place-items:center;font-weight:650;font-size:14px;color:#150e0a;background:#E9C9A0}
+dialog.cle .cl-c:hover{background:#F5DDB8}
+dialog.cle .cl-c.ok{background:#1ED760}
+dialog.cle .cl-in{display:flex;gap:8px}
+dialog.cle .cl-in input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,226,190,.22);background:rgba(0,0,0,.3);color:#F5EBDD;font:500 15px var(--f-mono,monospace)}
+dialog.cle .cl-in input:focus{outline:none;border-color:#E9C9A0}
+dialog.cle .cl-etat{min-height:1.4em;font-size:14px}
+dialog.cle .cl-etat.ok{color:#5BE38B}
+dialog.cle .cl-etat.ko{color:#F2A07A}
+dialog.cle .cl-ok code{font:500 14px var(--f-mono,monospace);color:#5BE38B}
+dialog.cle .cl-aide{font-size:14px;color:#C9B9A6}
+dialog.cle .cl-aide summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:#E9C9A0;font-weight:600;list-style:none}
+dialog.cle .cl-aide summary::-webkit-details-marker{display:none}
+dialog.cle .cl-aide summary:before{content:"+";width:18px;font-weight:700}
+dialog.cle .cl-aide[open] summary:before{content:"–"}
+dialog.cle .cl-aide ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+dialog.cle .cl-b{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+dialog.cle .cl-btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:15px;color:#F5EBDD;box-shadow:inset 0 0 0 1.5px rgba(255,226,190,.3);text-align:center}
+dialog.cle .cl-btn:hover{background:rgba(255,226,190,.07)}
+dialog.cle .cl-btn.go{background:#1ED760;color:#0b130d;box-shadow:none}
+dialog.cle .cl-btn.go:hover{background:#3BE477}
+dialog.cle .cl-btn[disabled]{opacity:.4;cursor:default}
+dialog.cle .cl-btn:focus-visible,dialog.cle .cl-c:focus-visible,dialog.cle .cl-lien:focus-visible{outline:2px solid #E9C9A0;outline-offset:2px}
+dialog.cle a.cl-big{align-self:stretch;min-height:54px;font-size:16px;text-decoration:none}
+dialog.cle .cl-lien{all:unset;cursor:pointer;align-self:center;font-size:13.5px;color:#A89786;text-decoration:underline;text-underline-offset:3px;padding:6px 4px;text-align:center}
+dialog.cle .cl-lien:hover{color:#E9C9A0}
+@media (max-width:520px){
+  dialog.cle{width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:22px 22px 0 0}
+  dialog.cle .cl-w{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+  dialog.cle h2{font-size:24px}
+  dialog.cle .cl-b{flex-direction:column-reverse}
+  dialog.cle .cl-b .cl-btn{width:100%}
+}
