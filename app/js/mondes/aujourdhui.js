@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-44';
-import { store } from '../store.js?v=2026.12.17-44';
-import { on } from '../events.js?v=2026.12.17-44';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-44';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-44';
-import { header } from '../ui/header.js?v=2026.12.17-44';
-import { toast } from '../ui/toast.js?v=2026.12.17-44';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-44';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-44';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-44';
-import { distances } from '../gouts.js?v=2026.12.17-44';
-import * as base from '../base.js?v=2026.12.17-44';
-import { VERSION } from '../version.js?v=2026.12.17-44';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-45';
+import { store } from '../store.js?v=2026.12.17-45';
+import { on } from '../events.js?v=2026.12.17-45';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-45';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-45';
+import { header } from '../ui/header.js?v=2026.12.17-45';
+import { toast } from '../ui/toast.js?v=2026.12.17-45';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-45';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-45';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-45';
+import { distances } from '../gouts.js?v=2026.12.17-45';
+import * as base from '../base.js?v=2026.12.17-45';
+import { VERSION } from '../version.js?v=2026.12.17-45';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -430,7 +430,22 @@ const nbUne = () => nbVar('--qj-nr', matchMedia('(min-width:700px)').matches ? 3
 function renderRels() {
   const v = J.view, S = J.S;
   $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, nbUne()).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
-  equilibrer();
+  equilibrer(); prechargerSorties();
+}
+/** Pochettes de la page spéciale chargées d'avance (le journal est lu quelques secondes avant le clic) : sinon elles
+ *  arrivent pendant que la page tourne et clignotent dans la partie découverte, à droite. */
+const vues = new Map();
+function prechargerSorties() {
+  const go = () => (J.S?.toutes || []).forEach(r => { const u = r.pochette && /^https:/.test(r.pochette) ? big(r.pochette) : ''; if (!u || vues.has(u)) return; const i = new Image(); i.decoding = 'async'; i.src = u; vues.set(u, i); i.decode?.().catch(() => { }); });
+  (window.requestIdleCallback || setTimeout)(go, { timeout: 1500 });
+}
+/** Une pochette pas encore là apparaît en fondu, jamais d'un coup (dans la page qui tourne, ce serait un éclair). */
+function sansEclair(root) {
+  for (const i of $$('img.cvimg', root)) {
+    i.loading = 'eager'; if (i.complete && i.naturalWidth) continue;
+    i.style.opacity = '0'; const ok = () => { i.style.transition = 'opacity .3s ease-out'; i.style.opacity = ''; };
+    i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true });
+  }
 }
 function ouvrirToutes(from) {
   const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="fond" aria-hidden="true"></div><div class="scroll"><div class="sheetx">
@@ -438,6 +453,11 @@ function ouvrirToutes(from) {
     <div class="sub">${J.S.mines.length ? `${J.S.toutes.length} nouveautés de tes artistes, ${(DUREES.find(d => d[0] === J.duree)?.[1] || '').replace(/^/, 'sur ')}, de la plus proche de tes goûts à la moins proche` : `${J.S.toutes.length} nouveautés d’artistes des classements`}</div>
     <div class="rcols">${J.S.toutes.map((r, i) => carteSortie(r, i === 0)).join('')}</div></div></div>
     <div class="remo" aria-hidden="true"><i class="op"></i></div><div class="feuille" aria-hidden="true"><i class="fs"></i></div><button type="button" class="x" aria-label="Fermer la page des sorties">✕</button></div>`);
+  // la page spéciale a la largeur de la page du journal qu'elle remplace : la page tourne sur une page de même taille
+  // (plus de bande de table vide découverte à droite, ni de bord qui saute quand le voile tombe)
+  const pr = J.view && $('.paper', J.view)?.getBoundingClientRect(), ov = $('.ov', w);
+  if (pr?.width > 80) ov.style.setProperty('--qj-pw', px(pr.width)); else ov.style.removeProperty('--qj-pw');
+  sansEclair(w);
   ouvrir(w, from);
   w.onclick = e => { const b = e.target.closest('.rart'); if (b) ouvrirSortie(b.dataset.u, b); };
 }

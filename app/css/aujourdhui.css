@@ -565,3 +565,8 @@
   .qj .qp5 .pa{column-count:3}
   .qj .meteo .mmap{grid-template-columns:repeat(3,1fr)}
 }
+
+/* « Toutes les sorties » : la page spéciale prend la largeur de la page du journal qu'elle remplace (--qj-pw posé à
+   l'ouverture), pour que la page qui tourne découvre du papier et non la table */
+.qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,760px),100%)}
+@media (max-width:1099px){.qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,640px),100%)}}
