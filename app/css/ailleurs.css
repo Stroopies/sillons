@@ -65,7 +65,7 @@
 .ail .tag em{display:block;margin:5px 6px 0;height:12px;font-style:normal;background:repeating-linear-gradient(90deg,#14315C 0 1px,transparent 1px 3px,#14315C 3px 5px,transparent 5px 6px)}
 @keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-5deg)}}
 
-.ail .pc.top:not(.drop){animation:sway 6s ease-in-out infinite}
+/* la carte en écoute reste immobile (le balancement gênait) */
 @keyframes sway{0%,100%{rotate:-.6deg}50%{rotate:.6deg}}
 .ail .pc.b1 .face.f,.ail .pc.b2 .face.f{background:repeating-linear-gradient(-45deg,#C8312B 0 10px,#FFFDF8 10px 15px,#1F4FA0 15px 25px,#FFFDF8 25px 30px)}
 .ail .face .wv{position:absolute;right:96px;top:62px;width:70px;height:36px;z-index:3;opacity:.85;background:radial-gradient(circle at 50% 120%,transparent 8px,rgba(255,255,255,.85) 8.5px 10px,transparent 10.5px) 0 0/18px 12px repeat-x,radial-gradient(circle at 50% -20%,transparent 8px,rgba(255,255,255,.85) 8.5px 10px,transparent 10.5px) 9px 12px/18px 12px repeat-x;-webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent)}
