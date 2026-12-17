@@ -9,24 +9,24 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-1';
-import { store } from '../store.js?v=2026.12.18-1';
-import { on } from '../events.js?v=2026.12.18-1';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-1';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-1';
-import { header } from '../ui/header.js?v=2026.12.18-1';
-import { tamponVisa } from '../ui/details.js?v=2026.12.18-1';
-import { toast } from '../ui/toast.js?v=2026.12.18-1';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-1';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-1';
-import * as base from '../base.js?v=2026.12.18-1';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-1';
-import { distances } from '../gouts.js?v=2026.12.18-1';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-1';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-1';
-import { NU } from '../nuage.js?v=2026.12.18-1';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-1';
-import { VERSION } from '../version.js?v=2026.12.18-1';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-2';
+import { store } from '../store.js?v=2026.12.18-2';
+import { on } from '../events.js?v=2026.12.18-2';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-2';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-2';
+import { header } from '../ui/header.js?v=2026.12.18-2';
+import { tamponVisa } from '../ui/details.js?v=2026.12.18-2';
+import { toast } from '../ui/toast.js?v=2026.12.18-2';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-2';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-2';
+import * as base from '../base.js?v=2026.12.18-2';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-2';
+import { distances } from '../gouts.js?v=2026.12.18-2';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-2';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-2';
+import { NU } from '../nuage.js?v=2026.12.18-2';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-2';
+import { VERSION } from '../version.js?v=2026.12.18-2';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -163,11 +163,13 @@ async function embarquer(iso) {
   // station » (ouverture d'Ailleurs) reprend la file enregistrée. Les cartes gardées de la station restent.
   const sv = store.get('app.ailleurs', null);
   store.set('app.ailleurs', sv?.iso === iso && sv.gardees ? { iso, gardees: sv.gardees } : { iso }); A.iso = iso; A.num = 1; A.topKey = null; A.wx = null; A.prevKey = null;
+  const nouveau = !passeport()[iso];   // premier voyage dans ce pays : un visa
   tamponner(iso, 'visites');
   const ok = await charger(iso, false);
   if (A.iso !== iso) return;
   if (!ok) { toast(`Pas encore de station pour ${nomPays(iso)} : choisis une autre destination.`, { err: true }); paint(); return; }
   lancer(); meteo(iso);
+  if (nouveau) tamponVisa(geo(iso)?.[3] || iso.toUpperCase(), nomPays(iso));
   const t = $('#aTicket'); if (t && !motion.reduced) { t.classList.remove('print'); void t.offsetWidth; t.classList.add('print'); }
   toast(`Station ${ville(iso)} : les cartes arrivent en continu.`);
   paint();

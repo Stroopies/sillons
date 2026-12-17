@@ -1,13 +1,11 @@
 // Petits détails : les interactions qui font la différence. Tout se branche sur l'existant (observateur + écouteurs
 // globaux), les mondes n'appellent que vibreAnnee (Hier) et tamponVisa (Ailleurs).
 //  - disques qu'on lance du doigt (accueil, profil) et qu'on freine en posant le doigt (lecteur) ;
-//  - relief des quatre mondes de l'accueil (inclinaison du téléphone, souris sur ordinateur) ;
 //  - gerbe de cœurs sur J'aime, rayure sur le disque pour J'aime pas ;
 //  - bulles des années 2000 qui éclatent (Hier), tampon EXCLUSIF qui s'abat sur la une (Aujourd'hui),
 //    tampon de visa qui s'imprime puis file au passeport (Ailleurs).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-1';
-import { store } from '../store.js?v=2026.12.18-1';
-import { capteur, permission } from './pendule.js?v=2026.12.18-1';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-2';
+import { store } from '../store.js?v=2026.12.18-2';
 
 const reduit = () => motion.reduced;
 const route = () => document.body.dataset.route || 'accueil';
@@ -31,7 +29,7 @@ function lancable(el, d) {
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0) return;
     const r = cible().getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
-    s.prise = { c, a0: angle(ev, c), x: ev.clientX, y: ev.clientY, t: performance.now(), bouge: false };
+    s.prise = { c, a0: angle(ev, c), x: ev.clientX, y: ev.clientY, t: performance.now(), bouge: false, elan: s.w, pts: [] };
     cancelAnimationFrame(s.raf); s.w = 0;
     if (d.frein) el.classList.add('freine');
   });
@@ -41,7 +39,8 @@ function lancable(el, d) {
     if (!p.bouge) { p.bouge = true; el.setPointerCapture?.(ev.pointerId); }
     const a = angle(ev, p.c); let da = a - p.a0; da = ((da + 540) % 360) - 180; p.a0 = a;
     const now = performance.now(), dt = Math.max(8, now - p.t) / 1000; p.t = now;
-    s.a += da; s.w = s.w * .4 + (da / dt) * .6; poser();
+    s.a += da; poser();
+    p.pts.push([now, s.a]); while (p.pts.length > 2 && now - p.pts[0][0] > 100) p.pts.shift();   // élan : les 100 dernières ms du geste
   });
   const lacher = ev => {
     const p = s.prise; if (!p) return; s.prise = null; el.classList.remove('freine');
@@ -49,28 +48,15 @@ function lancable(el, d) {
     const mange = e => { e.stopPropagation(); e.preventDefault(); };   // le clic qui suit un lancer n'est pas un toucher
     addEventListener('click', mange, { capture: true, once: true }); setTimeout(() => removeEventListener('click', mange, true), 400);
     if (ev.type === 'pointercancel' || reduit()) return;
-    let t0 = 0; const elan = now => { const dt = t0 ? Math.min(.05, (now - t0) / 1000) : 1 / 60; t0 = now; s.a += s.w * dt; s.w *= Math.exp(-1.4 * dt); poser(); if (Math.abs(s.w) > 6 && el.isConnected) s.raf = requestAnimationFrame(elan); };
-    s.w = Math.max(-2400, Math.min(2400, s.w)); s.raf = requestAnimationFrame(elan);
+    const q = p.pts, now = performance.now(), d0 = q[0], d1 = q[q.length - 1];
+    let w = q.length > 1 && now - d1[0] < 70 && d1[0] - d0[0] > 10 ? (d1[1] - d0[1]) / ((d1[0] - d0[0]) / 1000) : 0;
+    if (w && p.elan && Math.sign(w) === Math.sign(p.elan)) w += p.elan * .85;   // relancer dans le même sens accélère
+    s.w = w;
+    let t0 = 0; const elan = now => { const dt = t0 ? Math.min(.05, (now - t0) / 1000) : 1 / 60; t0 = now; s.a += s.w * dt; s.w *= Math.exp(-.75 * dt); poser(); if (Math.abs(s.w) > 6 && el.isConnected) s.raf = requestAnimationFrame(elan); };
+    s.w = Math.max(-4000, Math.min(4000, s.w)); s.raf = requestAnimationFrame(elan);
   };
   el.addEventListener('pointerup', lacher); el.addEventListener('pointercancel', lacher);
 }
-
-// ---------------- relief des quatre mondes de l'accueil ----------------
-const relief = { rx: 0, ry: 0, cx: 0, cy: 0, b0: null, g0: null, raf: 0, souris: false };
-function boucleRelief() {
-  relief.raf = 0;
-  const M = route() === 'accueil' && $('#hMondes'); if (!M) return;
-  if (capteur.ok && !relief.souris) {
-    if (relief.b0 == null) { relief.b0 = capteur.beta; relief.g0 = capteur.gamma; }
-    relief.b0 += (capteur.beta - relief.b0) * .01; relief.g0 += (capteur.gamma - relief.g0) * .01;   // suit lentement la tenue du téléphone
-    relief.cx = Math.max(-7, Math.min(7, (capteur.beta - relief.b0) * .35)); relief.cy = Math.max(-7, Math.min(7, -(capteur.gamma - relief.g0) * .35));
-  }
-  relief.rx += (relief.cx - relief.rx) * .12; relief.ry += (relief.cy - relief.ry) * .12;
-  const ang = Math.hypot(relief.rx, relief.ry), v = ang > .05 ? `${(relief.rx / ang).toFixed(3)} ${(relief.ry / ang).toFixed(3)} 0 ${ang.toFixed(2)}deg` : '';
-  for (const t of M.children) if (!t.matches('.cdisc, #hHub')) t.style.rotate = v;
-  if (ang > .05 || capteur.ok || relief.souris) relief.raf = requestAnimationFrame(boucleRelief);
-}
-const relancerRelief = () => { if (!relief.raf && !reduit()) relief.raf = requestAnimationFrame(boucleRelief); };
 
 // ---------------- J'aime : gerbe de cœurs ; J'aime pas : rayure ----------------
 const LIKE = '[data-g="love"], #hLove, #fRate [data-r="like"], #aKeep';
@@ -112,7 +98,8 @@ export function vibreAnnee(decennie) {
 }
 function bulle(ev) {
   if (route() !== 'hier' || reduit() || ev.target.closest('button, a, input, [role="slider"], .h-hit, .h-stage, .h-strip, .mbar, #mini, .full')) return;
-  for (const b of $$('.h-bg.b5.on .h-bul > i.m')) {
+  for (const b of $$('.h-bg.b5.on .h-bul > i')) {
+    if (!b.offsetWidth) continue;   // sur téléphone, seules certaines bulles sont affichées
     if (b.dataset.eclate) continue;
     const r = b.getBoundingClientRect(), R = r.width / 2;
     if (Math.hypot(ev.clientX - (r.left + R), ev.clientY - (r.top + R)) > R + 6) continue;
@@ -166,7 +153,6 @@ function abattre(el) {
   setTimeout(() => {
     el.style.opacity = '';
     el.animate([{ transform: 'scale(3.2) rotate(32deg)', opacity: 0 }, { transform: 'scale(.88) rotate(12deg)', opacity: 1, offset: .6 }, { transform: 'scale(1.05) rotate(14.5deg)', offset: .82 }, { transform: 'scale(1) rotate(14deg)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.35,.6,.4,1)', fill: 'backwards' });
-    el.closest('.unehead, .top')?.animate([{ translate: '0 0' }, { translate: '1px 3px', offset: .3 }, { translate: '-1px 0' }, { translate: '0 0' }], { duration: 220, delay: 280 });
   }, 350);
 }
 
@@ -177,7 +163,6 @@ export function initDetails() {
   const chercher = () => { prevu = 0;
     for (const d of DISQUES) $$(d.sel).forEach(el => lancable(el, d));
     $$('.qj .ustamp:not([hidden])').forEach(guetterTampon);
-    if (route() === 'accueil') relancerRelief();
   };
   new MutationObserver(() => { if (!prevu) prevu = requestAnimationFrame(chercher); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   chercher();
@@ -192,16 +177,5 @@ export function initDetails() {
   }, true);   // en capture : avant que le bouton redessine son icône (la cible du clic serait alors détachée)
   addEventListener('pointerdown', e => {
     bulle(e);
-    if (route() === 'accueil' && e.target.closest('.H')) permission();   // iPhone : l'inclinaison demande une autorisation, au premier geste
   }, { passive: true });
-  // relief à la souris sur ordinateur
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || route() !== 'accueil') return;
-    const M = $('#hMondes'); if (!M) return; const r = M.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-    relief.souris = Math.abs(dx) < .9 && Math.abs(dy) < .9;
-    relief.cx = relief.souris ? Math.max(-6, Math.min(6, -dy * 9)) : 0; relief.cy = relief.souris ? Math.max(-6, Math.min(6, dx * 9)) : 0;
-    relancerRelief();
-  }, { passive: true });
-  addEventListener('deviceorientation', relancerRelief, { passive: true });
 }
