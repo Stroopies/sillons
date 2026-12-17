@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-25';
-import { on, emit } from '../events.js?v=2026.12.17-25';
-import { store, session } from '../store.js?v=2026.12.17-25';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-25';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-25';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-25';
-import { lancements } from '../lancements.js?v=2026.12.17-25';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-25';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-25';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-25';
-import { header } from './header.js?v=2026.12.17-25';
-import { toast } from './toast.js?v=2026.12.17-25';
-import { openGuide } from './guide.js?v=2026.12.17-25';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-25';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-25';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-25';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-25';
-import { discHtml } from './lecteur.js?v=2026.12.17-25';
-import { cachedCount } from '../releases.js?v=2026.12.17-25';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-25';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-26';
+import { on, emit } from '../events.js?v=2026.12.17-26';
+import { store, session } from '../store.js?v=2026.12.17-26';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-26';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-26';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-26';
+import { lancements } from '../lancements.js?v=2026.12.17-26';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-26';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-26';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-26';
+import { header } from './header.js?v=2026.12.17-26';
+import { toast } from './toast.js?v=2026.12.17-26';
+import { openGuide } from './guide.js?v=2026.12.17-26';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-26';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-26';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-26';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-26';
+import { discHtml } from './lecteur.js?v=2026.12.17-26';
+import { cachedCount } from '../releases.js?v=2026.12.17-26';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-26';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -85,31 +85,21 @@ function plsTriees() {
 const quand = t => { if (!t) return ''; const j = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return j <= 0 ? 'écoutée aujourd’hui' : j === 1 ? 'écoutée hier' : j < 7 ? `écoutée il y a ${j} jours` : 'écoutée le ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
 
 /**
- * Part de chaque monde (l'anneau) : chaque source lancée à la main (app.lancements) compte pour son monde,
- * plus les écoutes (app.listens) et les notes (rates) des titres de sa file. Complément d'après tes notes (les notes
- * ne gardent pas le monde où elles ont été posées) : chaque J'aime ou Mitigé compte 1 — artiste d'un autre pays que
- * ton port d'attache → Ailleurs, sinon sorti cette année ou l'an dernier → Aujourd'hui, sinon d'une décennie passée →
- * Hier ; le reste (et Demain) ne compte qu'à ses lancements. Disque vierge seulement s'il n'y a vraiment rien.
+ * Part de chaque monde (l'anneau) : ton utilisation réelle de l'appli — chaque source lancée (app.lancements) compte pour
+ * son monde, plus les écoutes (app.listens) des titres de sa file. Disque vierge tant que rien n'a été lancé.
  */
 function partsMondes() {
   const W = Object.fromEntries(MO.map(m => [m[0], 0])), lis = store.get('app.listens', {}) || {}, L = store.get('app.lancements', null)?.L || [];
   for (const e of L) {
     if (!e || !(e.world in W)) continue;
     W[e.world] += 3 * (e.n || 1);
-    for (const it of e.items || []) { if (!it?.key) continue; W[e.world] += Math.min(lis[it.key] || 0, 5) + (R.rates[it.key] ? 2 : 0); }
-  }
-  const an = new Date().getFullYear(), dec = an - an % 10, home = DEPART.iso; let nN = 0;
-  for (const e of Object.values(R.rates)) {
-    if (e?.r !== 'like' && e?.r !== 'meh') continue;
-    const o = origineDe(e), y = +e.year || 0;
-    const w = o && o !== home ? 'ailleurs' : y >= an - 1 ? 'aujourdhui' : y > 1900 && y < dec ? 'hier' : null;
-    if (w) { W[w]++; nN++; }
+    for (const it of e.items || []) { if (it?.key) W[e.world] += Math.min(lis[it.key] || 0, 5); }
   }
   const tot = Object.values(W).reduce((s, x) => s + x, 0); if (!tot) return null;
   // pourcentages entiers dont la somme fait 100 (plus forts restes)
   const raw = MO.map(([k]) => W[k] / tot * 100), p = raw.map(Math.floor); let r = 100 - p.reduce((s, x) => s + x, 0);
   raw.map((x, i) => [x - p[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (r > 0) { p[i]++; r--; } });
-  const out = MO.map(([k, nom, col], i) => ({ k, nom, col, v: raw[i], pc: p[i] })); out.notes = nN; return out;
+  const out = MO.map(([k, nom, col], i) => ({ k, nom, col, v: raw[i], pc: p[i] })); return out;
 }
 
 /** Ton disque : sillons, reflets, anneau d'une seule pièce (segments jointifs sur un même cercle), étiquette en HTML. */
@@ -139,7 +129,7 @@ function disque(parts, nom, photo) {
  */
 const nomDec = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
 function arcs(list) {
-  let D = list.filter(([d]) => d >= 1900); if (!D.length) return '';
+  let D = list.filter(([d]) => d >= 1950); if (!D.length) return '';
   const lo = D[0][0], hi = D[D.length - 1][0], m = new Map(D);
   D = []; for (let d = Math.max(lo, hi - 90); d <= hi; d += 10) D.push([d, m.get(d) || 0]);
   const mx = Math.max(...D.map(x => x[1])), n = D.length, cx = 160, cy = 150, st = Math.min(18.5, 116 / n), pic = D.find(x => x[1] === mx)[0];
@@ -295,7 +285,7 @@ function draw() {
   const photo = safeImg(me?.img) || safeImg(spOn() ? store.get('app.spPhoto', null)?.url : '') || safeImg(NU.user?.photo);
   const own = Object.values(R.rates).filter(e => e.src !== 'spotify' && e.at), first = own.reduce((m, e) => Math.min(m, e.at), Date.now());
   const since = own.length ? new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : '';
-  const parts = partsMondes(), pr = portrait(), hide = store.get('app.portraitHide', {}), D = decades();
+  const parts = partsMondes(), pr = portrait(), hide = store.get('app.portraitHide', {}), D = decades(); D.list = (D.list || []).filter(([d]) => d >= 1950); // rien avant les années 50
   const PA = paysAimes(), nouveau = !c.total && !parts && !nF;
   const nLk = likesTous().length, nRel = cachedCount(), nPl = Array.isArray(ui.pls) ? ui.pls.length : null;
   chargerPlaylists();
@@ -311,7 +301,7 @@ function draw() {
       ${disque(parts, nom, photo)}
       <p class="cap">${since ? `Pressé depuis ${esc(since)} · ` : !c.total ? 'Disque vierge · ' : ''}${nfr(c.total)} note${c.total > 1 ? 's' : ''}</p>
       ${parts ? `<ul class="leg" aria-label="Part de chaque monde dans ce que tu lances et écoutes">${parts.map(p => `<li><a href="#/${p.k}"><i style="background:${p.col}"></i>${p.nom} <b>${p.pc} %</b></a></li>`).join('')}</ul>
-        <p class="leg-n">${parts.notes ? 'D’après tes lancements et tes notes : artiste d’un autre pays → Ailleurs, sortie de l’année → Aujourd’hui, décennie passée → Hier.' : 'La part de chaque monde dans ce que tu lances et écoutes.'}</p>`
+        <p class="leg-n">La part de chaque monde dans ce que tu lances et écoutes dans Sillons.</p>`
       : `<p class="leg-v">Écoute dans les quatre mondes : ton disque prendra leurs couleurs.</p>`}
     </section>
     ${accHtml(me)}
