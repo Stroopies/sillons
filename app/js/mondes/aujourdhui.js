@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-20';
-import { store } from '../store.js?v=2026.12.17-20';
-import { on } from '../events.js?v=2026.12.17-20';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-20';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-20';
-import { header } from '../ui/header.js?v=2026.12.17-20';
-import { toast } from '../ui/toast.js?v=2026.12.17-20';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-20';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-20';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-20';
-import { distances } from '../gouts.js?v=2026.12.17-20';
-import * as base from '../base.js?v=2026.12.17-20';
-import { VERSION } from '../version.js?v=2026.12.17-20';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-22';
+import { store } from '../store.js?v=2026.12.17-22';
+import { on } from '../events.js?v=2026.12.17-22';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-22';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-22';
+import { header } from '../ui/header.js?v=2026.12.17-22';
+import { toast } from '../ui/toast.js?v=2026.12.17-22';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-22';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-22';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-22';
+import { distances } from '../gouts.js?v=2026.12.17-22';
+import * as base from '../base.js?v=2026.12.17-22';
+import { VERSION } from '../version.js?v=2026.12.17-22';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -877,5 +877,7 @@ source('aujourdhui', async (ctx, { neuf }) => {
 // la ligne qui joue et les notes se mettent à jour sans tout redessiner
 on('player', () => { if (!vis()) return; const k = current()?.key; $$('.rows li[data-i]').forEach(li => { const T = J.charts.pays[li.dataset.c]?.titres?.[+li.dataset.i]; li.classList.toggle('playing', !!T && base.pisteClassement(T).key === k); }); });
 on('rates', () => { if (vis() && J.charts) { renderCote(); majSorties(); } });
+// réglages changés ailleurs (Profil › Réglages › Aujourd'hui, ou un autre appareil)
+on('sync', k => { if (k === 'app.auj.duree') J.duree = store.get('app.auj.duree', 30); else if (k === 'app.auj.cacher') J.cacher = store.get('app.auj.cacher', false); else return; if (vis() && J.charts) { renderCote(); majSorties(); } });
 on('route', r => { if (r === 'aujourdhui') return; for (const w of Object.values(wraps)) if (!w.hidden) fermer(w, true); });
 export const aujourdhuiState = J;

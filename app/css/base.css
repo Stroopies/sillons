@@ -24,7 +24,7 @@
 html,body{margin:0}
 html{background:#121016;-webkit-text-size-adjust:100%}
 body{background:#121016;color:#F3ECDF;font-family:var(--f-ui);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;min-height:100dvh}
-body[data-route="profil"]{background:#F4EEE4}
+body[data-route="profil"]{background:#170f0a}
 body[data-route="hier"]{background:#0F0D0B}body[data-route="ailleurs"]{background:#FBF4E6}body[data-route="aujourdhui"]{background:#F1ECE0}body[data-route="demain"]{background:#07060A}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default;opacity:.45}
