@@ -8,17 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-34';
-import { store } from '../store.js?v=2026.12.17-34';
-import { on } from '../events.js?v=2026.12.17-34';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.17-34';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.17-34';
-import { header } from '../ui/header.js?v=2026.12.17-34';
-import { toast } from '../ui/toast.js?v=2026.12.17-34';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-34';
-import { distances } from '../gouts.js?v=2026.12.17-34';
-import * as base from '../base.js?v=2026.12.17-34';
-import { VERSION } from '../version.js?v=2026.12.17-34';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-35';
+import { store } from '../store.js?v=2026.12.17-35';
+import { on } from '../events.js?v=2026.12.17-35';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.17-35';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.17-35';
+import { header } from '../ui/header.js?v=2026.12.17-35';
+import { toast } from '../ui/toast.js?v=2026.12.17-35';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-35';
+import { distances } from '../gouts.js?v=2026.12.17-35';
+import * as base from '../base.js?v=2026.12.17-35';
+import { VERSION } from '../version.js?v=2026.12.17-35';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -174,7 +174,8 @@ export function renderDemain(view) {
     </div>
 </div>`;
   if (store.get('app.dem.vu', false)) $('.hint', view).classList.add('off');
-  D.cv = $('.scene', view); D.ctx = D.cv.getContext('2d'); D.settled = -1; D.last = 0;
+  D.cv = $('.scene', view); D.ctx = D.cv.getContext('2d', { alpha: false }); CQ.key = '';
+  D.io?.disconnect(); D.horsChamp = false; D.io = new IntersectionObserver(([e]) => { D.horsChamp = !e.isIntersecting; if (!D.horsChamp) kick(); }); D.io.observe(D.cv); D.settled = -1; D.last = 0;
   bind(); radio.init(); labels(D.lvl, true); paintRadio(); fit(); draw(performance.now()); kick();
   document.fonts?.ready.then(() => { if (vis()) fit(); });
   // la feuille de style et les polices arrivent après le premier rendu : on recale quand la radio change de taille
@@ -206,7 +207,7 @@ function fit() {
   const sp = Math.max(44, 51 * k), rail = $('.d-rail', v), rTop = Math.max(56, Math.min(top + 152 * k, avail - 4 * sp - 50));
   D.sp = sp; rail.style.top = rTop + 'px'; rail.style.height = (4 * sp + 44) + 'px';
   $$('.d-rail button', v).forEach((b, i) => { b.style.top = (22 + i * sp) + 'px'; });
-  const dpr = Math.min(2.5, (devicePixelRatio || 1) * k, Math.sqrt(3.2e6 / (W * 480)));   // grand écran : pas plus de ~3 Mpx à redessiner
+  const dpr = Math.min(2.5, (devicePixelRatio || 1) * k, Math.sqrt(1.5e6 / (W * 480)));   // grand écran : pas plus de ~1,5 Mpx à redessiner (le décor est doux)
   D.dpr = dpr; D.cv.width = Math.round(W * dpr); D.cv.height = Math.round(480 * dpr); D.cv.style.width = W + 'px';
   const cx = W / 2;
   $('.cabin', v).setAttribute('viewBox', `0 0 ${W} 480`); $('.cabin', v).style.width = W + 'px';
@@ -253,30 +254,39 @@ const CLOUDS = [[170, 260, .9], [206, 180, .7], [246, 300, 1], [150, 140, .5], [
 const TOWERS = [[44, 40, 18], [64, 26, 12], [82, 58, 16], [102, 34, 14], [120, 46, 12], [262, 36, 14], [278, 62, 18], [298, 44, 12], [314, 30, 16], [332, 52, 14]];
 const sunC = document.createElement('canvas');
 
+// Rendu en calques : ce qui ne dépend que du soleil (ciel, horizon, sol, route, capot) est peint une fois
+// dans des canvas hors écran ; chaque image ne redessine que ce qui bouge (étoiles, nuages, rayures du soleil,
+// grille, pointillés, palmiers). Pendant que le soleil glisse, on peint en direct (pas de calque à refaire).
+const LY = { A: [0, HY], B: [258, 480], C: [HY + 28, 480] };     // bandes verticales des trois calques
+const CQ = { key: '' };
+function calque(nom, f, W, dpr, args) {
+  const [y0, y1] = LY[nom]; let c = CQ[nom]; if (!c) c = CQ[nom] = document.createElement('canvas');
+  const w = Math.round(W * dpr), h = Math.round((y1 - y0) * dpr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const o = c.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, w, h); o.setTransform(dpr, 0, 0, dpr, 0, -y0 * dpr); f(o, args);
+}
+const blit = (ctx, nom, W) => { const [y0, y1] = LY[nom]; ctx.drawImage(CQ[nom], 0, y0, W, y1 - y0); };
+
 function draw(t) {
   const ctx = D.ctx, W = D.W, H = 480, cx = W / 2, s = D.s, red = motion.reduced; if (!ctx) return;
   const proj = (X, Y, z) => [cx + FOC * X / z, HY + FOC * (CAM - Y) / z];
+  const dark = s / 4, sy = SY0 + s * STEP, RW = 6 - s * 1.0, a = { W, H, cx, s, dark, sy, RW, proj };
   ctx.setTransform(D.dpr, 0, 0, D.dpr, 0, 0);
-  const dark = s / 4, sy = SY0 + s * STEP;
-  let g = ctx.createLinearGradient(0, 100, 0, HY); g.addColorStop(0, palAt(s, 0)); g.addColorStop(.55, palAt(s, 1)); g.addColorStop(1, palAt(s, 2));
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY);
-  const sa = clamp((s - 1.3) / 1.8, 0, 1);
-  if (sa > 0) { ctx.fillStyle = '#fff'; STARS.forEach(([x, y, r, k]) => { ctx.globalAlpha = sa * (red ? .8 : .55 + .45 * Math.sin(t / 600 + k)); ctx.fillRect(x * W, y, r, r); }); ctx.globalAlpha = 1; }
-  const ma = clamp(s - 2.6, 0, 1), mx = cx - 99;
-  if (ma > 0) {
-    ctx.save(); ctx.globalAlpha = ma; ctx.beginPath(); ctx.arc(mx, 196, 14, 0, 7); ctx.clip(); ctx.fillStyle = '#E8ECFF'; ctx.fillRect(mx - 16, 180, 32, 32); ctx.beginPath(); ctx.arc(mx + 7, 191, 13, 0, 7); ctx.fillStyle = palAt(s, 0); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.globalAlpha = ma; const mg = ctx.createRadialGradient(mx, 196, 13, mx, 196, 50); mg.addColorStop(0, 'rgba(200,210,255,.14)'); mg.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - 56, 140, 112, 112); ctx.restore();
-  }
+  const still = !D.dragging && Math.abs(D.target - D.s) < .001;
+  const key = still ? `${W}|${D.dpr}|${s}` : '';
+  if (still && CQ.key !== key) { calque('A', fondCiel, W, D.dpr, a); calque('B', fondSol, W, D.dpr, a); calque('C', capot, W, D.dpr, a); CQ.key = key; D.paints = (D.paints || 0) + 1; }
+  if (still) blit(ctx, 'A', W); else fondCiel(ctx, a);
+  // étoiles (scintillent)
+  const sa = clamp((s - 1.3) / 1.8, 0, 1), mx = cx - 99, ma = clamp(s - 2.6, 0, 1);
+  if (sa > 0) { ctx.fillStyle = '#fff'; STARS.forEach(([x, y, r, k]) => { const X = x * W; if (ma > 0 && Math.abs(X - mx) < 16 && Math.abs(y - 196) < 16) return; ctx.globalAlpha = sa * (red ? .8 : .55 + .45 * Math.sin(t / 600 + k)); ctx.fillRect(X, y, r, r); }); ctx.globalAlpha = 1; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HY); ctx.clip();
-  const halo = ctx.createRadialGradient(cx, sy, SR * .5, cx, sy, SR * 2.6); halo.addColorStop(0, `rgba(255,150,80,${.45 * (1 - dark * .7)})`); halo.addColorStop(.5, `rgba(255,60,140,${.18 * (1 - dark * .7)})`); halo.addColorStop(1, 'rgba(255,60,140,0)');
-  ctx.fillStyle = halo; ctx.fillRect(0, 0, W, HY);
   const cA = 1 - clamp((s - 2.5) / 1.5, 0, .75), drift = red ? 0 : (t / 120) % W;
-  CLOUDS.forEach(([y, w, a], i) => {
-    const x = ((i * 97 * W / 390 + drift * (.4 + a * .3)) % (W + w)) - w * .6;
-    const c = palAt(s, 4).replace('rgb', 'rgba').replace(')', `,${.55 * a * cA})`);
-    const cg = ctx.createLinearGradient(0, y - 4, 0, y + 6); cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(.6, c); cg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x + w / 2, y, w / 2, 4 + a * 3, 0, 0, Math.PI * 2); ctx.fill();
+  const cc = palAt(s, 4).replace('rgb', 'rgba');
+  CLOUDS.forEach(([y, w, al], i) => {
+    const x = ((i * 97 * W / 390 + drift * (.4 + al * .3)) % (W + w)) - w * .6;
+    const cg = ctx.createLinearGradient(0, y - 4, 0, y + 6); cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(.6, cc.replace(')', `,${.55 * al * cA})`)); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x + w / 2, y, w / 2, 4 + al * 3, 0, 0, Math.PI * 2); ctx.fill();
   });
+  // soleil rayé : les rayures défilent (petit canvas hors écran)
   const Dm = SR * 2 + 4; if (sunC.width !== Math.round(Dm * D.dpr)) { sunC.width = sunC.height = Math.round(Dm * D.dpr); }
   const o = sunC.getContext('2d'); o.setTransform(D.dpr, 0, 0, D.dpr, 0, 0); o.clearRect(0, 0, Dm, Dm); o.globalCompositeOperation = 'source-over';
   const sg = o.createLinearGradient(0, 2, 0, Dm - 2); sg.addColorStop(0, mix('#FFE66B', '#FF7A3D', dark)); sg.addColorStop(.5, mix('#FF9A3D', '#FF2A6D', dark)); sg.addColorStop(1, mix('#FF2A6D', '#7A1FA0', dark));
@@ -284,9 +294,66 @@ function draw(t) {
   o.globalCompositeOperation = 'destination-out';
   const off = red ? 0 : (t / 90) % 13;
   for (let k = -1; k < 8; k++) { const yy = Dm / 2 - 6 + k * 13 + off; const hh = 1.5 + Math.max(0, (yy - Dm / 2)) * .11; if (yy > Dm / 2 - 8) o.fillRect(0, yy, Dm, hh); }
-  ctx.drawImage(sunC, cx - Dm / 2, sy - Dm / 2, Dm, Dm);
+  if (sy - SR < HY) ctx.drawImage(sunC, cx - Dm / 2, sy - Dm / 2, Dm, Dm);
   ctx.restore();
-  // montagnes (étirées sur la largeur du pare-brise)
+  if (still) blit(ctx, 'B', W); else fondSol(ctx, a);
+  // grille qui défile (hors de la route et de ses bas-côtés)
+  const ga = 1 - s * .2, gOff = D.dist % 6, XE = RW + 1.6; ctx.lineWidth = 1.1;
+  for (let z = 6 - gOff; z < ZMAX; z += 6) {
+    if (z < 2.2) continue; const y = HY + FOC * CAM / z, xl = cx - FOC * XE / z, xr = cx + FOC * XE / z, al = clamp(1 - z / ZMAX, 0, 1);
+    ctx.strokeStyle = rgba('#FF2AAA', '#5A50C0', dark, ga * al * .8); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(xl, y); ctx.moveTo(xr, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  const lanes = Math.max(0, 3 - Math.round(s * .75));
+  ctx.fillStyle = 'rgba(255,200,87,.92)';
+  for (let L = 1; L <= lanes; L++) {
+    const X = -RW + 2 * RW * L / (lanes + 1), dOff = D.dist % 12;
+    for (let z = 12 - dOff; z < ZMAX; z += 12) {
+      const z2 = z + 4; if (z < 2.4) continue;
+      const [a1, b1] = proj(X - .08, 0, z), [a2, b2] = proj(X + .08, 0, z), [a3, b3] = proj(X + .08, 0, z2), [a4, b4] = proj(X - .08, 0, z2);
+      ctx.globalAlpha = clamp((ZMAX - z) / 60, 0, 1) * .92; ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.lineTo(a3, b3); ctx.lineTo(a4, b4); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // catadioptres des lignes de rive : de petits plots néon qui défilent, atténués au loin
+  const rc = rgba('#2DE2E6', '#8F7BFF', clamp(s / 3, 0, 1), 1), rOff = D.dist % 8;
+  ctx.fillStyle = rc;
+  for (let z = 8 - rOff; z < 70; z += 8) {
+    if (z < 2.3) continue; const al = clamp(1 - z / 70, 0, 1) * (.7 - dark * .25), r = Math.min(2.2, Math.max(.5, .028 * FOC / z));
+    ctx.globalAlpha = al; for (const X of [-RW - .35, RW + .35]) { const [px, py] = proj(X, 0, z); ctx.fillRect(px - r, py - r * .5, r * 2, r); }
+  }
+  ctx.globalAlpha = 1;
+  // palmiers et lampadaires, du plus loin au plus proche
+  const lampOn = clamp((s - .6) / 1.2, 0, 1) * (1 - clamp(s - 3.1, 0, 1));
+  const col = mix('#24103E', '#040309', dark), rim = s < 2.5 ? `rgba(255,122,176,${.7 * (1 - s / 2.5)})` : null;
+  const objs = [], n0 = Math.floor(D.dist / SPACE);
+  for (let n = n0 - 1; n < n0 + ZMAX / SPACE + 1; n++) {
+    // chaque côté a sa propre distance : un objet ne disparaît qu'une fois sorti du pare-brise (z < 1,2)
+    const z = n * SPACE - D.dist;
+    objs.push({ z, kind: 'palm', X: -(RW + 3.5), seed: n * 2 });
+    objs.push({ z: z + SPACE / 2, kind: n % 2 ? 'palm' : 'lamp', X: RW + 3.5, seed: n * 2 + 1 });
+  }
+  objs.sort((p, q) => q.z - p.z).forEach(ob => {
+    if (ob.z < 1.2 || ob.z > ZMAX) return;
+    const al = clamp((ZMAX - ob.z) / 40, 0, 1);
+    if (ob.kind === 'palm') palm(ctx, proj, ob.X, ob.z, ob.seed, col, rim, al); else lampPost(ctx, proj, ob.X, ob.z, col, lampOn, al);
+  });
+  if (still) blit(ctx, 'C', W); else capot(ctx, a);
+  if (sy - SR < HY - 8 && !red) { ctx.setLineDash([3, 6]); ctx.lineDashOffset = -t / 60; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(cx, sy, SR + 12, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.setLineDash([]); }
+}
+/** Calque A : ciel, halo du soleil, lune. */
+function fondCiel(ctx, { W, cx, s, dark, sy }) {
+  let g = ctx.createLinearGradient(0, 100, 0, HY); g.addColorStop(0, palAt(s, 0)); g.addColorStop(.55, palAt(s, 1)); g.addColorStop(1, palAt(s, 2));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY);
+  const ma = clamp(s - 2.6, 0, 1), mx = cx - 99;
+  if (ma > 0) {
+    ctx.save(); ctx.globalAlpha = ma; ctx.beginPath(); ctx.arc(mx, 196, 14, 0, 7); ctx.clip(); ctx.fillStyle = '#E8ECFF'; ctx.fillRect(mx - 16, 180, 32, 32); ctx.beginPath(); ctx.arc(mx + 7, 191, 13, 0, 7); ctx.fillStyle = palAt(s, 0); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = ma; const mg = ctx.createRadialGradient(mx, 196, 13, mx, 196, 50); mg.addColorStop(0, 'rgba(200,210,255,.14)'); mg.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - 56, 140, 112, 112); ctx.restore();
+  }
+  const R2 = SR * 2.6, halo = ctx.createRadialGradient(cx, sy, SR * .5, cx, sy, R2); halo.addColorStop(0, `rgba(255,150,80,${.45 * (1 - dark * .7)})`); halo.addColorStop(.5, `rgba(255,60,140,${.18 * (1 - dark * .7)})`); halo.addColorStop(1, 'rgba(255,60,140,0)');
+  ctx.fillStyle = halo; ctx.fillRect(cx - R2, Math.max(0, sy - R2), R2 * 2, Math.min(HY, sy + R2) - Math.max(0, sy - R2));
+}
+/** Calque B : montagnes, tours, sol, bas-côtés, route et ses lignes de rive, brume d'horizon. */
+function fondSol(ctx, { W, H, cx, s, dark, sy, RW, proj }) {
   const sx = x => x < 195 ? x * cx / 195 : W - (390 - x) * cx / 195;
   ctx.fillStyle = rgba('#5A1E7A', '#0A0A1E', dark, .9);
   ctx.beginPath(); ctx.moveTo(0, HY); [[0, 304], [30, 292], [62, 304], [96, 286], [140, 308], [170, HY]].forEach(([x, y]) => ctx.lineTo(sx(x), y)); ctx.fill();
@@ -300,58 +367,42 @@ function draw(t) {
     ctx.fillStyle = `rgba(255,122,176,${.55 - dark * .5})`; ctx.fillRect(x + (x < cx ? w - 1.2 : 0), HY - h, 1.2, h);
     for (let yy = HY - h + 4; yy < HY - 3; yy += 6) for (let xx = x + 2.5; xx < x + w - 3; xx += 4.5) { const r = rh(xx * 3.1 + yy * 7.7 + ti); if (r > 1 - (1 - s / 3.4) * .65) { ctx.fillStyle = r > .92 ? '#9FF3F0' : '#FFC857'; ctx.fillRect(xx, yy, 1.8, 2.6); } }
   }));
-  g = ctx.createLinearGradient(0, HY - 26, 0, HY + 16); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, rgba('#FF8AA0', '#2A3A80', dark, .35 * (1 - dark * .5))); g.addColorStop(1, 'rgba(0,0,0,0)');
+  let g = ctx.createLinearGradient(0, HY - 26, 0, HY + 16); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, rgba('#FF8AA0', '#2A3A80', dark, .35 * (1 - dark * .5))); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, HY - 26, W, 42);
-  // sol et grille
+  // sol et grille fuyante
   g = ctx.createLinearGradient(0, HY, 0, H); g.addColorStop(0, palAt(s, 3)); g.addColorStop(1, '#030208'); ctx.fillStyle = g; ctx.fillRect(0, HY, W, H - HY);
   const ga = 1 - s * .2; ctx.lineWidth = 1.1;
-  for (let X = -90; X <= 90; X += 5) { const [x2, y2] = proj(X, 0, 2.2); ctx.strokeStyle = rgba('#FF2AAA', '#5A50C0', dark, ga * .55); ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(x2, y2); ctx.stroke(); }
-  const gOff = D.dist % 6;
-  for (let z = 6 - gOff; z < ZMAX; z += 6) { if (z < 2.2) continue; const y = HY + FOC * CAM / z, a = clamp(1 - z / ZMAX, 0, 1); ctx.strokeStyle = rgba('#FF2AAA', '#5A50C0', dark, ga * a * .8); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  // route : de l'autoroute à la piste
-  const RW = 6 - s * 1.0;
-  const [l1, yb] = proj(-RW, 0, 2.2), [r1] = proj(RW, 0, 2.2);
-  ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(r1, yb); ctx.lineTo(l1, yb); ctx.closePath();
-  g = ctx.createLinearGradient(0, HY, 0, H); g.addColorStop(0, mix('#1A0F2C', '#0B0A14', dark)); g.addColorStop(1, '#07050C'); ctx.fillStyle = g; ctx.fill();
+  for (let X = -90; X <= 90; X += 5) { if (Math.abs(X) < RW + 1.6) continue; const [x2, y2] = proj(X, 0, 2.2); ctx.strokeStyle = rgba('#FF2AAA', '#5A50C0', dark, ga * .55); ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(x2, y2); ctx.stroke(); }
+  const band = (Xa, Xb) => { const [p1, q1] = proj(Xa, 0, 2.2), [p2] = proj(Xb, 0, 2.2); ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(p1, q1); ctx.lineTo(p2, q1); ctx.closePath(); };
+  // bas-côtés sombres (terre battue), puis l'asphalte
+  g = ctx.createLinearGradient(0, HY, 0, H); g.addColorStop(0, rgba('#1A0F2C', '#0B0A14', dark, .0)); g.addColorStop(.25, rgba('#120A1E', '#08070F', dark, .9)); g.addColorStop(1, '#050309');
+  ctx.fillStyle = g; band(-RW - 1.6, -RW); ctx.fill(); band(RW, RW + 1.6); ctx.fill();
+  band(-RW, RW);
+  g = ctx.createLinearGradient(0, HY, 0, H); g.addColorStop(0, mix('#1A0F2C', '#0B0A14', dark)); g.addColorStop(1, '#08060D'); ctx.fillStyle = g; ctx.fill();
   const rv = clamp(1 - (sy - SR * .3 - HY) / SR, 0, 1) * (1 - dark * .6);
   if (rv > 0) { g = ctx.createLinearGradient(0, HY, 0, H); g.addColorStop(0, rgba('#FFB070', '#FF2A6D', dark, .45 * rv)); g.addColorStop(1, 'rgba(255,80,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - 5, HY); ctx.lineTo(cx + 5, HY); ctx.lineTo(cx + 55, H); ctx.lineTo(cx - 55, H); ctx.fill(); }
-  ctx.strokeStyle = rgba('#2DE2E6', '#C9C0A6', clamp(s - 2.6, 0, 1), .95 - dark * .4); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(l1, yb); ctx.moveTo(cx, HY); ctx.lineTo(r1, yb); ctx.stroke();
-  const lanes = Math.max(0, 3 - Math.round(s * .75));
-  ctx.fillStyle = 'rgba(255,200,87,.92)';
-  for (let L = 1; L <= lanes; L++) {
-    const X = -RW + 2 * RW * L / (lanes + 1), dOff = D.dist % 12;
-    for (let z = 12 - dOff; z < ZMAX; z += 12) {
-      const z2 = z + 4; if (z < 2.4) continue;
-      const [a1, b1] = proj(X - .08, 0, z), [a2, b2] = proj(X + .08, 0, z), [a3, b3] = proj(X + .08, 0, z2), [a4, b4] = proj(X - .08, 0, z2);
-      ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.lineTo(a3, b3); ctx.lineTo(a4, b4); ctx.fill();
-    }
-  }
-  // palmiers et lampadaires, du plus loin au plus proche
-  const lampOn = clamp((s - .6) / 1.2, 0, 1) * (1 - clamp(s - 3.1, 0, 1));
-  const col = mix('#24103E', '#040309', dark), rim = s < 2.5 ? `rgba(255,122,176,${.7 * (1 - s / 2.5)})` : null;
-  const objs = [], n0 = Math.floor(D.dist / SPACE);
-  for (let n = n0 - 1; n < n0 + ZMAX / SPACE + 1; n++) {
-    // chaque côté a sa propre distance : un objet ne disparaît qu'une fois sorti du pare-brise (z < 1,2)
-    const z = n * SPACE - D.dist;
-    objs.push({ z, kind: 'palm', X: -(RW + 3.5), seed: n * 2 });
-    objs.push({ z: z + SPACE / 2, kind: n % 2 ? 'palm' : 'lamp', X: RW + 3.5, seed: n * 2 + 1 });
-  }
-  objs.sort((a, b) => b.z - a.z).forEach(ob => {
-    if (ob.z < 1.2 || ob.z > ZMAX) return;
-    const al = clamp((ZMAX - ob.z) / 40, 0, 1);
-    if (ob.kind === 'palm') palm(ctx, proj, ob.X, ob.z, ob.seed, col, rim, al); else lampPost(ctx, proj, ob.X, ob.z, col, lampOn, al);
-  });
+  // lignes de rive : fines, néon, plus pâles au loin (largeur en perspective), avec un léger halo
+  const nt = clamp(s / 3, 0, 1), lc = al => { const gg = ctx.createLinearGradient(0, HY, 0, H); gg.addColorStop(0, rgba('#2DE2E6', '#8F7BFF', nt, 0)); gg.addColorStop(.35, rgba('#2DE2E6', '#8F7BFF', nt, al * .45)); gg.addColorStop(1, rgba('#2DE2E6', '#8F7BFF', nt, al)); return gg; };
+  const vmax = .9 - dark * .3;
+  ctx.fillStyle = lc(vmax * .12); band(-RW - .12, -RW + .4); ctx.fill(); band(RW - .4, RW + .12); ctx.fill();
+  ctx.fillStyle = lc(vmax); band(-RW + .08, -RW + .2); ctx.fill(); band(RW - .2, RW - .08); ctx.fill();
+  // brume d'horizon : la route et la grille s'y fondent
+  g = ctx.createLinearGradient(0, HY - 4, 0, HY + 46); g.addColorStop(0, rgba('#FF8AA0', '#1A2050', dark, .5 - dark * .2)); g.addColorStop(.25, rgba('#B04A9A', '#141A3A', dark, .28)); g.addColorStop(1, rgba('#B04A9A', '#141A3A', dark, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, HY - 4, W, 50);
+}
+/** Calque C : faisceau des phares (bords doux) et capot. */
+function capot(ctx, { W, H, cx, s, dark }) {
   const hl = clamp((s - 1.4) / 1.6, 0, 1);
-  if (hl > 0) { g = ctx.createLinearGradient(0, H, 0, HY + 30); g.addColorStop(0, `rgba(255,240,190,${.26 * hl})`); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - 135, H); ctx.lineTo(cx + 135, H); ctx.lineTo(cx + 19, HY + 30); ctx.lineTo(cx - 19, HY + 30); ctx.closePath(); ctx.fill(); }
-  // capot, avec le reflet du ciel
+  if (hl > 0) for (let i = 0; i < 4; i++) {
+    const wB = 95 + i * 22, wT = 12 + i * 4, g = ctx.createLinearGradient(0, H, 0, HY + 30); g.addColorStop(0, `rgba(255,240,190,${.075 * hl})`); g.addColorStop(1, 'rgba(255,240,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - wB, H); ctx.lineTo(cx + wB, H); ctx.lineTo(cx + wT, HY + 30); ctx.lineTo(cx - wT, HY + 30); ctx.closePath(); ctx.fill();
+  }
   const hood = 430;
   ctx.beginPath(); ctx.moveTo(-10, H); ctx.lineTo(-10, hood + 34); ctx.quadraticCurveTo(cx, hood - 4, W + 10, hood + 34); ctx.lineTo(W + 10, H); ctx.closePath();
-  g = ctx.createLinearGradient(0, hood, 0, H); g.addColorStop(0, mix('#3a1e52', '#12101e', dark)); g.addColorStop(1, '#06050A'); ctx.fillStyle = g; ctx.fill();
+  let g = ctx.createLinearGradient(0, hood, 0, H); g.addColorStop(0, mix('#3a1e52', '#12101e', dark)); g.addColorStop(1, '#06050A'); ctx.fillStyle = g; ctx.fill();
   g = ctx.createRadialGradient(cx, hood + 16, 4, cx, hood + 16, 150); g.addColorStop(0, rgba('#FFB070', '#7A8AFF', dark, .5 - dark * .3)); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, hood + 18, 170, 13, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = rgba('#FF7AB0', '#2DE2E6', dark, .55); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, hood + 34); ctx.quadraticCurveTo(cx, hood - 4, W + 10, hood + 34); ctx.stroke();
-  if (sy - SR < HY - 8 && !red) { ctx.setLineDash([3, 6]); ctx.lineDashOffset = -t / 60; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(cx, sy, SR + 12, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.setLineDash([]); }
 }
 function palm(ctx, proj, X, z, seed, col, rim, alpha) {
   const Hm = 8.5 + rh(seed) * 2.5, lean = (X < 0 ? -1 : 1) * (.6 + rh(seed + 3) * .8);
@@ -394,18 +445,22 @@ function labels(n, force) {
   $('.dash .ambl', v)?.setAttribute('stroke', LV[n].amb);
 }
 function frame(t) {
-  D.raf = 0; if (!vis() || document.hidden) return;
+  D.raf = 0; if (!vis() || document.hidden || D.horsChamp) return;
   const dt = Math.min(50, t - (D.last || t)); D.last = t;
   const red = motion.reduced;
   if (!D.dragging) { const d = D.target - D.s; D.s = red ? D.target : D.s + Math.sign(d) * Math.min(Math.abs(d), dt * .0032 + Math.abs(d) * dt / 300); }
   if (!red && P.playing) D.dist += dt * .016;           // la voiture roule quand la musique joue
-  labels(Math.round(D.s));
-  $('.d-rail .bead', D.view).style.top = (22 + D.s * (D.sp || 51)) + 'px';
   const still = !D.dragging && Math.abs(D.target - D.s) < .001;
   if (still) D.s = D.target;
+  // cadence : pleine vitesse quand le soleil bouge, 30 i/s en roulant, ~15 i/s à l'arrêt (scintillement, nuages)
+  const pas = still ? (P.playing && !red ? 33 : 66) : 0;
+  if (pas && t - (D.drawT || 0) < pas - 4) { D.raf = requestAnimationFrame(frame); return; }
+  D.drawT = t;
+  labels(Math.round(D.s));
+  if (D.beadS !== D.s || D.beadSp !== D.sp) { D.beadS = D.s; D.beadSp = D.sp; $('.d-rail .bead', D.view).style.top = (22 + D.s * (D.sp || 51)) + 'px'; }
   radio.searching(!still);
   if (still && D.settled !== D.target) { const first = D.settled < 0; D.settled = D.target; if (!first && D.lvl !== D.target) { D.lvl = D.target; save(); changer(); } else D.lvl = D.target; }
-  draw(t);
+  draw(t); D.frames = (D.frames || 0) + 1;
   if (t - (D.odoT || 0) > 500) { D.odoT = t; odo(); }
   if (!red || D.dragging || !still) D.raf = requestAnimationFrame(frame);
 }

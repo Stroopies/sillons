@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-34';
-import { store } from '../store.js?v=2026.12.17-34';
-import { on } from '../events.js?v=2026.12.17-34';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-34';
-import { header } from '../ui/header.js?v=2026.12.17-34';
-import { toast } from '../ui/toast.js?v=2026.12.17-34';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-34';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-34';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-34';
-import * as base from '../base.js?v=2026.12.17-34';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-34';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-35';
+import { store } from '../store.js?v=2026.12.17-35';
+import { on } from '../events.js?v=2026.12.17-35';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-35';
+import { header } from '../ui/header.js?v=2026.12.17-35';
+import { toast } from '../ui/toast.js?v=2026.12.17-35';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-35';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-35';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-35';
+import * as base from '../base.js?v=2026.12.17-35';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-35';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -61,7 +61,7 @@ export function renderHier(view) {
 }
 function drawHier(view) {
   loadFonts();
-  H.view = view; DIAL = dialList();
+  H.view = view; DIAL = dialList(); S.fk = S.k = S.pk = '';
   view.className = 'view hier w-hier';
   view.dataset.c = H.era; view.dataset.e = H.shown;
   view.innerHTML = `<div class="h-lay">${sideAnnHTML()}<div class="hs-w"><div class="hs" id="hs">
@@ -128,31 +128,49 @@ function fit() {
   } else {
     k = Math.min(W / 390, desk ? (innerWidth >= 2400 ? 1.6 : innerWidth >= 1900 ? 1.4 : 1.15) : 1.4);
     let Hu = Hav / k;
-    const need = d0 => 130 + 300 * d0 + 262;                    // haut (en-tête, titre) + disque + commandes
+    const T0 = desk ? 88 : 130;                                 // ordinateur : pas d'en-tête de page, le titre remonte
+    const need = d0 => T0 + 300 * d0 + 262;                     // haut (en-tête, titre) + disque + commandes
     d = Math.max(.6, Math.min(1.2, (Hu - 392) / 300));
     if (need(d) > Hu) { k = Math.max(.6, Hav / need(d)); Hu = Hav / k; }   // écran très bas : on réduit tout
     const e = Math.max(0, Hu - need(d));
     g = Math.min(18, e / 5); const top = Math.min(36, (e - 3 * g) * .45);
-    sy = 130 + top; sx = 195 - 150 * d; by = sy + 300 * d; sh = Math.max(Hu, by + 262 + 3 * g);
+    sy = T0 + top; sx = 195 - 150 * d; by = sy + 300 * d; sh = Math.max(Hu, by + 262 + 3 * g);
   }
   hs.classList.toggle('land', land); hs.classList.toggle('shrunk', !land && d < .97);
   const set = (n, val) => hs.style.setProperty(n, val);
   set('--k', k.toFixed(4)); set('--d', d.toFixed(4)); set('--sx', sx.toFixed(1) + 'px'); set('--sy', sy.toFixed(1) + 'px');
   set('--by', by.toFixed(1) + 'px'); set('--g', g.toFixed(1) + 'px'); set('--sw', sw + 'px'); set('--sh', sh.toFixed(1) + 'px'); set('--cx', cx + 'px');
   v.style.setProperty('--k', k.toFixed(4)); v.style.setProperty('--sh', sh.toFixed(1) + 'px');
+  // ordinateur : le décor couvre toute la vue (unités de la scène, divisées par --d), centré sur le disque
+  const bg = $('.h-bgs', hs), bs = bg.style;
+  if (desk && !land) {
+    const vr = v.getBoundingClientRect(), hr = hs.getBoundingClientRect();
+    const x0 = (vr.left - hr.left) / k - 4, y0 = (vr.top - hr.top) / k - 4, w = vr.width / k + 8, h = vr.height / k + 8;
+    const Cx = cx, Cy = sy + 150 * d, bx = (Cx - x0) / d, by2 = (Cy - y0) / d;
+    bs.setProperty('--bcx', bx.toFixed(1) + 'px'); bs.setProperty('--bcy', by2.toFixed(1) + 'px');
+    bs.left = (Cx - bx).toFixed(1) + 'px'; bs.top = (Cy - by2).toFixed(1) + 'px'; bs.width = (w / d).toFixed(1) + 'px'; bs.height = (h / d).toFixed(1) + 'px';
+  } else if (bs.width) { ['--bcx', '--bcy', 'left', 'top', 'width', 'height'].forEach(n => bs.removeProperty(n)); }
 }
 addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 250));
 
+/** Rotation du disque et de la lunette : posée directement sur leurs calques (une variable héritée sur la scène
+ *  forçait le recalcul de style de tous les disques et de leurs dessins à chaque cran). */
+let rotEls = null;
+function setRot(deg) {
+  if (!rotEls?.[0]?.isConnected) rotEls = [$('#hRing'), ...$$('#hSups .vin')].filter(Boolean);
+  const t = `rotate(${deg}deg)`; for (const e of rotEls) e.style.transform = t;
+}
 function render() {
   const v = H.view; if (!hvis()) return;
   const e = ERAS[H.shown], name = NAME[H.c] || '';
-  $('#hStage').style.setProperty('--r', H.rot + 'deg');
+  setRot(H.rot);
   $('#hIdx').textContent = H.year;
-  for (const s of $$('#hRing span')) { const dd = Math.abs(+s.dataset.y - H.year) * DPY; s.style.opacity = dd < 26 || dd > 150 ? 0 : dd > 105 ? .45 : 1; }
-  for (const x of $$('#hSups .yr')) x.textContent = H.year;
-  for (const x of $$('#hSups .cty')) x.textContent = name;
+  for (const s of $$('#hRing span')) { const dd = Math.abs(+s.dataset.y - H.year) * DPY, o = String(dd < 26 || dd > 150 ? 0 : dd > 105 ? .45 : 1); if (s.style.opacity !== o) s.style.opacity = o; }
+  // seul le disque affiché porte l'année et le pays (les autres sont invisibles ; ils sont mis à jour en devenant visibles)
+  const sup = $$('#hSups .h-sup')[H.shown];
+  if (sup) { for (const x of $$('.yr', sup)) if (x.textContent !== String(H.year)) x.textContent = H.year; for (const x of $$('.cty', sup)) if (x.textContent !== name) x.textContent = name; }
   $('#hCap').innerHTML = e.cap;
   $('#hEra').textContent = ERAS[H.era].short;
   const hd = $('#hHd'); hd.innerHTML = `<span><em>${esc(name)}</em>, ${H.year}</span>`;
@@ -165,7 +183,7 @@ function render() {
   if (!H.sdrag) { const st = $('#hStrip'); st.style.transition = ''; st.style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`; H.spos = Math.max(0, ci) * 112 + 56; }
   $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === ci));
   renderMeta(); side();
-  const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden) tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content;
+  const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden && (H.tcE !== H.era || tc.content !== H.tcC)) { H.tcE = H.era; tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content; H.tcC = tc.content; }
 }
 /** Ligne sous le bouton : titres prêts, recherche en cours, ou état vide honnête. */
 function renderMeta() {
@@ -190,6 +208,10 @@ function commit() {
   ['fontFamily', 'fontStyle', 'fontWeight', 'fontSize', 'textTransform', 'letterSpacing', 'textShadow'].forEach(p => gh.style[p] = cs[p]);
   $('#hHdw').appendChild(gh);
   gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, fill: 'forwards' }).onfinish = () => gh.remove();
+  // l'époque qui s'efface reste dessinée le temps du fondu (.out), les autres ne sont ni stylées ni peintes (content-visibility)
+  const sortants = [$$('.h-bg', v)[H.shown], $$('.h-sup', v)[H.shown]].filter(Boolean);
+  sortants.forEach(x => x.classList.add('out')); clearTimeout(H.outT);
+  H.outT = setTimeout(() => $$('.h-bg.out,.h-sup.out', v).forEach(x => x.classList.remove('out')), d + 120);
   $$('.h-bg', v).forEach((b, i) => b.classList.toggle('on', i === n));
   $$('.h-sup', v).forEach((s, i) => s.classList.toggle('on', i === n));
   v.dataset.e = n; H.shown = n;
@@ -222,21 +244,22 @@ const stepCountry = d => { const i = (DIAL.indexOf(H.c) + d + DIAL.length) % DIA
 let dragged = false; // glissement du cadran des pays (un clic de clavier reste un clic)
 function bind(v) {
   const stage = $('#hStage', v), hit = $('#hHit', v);
+  let piv = null;
   const pivot = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const ang = e => { const [x, y] = pivot(); return Math.atan2(e.clientY - y, e.clientX - x) * 180 / Math.PI; };
+  const ang = e => { const [x, y] = piv || pivot(); return Math.atan2(e.clientY - y, e.clientX - x) * 180 / Math.PI; };
   const wrap = d => d > 180 ? d - 360 : d < -180 ? d + 360 : d;
   let last = null, vel = 0, lt = 0;
-  hit.addEventListener('pointerdown', e => { hit.setPointerCapture(e.pointerId); last = ang(e); lt = performance.now(); vel = 0; });
+  hit.addEventListener('pointerdown', e => { hit.setPointerCapture(e.pointerId); piv = pivot(); last = ang(e); lt = performance.now(); vel = 0; });
   hit.addEventListener('pointermove', e => {
     if (last === null) return;
     const a = ang(e), d = wrap(a - last), now = performance.now(); last = a;
     // vitesse en années par seconde, lissée : au-delà de ~25 ans/s, c'est un geste rapide
     vel = vel * .6 + Math.abs(d / DPY) / Math.max(8, now - lt) * 1000 * .4; lt = now;
     const r2 = Math.max(0, Math.min((Y_MAX - Y_MIN) * DPY, H.rot + d));
-    setYear(Y_MIN + r2 / DPY, { fast: vel > 25 }); H.rot = r2; stage.style.setProperty('--r', H.rot + 'deg');
+    setYear(Y_MIN + r2 / DPY, { fast: vel > 25 }); H.rot = r2; setRot(H.rot);
     if (pendingCommit && vel < 12) commit();
   });
-  const end = () => { if (last === null) return; last = null; H.rot = (H.year - Y_MIN) * DPY; if (pendingCommit) commit(); else render(); };
+  const end = () => { piv = null; if (last === null) return; last = null; H.rot = (H.year - Y_MIN) * DPY; if (pendingCommit) commit(); else render(); };
   hit.addEventListener('pointerup', end); hit.addEventListener('pointercancel', end);
   hit.addEventListener('wheel', e => { e.preventDefault(); setYear(H.year + (e.deltaY > 0 ? -1 : 1)); }, { passive: false });
   hit.addEventListener('keydown', e => {
@@ -257,7 +280,7 @@ function bind(v) {
   // en douceur sur le pays le plus proche ; un simple toucher choisit le pays touché
   const g = $('#hGlass', v), strip = $('#hStrip', v);
   let sd = null, inertie = 0;
-  const kOf = () => +getComputedStyle($('#hs')).getPropertyValue('--k') || 1;
+  let kG = 0; const kOf = () => kG || (kG = +getComputedStyle($('#hs')).getPropertyValue('--k') || 1);
   const posMax = () => (DIAL.length - 1) * 112 + 56;
   const place = pos => { strip.style.transition = 'none'; strip.style.transform = `translateX(${-pos}px)`; H.spos = pos;
     const n = Math.max(0, Math.min(DIAL.length - 1, Math.round((pos - 56) / 112))); $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
@@ -265,7 +288,7 @@ function bind(v) {
   g.addEventListener('pointerdown', e => {
     if (e.button) return; cancelAnimationFrame(inertie);
     const p0 = H.spos ?? Math.max(0, DIAL.indexOf(H.c)) * 112 + 56;
-    sd = { x0: e.clientX, p0, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; dragged = false;
+    kG = 0; sd = { x0: e.clientX, p0, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; dragged = false;
     g.setPointerCapture(e.pointerId);
   });
   g.addEventListener('pointermove', e => {
@@ -430,6 +453,8 @@ function dirList() {
 const DECS = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const SUPS = ['45 tours', '33 tours', 'hi-fi', 'picture disc', 'CD', 'CD gravé', 'MP3, streaming', 'streaming'];
 const vu = el => !!(el && el.offsetParent);
+// panneaux d'ordinateur : visibles selon la largeur (sans lire la mise en page à chaque cran)
+const MQ_F = matchMedia('(min-width:1280px)'), MQ_P = matchMedia('(min-width:1600px)');
 function sideAnnHTML() {
   return `<section class="h-ann h-pan" aria-labelledby="hAH">
     <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">Annuaire des stations</h2></header>
@@ -455,9 +480,11 @@ function side(force = false) {
   const v = H.view; if (!v?.isConnected) return;
   const ann = $('.h-ann', v), fr = $('.h-frise', v), pr = $('.h-prog', v);
   const dm = decOf(H.year), k = H.c + '|' + dm, name = NAME[H.c] || '';
-  if (vu(fr)) {
+  const nbs = fr && MQ_F.matches ? DECS.map(d => base.caseConnue(H.c, d) || 0) : null, fk = nbs && H.c + '|' + dm + '|' + nbs.join();
+  if (nbs && (force || fk !== S.fk)) {
+    S.fk = fk;
     $('#hFSub', v).textContent = `Titres prêts · ${name}`;
-    const nbs = DECS.map(d => base.caseConnue(H.c, d) || 0), mx = Math.max(1, ...nbs);
+    const mx = Math.max(1, ...nbs);
     $$('.h-fd', v).forEach((b, i) => {
       const d = DECS[i], on = d === dm, n = nbs[i];
       b.setAttribute('aria-pressed', on); b.disabled = d > Y_MAX;
@@ -466,10 +493,9 @@ function side(force = false) {
       b.setAttribute('aria-label', `Années ${d >= 2000 ? d : String(d).slice(2)} : ${n ? n + ' titres prêts' : 'titres à chercher en ligne'}`);
     });
   }
-  if (vu(ann) && (force || k !== S.k)) { $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`; annList(); }
-  else if (vu(ann)) $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`;
-  if (vu(ann)) S.k = k;
-  if (vu(pr) && (force || k !== S.pk)) { S.pk = k; clearTimeout(S.pt); S.pt = setTimeout(progLoad, 220); }
+  if (ann && MQ_F.matches) { $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`; if (force || k !== S.k) annList(); }
+  if (ann && MQ_F.matches) S.k = k;
+  if (pr && MQ_P.matches && (force || k !== S.pk)) { S.pk = k; clearTimeout(S.pt); S.pt = setTimeout(progLoad, 220); }
 }
 function annList() {
   const v = H.view, qv = $('#hAQ', v).value.trim(), q = nf(qv), ls = $('#hAList', v);
@@ -500,7 +526,7 @@ async function progLoad() {
   S.prog = { c, y, dm, L: L.slice(0, 60) };
   if (!L.length) { ol.innerHTML = `<li class="h-pvide">Pas encore de titres prêts pour ${esc(name)}, ${decTx(dm)}. « Écouter » les cherchera en ligne.</li>`; return; }
   const cur = current()?.key;
-  ol.innerHTML = L.slice(0, 16).map((x, i) => { const it = base.piste(x), an = x.annee || '';
+  ol.innerHTML = L.slice(0, 40).map((x, i) => { const it = base.piste(x), an = x.annee || '';
     return `<li><button type="button" class="h-pt${it.key === cur ? ' on' : ''}" data-pi="${i}" data-k="${esc(it.key)}" aria-label="Écouter la station à partir de « ${esc(it.title)} », ${esc(it.artists.join(', '))}">
       <span class="h-pn" aria-hidden="true">${i + 1}</span><span class="h-pc" aria-hidden="true">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
       <span class="h-ptx"><b>${esc(it.title)}</b><small>${esc(it.artists.join(', '))}${an ? ' · ' + an : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) : ''}</small></span>

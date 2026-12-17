@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.17-34';
-import { store } from '../store.js?v=2026.12.17-34';
-import { emit, on } from '../events.js?v=2026.12.17-34';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-34';
-import { setQueue, current, P } from '../player.js?v=2026.12.17-34';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-34';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-34';
-import { toast } from './toast.js?v=2026.12.17-34';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-34';
-import * as base from '../base.js?v=2026.12.17-34';
-import { VERSION } from '../version.js?v=2026.12.17-34';
+import { $, esc, norm } from '../util.js?v=2026.12.17-35';
+import { store } from '../store.js?v=2026.12.17-35';
+import { emit, on } from '../events.js?v=2026.12.17-35';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-35';
+import { setQueue, current, P } from '../player.js?v=2026.12.17-35';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-35';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-35';
+import { toast } from './toast.js?v=2026.12.17-35';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-35';
+import * as base from '../base.js?v=2026.12.17-35';
+import { VERSION } from '../version.js?v=2026.12.17-35';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 

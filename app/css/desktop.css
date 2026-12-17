@@ -19,7 +19,7 @@
   .rl:hover{background:#1c1a21;color:#fff}
   .rl[aria-current="page"]{background:#24212a;color:#fff}
   .rl[aria-current="page"]:before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:3px;border-radius:2px;background:#FF6A3D}
-  .rl .dk{width:34px;height:34px;transition:transform .25s}
+  .rl .dk{width:34px;height:34px;transition:transform .25s;will-change:transform}
   .rl:hover .dk{transform:rotate(90deg) scale(1.06)}
   .rl svg{width:22px;height:22px}
   .rl .kb{position:absolute;right:4px;top:4px;font-size:9.5px;padding:1px 3px;border-color:transparent;opacity:.6}
@@ -30,8 +30,11 @@
   .rl-me .dk{width:36px;height:36px}
 
   /* en-têtes : le rail remplace les 4 petits disques */
-  .mbar .mnav,.mbar .me-btn,.H .topr{display:none}
-  .mbar{padding-left:24px}
+  /* le rail sert de navigation : plus de gros « ‹ » ni de disques dans l'en-tête, juste un repère discret
+     (non collant, transparent au pointeur) — les mondes qui posent leur propre .mbar gardent leur placement */
+  .mbar .mnav,.mbar .me-btn,.mbar .back,.H .topr{display:none}
+  .mbar{position:relative;min-height:40px;padding:14px 28px 0;background:transparent;pointer-events:none}
+  .mbar .ttl{font-size:11px;letter-spacing:.18em;opacity:.85}
 
   /* platine */
   .full{grid-column:3;grid-row:1;inset:auto;position:sticky;top:0;height:100vh;transform:none!important;visibility:visible!important;transition:background .35s,color .35s;z-index:20;border-left:1px solid var(--bd);padding:16px 22px 14px;overflow:hidden}
@@ -47,6 +50,11 @@
   .full .fart{flex:none;height:212px;margin-top:6px;touch-action:auto}
   .full .fart .stk{height:min(100cqh - 6px,90cqw)}
   .full .fh .c{border:0!important;padding:0!important}
+  /* nom de source long : deux lignes au plus, jamais sous « En grand (F) » */
+  .full .fh{gap:14px;align-items:flex-start;padding-top:2px}
+  .full .fh .c{flex:1 1 0;min-width:0}
+  .full .fh .c b{white-space:normal!important;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .full .fh .big-b{flex:none;white-space:nowrap}
   .full .fh{border-bottom:0!important}
   .full .ft h2{-webkit-line-clamp:2}
   .full .seg button{flex-direction:column;gap:3px;font-size:13px}
@@ -77,13 +85,30 @@
   .full .q-it:hover{background:rgba(127,127,127,.12)}
 
   /* platine en grand (F) : disque à gauche, file à droite */
-  .full.big{position:fixed;inset:0 0 0 88px;width:auto;height:100vh;z-index:70;padding:28px 40px}
-  .full.big .fmain{display:grid;grid-template-columns:auto minmax(320px,420px) minmax(260px,1fr);gap:40px;align-items:center}
-  .full.big .fart{width:min(460px,40vw);height:min(460px,40vw)}
-  .full.big .plq{height:70vh}
+  /* le disque suit la place (largeur ET hauteur), le trio disque · commandes · file est centré et la file
+     garde une largeur lisible au lieu de s'étirer sur tout l'écran */
+  .full.big{--D:clamp(300px,min(36vw,100vh - 200px),760px);position:fixed;inset:0 0 0 88px;width:auto;height:100vh;z-index:70;padding:28px clamp(28px,3vw,64px)}
+  .full.big .fmain{flex:1;display:grid;grid-template-columns:var(--D) minmax(320px,clamp(360px,24vw,500px)) minmax(280px,clamp(320px,24vw,520px));justify-content:center;gap:clamp(28px,3.2vw,72px);align-items:center}
+  .full.big .fart{width:var(--D);height:var(--D);margin:0}
+  .full.big .fart .stk{height:var(--D)}
+  .full.big .ft h2{font-size:clamp(26px,2vw,40px);-webkit-line-clamp:3}
+  .full.big .ft{margin-top:0}
+  .full.big .plq{height:min(78vh,var(--D) + 120px);margin-top:0}
+  .full.big .q-it{min-height:56px}
+  .full.big .q-it .dk{width:38px;height:38px}
 
   .monde .mo-body{max-width:760px;padding-top:20px}
   .monde{padding-bottom:40px}
   .P{padding-bottom:40px}
   .sheet{left:88px;right:360px}
+  /* fenêtres de l'appli (raccourcis, file, source) : sur ordinateur, une vraie fenêtre centrée plutôt qu'une feuille
+     qui monte du bas ; la poignée disparaît */
+  #keys,#shQ,#shSrc{top:50%;bottom:auto;width:min(620px,calc(100vw - 88px - 360px - 64px));max-width:none;max-height:min(80vh,760px);border-radius:24px;padding:24px 28px 22px;
+    transform:translateY(-46%) scale(.98);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+  #keys.on,#shQ.on,#shSrc.on{transform:translateY(-50%);opacity:1}
+  #keys .grab,#shQ .grab,#shSrc .grab{display:none}
+  #keys h2,#shQ h2,#shSrc h2{font-size:26px}
+  #keys .keys{gap:14px 22px;font-size:15px}
+  #keys .close{width:auto;min-width:160px;margin:8px 0 0 auto;display:flex}
+  body:has(#keys.on,#shQ.on,#shSrc.on) .scrim{background:rgba(8,6,10,.62)}
 }

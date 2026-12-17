@@ -170,6 +170,12 @@ html.rm .dem .dm-go svg,html.rm .dem .dm-go:before{transition:none}
   .dem .ra .st span,.dem .dm-now{font-size:13px}
   .dem .pre button{font-size:12.5px;min-height:48px}
   .dem .dm-tx b{font-size:14px}
+  /* la place revient : plus de textes coupés d'une ligne (titres, raisons, croisés, stations) */
+  .dem .dm-tx b,.dem .dm-tx small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .dem .ra .st span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .dem .dm-cr p{-webkit-line-clamp:3}
+  .dem .dm-next span{-webkit-line-clamp:3}
+  .dem .dm-now{-webkit-line-clamp:3}
 }
 @container dmw (min-width:1800px){
   .dem .dm-cons{gap:28px}
@@ -178,6 +184,7 @@ html.rm .dem .dm-go svg,html.rm .dem .dm-go:before{transition:none}
   .dem .dial{height:54px}
   .dem .dial .nums{top:36px}
   .dem .dial .tk{top:20px}
+  .dem .dm-cr p{-webkit-line-clamp:4}
 }
 /* carnet : le cran suivant du soleil, en un geste */
 .dem .dm-next{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:6px 10px;border:1px solid #4a3d5a;border-radius:10px;background:rgba(255,255,255,.04);color:#E2DEEC;font:500 12px/1.3 var(--f-ui);text-align:left;cursor:pointer;transition:background .2s,border-color .2s}

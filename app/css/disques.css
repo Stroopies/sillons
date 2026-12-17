@@ -53,5 +53,8 @@
 .dk-me:after{z-index:1}
 
 /* platine : sillons fixes, étiquette qui tourne */
-.dk.spin:before,.dk.spin:after{animation:spin 1.8s linear infinite}
+.dk.spin:before,.dk.spin:after{animation:spin 1.8s linear infinite;will-change:transform}
+/* l'étiquette tourne sur son propre petit calque : le disque (sillons en dégradés, coûteux) n'est jamais repeint ;
+   onglet caché (html.cache, cf. main.js) ou rien ne joue (.paused) : tout s'arrête */
+html.cache *,html.cache *:before,html.cache *:after{animation-play-state:paused!important}
 .paused .dk.spin:before,.paused .dk.spin:after{animation-play-state:paused}

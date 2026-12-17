@@ -1,17 +1,17 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-34';
-import { on } from '../events.js?v=2026.12.17-34';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-34';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-34';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-34';
-import { session } from '../store.js?v=2026.12.17-34';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-34';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-34';
-import { toast } from './toast.js?v=2026.12.17-34';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-34';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-34';
-import { on as on2 } from '../events.js?v=2026.12.17-34';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-35';
+import { on } from '../events.js?v=2026.12.17-35';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-35';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-35';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-35';
+import { session } from '../store.js?v=2026.12.17-35';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-35';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-35';
+import { toast } from './toast.js?v=2026.12.17-35';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-35';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-35';
+import { on as on2 } from '../events.js?v=2026.12.17-35';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 export function poser(el, it) { if (!el) return; const k = (it?.key || '') + '|' + (it?.cover || '') + '|' + (it?.world || ''); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = discHtml(it, 'spin'); }
@@ -96,9 +96,9 @@ function paintFull(it) {
 }
 function paintProgress() {
   const p = P.dur ? Math.min(100, P.t / P.dur * 100) : 0;
-  $('#mini .ring')?.style.setProperty('--p', p);
-  $('#fDiscW')?.style.setProperty('--p', p);
-  const bar = $('#fBar'); if (bar) bar.style.setProperty('--p', p);
+  $('#mini .ring')?.style.setProperty('--pg', p);
+  $('#fDiscW')?.style.setProperty('--pg', p);
+  const bar = $('#fBar'); if (bar) bar.style.setProperty('--pg', p);
   const a = $('#fT0'), b = $('#fT1'); if (a) a.textContent = mmss(P.t); if (b) b.textContent = P.dur ? mmss(P.dur) : '–:––';
   $('#fBarW')?.setAttribute('aria-valuenow', Math.round(p));
 }
@@ -156,7 +156,7 @@ export function initLecteur() {
     else if (b.id === 'fQueue' || b.id === 'fQBtn') openLayer($('#shQ'), b);
     else if (b.id === 'fOther') { profile.paused = !profile.paused; session.set('other', profile.paused); toast(profile.paused ? 'Pour quelqu’un d’autre : rien n’est appris pendant cette session.' : 'Ton profil apprend de nouveau.'); paint(); }
     else if (b.dataset.src) setSource(b.dataset.src, false);
-    else if (b.id === 'fBig') full.classList.toggle('big');
+    else if (b.id === 'fBig') setBig();
     else if (b.dataset.q) play(+b.dataset.q);
   });
   // barre de temps : cliquable et glissable (extrait 30 s ou Spotify)
@@ -203,7 +203,14 @@ function glisserPourFermer(full) {
   };
   full.addEventListener('pointerup', up); full.addEventListener('pointercancel', e => { if (e.pointerId === id) fin(); });
 }
-export function openFull(from) { const f = $('#full'); if (matchMedia('(min-width:1100px)').matches) { f.classList.toggle('big'); return; } openLayer(f, from); }
+export function openFull(from) { const f = $('#full'); if (matchMedia('(min-width:1100px)').matches) { setBig(); return; } openLayer(f, from); }
+/** Ordinateur : platine « en grand » (F) ; Échap ou un changement d'écran la referment. */
+export function setBig(on) {
+  const f = $('#full'), b = $('#fBig'); if (!f) return;
+  const v = on ?? !f.classList.contains('big'); f.classList.toggle('big', v);
+  if (b) { b.textContent = v ? 'Réduire (F)' : 'En grand (F)'; b.setAttribute('aria-pressed', String(v)); b.setAttribute('aria-label', v ? 'Réduire la platine (F ou Échap)' : 'Platine en grand (F)'); }
+}
+addEventListener('hashchange', () => { if ($('#full')?.classList.contains('big')) setBig(false); });
 export function closeFull() { closeLayer($('#full')); }
 export { openNuance };
 

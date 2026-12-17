@@ -4,21 +4,21 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic } from '../util.js?v=2026.12.17-34';
-import { on } from '../events.js?v=2026.12.17-34';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-34';
-import { getRate, R } from '../rates.js?v=2026.12.17-34';
-import { store } from '../store.js?v=2026.12.17-34';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-34';
-import { meLink } from './header.js?v=2026.12.17-34';
-import { love, nope } from './gestes.js?v=2026.12.17-34';
-import { poser, openFull } from './lecteur.js?v=2026.12.17-34';
-import { entrerMonde } from './transition.js?v=2026.12.17-34';
-import { openGuide } from './guide.js?v=2026.12.17-34';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-34';
-import { cached } from '../surprise.js?v=2026.12.17-34';
-import { NAME } from '../archives.js?v=2026.12.17-34';
-import { demainResume } from '../mondes/demain.js?v=2026.12.17-34';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-35';
+import { on } from '../events.js?v=2026.12.17-35';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-35';
+import { getRate, R } from '../rates.js?v=2026.12.17-35';
+import { store } from '../store.js?v=2026.12.17-35';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-35';
+import { meLink } from './header.js?v=2026.12.17-35';
+import { love, nope } from './gestes.js?v=2026.12.17-35';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-35';
+import { entrerMonde } from './transition.js?v=2026.12.17-35';
+import { openGuide } from './guide.js?v=2026.12.17-35';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-35';
+import { cached } from '../surprise.js?v=2026.12.17-35';
+import { NAME } from '../archives.js?v=2026.12.17-35';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-35';
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -116,6 +116,9 @@ export function renderAccueil(view) {
     <section class="rac" id="hRac" aria-labelledby="hRacT">
       <div class="hq"><h2 id="hRacT">Tes sillons</h2><span class="sub" id="hRacS"></span></div>
       <div class="rg" id="hRg"></div>
+      <section class="rec" id="hRec" aria-labelledby="hRecT" hidden><div class="rec-in">
+        <div class="hq"><h2 id="hRecT">Derniers coups de cœur</h2><span class="sub">face B · tes J’aime récents</span></div>
+        <ul class="rec-g" id="hRecG"></ul></div></section>
     </section>
     </div>
   </div>`;
@@ -246,7 +249,7 @@ function paintRaccourcis() {
   };
   // Reprendre : la dernière source lancée (moins de 10 jours), si ce n'est pas elle qui joue déjà
   const r0 = recent[0] && now - recent[0].at < 10 * 864e5 && recent[0].k !== cur ? recent[0] : null;
-  const MAXT = r0 ? 5 : 6;
+  const MAXT = r0 ? 11 : 12; // le CSS en montre 6 sur téléphone, davantage quand la place le permet
   const autres = L.filter(e => e !== r0).sort((a, b) => score(b, now) - score(a, now)).slice(0, MAXT).map(vue);
   const sug = suggestions(new Set(L.map(e => e.k))).slice(0, Math.max(0, MAXT - autres.length));
   const items = autres.concat(sug);
@@ -256,6 +259,20 @@ function paintRaccourcis() {
   g.innerHTML = `<span class="lead" aria-hidden="true"></span>${html}<span class="rim" aria-hidden="true"></span>`;
   g.classList.toggle('vierge', !L.length);
   $('#hRacS').textContent = L.length ? 'face A · tes plus relancés' : 'face A · à graver';
+}
+// Grands écrans : la place sous « Tes sillons » montre tes derniers J'aime (masqué sur téléphone, cf. accueil.css).
+let recL = [];
+function paintRecents() {
+  const g = $('#hRecG'); if (!g) return;
+  recL = Object.values(R.rates).filter(e => e.r === 'like' && e.title).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30);
+  $('#hRec').hidden = recL.length < 4;
+  g.innerHTML = recL.map((e, i) => { const img = safeImg(e.cover), a = (e.artists || [])[0] || '';
+    return `<li><button type="button" class="rk" data-i="${i}" aria-label="Écouter ${esc(e.title)}${a ? ' de ' + esc(a) : ''}, puis tes autres J’aime"><span class="cv" style="--h:${[...(e.title + a)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<i>${esc((a || e.title)[0] || '♪')}</i>`}</span><span class="t" aria-hidden="true"><b>${esc(e.title)}</b><small>${esc(a)}${e.year ? ' · ' + e.year : ''}</small></span></button></li>`; }).join('');
+}
+function lancerRecent(i) {
+  const L = listeJaime(), k = recL[i]?.key, j = L.findIndex(x => x.key === k); if (j < 0) return;
+  const reste = L.filter((_, n) => n !== j).sort(() => Math.random() - .5);
+  setQueue([L[j], ...reste], { ctx: { label: LIB.jaime, tout: true }, autoplay: true });
 }
 function lancerRaccourci(b) {
   const k = b.dataset.lk, sug = b.dataset.sug;
@@ -285,8 +302,9 @@ function bindAccueil(view) {
   $('#hRetry', view).onclick = () => view.dispatchEvent(new CustomEvent('retry', { bubbles: true }));
   $('#hHelp', view).onclick = () => openGuide();
   $('#hRg', view).addEventListener('click', e => { const b = e.target.closest('.rc'); if (b) lancerRaccourci(b); });
+  $('#hRecG', view).addEventListener('click', e => { const b = e.target.closest('.rk'); if (b) lancerRecent(+b.dataset.i); });
   $$('.w', view).forEach(b => b.addEventListener('click', () => entrerMonde(b.dataset.k, b)));
-  lastLive = ''; paintNow(); paintRaccourcis(); paintMondes(); if (home.rel != null) paintSticker(home.rel);
+  lastLive = ''; paintNow(); paintRaccourcis(); paintRecents(); paintMondes(); if (home.rel != null) paintSticker(home.rel);
 }
 /** Le guide montre les mondes : on met une tuile en avant. */
 export function selectWorld(k) { $$('.w').forEach((b, i) => b.classList.toggle('on', i === k)); }
@@ -294,7 +312,7 @@ export function selectWorld(k) { $$('.w').forEach((b, i) => b.classList.toggle('
 const vis = () => !!$('#hRg')?.isConnected;
 let lastCtx = null;
 on('player', () => { paintNow(); if (vis() && P.ctx !== lastCtx) { lastCtx = P.ctx; paintRaccourcis(); } });
-on('rates', paintNow);
+on('rates', () => { paintNow(); if (vis()) paintRecents(); });
 on('progress', () => { const g = $('#hProg'); if (!g) return; const f = P.ctx?.world === 'accueil' && P.dur ? Math.min(1, P.t / P.dur) : 0; g.style.transform = `scaleX(${f.toFixed(4)})`; });
 on('lancements', () => { if (vis()) { paintRaccourcis(); paintMondes(); } });
 on('releases', n => paintSticker(n));

@@ -234,16 +234,32 @@ html.rm .P *,html.rm .P{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.P *{animation:none!important;transition:none!important}}/* ---- ordinateur : deux colonnes comme la maquette ---- */
 
 
-@media (min-width:1000px){
-  .P .pv{padding:28px 32px 20px}
-  .P .top{display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:start}
-  .P .top .cg{position:sticky;top:72px}
-  .P .disc-w{width:300px;height:300px}
+.P{container:pf/inline-size}
+@media (min-width:1100px){.P .mbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* palier 2 colonnes (largeur utile ≥ 760 px) : disque + comptes | face B + goûts ; décennies | pays ; réglages en 2 */
+@container pf (min-width:760px){
+  .P .pv{max-width:1180px;padding:24px 32px 20px}
+  .P .top{display:grid;grid-template-columns:clamp(280px,32cqw,340px) minmax(0,1fr);gap:clamp(28px,3cqw,44px);align-items:start}
+  .P .top .cg{position:sticky;top:20px}
+  .P .disc-w{width:min(300px,100%);height:auto;aspect-ratio:1}
   .P .lab .nm{font-size:22px}.P .lab .nm.long{font-size:16px}
   .P .accs{grid-template-columns:1fr}
   .P .cd>.sec:first-child{margin-top:0}
-  .P .gg{grid-template-columns:1fr 1fr;align-items:start}
+  .P .gg{grid-template-columns:1fr 1fr;align-items:stretch}
   .P .reg{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
+}
+/* palier 3 colonnes (≥ 1360 px) : disque + comptes | face B + goûts | décennies + pays ; réglages en 3 */
+@container pf (min-width:1360px){
+  .P .pv{max-width:1900px;display:grid;grid-template-columns:clamp(320px,22cqw,400px) minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(36px,2.8cqw,60px);align-items:start;padding-top:28px}
+  .P .pv>*{grid-column:1/-1}
+  .P .top{display:contents}
+  .P .top .cg{grid-column:1}
+  .P .top .cd{grid-column:2}
+  .P .gg{grid-column:3;grid-template-columns:1fr;margin-top:0;gap:16px}
+  .P .disc-w{width:min(360px,100%)}
+  .P .lab .nm{font-size:26px}.P .lab .nm.long{font-size:19px}
+  .P .reg{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 }/* tes artistes à suivre : même salon en noyer que le profil, étiquettes crème, avatars en disque */
 
 
