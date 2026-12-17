@@ -1,37 +1,37 @@
 // Démarrage de Sillons (nouvelle app) : premier écran immédiat, puis données en arrière-plan.
 // Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
 // connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
-import { $, $$, idle, motion, esc } from './util.js?v=2026.12.17-60';
-import { on, emit } from './events.js?v=2026.12.17-60';
-import { store } from './store.js?v=2026.12.17-60';
-import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.17-60';
-import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.17-60';
-import { proposerArtistes } from './ui/suggestions.js?v=2026.12.17-60';
-import { initNuage } from './nuage.js?v=2026.12.17-60';
-import { initSynchro } from './synchro.js?v=2026.12.17-60';
-import { chargerIA } from './ia.js?v=2026.12.17-60';
-import './suite.js?v=2026.12.17-60';
-import './pochettes.js?v=2026.12.17-60';
-import { cached, build } from './surprise.js?v=2026.12.17-60';
-import { cachedCount, countReleases } from './releases.js?v=2026.12.17-60';
-import { MONDES, MONDE } from './mondes/index.js?v=2026.12.17-60';
-import { renderMonde } from './mondes/bientot.js?v=2026.12.17-60';
-import { renderAilleurs, ailleursKey } from './mondes/ailleurs.js?v=2026.12.17-60';
-import { renderDemain, demainKey } from './mondes/demain.js?v=2026.12.17-60';
-import { renderAujourdhui } from './mondes/aujourdhui.js?v=2026.12.17-60';
-import { renderHier, hierKey } from './mondes/hier.js?v=2026.12.17-60';
-import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.17-60';
-import { renderProfil } from './ui/profil.js?v=2026.12.17-60';
-import { initArtiste } from './ui/artiste.js?v=2026.12.17-60';
-import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.17-60';
-import { initNuance, rate } from './ui/gestes.js?v=2026.12.17-60';
-import { initCouches, openLayer, closeLayer, anyLayer } from './ui/couches.js?v=2026.12.17-60';
-import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.17-60';
-import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.17-60';
-import { toast } from './ui/toast.js?v=2026.12.17-60';
-import { meDisc } from './ui/header.js?v=2026.12.17-60';
-import { flush } from './rates.js?v=2026.12.17-60';
-import { checkUpdate } from './ui/maj.js?v=2026.12.17-60';
+import { $, $$, idle, motion, esc } from './util.js?v=2026.12.17-61';
+import { on, emit } from './events.js?v=2026.12.17-61';
+import { store } from './store.js?v=2026.12.17-61';
+import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.17-61';
+import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.17-61';
+import { proposerArtistes } from './ui/suggestions.js?v=2026.12.17-61';
+import { initNuage } from './nuage.js?v=2026.12.17-61';
+import { initSynchro } from './synchro.js?v=2026.12.17-61';
+import { chargerIA } from './ia.js?v=2026.12.17-61';
+import './suite.js?v=2026.12.17-61';
+import './pochettes.js?v=2026.12.17-61';
+import { cached, build } from './surprise.js?v=2026.12.17-61';
+import { cachedCount, countReleases } from './releases.js?v=2026.12.17-61';
+import { MONDES, MONDE } from './mondes/index.js?v=2026.12.17-61';
+import { renderMonde } from './mondes/bientot.js?v=2026.12.17-61';
+import { renderAilleurs, ailleursKey } from './mondes/ailleurs.js?v=2026.12.17-61';
+import { renderDemain, demainKey } from './mondes/demain.js?v=2026.12.17-61';
+import { renderAujourdhui } from './mondes/aujourdhui.js?v=2026.12.17-61';
+import { renderHier, hierKey } from './mondes/hier.js?v=2026.12.17-61';
+import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.17-61';
+import { renderProfil } from './ui/profil.js?v=2026.12.17-61';
+import { initArtiste } from './ui/artiste.js?v=2026.12.17-61';
+import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.17-61';
+import { initNuance, rate } from './ui/gestes.js?v=2026.12.17-61';
+import { initCouches, openLayer, closeLayer, anyLayer, baseBarre } from './ui/couches.js?v=2026.12.17-61';
+import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.17-61';
+import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.17-61';
+import { toast } from './ui/toast.js?v=2026.12.17-61';
+import { meDisc } from './ui/header.js?v=2026.12.17-61';
+import { flush } from './rates.js?v=2026.12.17-61';
+import { checkUpdate } from './ui/maj.js?v=2026.12.17-61';
 
 motion.apply(store.get('app.reduceMotion', false));
 const desk = matchMedia('(min-width:1100px)');
@@ -40,6 +40,7 @@ const desk = matchMedia('(min-width:1100px)');
 // couleur de la barre d'état du téléphone : celle du haut de chaque page (mesurée sur les écrans actuels)
 const THEME_COLOR = { '': '#110C0F', hier: '#150E10', ailleurs: '#36302D', aujourdhui: '#110D11', demain: '#0A080E', profil: '#1E150E' };
 let route = null;
+baseBarre(() => route === 'hier' ? null : THEME_COLOR[route || ''] || null);
 function show(first) {
   const r = (location.hash.replace(/^#\/?/, '') || '').split('/')[0];
   const k = MONDE[r] ? r : r === 'profil' ? 'profil' : '';
@@ -56,7 +57,7 @@ function show(first) {
   if (k === '') renderAccueil(A);
   document.body.dataset.route = k || 'accueil';
   document.title = (k === '' ? 'Sillons' : (MONDE[k]?.nom || 'Profil') + ' · Sillons');
-  if (k !== 'hier') $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
+  if (k !== 'hier' && !anyLayer()) $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
   for (const a of $$('#rail [data-r]')) { if (a.dataset.r === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (!first) { scrollTo(0, 0); const h = $(`#${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h1, #${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   if (k !== '' && prevR === '' && !first) home.out = false;
@@ -165,7 +166,9 @@ function boot() {
     meRefresh().then(() => { paintRail(); if (route === '') renderAccueil($('#v-accueil')); });
     if (Date.now() - store.get('spLikesAt', 0) > 12 * 36e5) idle(() => syncLikes().catch(() => { }), 8000);
     // première connexion à Spotify : proposer des artistes à suivre (une fois, après le guide)
-    if (!store.get('app.suggestionsVues', 0)) setTimeout(() => { if (guideSeen()) proposerArtistes({ auto: true }); }, 6000);
+    const retour = store.get('app.retourSp', 0); if (retour) store.set('app.retourSp', null);
+    if (retour && Date.now() - retour < 15 * 6e4) syncLikes().catch(() => { }).finally(() => proposerArtistes({}));   // Spotify vient d'être relié : likes d'abord, puis tes artistes
+    else if (!store.get('app.suggestionsVues', 0)) setTimeout(() => { if (guideSeen()) proposerArtistes({ auto: true }); }, 6000);
   }
   idle(() => countReleases().catch(() => { }), 5000);
   setTimeout(() => checkUpdate(true), 2500);

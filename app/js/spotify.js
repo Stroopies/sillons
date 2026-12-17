@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.17-60';
-import { norm } from './util.js?v=2026.12.17-60';
-import { emit, on } from './events.js?v=2026.12.17-60';
-import { dz } from './deezer.js?v=2026.12.17-60';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.17-60';
+import { store } from './store.js?v=2026.12.17-61';
+import { norm } from './util.js?v=2026.12.17-61';
+import { emit, on } from './events.js?v=2026.12.17-61';
+import { dz } from './deezer.js?v=2026.12.17-61';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.17-61';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -22,7 +22,8 @@ export const spOn = () => !!(sp.tok && sp.tok.refresh);
 
 export async function spLogin() {
   if (!canSpotify) throw new Error('La connexion Spotify fonctionne sur la version en ligne de Sillons.');
-  flush(); sp.cid = store.get('spCid', '') || CID_DEFAULT;   // la clé a pu changer (assistant, autre appareil)
+  flush(); sp.cid = store.get('spCid', '') || CID_DEFAULT;
+  store.set('app.retourSp', Date.now());   // au retour, Sillons propose tes artistes à suivre (main.js)   // la clé a pu changer (assistant, autre appareil)
   const ver = b64u(crypto.getRandomValues(new Uint8Array(48))); store.set('spVer', ver);
   const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
   location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: sp.cid, response_type: 'code', redirect_uri: REDIRECT, code_challenge_method: 'S256', code_challenge: ch, scope: SCOPES, state: 'app' });

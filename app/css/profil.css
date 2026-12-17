@@ -262,7 +262,7 @@ html.rm .P *,html.rm .P{animation:none!important;transition:none!important}
   .P .lab .nm{font-size:26px}.P .lab .nm.long{font-size:19px}
   .P .reg{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-}/* tes artistes à suivre : même salon en noyer que le profil, étiquettes crème, avatars en disque */
+/* tes artistes à suivre : même salon en noyer que le profil, étiquettes crème, avatars en disque */
 
 
 dialog.sugg{border:0;padding:0;border-radius:22px;color:#F5EBDD;width:min(760px,94vw);max-height:90vh;max-height:90dvh;overflow:clip;box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,226,190,.14);
