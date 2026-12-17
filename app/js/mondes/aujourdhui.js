@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-28';
-import { store } from '../store.js?v=2026.12.17-28';
-import { on } from '../events.js?v=2026.12.17-28';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-28';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-28';
-import { header } from '../ui/header.js?v=2026.12.17-28';
-import { toast } from '../ui/toast.js?v=2026.12.17-28';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-28';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-28';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-28';
-import { distances } from '../gouts.js?v=2026.12.17-28';
-import * as base from '../base.js?v=2026.12.17-28';
-import { VERSION } from '../version.js?v=2026.12.17-28';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-29';
+import { store } from '../store.js?v=2026.12.17-29';
+import { on } from '../events.js?v=2026.12.17-29';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-29';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-29';
+import { header } from '../ui/header.js?v=2026.12.17-29';
+import { toast } from '../ui/toast.js?v=2026.12.17-29';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-29';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-29';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-29';
+import { distances } from '../gouts.js?v=2026.12.17-29';
+import * as base from '../base.js?v=2026.12.17-29';
+import { VERSION } from '../version.js?v=2026.12.17-29';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {

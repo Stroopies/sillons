@@ -20,7 +20,6 @@
 /* ---- ton disque ---- */
 .hero{display:flex;flex-direction:column;align-items:center;padding-top:4px}
 .disc-w{position:relative;width:262px;height:262px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
-.disc-w:before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,120,.16),rgba(255,190,120,0));pointer-events:none} /* halo chaud : le disque se détache du fond sombre */
 .disc-w.entre{animation:pfIn .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pfIn{from{opacity:0;transform:scale(.94) rotate(-14deg)}to{opacity:1;transform:none}}
 .disc{position:relative;width:100%;height:100%;display:block}
@@ -291,3 +290,7 @@ html.rm dialog.sugg,html.rm .sugg *{animation:none!important;transition:none!imp
 .dec-w *{-webkit-tap-highlight-color:transparent}
 .dec-w .arcs:focus,.dec-w .arcs :focus{outline:none}
 .dec-w .arcs text{pointer-events:none}
+
+/* corps du disque = le vinyle des petits disques de navigation (.dk : sillons, reflets, bord), sans leur étiquette */
+.pf-dk{position:absolute;inset:0;--sh:rgba(255,236,210,.22)}
+.pf-dk:before,.pf-dk:after{display:none}
