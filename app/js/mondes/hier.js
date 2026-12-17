@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-6';
-import { store } from '../store.js?v=2026.12.17-6';
-import { on } from '../events.js?v=2026.12.17-6';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-6';
-import { header } from '../ui/header.js?v=2026.12.17-6';
-import { toast } from '../ui/toast.js?v=2026.12.17-6';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-6';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-6';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-6';
-import * as base from '../base.js?v=2026.12.17-6';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-6';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-8';
+import { store } from '../store.js?v=2026.12.17-8';
+import { on } from '../events.js?v=2026.12.17-8';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-8';
+import { header } from '../ui/header.js?v=2026.12.17-8';
+import { toast } from '../ui/toast.js?v=2026.12.17-8';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-8';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-8';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-8';
+import * as base from '../base.js?v=2026.12.17-8';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-8';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -545,6 +545,8 @@ function loop() {
   };
   raf = requestAnimationFrame(tick);
 }
+// fiche artiste › « Remonter en <année> » dans son pays
+on('aller', e => { if (e?.monde !== 'hier' || !hvis()) return; if (e.q && NAME[e.q]) setCountry(e.q, { pushRecent: true }); if (e.annee) setYear(e.annee); });
 on('route', r => { if (r === 'hier') loop(); else cancelAnimationFrame(raf); });
 on('player', () => { if (H.shown === 6 && hvis()) wantAnalyse(current()?.preview); });
 
