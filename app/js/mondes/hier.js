@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-33';
-import { store } from '../store.js?v=2026.12.17-33';
-import { on } from '../events.js?v=2026.12.17-33';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-33';
-import { header } from '../ui/header.js?v=2026.12.17-33';
-import { toast } from '../ui/toast.js?v=2026.12.17-33';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-33';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-33';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-33';
-import * as base from '../base.js?v=2026.12.17-33';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-33';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-34';
+import { store } from '../store.js?v=2026.12.17-34';
+import { on } from '../events.js?v=2026.12.17-34';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-34';
+import { header } from '../ui/header.js?v=2026.12.17-34';
+import { toast } from '../ui/toast.js?v=2026.12.17-34';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-34';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-34';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-34';
+import * as base from '../base.js?v=2026.12.17-34';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-34';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -64,7 +64,7 @@ function drawHier(view) {
   H.view = view; DIAL = dialList();
   view.className = 'view hier w-hier';
   view.dataset.c = H.era; view.dataset.e = H.shown;
-  view.innerHTML = `<div class="hs-w"><div class="hs" id="hs">
+  view.innerHTML = `<div class="h-lay">${sideAnnHTML()}<div class="hs-w"><div class="hs" id="hs">
     <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
     ${header({ titre: 'Hier', monde: 'hier' }).replace('<span class="ttl">Hier</span>', '<span class="ttl"><b>Hier</b> · <span id="hEra"></span></span>')}
     <div class="h-ttop"><div class="h-eyb">Remonter le temps</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
@@ -87,14 +87,14 @@ function drawHier(view) {
     </div>
     <button type="button" class="h-go" id="hGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="hGoTx"></span></button>
     <div class="h-meta" id="hMeta" aria-live="polite"></div>
-  </div></div>`;
+  </div></div>${sideAsideHTML()}</div>`;
   for (let y = Y_MIN; y <= Y_MAX; y += 5) { const s = document.createElement('span'); s.dataset.y = y; s.textContent = y % 10 ? '·' : y; s.style.transform = `rotate(${-(y - Y_MIN) * DPY}deg) translateY(-136px)`; $('#hRing', view).appendChild(s); }
   $$('.h-sup', view)[H.shown].classList.add('on');
-  buildStrip(); bind(view); fit(); render(); loop();
+  buildStrip(); bind(view); bindSide(view); fit(); render(); loop();
   base.hierIndex().then(ix => {
     // premier passage : le pays de l'utilisateur (région de la langue du navigateur) plutôt qu'un pays imposé
     if (H.cAuto && ix?.pays) { H.cAuto = false; const reg = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean)?.toLowerCase(); const q = reg && ix.pays[reg]?.wikidata; if (q && NAME[q] && q !== H.c && hvis()) { setCountry(q); return; } }
-    if (hvis()) renderMeta();
+    if (hvis()) { renderMeta(); side(true); }
   });
   setTimeout(prefetch, 1200);
 }
@@ -115,7 +115,7 @@ function buildStrip() {
 function fit() {
   const v = H.view, hs = v && $('#hs', v); if (!v?.isConnected || !hs) return;
   const desk = matchMedia('(min-width:1100px)').matches;
-  const vv = window.visualViewport, W = v.clientWidth || innerWidth, VH = Math.round(vv ? vv.height : innerHeight);
+  const vv = window.visualViewport, W = (desk && $('.hs-w', v)?.clientWidth) || v.clientWidth || innerWidth, VH = Math.round(vv ? vv.height : innerHeight);
   const safeB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b-px')) || 0;
   const reserve = desk ? 8 : 74 + 14 + 14 + safeB;            // barre du bas (mini-lecteur) + marges
   const Hav = Math.max(220, VH - reserve);
@@ -126,7 +126,7 @@ function fit() {
     const Hu = Hav / k; d = Math.max(.6, Math.min(1.1, (Hu - 72) / 300));
     sy = Math.max(58, (Hu - 300 * d) / 2 + 20); cx = 195; sx = 195 - 150 * d; by = sy + 300 * d; sh = Math.max(Hu, 380, by + 10);
   } else {
-    k = Math.min(W / 390, desk ? 1.15 : 1.4);
+    k = Math.min(W / 390, desk ? (innerWidth >= 2400 ? 1.6 : innerWidth >= 1900 ? 1.4 : 1.15) : 1.4);
     let Hu = Hav / k;
     const need = d0 => 130 + 300 * d0 + 262;                    // haut (en-tête, titre) + disque + commandes
     d = Math.max(.6, Math.min(1.2, (Hu - 392) / 300));
@@ -164,7 +164,7 @@ function render() {
   const ci = DIAL.indexOf(H.c);
   if (!H.sdrag) { const st = $('#hStrip'); st.style.transition = ''; st.style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`; H.spos = Math.max(0, ci) * 112 + 56; }
   $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === ci));
-  renderMeta();
+  renderMeta(); side();
   const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden) tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content;
 }
 /** Ligne sous le bouton : titres prêts, recherche en cours, ou état vide honnête. */
@@ -290,7 +290,8 @@ function bind(v) {
   g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin);
   g.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) { e.preventDefault(); stepCountry(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
   $('#hGo', v).onclick = () => ecouter();
-  $('#hFind', v).onclick = e => openDir(e.currentTarget);
+  // grand écran : l'annuaire est déjà ouvert à côté de la radio, la loupe y place le curseur
+  $('#hFind', v).onclick = e => { const q = $('#hAQ', v); if (q && q.offsetParent) { q.focus(); q.select(); } else openDir(e.currentTarget); };
   $('#hMeta', v).addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     if (b.dataset.act === 'widen') ecouter({ from: +b.dataset.w });
@@ -421,6 +422,121 @@ function dirList() {
   dirBande();
   $('#hDirLive', dir).textContent = q ? (tot ? `${tot} station${tot > 1 ? 's' : ''}` : 'Aucune station') : '';
 }
+
+
+// ---------------- grands écrans : l'annuaire ouvert à côté de la radio, la frise des décennies, le programme ----------------
+// Ordinateur ≥ 1280 px : annuaire + frise à droite de la radio ; ≥ 1600 px : annuaire à gauche, frise + programme à droite.
+// Rien de tout ça n'existe pour un téléphone (masqué en CSS, jamais rempli tant qu'invisible).
+const DECS = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
+const SUPS = ['45 tours', '33 tours', 'hi-fi', 'picture disc', 'CD', 'CD gravé', 'MP3, streaming', 'streaming'];
+const vu = el => !!(el && el.offsetParent);
+function sideAnnHTML() {
+  return `<section class="h-ann h-pan" aria-labelledby="hAH">
+    <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">Annuaire des stations</h2></header>
+    <label class="h-avit"><span class="vh">Chercher une station (pays ou code)</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="hAQ" type="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="Régler sur… Maroc, JP"></label>
+    <nav class="h-aband" aria-label="Bandes (continents)">${BANDES.map(b => `<button type="button" data-ab="${b.id}">${b.court}</button>`).join('')}</nav>
+    <div class="h-alist" id="hAList"></div>
+    <p class="vh" id="hALive" aria-live="polite"></p>
+  </section>`;
+}
+function sideAsideHTML() {
+  return `<aside class="h-aside" aria-label="Autour de la station">
+    <section class="h-frise h-pan" aria-labelledby="hFH"><header class="h-ph"><p class="h-pe" id="hFSub"></p><h2 id="hFH">La frise des décennies</h2></header>
+      <div class="h-fl" id="hFList" role="group" aria-labelledby="hFH">${DECS.map(d => { const e = eraOf(Math.min(Y_MAX, d + 5));
+        return `<button type="button" class="h-fd hier-vars" data-c="${e}" data-e="${e}" data-d="${d}"><b>${String(d).slice(2)}</b><small>${SUPS[DECS.indexOf(d)]}</small><span class="h-fb" aria-hidden="true"><i></i></span><em></em></button>`; }).join('')}</div></section>
+    <section class="h-prog h-pan" aria-labelledby="hPH"><header class="h-ph"><p class="h-pe" id="hPSub"></p><h2 id="hPH">Au programme</h2></header>
+      <ol class="h-pl" id="hPList"></ol></section>
+  </aside>`;
+}
+const S = { k: '', pk: '', prog: null, pt: 0 };
+/** Met à jour ce qui est visible à côté de la radio (peu coûteux : ne refait les listes que si pays ou décennie changent). */
+function side(force = false) {
+  const v = H.view; if (!v?.isConnected) return;
+  const ann = $('.h-ann', v), fr = $('.h-frise', v), pr = $('.h-prog', v);
+  const dm = decOf(H.year), k = H.c + '|' + dm, name = NAME[H.c] || '';
+  if (vu(fr)) {
+    $('#hFSub', v).textContent = `Titres prêts · ${name}`;
+    const nbs = DECS.map(d => base.caseConnue(H.c, d) || 0), mx = Math.max(1, ...nbs);
+    $$('.h-fd', v).forEach((b, i) => {
+      const d = DECS[i], on = d === dm, n = nbs[i];
+      b.setAttribute('aria-pressed', on); b.disabled = d > Y_MAX;
+      b.style.setProperty('--f', (n / mx).toFixed(3));
+      b.querySelector('em').innerHTML = n ? `${n}<span> titres</span>` : 'en ligne';
+      b.setAttribute('aria-label', `Années ${d >= 2000 ? d : String(d).slice(2)} : ${n ? n + ' titres prêts' : 'titres à chercher en ligne'}`);
+    });
+  }
+  if (vu(ann) && (force || k !== S.k)) { $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`; annList(); }
+  else if (vu(ann)) $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`;
+  if (vu(ann)) S.k = k;
+  if (vu(pr) && (force || k !== S.pk)) { S.pk = k; clearTimeout(S.pt); S.pt = setTimeout(progLoad, 220); }
+}
+function annList() {
+  const v = H.view, qv = $('#hAQ', v).value.trim(), q = nf(qv), ls = $('#hAList', v);
+  const rank = n => { if (!q) return 1; const x = nf(NAME[n]), c = ISO[n]?.toLowerCase(); return c === q ? 3 : x.startsWith(q) || x.split(/[\s'-]/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 1 : 0; };
+  const row = n => { const nb = nbTitres(n), on = n === H.c;
+    return `<button type="button" class="h-ast${on ? ' on' : ''}" data-aq="${n}" aria-pressed="${on}"><span class="h-aind">${ISO[n] || '··'}</span><span class="h-anm">${esc(NAME[n])}</span><span class="h-apt" aria-hidden="true"></span>${on ? '<span class="h-aant">à l’antenne</span>' : nb ? `<span class="h-anb"><b>${nb}</b> titres</span>` : '<span class="h-anb" title="titres à chercher en ligne">—</span>'}</button>`; };
+  let html = '', tot = 0;
+  const rec = H.recent.filter(n => NAME[n]).slice(0, 4);
+  if (!q && rec.length) html += `<div class="h-ag" role="group" aria-label="Dernières stations"><p class="h-agh" aria-hidden="true"><span>Dernières stations</span></p>${rec.map(row).join('')}</div>`;
+  const best = b => Math.max(0, ...b.L.filter(n => NAME[n]).map(rank));
+  for (const b of q ? [...BANDES].sort((x, y) => best(y) - best(x)) : BANDES) {
+    const L = b.L.filter(n => NAME[n] && rank(n)).sort((x, y) => rank(y) - rank(x) || NAME[x].localeCompare(NAME[y], 'fr'));
+    const bt = $(`[data-ab="${b.id}"]`, v); if (bt) bt.disabled = !L.length;
+    if (!L.length) continue; tot += L.length;
+    html += `<div class="h-ag" role="group" id="hAG-${b.id}" aria-label="${b.nom}"><p class="h-agh" aria-hidden="true"><span>${b.nom}</span><i>${L.length}</i></p>${L.map(row).join('')}</div>`;
+  }
+  if (!tot) html = `<p class="h-avide">Aucune station sur «&nbsp;${esc(qv)}&nbsp;». Essaie le nom en français ou son code (DE, JP).</p>`;
+  const st = ls.scrollTop; ls.innerHTML = html; if (!q) ls.scrollTop = st; else ls.scrollTop = 0;
+  $('#hALive', v).textContent = q ? (tot ? `${tot} station${tot > 1 ? 's' : ''}` : 'Aucune station') : '';
+}
+async function progLoad() {
+  const v = H.view, ol = $('#hPList', v); if (!ol || !vu(ol)) return;
+  const c = H.c, y = H.year, dm = decOf(y), name = NAME[c] || '';
+  $('#hPSub', v).textContent = `Les plus écoutés · ${name}, ${decTx(dm)}`;
+  let L = [];
+  try { const iso = await base.isoDe(c); L = iso ? await base.hierCase(iso, dm) : []; } catch { L = []; }
+  if (H.c !== c || decOf(H.year) !== dm) return;
+  S.prog = { c, y, dm, L: L.slice(0, 60) };
+  if (!L.length) { ol.innerHTML = `<li class="h-pvide">Pas encore de titres prêts pour ${esc(name)}, ${decTx(dm)}. « Écouter » les cherchera en ligne.</li>`; return; }
+  const cur = current()?.key;
+  ol.innerHTML = L.slice(0, 16).map((x, i) => { const it = base.piste(x), an = x.annee || '';
+    return `<li><button type="button" class="h-pt${it.key === cur ? ' on' : ''}" data-pi="${i}" data-k="${esc(it.key)}" aria-label="Écouter la station à partir de « ${esc(it.title)} », ${esc(it.artists.join(', '))}">
+      <span class="h-pn" aria-hidden="true">${i + 1}</span><span class="h-pc" aria-hidden="true">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
+      <span class="h-ptx"><b>${esc(it.title)}</b><small>${esc(it.artists.join(', '))}${an ? ' · ' + an : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) : ''}</small></span>
+      <svg class="h-pp" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`; }).join('');
+  $$('img', ol).forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
+}
+/** La station démarre sur le titre choisi, puis continue comme à la radio. */
+function progPlay(i) {
+  const P0 = S.prog; if (!P0 || P0.c !== H.c) return;
+  const name = NAME[P0.c], y = H.year;
+  const L = P0.L.map(x => { const it = base.piste(x); if (!x.annee) it.approxDec = P0.dm; return it; });
+  const first = L[i]; if (!first) return;
+  const items = toItems([first, ...radio(L.filter((_, j) => j !== i), it => it)], name, y);
+  H.ac?.abort();
+  setQueue(items, { ctx: { label: `${name}, ${y}`, world: 'hier', c: P0.c, y }, autoplay: true });
+  toast(`${ERAS[eraOf(y)].go} : ${first.title}`);
+  setMeta(`${items.length} titres · ${esc(name)}, ${decTx(P0.dm)} · comme à la radio`);
+}
+function bindSide(v) {
+  const q = $('#hAQ', v); if (!q) return;
+  q.addEventListener('input', () => annList());
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const b = q.value.trim() && $('#hAList .h-ast', v); if (b) { setCountry(b.dataset.aq, { pushRecent: true }); q.value = ''; annList(); } }
+    else if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; annList(); }
+  });
+  $('.h-ann', v).addEventListener('click', e => {
+    const s = e.target.closest('[data-aq]'); if (s) { if (s.dataset.aq !== H.c) { setCountry(s.dataset.aq, { pushRecent: true }); toast(`Station réglée : ${NAME[s.dataset.aq]}`); } return; }
+    const b = e.target.closest('[data-ab]'); if (!b || b.disabled) return;
+    const g = $(`#hAG-${b.dataset.ab}`, v), ls = $('#hAList', v); if (g) ls.scrollTo({ top: g.offsetTop - ls.offsetTop, behavior: motion.reduced ? 'auto' : 'smooth' });
+  });
+  $('#hFList', v).addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; const d = +b.dataset.d; setYear(Math.min(Y_MAX, d + (H.year % 10 || 5))); });
+  $('#hPList', v).addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) progPlay(+b.dataset.pi); });
+}
+let sideRz = 0;
+addEventListener('resize', () => { clearTimeout(sideRz); sideRz = setTimeout(() => { if (hvis()) side(true); }, 150); });
+on('player', () => { const k = current()?.key; if (H.view?.isConnected) $$('#hPList .h-pt').forEach(b => b.classList.toggle('on', b.dataset.k === k)); });
 
 // ---------------- écouter ----------------
 const toItems = (L, name, y) => L.map(it => {

@@ -8,17 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-33';
-import { store } from '../store.js?v=2026.12.17-33';
-import { on } from '../events.js?v=2026.12.17-33';
-import { P, current, setQueue, next, source } from '../player.js?v=2026.12.17-33';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.17-33';
-import { header } from '../ui/header.js?v=2026.12.17-33';
-import { toast } from '../ui/toast.js?v=2026.12.17-33';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-33';
-import { distances } from '../gouts.js?v=2026.12.17-33';
-import * as base from '../base.js?v=2026.12.17-33';
-import { VERSION } from '../version.js?v=2026.12.17-33';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-34';
+import { store } from '../store.js?v=2026.12.17-34';
+import { on } from '../events.js?v=2026.12.17-34';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.17-34';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.17-34';
+import { header } from '../ui/header.js?v=2026.12.17-34';
+import { toast } from '../ui/toast.js?v=2026.12.17-34';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-34';
+import { distances } from '../gouts.js?v=2026.12.17-34';
+import * as base from '../base.js?v=2026.12.17-34';
+import { VERSION } from '../version.js?v=2026.12.17-34';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -158,6 +158,8 @@ export function renderDemain(view) {
       <circle cx="125" cy="125" r="108" fill="none" stroke="#050407" stroke-width="26"/><circle cx="125" cy="125" r="108" fill="none" stroke="url(#dmLea)" stroke-width="22"/>
       <circle cx="125" cy="125" r="108" fill="none" stroke="#6a6274" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/><path d="M40 58A108 108 0 0 1 180 32" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/><path d="M111 17.9A108 108 0 0 1 139 17.9" stroke="#FF5A1F" stroke-width="4" fill="none"/></svg>
   </div>    <div class="d-rail" role="group" aria-label="Hauteur du soleil : qui on entend">${LV.map((L, i) => `<button type="button" data-l="${i}" aria-label="${L.nom}, ${esc(L.f.replace('Artistes : ', ''))}" aria-pressed="false"><span>${esc(L.k)}</span></button>`).join('')}<div class="bead"></div></div>
+    <div class="dm-cons">
+    <section class="dm-carnet" aria-label="Carnet de route"><div class="dm-in"></div></section>
     <div class="radio">
       <span class="wink" aria-hidden="true">ondes interdites</span>
       <div class="ra"><div class="st"><b class="stn"></b><span class="what"></span></div><span class="eq" aria-hidden="true"><i style="--d:.42s"></i><i style="--d:.31s"></i><i style="--d:.55s"></i><i style="--d:.37s"></i><i style="--d:.48s"></i></span><span class="fq"><span class="fqv"></span><small>FM</small></span><button type="button" class="seek"></button></div>
@@ -167,6 +169,8 @@ export function renderDemain(view) {
       <div class="pre-h" aria-hidden="true"><span>Tes goûts</span><i></i><span>L’inconnu</span></div>
       <div class="pre" role="group" aria-label="Jusqu’où s’éloigner de tes goûts"><i class="lit" aria-hidden="true"></i>${DIST.map(([n, d], i) => `<button type="button" data-p="${i}" aria-pressed="false" aria-label="${n} : ${d}">${SHORT[i]}</button>`).join('')}</div>
       <p class="dm-now" aria-live="polite"></p>
+    </div>
+    <section class="dm-arrets" aria-label="Prochains titres"><div class="dm-in"></div></section>
     </div>
 </div>`;
   if (store.get('app.dem.vu', false)) $('.hint', view).classList.add('off');
@@ -192,15 +196,17 @@ function fit() {
   // écran bas : la ligne « À l'antenne » devient invisible (elle reste lue par les lecteurs d'écran)
   v.classList.remove('court'); if (Hav - (rd.offsetHeight || 250) < 4 * 44 + 44 + 90) v.classList.add('court');
   const Rh = rd.offsetHeight || 250, avail = Hav - Rh - 4;
-  const k = Math.max(.45, Math.min(Wv / 390, avail / 480, desk ? 1.25 : 1.6)), W = Math.max(390, Math.ceil(Wv / k));
-  const top = Math.max(0, avail - 480 * k);
+  // ordinateur : le pare-brise remplit la hauteur ; on rogne au besoin le haut du pavillon (60 unités) plutôt que de laisser du vide
+  const crop = desk ? 60 : 0;
+  const k = Math.max(.45, Math.min(Wv / 390, avail / (480 - crop), desk ? 2.4 : 1.6)), W = Math.max(390, Math.ceil(Wv / k));
+  const top = Math.max(-crop * k, avail - 480 * k);
   D.k = k; D.W = W; D.top = top;
   st.style.width = W + 'px'; st.style.transform = `translate(${(Wv - W * k) / 2}px,${top}px) scale(${k})`;
   // graduation du soleil : à droite du pare-brise, en vrais pixels (crans d'au moins 44 px)
   const sp = Math.max(44, 51 * k), rail = $('.d-rail', v), rTop = Math.max(56, Math.min(top + 152 * k, avail - 4 * sp - 50));
   D.sp = sp; rail.style.top = rTop + 'px'; rail.style.height = (4 * sp + 44) + 'px';
   $$('.d-rail button', v).forEach((b, i) => { b.style.top = (22 + i * sp) + 'px'; });
-  const dpr = Math.min(2.5, (devicePixelRatio || 1) * k);
+  const dpr = Math.min(2.5, (devicePixelRatio || 1) * k, Math.sqrt(3.2e6 / (W * 480)));   // grand écran : pas plus de ~3 Mpx à redessiner
   D.dpr = dpr; D.cv.width = Math.round(W * dpr); D.cv.height = Math.round(480 * dpr); D.cv.style.width = W + 'px';
   const cx = W / 2;
   $('.cabin', v).setAttribute('viewBox', `0 0 ${W} 480`); $('.cabin', v).style.width = W + 'px';
@@ -223,9 +229,10 @@ function fit() {
     <path d="M0 10Q${cx} -14 ${W} 10V374H0z" fill="url(#dmDb)"/><path class="ambl" d="M20 6Q${cx} -14 ${W - 20} 6" fill="none" stroke="${LV[D.lvl].amb}" stroke-opacity=".55" stroke-width="2"/>
     <g stroke="#0a090d" stroke-width="2.5" stroke-linecap="round"><path d="M${cx - 65} 13h130M${cx - 61} 19h122"/></g>
     <g transform="translate(${W - 108} 30)"><rect width="76" height="16" rx="6" fill="#0b0a0e" stroke="#2f2a38"/><g stroke="#2f2a38" stroke-width="1.5"><path d="M5 5h66M5 8h66M5 11h66"/></g></g>`;
-  const rl = (Wv - Math.min(Wv - 28, 520)) / 2 / k + (W - Wv / k) / 2;
+  const rl = (rd.getBoundingClientRect().left - w.getBoundingClientRect().left - (Wv - W * k) / 2) / k;
   $('.wheel', v).style.left = (rl - 74) + 'px';
   $('.fresh', v).style.left = (cx - 9) + 'px';
+  rangees();
   if (D.ctx) draw(performance.now());
 }
 addEventListener('resize', () => { if (vis()) fit(); });
@@ -399,6 +406,7 @@ function frame(t) {
   radio.searching(!still);
   if (still && D.settled !== D.target) { const first = D.settled < 0; D.settled = D.target; if (!first && D.lvl !== D.target) { D.lvl = D.target; save(); changer(); } else D.lvl = D.target; }
   draw(t);
+  if (t - (D.odoT || 0) > 500) { D.odoT = t; odo(); }
   if (!red || D.dragging || !still) D.raf = requestAnimationFrame(frame);
 }
 const kick = () => { if (!D.raf && vis()) D.raf = requestAnimationFrame(frame); };
@@ -458,6 +466,54 @@ function paintRadio() {
   else if (D.panne) now.textContent = 'La radio ne capte rien : le réseau d’artistes ne répond pas (réseau ?). Touche ▶ pour réessayer.';
   else if (on && cur) now.innerHTML = `À l’antenne : ${esc(cur.title)}, ${lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' })}. ${esc(cur.why || '')}`;
   else now.textContent = `${DIST[D.slot][0]} : ${DIST[D.slot][1]}. Touche ▶ pour écouter.`;
+  panneaux();
+}
+
+// ---------------- grand écran : carnet de route (à gauche) et prochains arrêts (à droite) ----------------
+// Visibles seulement quand la place le permet (requêtes de conteneur dans demain.css) ; rien n'est stocké de plus.
+const raisonCourte = w => esc(String(w || '').split(' · ')[0]);
+function croises() {   // artistes de Demain passés à l'antenne pendant ce trajet (les plus récents d'abord)
+  const vus = new Set(), out = [];
+  for (let i = Math.min(P.i, P.queue.length - 1); i >= 0 && out.length < 4; i--) {
+    const it = P.queue[i]; if (it?.world !== 'demain' || vus.has(it.artists[0])) continue;
+    vus.add(it.artists[0]); out.push(it);
+  }
+  return out;
+}
+function odo() {
+  const o = D.view && $('.dm-odo b', D.view); if (!o) return;
+  const km = (D.dist / 400).toFixed(1).replace('.', ',');
+  if (o.textContent !== km) o.textContent = km;
+}
+function panneaux() {
+  const v = D.view, c = v && $('.dm-carnet .dm-in', v), a = v && $('.dm-arrets .dm-in', v); if (!c || !a) return;
+  const st = D.stations.get(key()), on = ecoute(), L = LV[D.lvl], nb = store.get('app.dem.vus', []).length, cr = croises();
+  const html = `<header class="dm-ph"><h2>Carnet de route</h2><span class="dm-odo" title="Distance parcourue pendant ce trajet"><b>0,0</b> km</span></header>
+    <dl class="dm-kv">
+      <div><dt><i class="dm-sw" style="--c1:${SUNC[D.lvl][0]};--c2:${SUNC[D.lvl][2]}" aria-hidden="true"></i>Soleil</dt><dd><b>${esc(L.nom)}</b><span>${esc(L.f.replace('Artistes : ', ''))}</span></dd></div>
+      <div><dt><i class="dm-sw" style="--c1:${LIT[D.slot][0]};--c2:${LIT[D.slot][1]}" aria-hidden="true"></i>Cap</dt><dd><b>${esc(DIST[D.slot][0])}</b><span>${esc(DIST[D.slot][1])}${st?.faible ? ' · signal faible, réglage élargi' : ''}</span></dd></div>
+    </dl>
+    ${D.lvl < 4 ? `<button type="button" class="dm-next" data-l="${D.lvl + 1}"><i aria-hidden="true">↓</i><span>Plus confidentiel : <b>${esc(LV[D.lvl + 1].nom)}</b> · ${esc(LV[D.lvl + 1].f.replace('Artistes : ', ''))}</span></button>`
+      : `<button type="button" class="dm-next" data-l="3"><i aria-hidden="true">↑</i><span>Un peu plus connu : <b>${esc(LV[3].nom)}</b> · ${esc(LV[3].f.replace('Artistes : ', ''))}</span></button>`}
+    <div class="dm-cr"><h3>Croisés en route <small>${nb >= 120 ? '120 +' : nb} au compteur</small></h3>
+    <p>${cr.length ? cr.map(it => lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })).join('<span aria-hidden="true"> · </span>') : 'Personne encore : touche ▶ pour prendre la route.'}</p></div>`;
+  if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; odo(); }
+  // à droite : la suite de la file si on écoute cette station, sinon un aperçu de la station réglée
+  const items = on ? upcoming(8).filter(x => x.world === 'demain') : (st?.items || []).slice(0, 8);
+  const titre = on ? 'Prochains arrêts' : `Au programme · ${esc(stationNom())}`;
+  const corps = items.length ? `<ol class="dm-list">${items.map(it => `<li data-k="${esc(it.key)}">
+      <button type="button" class="dm-go" aria-label="Écouter ${esc(it.title)}, ${esc(it.artists[0])}">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy">` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+      <span class="dm-tx"><b>${esc(it.title)}</b><span>${lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })}</span><small>${raisonCourte(it.why)}</small></span></li>`).join('')}</ol>`
+    : `<p class="dm-vide">${D.busy ? 'La radio cherche la station…' : st && !st.items.length ? 'Rien à capter ici pour l’instant.' : D.panne ? 'Le réseau d’artistes ne répond pas.' : 'Touche ▶ pour capter la station.'}</p>`;
+  const h2 = `<header class="dm-ph"><h2>${titre}</h2><span>${freq().toFixed(1)} FM</span></header>${corps}`;
+  if (a.dataset.h !== h2) { a.dataset.h = h2; a.innerHTML = h2; rangees(); }
+}
+/** N'affiche que les lignes entières (le panneau a la hauteur de la radio). */
+function rangees() {
+  const a = D.view && $('.dm-arrets .dm-in', D.view); if (!a || !a.offsetHeight) return;
+  const lis = $$('.dm-list li', a); lis.forEach(li => { li.hidden = false; });
+  const bas = a.getBoundingClientRect().bottom - 8;
+  lis.forEach(li => { if (li.getBoundingClientRect().bottom > bas) li.hidden = true; });
 }
 
 // préparer (sans jouer) ou changer de station (en jouant : c'est un geste de l'utilisateur)
@@ -473,12 +529,13 @@ async function preparer(jouer) {
   paintRadio();
   if (jouer) lancer();
 }
-function lancer() {
+function lancer(depuis) {
   const st = D.stations.get(key()); if (!st?.items.length) { paintRadio(); return; }
   const items = st.items.filter(it => !alreadyKnown(it));
   D.stations.delete(key());   // la prochaine fois, une nouvelle sélection
-  setQueue(items, { ctx: { label: `Demain · ${stationNom()} ${freq().toFixed(1)} FM`, world: 'demain', station: key() }, autoplay: true });
-  retenir(items.slice(0, 1));
+  const start = Math.max(0, depuis ? items.findIndex(x => x.key === depuis) : 0);
+  setQueue(items, { start, ctx: { label: `Demain · ${stationNom()} ${freq().toFixed(1)} FM`, world: 'demain', station: key() }, autoplay: true });
+  retenir(items.slice(start, start + 1));
   paintRadio();
 }
 /** Le soleil a changé de cran : la radio se règle sur la nouvelle station, sans couper le titre en cours ;
@@ -544,6 +601,13 @@ function bind() {
   dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end); dial.addEventListener('lostpointercapture', end);
   dial.addEventListener('keydown', e => { const m = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (m) { e.preventDefault(); setSlot(D.slot + m); } });
   $$('.pre button', v).forEach((b, i) => b.addEventListener('click', () => setSlot(i)));
+  $('.dm-carnet', v).addEventListener('click', e => { const b = e.target.closest('.dm-next'); if (b) setSun(+b.dataset.l); });
+  // prochains arrêts : jouer à partir d'un titre (dans la file, ou en lançant la station réglée)
+  $('.dm-arrets', v).addEventListener('click', e => {
+    const b = e.target.closest('.dm-go'); if (!b) return; const k = b.closest('li').dataset.k; vu();
+    const i = P.queue.findIndex(x => x.key === k);
+    if (ecoute() && i >= 0) play(i); else lancer(k);
+  });
   $('.seek', v).addEventListener('click', e => { e.currentTarget.classList.remove('invite'); vu(); if (ecoute()) { radio.burst(260); next(); } else preparer(true); });
 }
 /** Raccourcis du monde (ordinateur) : ↑ ↓ le soleil, ← → le niveau. */

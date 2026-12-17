@@ -25,7 +25,7 @@
 .qj .paper{position:relative;color:#1B1714;background:var(--grain),var(--news);padding:10px 12px 18px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .qj .paper:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;margin-left:-7px;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent,rgba(80,60,30,.07) 45%,rgba(255,255,255,.35) 52%,transparent);opacity:1}
 .qj .paper.open:before{opacity:1}
-.qj .paper.folded{transform:translate(0px,30px) rotate(-2.2deg);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.2),1.5px 2.5px 0 -.5px #DCD2BC,-1px 4.5px 0 -1px #CEC3AB,.5px 6.5px 0 -1.5px #BFB39A}
+.qj .paper.folded{transform:translate(0px,var(--qj-y0,30px)) rotate(-2.2deg);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.2),1.5px 2.5px 0 -.5px #DCD2BC,-1px 4.5px 0 -1px #CEC3AB,.5px 6.5px 0 -1.5px #BFB39A}
 .qj .paper.folded .rest{display:none}
 .qj .paper.folded .flapwrap{height:0}
 .qj .paper.folded .flap{visibility:hidden}
@@ -382,3 +382,82 @@
 .qj .allr .op{height:80px;background:linear-gradient(rgba(25,12,0,.5),rgba(25,12,0,.18) 40%,rgba(25,12,0,0))}
 .qj .ov.tiroir .scroll{overflow:visible}
 @media (hover:hover) and (pointer:fine){.qj .ctabs{scrollbar-width:thin;scrollbar-color:rgba(26,22,18,.35) transparent;cursor:grab;padding-bottom:6px}}
+
+/* ---------- ordinateur et grands écrans : mise en page de presse par paliers (largeur réelle du monde) ----------
+   Le monde est un conteneur (« qj ») : les paliers suivent la place laissée par le rail et la platine, pas l'écran.
+   ≥ 760 : une + cote côte à côte (la cote en colonne de droite, filet vertical), sorties sous la une.
+   ≥ 1180 : broadsheet, 4 sorties à la une, météo et carnet côte à côte.  ≥ 1700 : grand format posé sur la table.
+   Plié, le journal a déjà sa taille réelle : il occupe la table au lieu d'y flotter. */
+.qj:not(.q-wrap){container:qj/inline-size}
+@container qj (min-width:760px){
+  .qj .feed{--qj-nr:3;--qj-nc:7}
+  .qj .feed{max-width:none;padding:22px clamp(16px,3cqi,56px) 26px}
+  .qj .paper{max-width:1100px;padding:20px 28px 26px;--qj-px:28px}
+  /* le pli de la une court sur toute la largeur de la feuille (pas seulement au-dessus de la photo) */
+  .qj .paper.open .top{position:relative}
+  .qj .paper.open .top:after{content:"";position:absolute;left:calc(-1 * var(--qj-px));right:calc(-1 * var(--qj-px));top:100%;height:14px;pointer-events:none;z-index:2;background:linear-gradient(rgba(80,60,30,.16),transparent)}
+  .qj .paper.open .flap:before,.qj .paper.open .flapwrap:before{display:none}
+  .qj .mhead{grid-template-columns:clamp(96px,10cqi,150px) 1fr clamp(96px,10cqi,150px)}
+  .qj .mt .name{font-size:clamp(64px,7.4cqi,132px)}
+  .qj .mt small{font-size:clamp(15px,1.3cqi,22px)}
+  .qj .ear b{font-size:clamp(22px,2.2cqi,34px)}
+  .qj .dline{font-size:clamp(10.5px,.9cqi,13px)}
+  .qj .devise{font-size:clamp(12px,1cqi,15px)}
+  .qj .unehead .kick{font-size:clamp(15px,1.4cqi,21px)}
+  /* déplié : la feuille devient une grille de presse ; les blocs de la une et des pages s'y rangent directement */
+  .qj .paper.open{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start;
+    grid-template-areas:"une une" "vis p2" "somm p2" "p3 p2" "p4 p5" "colo colo"}
+  .qj .paper.open .unebox,.qj .paper.open .rest{display:contents}
+  .qj .paper.open .top{grid-area:une}
+  .qj .paper.open .flapwrap{grid-area:vis;padding-right:24px}
+  .qj .paper.open .flap{margin:0;padding:0}
+  .qj .paper.open .somm{grid-area:somm;margin-right:24px}
+  .qj .paper.open .qp2{grid-area:p2;align-self:stretch;border-left:1px solid #1B1714;padding-left:24px;margin-top:10px}
+  .qj .paper.open .qp3{grid-area:p3;padding-right:24px}
+  .qj .paper.open .qp4{grid-area:p4;padding-right:24px}
+  .qj .paper.open .qp5{grid-area:p5;align-self:stretch;border-left:1px solid #1B1714;padding-left:24px}
+  .qj .paper.open .colo{grid-area:colo}
+  .qj .paper.open .qp2 .folio{margin-top:0}
+  .qj .qp3 .rcols{grid-template-columns:repeat(var(--qj-nr),minmax(0,1fr))}
+  .qj .uvis{grid-template-columns:minmax(200px,42%) 1fr;gap:18px}
+  .qj .uvis .deck{font-size:clamp(15px,1.25cqi,19px)}
+  .qj .uvis .deck:first-letter{font-size:clamp(44px,4cqi,64px)}
+  .qj .qp5 .pa{column-count:1}
+  .qj .rows b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .qj .rejouer{margin-top:28px}
+  .qj .qp3 .rart p{text-align:left;hyphens:manual}
+  .qj .qp3 .rart.lead b{font-size:21px}
+}
+@container qj (min-width:1180px){
+  .qj .feed{--qj-nr:4;--qj-nc:10}
+  .qj .paper{max-width:1420px;padding:24px 36px 30px;--qj-px:36px}
+  .qj .paper.open{grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr)}
+  .qj .paper.open .flapwrap,.qj .paper.open .qp3,.qj .paper.open .qp4{padding-right:30px}
+  .qj .paper.open .somm{margin-right:30px}
+  .qj .paper.open .qp2,.qj .paper.open .qp5{padding-left:30px}
+  .qj .uvis{grid-template-columns:minmax(260px,40%) 1fr;gap:24px}
+  .qj .sh{font-size:34px}
+  .qj .rows li{min-height:52px}
+  .qj .rows b{font-size:16.5px}
+  /* page 4 : météo et carnet côte à côte ; page 5 : annonces sur deux colonnes */
+  .qj .qp4{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 18px;align-items:start}
+  .qj .qp4 .folio{grid-column:1/-1}
+  .qj .qp4 .necro{margin-top:0}
+  .qj .qp5 .pa{column-count:2}
+}
+@container qj (min-width:1700px){
+  .qj .feed{--qj-nr:5}
+  .qj .paper{max-width:1640px;padding:28px 44px 34px;--qj-px:44px}
+  .qj .paper.open{grid-template-columns:minmax(0,1.9fr) minmax(420px,1fr)}
+  .qj .uvis{grid-template-columns:minmax(300px,38%) 1fr}
+  .qj .meteo .mmap{grid-template-columns:repeat(6,1fr)}
+}
+/* surcouches sur grand écran : la page des sorties et le supplément prennent la largeur, la cote en deux colonnes */
+@media (min-width:1600px){
+  .qj .ov.art .scroll>*{max-width:880px}
+  .qj .ov.supp .scroll>*{max-width:1100px}
+  .qj .supp .sRows{column-count:2;column-gap:28px;column-rule:1px solid #9a705a}
+  .qj .supp .sRows li{break-inside:avoid}
+  .qj .ov.allr .scroll>*{max-width:min(1400px,100%)}
+  .qj .allr .rcols{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}

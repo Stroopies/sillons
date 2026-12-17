@@ -277,3 +277,122 @@ html.rm .h-bg,html.rm .h-sup{transition:opacity .3s!important}
 .hs.shrunk .h-bgs{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) intersect,linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%)}
 .hier[data-c="1"] .h-eyb{color:#A8360A}
 .hier[data-c="3"] .h-eyb{color:#1B2C8A;font-weight:800;text-shadow:0 0 2px #F6F1E7,0 0 4px #F6F1E7,0 0 7px #F6F1E7,0 0 10px #F6F1E7}
+
+/* =====================================================================
+   GRANDS ÉCRANS (ordinateur) : la radio au centre, l'annuaire des stations ouvert à côté,
+   la frise des décennies (titres prêts pour le pays réglé) et le programme (les plus écoutés de la case).
+   ≥ 1280 : radio | frise + annuaire ;  ≥ 1600 : annuaire | radio | frise + programme ;  ≥ 1920 / 2400 : colonnes plus larges, radio plus grande.
+   Tout est rangé sous .hier ; rien n'est visible (ni rempli) sur téléphone ou tablette.
+   ===================================================================== */
+.hier .h-ann,.hier .h-aside{display:none}
+.hier .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:1280px){
+  .hier .h-lay{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) clamp(330px,36%,400px);grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"sc as" "sc an";gap:12px 0;padding:16px 20px 16px 0}
+  .hier .hs-w{grid-area:sc;min-width:0;margin-top:-16px;align-self:start}
+  .hier .h-aside{grid-area:as;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .hier .h-ann{grid-area:an;display:flex;flex-direction:column;min-height:0}
+  .hier .h-prog{display:none}
+
+  /* carte d'époque : même papier que l'annuaire en surimpression (filet de couleur en tête) */
+  .hier .h-pan{position:relative;z-index:12;overflow:hidden;color:var(--ink);text-shadow:none;background-color:color-mix(in srgb,var(--base) 92%,transparent);
+    border:1.5px solid var(--line);border-radius:min(var(--dl-r),18px);box-shadow:0 2px 0 var(--line),0 22px 44px -26px rgba(0,0,0,.5);transition:background-color .45s,color .45s,border-color .45s}
+  .hier .h-pan:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background-color:var(--ac);transition:background-color .45s}
+  .hier .h-ph{padding:15px 16px 8px}
+  .hier .h-pe{margin:0 0 3px;font:var(--c-w) 11px/1.3 var(--c-f);letter-spacing:var(--c-ls);text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hier .h-ph h2{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--h-f);font-weight:var(--h-w);font-style:var(--h-st);text-transform:var(--h-tt);letter-spacing:var(--h-ls);
+    font-size:calc(var(--h-s) * .58);line-height:1.15;padding-bottom:2px;color:var(--ink);font-variation-settings:"SOFT" 100,"opsz" 96;text-shadow:var(--h-sh)}
+  .hier .h-ph h2:first-letter{color:var(--h-em)}
+  .hier[data-e="0"] .h-ph h2{font-size:29px}
+  .hier[data-e="2"] .h-ph h2{text-shadow:2px 2px 0 #D9622B}
+  .hier[data-e="3"] .h-ph h2{font-size:14.5px;text-shadow:2px 2px 0 #FF8FB8}
+  .hier[data-e="4"] .h-ph h2{font-size:25px}
+
+  /* annuaire : la vitre du cadran pour chercher, les bandes, les stations */
+  .hier .h-avit{display:flex;align-items:center;gap:8px;margin:2px 14px 8px;height:48px;padding:0 10px;border:var(--dl-bw) solid var(--dl-bdc);border-radius:min(var(--dl-r),14px);
+    background-color:var(--dl-bg);box-shadow:inset 0 2px 8px rgba(0,0,0,.14);transition:background-color .45s,border-color .45s}
+  .hier .h-avit:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+  .hier .h-avit svg{flex:none;width:18px;height:18px;stroke:var(--dl-ink);stroke-width:2.2;fill:none}
+  .hier .h-avit input{flex:1;min-width:0;min-height:44px;border:0;outline:0;background:transparent;color:var(--dl-on);caret-color:var(--dl-n);font:600 15px var(--f-ui);user-select:text;-webkit-user-select:text}
+  .hier .h-avit input::placeholder{color:var(--dl-ink);opacity:1;font-weight:500}
+  .hier .h-aband{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+  .hier .h-aband{flex-wrap:nowrap}
+  .hier .h-aband button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 8px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 12.5px var(--f-ui);cursor:pointer}
+  .hier .h-aband button:disabled{opacity:.4;cursor:default}
+  .hier .h-alist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 10px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .hier .h-ag .h-agh{position:sticky;top:0;z-index:1;margin:0;display:flex;align-items:center;gap:8px;padding:10px 4px 5px;background-color:var(--base);font:var(--c-w) 11px/1.2 var(--c-f);letter-spacing:var(--c-ls);text-transform:uppercase;color:var(--ink);transition:background-color .45s}
+  .hier .h-ag .h-agh:before{content:"";width:12px;height:3px;background-color:var(--ac);flex:none}
+  .hier .h-ag .h-agh:after{content:"";flex:1;height:1px;background-color:var(--line)}
+  .hier .h-ag .h-agh i{order:2;font:500 10.5px/1 var(--f-mono);font-style:normal;color:var(--mut);letter-spacing:0}
+  .hier .h-ast{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 8px 0 6px;border:0;border-radius:min(var(--dl-r),10px);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .hier .h-ast .h-aind{flex:none;width:34px;height:24px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:min(var(--dl-r),6px);font:600 11.5px/1 var(--f-mono);letter-spacing:.06em}
+  .hier .h-ast .h-anm{flex:0 1 auto;min-width:0;font:500 15.5px var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hier .h-ast .h-apt{flex:1;min-width:10px;height:1px;margin-top:6px;background:radial-gradient(circle,var(--mut) 0 .9px,transparent 1.2px) 0 0/6px 2px repeat-x;opacity:.7}
+  .hier .h-ast .h-anb{flex:none;font:500 11px/1 var(--f-mono);color:var(--mut)}
+  .hier .h-ast .h-anb b{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .hier .h-ast .h-aant{flex:none;font:var(--c-w) 10px/1 var(--c-f);letter-spacing:.1em;text-transform:uppercase;padding:5px 7px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .hier .h-ast.on .ind{background-color:var(--ink);color:var(--base)}
+  .hier .h-ast.on .nm{font-weight:700}
+  .hier .h-ast:focus-visible,.hier .h-aband button:focus-visible,.hier .h-pt:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+  .hier .h-avide{margin:0;padding:18px 10px;text-align:center;font:italic 400 14.5px/1.35 var(--f-serif);color:var(--mut)}
+
+  /* frise des décennies : chaque case porte les couleurs et la typo de son époque ; la barre = titres prêts du pays réglé */
+  .hier .h-fl{--ring:var(--ink);--rb:var(--base);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 14px 14px}
+  .hier .h-fd{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:84px;padding:8px 9px 9px;border:1.5px solid var(--line);border-radius:min(var(--dl-r),12px);
+    background-color:var(--base);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  .hier .h-fd b{font-family:var(--h-f);font-weight:var(--h-w);font-style:var(--h-st);letter-spacing:var(--h-ls);font-size:25px;line-height:1.05;color:var(--h-em);font-variation-settings:"SOFT" 100,"opsz" 96}
+  .hier .h-fd[data-e="3"] b{font-size:18px;line-height:1.4}
+  .hier .h-fd[data-e="0"] b{font-size:28px}
+  .hier .h-fd b:after{content:"’"}
+  .hier .h-fd small{max-width:100%;margin-top:1px;font:600 10.5px/1.2 var(--f-ui);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hier .h-fb{display:block;width:100%;height:5px;margin-top:auto;border-radius:3px;overflow:hidden;background-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+  .hier .h-fb i{display:block;height:100%;background-color:var(--ac);transform:scaleX(var(--f,0));transform-origin:0 50%;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .hier .h-fd em{margin-top:4px;font:500 10.5px/1 var(--f-mono);font-style:normal;color:var(--mut);white-space:nowrap}
+  .hier .h-fd em span{font-size:9.5px}
+  .hier .h-fd[aria-pressed="true"]{box-shadow:0 0 0 2px var(--rb),0 0 0 4.5px var(--ring);transform:translateY(-2px)}
+  .hier .h-fd:focus-visible{outline:3px dashed var(--ring);outline-offset:5px}
+  .hier .h-fd:disabled{opacity:.45;cursor:default}
+  @media (hover:hover){.hier .h-fd:not(:disabled):hover{transform:translateY(-3px)}
+    .hier .h-ast:hover,.hier .h-pt:hover{background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+    .hier .h-aband button:not(:disabled):hover{border-color:var(--ink)}}
+
+  /* programme : les plus écoutés de la case pays × décennie ; un clic lance la station à partir de ce titre */
+  .hier .h-prog{flex:1;min-height:0;flex-direction:column}
+  .hier .h-pl{flex:1;min-height:0;margin:0;padding:0 10px 10px;list-style:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .hier .h-pt{display:grid;grid-template-columns:20px 46px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 8px 6px 4px;border:0;border-radius:min(var(--dl-r),10px);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .hier .h-pn{font:600 12px/1 var(--f-mono);color:var(--mut);text-align:right}
+  .hier .h-pc{width:46px;height:46px;border-radius:min(var(--dl-r),6px);overflow:hidden;background:radial-gradient(circle,var(--base) 0 5%,var(--ac) 5.5% 30%,#161616 31% 100%);box-shadow:0 0 0 1px var(--line)}
+  .hier .h-pc img{display:block;width:100%;height:100%;object-fit:cover}
+  .hier .h-ptx{min-width:0}
+  .hier .h-ptx b{display:block;font:600 14.5px/1.25 var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hier .h-ptx small{display:block;margin-top:2px;font:400 12.5px/1.25 var(--f-ui);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hier .h-pp{width:16px;height:16px;fill:currentColor;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
+  .hier .h-pt:hover .h-pp,.hier .h-pt:focus-visible .h-pp,.hier .h-pt.on .h-pp{opacity:1;transform:none}
+  .hier .h-pt.on{background-color:color-mix(in srgb,var(--ac) 18%,transparent)}
+  .hier .h-pt.on .h-pn{color:var(--ink)}
+  .hier .h-pvide{padding:14px 8px;font:italic 400 14.5px/1.35 var(--f-serif);color:var(--mut)}
+}
+/* ≥ 1600 : trois colonnes — annuaire | radio | frise + programme */
+@media (max-width:1919px){.hier .h-fd em span{display:none}}
+@media (min-width:1600px){
+  .hier .h-lay{grid-template-columns:clamp(300px,25%,360px) minmax(0,1fr) clamp(320px,28%,420px);grid-template-rows:minmax(0,1fr);grid-template-areas:"an sc as";gap:0 8px;padding:16px 20px}
+  .hier .h-prog{display:flex}
+}
+@media (min-width:1920px){
+  .hier .h-lay{grid-template-columns:clamp(320px,24%,400px) minmax(0,1fr) clamp(360px,29%,460px);padding:20px 28px;gap:0 16px}
+  .hier .h-fd{min-height:92px}
+  .hier .h-fd b{font-size:29px}
+  .hier .h-fd[data-e="3"] b{font-size:20px}
+}
+@media (min-width:2400px){
+  .hier .h-lay{grid-template-columns:440px minmax(0,1fr) 520px;padding:28px 40px;gap:0 32px}
+  .hier .h-ph{padding:18px 20px 10px}
+  .hier .h-ast{min-height:52px}
+  .hier .h-ast .h-anm{font-size:17px}
+  .hier .h-pt{min-height:66px;grid-template-columns:22px 54px minmax(0,1fr) 18px}
+  .hier .h-pc{width:54px;height:54px}
+  .hier .h-ptx b{font-size:16px}
+  .hier .h-ptx small{font-size:13.5px}
+}
+html.rm .hier .h-fd,html.rm .hier .h-fb i,html.rm .hier .h-pp{transition:none}
+@media (prefers-reduced-motion:reduce){.hier .h-fd,.hier .h-fb i,.hier .h-pp{transition:none}}

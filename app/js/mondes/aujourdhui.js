@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-33';
-import { store } from '../store.js?v=2026.12.17-33';
-import { on } from '../events.js?v=2026.12.17-33';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-33';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-33';
-import { header } from '../ui/header.js?v=2026.12.17-33';
-import { toast } from '../ui/toast.js?v=2026.12.17-33';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-33';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-33';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-33';
-import { distances } from '../gouts.js?v=2026.12.17-33';
-import * as base from '../base.js?v=2026.12.17-33';
-import { VERSION } from '../version.js?v=2026.12.17-33';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-34';
+import { store } from '../store.js?v=2026.12.17-34';
+import { on } from '../events.js?v=2026.12.17-34';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-34';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-34';
+import { header } from '../ui/header.js?v=2026.12.17-34';
+import { toast } from '../ui/toast.js?v=2026.12.17-34';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-34';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-34';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-34';
+import { distances } from '../gouts.js?v=2026.12.17-34';
+import * as base from '../base.js?v=2026.12.17-34';
+import { VERSION } from '../version.js?v=2026.12.17-34';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -221,26 +221,26 @@ function dessiner() {
     <div class="rest">
       <nav class="somm" aria-label="Sommaire"><b>Sommaire</b>
         <button type="button" data-p="p2"><span>p. 2</span>Ce qui tourne</button><button type="button" data-p="p3"><span>p. 3</span>Sorties</button><button type="button" data-p="p4"><span>p. 4</span>Météo, nécro</button><button type="button" data-p="p5"><span>p. 5</span>Annonces</button></nav>
-      <div class="folio p2">Page 2 · Ce qui tourne</div>
+      <section class="qp qp2" aria-label="Page 2, ce qui tourne"><div class="folio p2">Page 2 · Ce qui tourne</div>
       <button type="button" class="shb openTop" aria-label="Ouvrir la cote complète, le top 50"><span class="sh">La cote des titres <small>Top 50 Spotify</small></span><em>›</em></button>
       <div class="idx">${indice()}</div>
       <div class="ctabs cTabs" role="group" aria-label="Classement par pays"></div>
       <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true"></i>Cacher les titres que j’ai déjà notés</button>
       <ol class="rows cRows"></ol>
-      <button type="button" class="morel openTop">La cote complète : le top 50 <em>›</em></button>
-      <div class="folio p3">Page 3 · ${S.mines.length ? 'Les sorties de tes artistes' : 'Les sorties du moment'}</div>
+      <button type="button" class="morel openTop">La cote complète : le top 50 <em>›</em></button></section>
+      <section class="qp qp3" aria-label="Page 3, les sorties"><div class="folio p3">Page 3 · ${S.mines.length ? 'Les sorties de tes artistes' : 'Les sorties du moment'}</div>
       <div class="durees" role="group" aria-label="Période des sorties"><span>Sorties des</span>${DUREES.map(([n, l]) => `<button type="button" data-d="${n}" aria-pressed="${n === J.duree}">${l}</button>`).join('')}</div>
       <div class="rcols rCols"></div>
-      <button type="button" class="morel openAll">Toutes les sorties (${S.toutes.length}) <em>›</em></button>
-      <div class="folio p4">Page 4 · Météo des charts · Carnet</div>
+      <button type="button" class="morel openAll">Toutes les sorties (${S.toutes.length}) <em>›</em></button></section>
+      <section class="qp qp4" aria-label="Page 4, météo et carnet"><div class="folio p4">Page 4 · Météo des charts · Carnet</div>
       <div class="meteo"><div class="sh">Météo des charts <small>le monde, pays par pays</small></div>
         <div class="mmap">${meteo.slice(0, 6).map(m => `<div class="${m.temp >= 25 ? 'hot' : m.temp <= 10 ? 'cold' : ''}"><i>${m.icon}&#xFE0E;</i><b>${esc(m.nom)}</b><span>${m.temp}°</span></div>`).join('')}</div>
         <p><b>Bulletin :</b> ${esc(bulletin(meteo))}</p></div>
-      <div class="necro"><div class="cr" aria-hidden="true">✝ ✝ ✝</div><h3>Ils quittent le top</h3><div class="intro">Leurs auditeurs ont la douleur de vous faire part de leur sortie du classement mondial.</div><div class="nList">${necro()}</div></div>
-      <div class="folio p5">Page 5 · Petites annonces</div>
+      <div class="necro"><div class="cr" aria-hidden="true">✝ ✝ ✝</div><h3>Ils quittent le top</h3><div class="intro">Leurs auditeurs ont la douleur de vous faire part de leur sortie du classement mondial.</div><div class="nList">${necro()}</div></div></section>
+      <section class="qp qp5" aria-label="Page 5, petites annonces"><div class="folio p5">Page 5 · Petites annonces</div>
       <div class="pa pList"><p class="empty">Les annonces arrivent…</p></div>
       <div class="recl"><small>Réclame</small><b>Pastilles Refrain</b><p>Souveraines contre l’air qui reste coincé dans la tête. Une pastille, un nouveau titre, et c’est fini.</p><div class="bx" aria-hidden="true"></div><p style="font:italic 400 12px var(--f-old)">En vente chez tous les disquaires imaginaires.</p></div>
-      <button type="button" class="coupon"><b>Bon à découper : abonnement à vie</b>Prix : 0 F. Tes données restent chez toi. Découpe selon le pointillé.</button>
+      <button type="button" class="coupon"><b>Bon à découper : abonnement à vie</b>Prix : 0 F. Tes données restent chez toi. Découpe selon le pointillé.</button></section>
       <div class="colo">Imprimé ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')} d’après les classements Spotify du ${J.charts.pays.global?.maj || '—'}.<br>Tirage : 1 exemplaire, le tien. Ne pas jeter sur la voie publique.</div>
     </div>
     <i class="ombre loin" aria-hidden="true"></i><i class="ombre pres" aria-hidden="true"></i><i class="pli" aria-hidden="true"></i>
@@ -256,10 +256,12 @@ function dessiner() {
 function fitHl() {
   const h = J.view && $('.hl', J.view); if (!h || !h.offsetWidth) return;
   const desk = matchMedia('(min-width:1100px)').matches;
-  let s = desk ? 84 : 64;
+  // la manchette grandit avec la largeur de la une (grands écrans : jusqu'à 150 px)
+  let s = Math.round(clamp(h.clientWidth * .095, desk ? 84 : 64, 150));
   while (s > 26) { h.style.fontSize = s + 'px'; const lines = Math.round(h.scrollHeight / (s * .98)); if (h.scrollWidth <= h.clientWidth + 1 && lines <= (s <= 34 ? 4 : 3)) break; s -= 2; }
+  const p = h.closest('.paper.folded'); if (p && !p.getAnimations().length) poser(p);
 }
-addEventListener('resize', () => { if (vis()) fitHl(); });
+addEventListener('resize', () => { if (!vis()) return; fitHl(); if (J.S?.toutes.length && $('.rCols', J.view) && $$('.rCols .rart', J.view).length !== Math.min(nbUne(), J.S.toutes.length)) renderRels(); if (J.charts && $('.cRows', J.view) && $$('.cRows li[data-i]', J.view).length !== nbVar('--qj-nc', 5) && $$('.cRows li[data-i]', J.view).length) renderCote(); });
 
 function uneVisuel() {
   const u = J.une;
@@ -300,7 +302,7 @@ function pisteDe(code, t) {
 function renderCote() {
   const v = J.view; $('.cTabs', v).innerHTML = ongletsPays(J.ctry);
   const T = J.charts.pays[J.ctry]?.titres || [];
-  const vis5 = T.map((t, i) => [t, i]).filter(([t]) => !estIA(pisteDe(J.ctry, t)) && (!J.cacher || !getRate(pisteDe(J.ctry, t)))).slice(0, 5);
+  const vis5 = T.map((t, i) => [t, i]).filter(([t]) => !estIA(pisteDe(J.ctry, t)) && (!J.cacher || !getRate(pisteDe(J.ctry, t)))).slice(0, nbVar('--qj-nc', 5));
   $('.cRows', v).innerHTML = vis5.map(([t, i]) => ligne(J.ctry, t, i)).join('') || '<li class="empty">Tu as déjà noté tous ces titres.</li>';
   $('.cacher', v)?.setAttribute('aria-checked', J.cacher);
 }
@@ -357,9 +359,12 @@ function clicCote(e, supp) {
 function carteSortie(r, lead) {
   return `<button type="button" class="rart ${lead ? 'lead' : ''} " data-u="${esc(r.uri)}">${img(r.pochette, 'cvimg', '')}${r.mien && (Date.parse(iso10(new Date())) - Date.parse(r.date)) / 864e5 <= 2 ? '<span class="stamp">EXCLUSIF</span>' : ''}<small>${TYPE[r.type] || 'Sortie'} · ${quand(r.date)}</small><b>${lead ? esc(r.an) + ' : «\u00a0' + esc(r.nom) + '\u00a0»' : '«\u00a0' + esc(r.nom) + '\u00a0»'}</b><p>${lead || r.why.includes(r.an) ? '' : '<i>' + esc(r.an) + '.</i> '}${esc(r.why)}</p></button>`;
 }
+/** Nombre de sorties à la une de la p. 3 : selon la place réelle de la colonne (CSS --qj-nr), sinon 3 (4 au téléphone). */
+function nbVar(nom, def) { const f = J.view && $('.feed', J.view), n = f ? parseInt(getComputedStyle(f).getPropertyValue(nom)) : 0; return n > 0 ? n : def; }
+const nbUne = () => nbVar('--qj-nr', matchMedia('(min-width:700px)').matches ? 3 : 4);
 function renderRels() {
   const v = J.view, S = J.S;
-  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, matchMedia('(min-width:700px)').matches ? 3 : 4).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
+  $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, nbUne()).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
 }
 function ouvrirToutes(from) {
   const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="Toutes les sorties"><div class="dim"></div><div class="fond" aria-hidden="true"></div><div class="scroll"><div class="sheetx">
@@ -593,11 +598,18 @@ function encre(el) {
 
 /** Arrivée : le journal est lancé sur la table. Il tombe en accélérant (sa « hauteur » h pilote ensemble l'échelle et
  *  les deux ombres), touche, son bord arrière claque, puis il glisse en frottant et se pose. */
+/** Journal plié : sur un grand écran, on le pose au milieu de la table plutôt qu'en haut (décalage vertical, en px,
+ *  repris par l'arrivée, l'état plié en CSS et le dépliage). Sur téléphone : 30 px comme avant. */
+function poser(p) {
+  let y = 30;
+  if (p.classList.contains('folded') && p.offsetWidth >= 700) { const t = p.getBoundingClientRect().top - (parseFloat(p.style.getPropertyValue('--qj-y0')) || 30) + scrollY; y = Math.round(clamp((innerHeight - t - p.offsetHeight - 90) / 2, 30, 260)); }
+  p.style.setProperty('--qj-y0', y + 'px'); return y;
+}
 function arrivee(p) {
   const v = J.view, hint = $('.hint', v), montrer = () => { if ($('.paper.folded', v) === p) hint.classList.add('on'); };
-  if (motion.reduced) { fondu(p, 200); montrer(); return; }
+  if (motion.reduced) { poser(p); fondu(p, 200); montrer(); return; }
   const D = 1150, H = innerHeight, W = Math.min(innerWidth, 900);
-  const x0 = -W * .3, y0 = -H * .9, r0 = -15, xF = 0, yF = 30, rF = -2.2, xc = xF + (x0 - xF) * .12, yc = yF + (y0 - yF) * .12, rc = -3.6;
+  const x0 = -W * .3, y0 = -H * .9, r0 = -15, xF = 0, yF = poser(p), rF = -2.2, xc = xF + (x0 - xF) * .12, yc = yF + (y0 - yF) * .12, rc = -3.6;
   const etat = t => {
     if (t < .44) { const u = t / .44, d = BZ.air(u); return { x: lerp(x0, xc, d), y: lerp(y0, yc, d), r: lerp(r0, rc, d), h: 1 - BZ.chute(u), f: lerp(6, 3, u) }; }
     const g = BZ.glisse(tr(t, .44, 1)), w = tr(t, .44, .64);
@@ -619,14 +631,14 @@ function arrivee(p) {
 function depliage(paper) {
   paper.getAnimations({ subtree: true }).forEach(a => a.cancel());   // arrivée interrompue
   const jour = iso10(new Date()), premier = store.get('app.auj.trame', '') !== jour; store.set('app.auj.trame', jour);
-  if (motion.reduced) { paper.classList.remove('folded'); paper.classList.add('open'); fitHl(); fondu($('.flapwrap', paper)); fondu($('.rest', paper), 220); return; }
-  const f0 = paper.offsetHeight;
+  if (motion.reduced) { paper.classList.remove('folded'); paper.classList.add('open'); fitHl(); fondu($('.flapwrap', paper)); $$('.rest > *', paper).forEach(e => fondu(e, 220)); return; }
+  const f0 = paper.offsetHeight, yP = parseFloat(paper.style.getPropertyValue('--qj-y0')) || 30;
   paper.style.transformOrigin = `50% ${Math.round(f0 / 2)}px`;
   paper.classList.remove('folded'); paper.classList.add('open', 'depli'); fitHl();
   const H = paper.offsetHeight, top = paper.getBoundingClientRect().top, r = desk() ? 30 : 22;
   const e0 = f0, e1 = Math.min(H, Math.max(e0 + 160, innerHeight - top + 110));
   const D = Math.round(clamp(620 + (e1 - e0) * 1.1, 900, 1500)), eAt = t => lerp(e0, e1, BZ.papier(t));
-  const redresse = t => { const u = BZ.redr(tr(t, 0, .6)), l = Math.sin(Math.PI * tr(t, 0, .6)); return `translate(0px,${px(30 * (1 - u))}) rotate(${(-2.2 * (1 - u)).toFixed(3)}deg) scale(${(1 + .006 * l).toFixed(4)})`; };
+  const redresse = t => { const u = BZ.redr(tr(t, 0, .6)), l = Math.sin(Math.PI * tr(t, 0, .6)); return `translate(0px,${px(yP * (1 - u))}) rotate(${(-2.2 * (1 - u)).toFixed(3)}deg) scale(${(1 + .006 * l).toFixed(4)})`; };
   // ombre portée par la courbure sur la table (hors de la feuille, qui est découpée sous le pli)
   const sol = document.createElement('i'); sol.className = 'plisol'; sol.setAttribute('aria-hidden', 'true');
   Object.assign(sol.style, { left: paper.offsetLeft + 'px', top: paper.offsetTop + 'px', width: paper.offsetWidth + 'px', transformOrigin: paper.style.transformOrigin });
