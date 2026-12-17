@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-38';
-import { store, surEcriture } from './store.js?v=2026.12.17-38';
-import { on, emit } from './events.js?v=2026.12.17-38';
-import { R, IA, flush } from './rates.js?v=2026.12.17-38';
-import { fusionner, canon } from './synchro.js?v=2026.12.17-38';
-import { graines } from './gouts.js?v=2026.12.17-38';
-import { toast } from './ui/toast.js?v=2026.12.17-38';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-40';
+import { store, surEcriture } from './store.js?v=2026.12.17-40';
+import { on, emit } from './events.js?v=2026.12.17-40';
+import { R, IA, flush } from './rates.js?v=2026.12.17-40';
+import { fusionner, canon } from './synchro.js?v=2026.12.17-40';
+import { graines } from './gouts.js?v=2026.12.17-40';
+import { toast } from './ui/toast.js?v=2026.12.17-40';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -58,7 +58,9 @@ async function charger() {
   const [a, au, fs] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
   const app = a.initializeApp(firebaseConfig);
   const auth = au.getAuth(app);
-  let db; try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); } catch { db = fs.getFirestore(app); }
+  // cache en mémoire seulement : l'appli garde déjà tout dans son stockage local, et le cache IndexedDB de Firestore
+  // plante sur certains téléphones (« INTERNAL ASSERTION FAILED: Unexpected state », Safari/iOS, plusieurs onglets)
+  let db; try { db = fs.initializeFirestore(app, { localCache: fs.memoryLocalCache() }); } catch { db = fs.getFirestore(app); }
   fb = { app, auth, db, au, fs };
   au.onAuthStateChanged(auth, u => u ? demarrer(u) : arreter());
   return fb;
@@ -126,10 +128,19 @@ async function demarrer(u) {
         distant.set(id, d); ch.push([id, d]);
       }
       if (ch.length) { appliquer(ch); planifier(400); NU.at = Date.now(); if (NU.etat !== 'erreur') NU.etat = 'ok'; signal(); }
-    }, e => { NU.etat = 'erreur'; NU.err = message(e); signal(); });
+    }, e => { NU.etat = 'erreur'; NU.err = message(e); signal(); relancer(u, e); });
     pousser();                                   // 3) ce que l'appareil a de plus (documents modifiés seulement)
     resume();
-  } catch (e) { NU.etat = 'erreur'; NU.err = message(e); signal(); }
+  } catch (e) { NU.etat = 'erreur'; NU.err = message(e); signal(); relancer(u, e); }
+}
+/** Erreur interne de Firestore (état corrompu) : on repart d'une instance neuve, une fois par minute au plus. */
+let derniereRelance = 0;
+async function relancer(u, e) {
+  if (!/INTERNAL ASSERTION|Unexpected state/i.test(String(e?.message || e)) || Date.now() - derniereRelance < 60e3) return;
+  derniereRelance = Date.now(); arreter();
+  try { await fb.fs.terminate(fb.db); } catch {}
+  try { fb.db = fb.fs.initializeFirestore(fb.app, { localCache: fb.fs.memoryLocalCache() }); } catch { try { fb.db = fb.fs.getFirestore(fb.app); } catch {} }
+  setTimeout(() => demarrer(u), 500);
 }
 function arreter() { stop?.(); stop = null; col = null; distant = new Map(); }
 
