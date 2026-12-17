@@ -518,6 +518,12 @@
 /* calques fixes de la feuille (vieillissement, pli central, ombre portée) : sur leur propre couche, rastérisés une fois,
    au lieu d'être repeints avec tout le journal à chaque image d'une animation */
 .qj .paper:after,.qj .paper:before,.qj .paper>.ombre{will-change:transform}
+/* couches stables : le journal et le contenu des surcouches gardent leur propre couche AVANT, PENDANT et APRÈS leur
+   mouvement. Sans cela, à la fin de chaque animation (dépliage, page tournée, coupure déroulée, encart posé), Chrome
+   retirait la couche animée (journal, .scroll de la page spéciale, .clip de l'article…) et repeignait son contenu dans une
+   autre couche : tant que cette nouvelle couche n'était pas rastérisée, une image s'affichait sans elle, et l'on voyait la
+   page du dessous et la barre du bas pendant une image. */
+.qj .paper,.qj .ov.on .fond,.qj .ov.on .scroll,.qj .ov.on .sheetx,.qj .ov.on .clipw,.qj .ov.on .clip,.qj .ov.on .csh{will-change:transform}
 
 /* ---------- ordinateur, retours fondateur (pc 3) ----------
    La cote occupe toute la colonne de droite (une, sommaire, sorties, météo) et se remplit jusqu'en bas (JS : equilibrer,
