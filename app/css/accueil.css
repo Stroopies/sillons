@@ -420,3 +420,6 @@
 .guide.libre{pointer-events:none}
 .guide.libre .bub{pointer-events:auto}
 .guide .bub .g-faire{margin-top:8px;font-weight:700;color:#B33E1B}
+/* le guide s'efface pendant une animation qu'on doit voir (journal qui se déplie) */
+.guide.cache{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.guide{transition:opacity .3s ease}

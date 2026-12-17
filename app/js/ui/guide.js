@@ -2,15 +2,15 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-64';
-import { store } from '../store.js?v=2026.12.17-64';
-import { on } from '../events.js?v=2026.12.17-64';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-64';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-64';
-import { ouvrirCle } from './cle.js?v=2026.12.17-64';
-import { spOn } from '../spotify.js?v=2026.12.17-64';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-64';
-import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-64';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-65';
+import { store } from '../store.js?v=2026.12.17-65';
+import { on } from '../events.js?v=2026.12.17-65';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-65';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-65';
+import { ouvrirCle } from './cle.js?v=2026.12.17-65';
+import { spOn } from '../spotify.js?v=2026.12.17-65';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-65';
+import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-65';
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -51,7 +51,7 @@ const MONDE = {
     { el: () => vis('#aPassBtn'), k: 'Ailleurs', h: 'Ton passeport.', b: '<p>Chaque pays écouté y laisse un visa. Combien de tampons iras-tu chercher ?</p>' },
   ] },
   aujourdhui: { pret: () => { if (!vis('.qj .paper')) return false; if (!$('.qj .paper.folded')) { replierJournal(); return false; } return true; }, etapes: [   // journal replié pour le tuto
-    { el: () => vis('.qj .paper .top', '.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
+    { el: () => vis('.qj .paper .top', '.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), anim: () => $('.qj .paper'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
     { el: () => vis('.qj .unebox'), k: 'Aujourd’hui', h: 'La une.', b: '<p>Le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
     { el: () => vis('.qj .qp2'), k: 'Aujourd’hui', h: 'La cote des titres.', b: '<p>Page 2 : le top 50 de chaque pays, à écouter d’un geste. Change de pays avec les onglets ; le supplément saumon donne le classement complet.</p>' },
     { el: () => vis('.qj .qp3'), k: 'Aujourd’hui', h: 'Tes sorties.', b: '<p>Page 3 : les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.</p>' },
@@ -116,13 +116,21 @@ function show() {
   const libre = !!st.faire && r; $('#guide').classList.toggle('libre', libre); $('#gNext').hidden = libre;
   if ($('#main')) $('#main').inert = !libre;
   clearInterval(G.attente);
-  if (libre) { const g = G; g.attente = setInterval(() => { if (G !== g) return clearInterval(g.attente); if (!st.faire()) return placer(); clearInterval(g.attente); $('#guide').classList.remove('libre'); $('#main').inert = true; setTimeout(() => { if (G === g && g.i < g.etapes.length - 1) { g.i++; show(); } else if (G === g) close(true); }, 1100); }, 150); }
+  if (libre) { const g = G; g.attente = setInterval(() => { if (G !== g) return clearInterval(g.attente); if (!st.faire()) return placer(); clearInterval(g.attente); $('#guide').classList.remove('libre'); $('#guide').classList.add('cache'); $('#main').inert = true;
+    // le guide s'efface le temps de l'animation (ex. le journal qui se déplie), puis revient à l'étape suivante
+    const t0 = performance.now(); let calme = 0;
+    const apres = () => { if (G !== g) return $('#guide').classList.remove('cache');
+      const anim = (st.anim?.() || document).getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+      calme = anim ? 0 : calme + 1;
+      if ((calme < 3 || performance.now() - t0 < 600) && performance.now() - t0 < 5000) return setTimeout(apres, 120);
+      $('#guide').classList.remove('cache'); if (g.i < g.etapes.length - 1) { g.i++; show(); } else close(true); };
+    setTimeout(apres, 300); }, 150); }
 }
 function lancer(etapes, fin) {
   if (actif()) return;
   G = { etapes, i: 0, fin }; openLayer($('#guide'), document.activeElement); requestAnimationFrame(show);
 }
-function close(suivant) { if (!G) return; clearInterval(G.attente); $('#guide').classList.remove('libre'); $('#gNext').hidden = false; const f = G.fin, ap = suivant && G.etapes[G.i]?.apres; G = null; closeLayer($('#guide')); f?.(); ap?.(); }
+function close(suivant) { if (!G) return; clearInterval(G.attente); $('#guide').classList.remove('libre', 'cache'); $('#gNext').hidden = false; const f = G.fin, ap = suivant && G.etapes[G.i]?.apres; G = null; closeLayer($('#guide')); f?.(); ap?.(); }
 
 export function openGuide() {
   if (location.hash && location.hash !== '#/' && location.hash !== '#') { location.hash = '#/'; setTimeout(openGuide, 350); return; }

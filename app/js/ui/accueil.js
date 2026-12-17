@@ -4,22 +4,22 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-64';
-import { pochetteDe } from '../pochettes.js?v=2026.12.17-64';
-import { on } from '../events.js?v=2026.12.17-64';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-64';
-import { getRate, R } from '../rates.js?v=2026.12.17-64';
-import { store } from '../store.js?v=2026.12.17-64';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-64';
-import { meLink } from './header.js?v=2026.12.17-64';
-import { love, nope } from './gestes.js?v=2026.12.17-64';
-import { poser, openFull } from './lecteur.js?v=2026.12.17-64';
-import { entrerMonde } from './transition.js?v=2026.12.17-64';
-import { openGuide } from './guide.js?v=2026.12.17-64';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-64';
-import { cached } from '../surprise.js?v=2026.12.17-64';
-import { NAME } from '../archives.js?v=2026.12.17-64';
-import { demainResume } from '../mondes/demain.js?v=2026.12.17-64';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-65';
+import { pochetteDe } from '../pochettes.js?v=2026.12.17-65';
+import { on } from '../events.js?v=2026.12.17-65';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-65';
+import { getRate, R } from '../rates.js?v=2026.12.17-65';
+import { store } from '../store.js?v=2026.12.17-65';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-65';
+import { meLink } from './header.js?v=2026.12.17-65';
+import { love, nope } from './gestes.js?v=2026.12.17-65';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-65';
+import { entrerMonde } from './transition.js?v=2026.12.17-65';
+import { openGuide } from './guide.js?v=2026.12.17-65';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-65';
+import { cached } from '../surprise.js?v=2026.12.17-65';
+import { NAME } from '../archives.js?v=2026.12.17-65';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-65';
 
 export const home = { state: 'loading', rel: null, out: false };
 
