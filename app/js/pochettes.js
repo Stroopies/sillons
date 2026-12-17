@@ -2,11 +2,11 @@
 // « À suivre », notes, likes…) voit sa pochette cherchée en arrière-plan — par lots sur Spotify si relié, sinon sur
 // Deezer —, gardée en cache local (sillons.app.cache.pochettes, recalculable, non synchronisé), puis l'événement
 // « pochettes » redessine les listes. Le titre en cours est servi en premier.
-import { on, emit } from './events.js?v=2026.12.18-2';
-import { store } from './store.js?v=2026.12.18-2';
-import { P, current } from './player.js?v=2026.12.18-2';
-import { dz, findDz } from './deezer.js?v=2026.12.18-2';
-import { spOn, spApi } from './spotify.js?v=2026.12.18-2';
+import { on, emit } from './events.js?v=2026.12.18-3';
+import { store } from './store.js?v=2026.12.18-3';
+import { P, current } from './player.js?v=2026.12.18-3';
+import { dz, findDz } from './deezer.js?v=2026.12.18-3';
+import { spOn, spApi } from './spotify.js?v=2026.12.18-3';
 
 const CLE = 'app.cache.pochettes', MAX = 6000;
 let C = store.get(CLE, null) || {};            // clé du titre → url ('' = cherchée sans succès, retentée après 7 jours)

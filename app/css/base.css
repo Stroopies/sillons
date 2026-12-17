@@ -125,8 +125,5 @@ html.rm .passage{display:none!important}
 .det-raye{position:fixed;z-index:200;pointer-events:none;overflow:visible}
 .det-raye path{fill:none;stroke:#F5EBDD;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;filter:drop-shadow(0 0 3px rgba(255,255,255,.7))}
 .det-goutte{position:fixed;z-index:200;width:7px;height:7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,rgba(160,220,255,.7) 60%,rgba(120,190,255,.2));box-shadow:0 0 4px rgba(170,225,255,.8)}
-.det-visa{position:fixed;z-index:200;pointer-events:none;min-width:118px;padding:10px 14px 9px;border:3px double #B8402A;border-radius:12px;color:#B8402A;background:rgba(251,244,230,.9);text-align:center;
-  font-family:'Courier Prime','Courier New',monospace;box-shadow:0 6px 18px rgba(20,49,92,.25)}
-.det-visa small{display:block;font-size:10px;letter-spacing:.14em}
-.det-visa b{display:block;font:800 30px/1.05 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.04em;margin:2px 0}
-.det-visa span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+.h-bg circle.bub{transform-box:fill-box;transform-origin:center}

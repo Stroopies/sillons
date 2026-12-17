@@ -1,11 +1,10 @@
 // Petits détails : les interactions qui font la différence. Tout se branche sur l'existant (observateur + écouteurs
-// globaux), les mondes n'appellent que vibreAnnee (Hier) et tamponVisa (Ailleurs).
+// globaux), Hier appelle vibreAnnee.
 //  - disques qu'on lance du doigt (accueil, profil) et qu'on freine en posant le doigt (lecteur) ;
 //  - gerbe de cœurs sur J'aime, rayure sur le disque pour J'aime pas ;
-//  - bulles des années 2000 qui éclatent (Hier), tampon EXCLUSIF qui s'abat sur la une (Aujourd'hui),
-//    tampon de visa qui s'imprime puis file au passeport (Ailleurs).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-2';
-import { store } from '../store.js?v=2026.12.18-2';
+//  - bulles des années 2000 qui éclatent (Hier), tampon EXCLUSIF qui s'abat sur la une (Aujourd'hui).
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-3';
+import { store } from '../store.js?v=2026.12.18-3';
 
 const reduit = () => motion.reduced;
 const route = () => document.body.dataset.route || 'accueil';
@@ -98,8 +97,9 @@ export function vibreAnnee(decennie) {
 }
 function bulle(ev) {
   if (route() !== 'hier' || reduit() || ev.target.closest('button, a, input, [role="slider"], .h-hit, .h-stage, .h-strip, .mbar, #mini, .full')) return;
-  for (const b of $$('.h-bg.b5.on .h-bul > i')) {
-    if (!b.offsetWidth) continue;   // sur téléphone, seules certaines bulles sont affichées
+  // les bulles du décor (dessinées dans l'image de fond) et celles qui le prolongent sur ordinateur
+  for (const b of [...$$('.h-bg.b5.on circle.bub'), ...$$('.h-bg.b5.on .h-bul > i')]) {
+    if (!b.getBoundingClientRect().width) continue;   // sur téléphone, seules certaines bulles sont affichées
     if (b.dataset.eclate) continue;
     const r = b.getBoundingClientRect(), R = r.width / 2;
     if (Math.hypot(ev.clientX - (r.left + R), ev.clientY - (r.top + R)) > R + 6) continue;
@@ -109,32 +109,11 @@ function bulle(ev) {
       const a = i / 7 * Math.PI * 2 + Math.random() * .4, d = R * (.9 + Math.random() * .6);
       g.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: .9 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(.3)`, opacity: 0 }], { duration: 420, easing: 'ease-out' }).finished.then(() => g.remove(), () => g.remove());
     }
-    b.animate([{ scale: 1, opacity: 1 }, { scale: 1.35, opacity: .5, offset: .5 }, { scale: 1.6, opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {
-      setTimeout(() => { b.getAnimations().forEach(a => a.effect?.getKeyframes?.().some(k => 'scale' in k) && a.cancel()); b.animate([{ opacity: 0, scale: .3 }, { opacity: 1, scale: 1 }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1.2)' }); delete b.dataset.eclate; }, 3500 + Math.random() * 3000);
+    b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: .5, offset: .5 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {
+      setTimeout(() => { b.getAnimations().forEach(a => a.effect?.getKeyframes?.().some(k => k.opacity === '0' || k.opacity === 0) && a.cancel()); b.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1.2)' }); delete b.dataset.eclate; }, 3500 + Math.random() * 3000);
     }, () => { });
     return;
   }
-}
-
-// ---------------- Ailleurs : le tampon de visa ----------------
-/** Nouveau pays visité : un visa s'imprime sur le billet, puis file vers le passeport. */
-export function tamponVisa(code, pays) {
-  if (reduit()) return;
-  const dest = ['.ail .ac-ppt', '#aPassBtn'].map(s => $(s)).find(e => e && e.offsetParent);
-  const zone = $('.ail .ticket') || $('.ail'); if (!zone) return;
-  const z = zone.getBoundingClientRect(), d = new Date();
-  const t = document.createElement('div'); t.className = 'det-visa';
-  t.innerHTML = `<small>VISA · ${esc(d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }).toUpperCase())}</small><b>${esc(code)}</b><span>${esc(pays)}</span>`;
-  t.style.left = (z.left + z.width * .32) + 'px'; t.style.top = (z.top + z.height * .5) + 'px';
-  document.body.appendChild(t);
-  const rot = -10 + Math.random() * 8;
-  const pose = t.animate([{ transform: `translate(-50%,-50%) scale(2.6) rotate(${rot - 14}deg)`, opacity: 0 }, { transform: `translate(-50%,-50%) scale(.9) rotate(${rot}deg)`, opacity: 1, offset: .55 }, { transform: `translate(-50%,-50%) scale(1.04) rotate(${rot}deg)`, offset: .8 }, { transform: `translate(-50%,-50%) scale(1) rotate(${rot}deg)`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
-  zone.animate([{ translate: '0 0' }, { translate: '0 3px', offset: .5 }, { translate: '0 0' }], { duration: 200, delay: 260 });
-  pose.finished.then(() => new Promise(r => setTimeout(r, 1100))).then(() => {
-    const a = t.getBoundingClientRect(), b = dest?.getBoundingClientRect();
-    const dx = b ? b.left + b.width / 2 - (a.left + a.width / 2) : 0, dy = b ? b.top + b.height / 2 - (a.top + a.height / 2) : -40;
-    return t.animate([{ transform: `translate(-50%,-50%) rotate(${rot}deg)`, opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.25) rotate(${rot + 20}deg)`, opacity: .2 }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished;
-  }).then(() => { t.remove(); dest?.animate([{ scale: 1 }, { scale: 1.18 }, { scale: .96 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); }, () => t.remove());
 }
 
 // ---------------- Aujourd'hui : le tampon EXCLUSIF ----------------

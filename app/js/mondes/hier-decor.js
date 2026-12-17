@@ -104,7 +104,7 @@ export const BG = [
       <linearGradient id="sw6" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <path d="M-20,742 C90,700 220,780 410,712" fill="none" stroke="url(#sw6)" stroke-width="14" opacity=".8"/>
     <g fill="none" stroke-linecap="round"><path d="M-10,200 C20,168 44,196 70,172" stroke="#1E8FD0" stroke-width="9"/><path d="M-10,214 C20,182 44,210 66,188" stroke="#fff" stroke-width="5"/><path d="M400,200 C370,168 346,196 320,172" stroke="#1E8FD0" stroke-width="9"/><path d="M400,214 C370,182 346,210 324,188" stroke="#fff" stroke-width="5"/></g>
-    ${[[30, 200, 20], [364, 240, 14], [366, 450, 22], [24, 430, 12], [362, 170, 7], [20, 140, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#bub)" stroke="#fff" stroke-opacity=".7"/>`).join('')}
+    ${[[30, 200, 20], [364, 240, 14], [366, 450, 22], [24, 430, 12], [362, 170, 7], [20, 140, 10]].map(([x, y, r]) => `<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="url(#bub)" stroke="#fff" stroke-opacity=".7"/>`).join('')}
     <g fill="#fff">${[[34, 300], [356, 330], [90, 176]].map(([x, y]) => `<path d="M${x},${y - 9} Q${x + 1.5},${y - 1.5} ${x + 9},${y} Q${x + 1.5},${y + 1.5} ${x},${y + 9} Q${x - 1.5},${y + 1.5} ${x - 9},${y} Q${x - 1.5},${y - 1.5} ${x},${y - 9}Z"/>`).join('')}</g>`),
   `<div class="grid"></div><div class="halo"></div><div class="waves"></div>` +
     SVG(`<defs><linearGradient id="eqg" x1="0" x2="1"><stop offset="0" stop-color="#FF6B57"/><stop offset=".5" stop-color="#9B7BFF"/><stop offset="1" stop-color="#3D5AFE"/></linearGradient></defs>
