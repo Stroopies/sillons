@@ -7,19 +7,19 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-18';
-import { store, surEcriture } from './store.js?v=2026.12.17-18';
-import { on, emit } from './events.js?v=2026.12.17-18';
-import { R, IA } from './rates.js?v=2026.12.17-18';
-import { fusionner } from './synchro.js?v=2026.12.17-18';
-import { graines } from './gouts.js?v=2026.12.17-18';
-import { toast } from './ui/toast.js?v=2026.12.17-18';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-19';
+import { store, surEcriture } from './store.js?v=2026.12.17-19';
+import { on, emit } from './events.js?v=2026.12.17-19';
+import { R, IA } from './rates.js?v=2026.12.17-19';
+import { fusionner } from './synchro.js?v=2026.12.17-19';
+import { graines } from './gouts.js?v=2026.12.17-19';
+import { toast } from './ui/toast.js?v=2026.12.17-19';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const paquet = k => 'n' + String(hash(k) % N).padStart(2, '0');
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
-const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source'];
+const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une'];
 const SUIVIES = new Set(['rates', 'dels', 'follows', 'fdels', 'ccov', 'stars', 'ren', 'app.ia', 'app.excl', 'app.passeport', 'app.ailleurs', ...REGLAGES]);
 
 export const NU = { user: null, etat: 'hors', err: '', at: 0 };
@@ -119,6 +119,9 @@ function documents() {
 const flushLocal = () => { R.rates = store.get('rates', R.rates) || R.rates; };
 // tables propres à la nouvelle appli : entrées datées + suppressions datées (supp)
 const TABLES = { ia: () => store.get('app.ia', {}), excl_artists: () => store.get('app.excl', { artists: {}, genres: {} }).artists || {}, excl_genres: () => store.get('app.excl', { artists: {}, genres: {} }).genres || {}, passeport: () => store.get('app.passeport', {}) };
+/** Une du jour : même une sur tous les appareils. Le jour le plus récent l’emporte ; pour un même jour, la une choisie
+ * le plus tôt (sa date de synchro décroît avec l’heure du choix). */
+const datUne = (v, now) => { const j = Date.parse(v?.jour || ''); if (!j || !v?.t) return now; return j + 864e5 - Math.min(864e5 - 1, Math.max(0, v.t - j)); };
 const quand = e => e?.at ?? e?.dernier ?? e?.premier ?? 0;
 function perso() {
   const miroir = store.get('app.nuage.miroir', {}), supp = store.get('app.nuage.supp', {}), now = Date.now(), out = {};
@@ -128,7 +131,7 @@ function perso() {
     miroir[t] = Object.keys(L);
   }
   const reg = store.get('app.nuage.reg', {});
-  for (const k of REGLAGES) { const v = store.get(k, null); if (canon(v) !== canon(reg[k]?.v ?? null)) reg[k] = { v, at: now }; }
+  for (const k of REGLAGES) { const v = store.get(k, null); if (canon(v) !== canon(reg[k]?.v ?? null)) reg[k] = { v, at: k === 'app.auj.une' ? datUne(v, now) : now }; }
   store.set('app.nuage.miroir', miroir); store.set('app.nuage.supp', supp); store.set('app.nuage.reg', reg);
   out.reglages = reg; out.supp = supp; out.ailleurs = store.get('app.ailleurs', null);
   return out;

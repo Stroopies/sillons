@@ -1,21 +1,21 @@
 // Profil (forme de la maquette ux-v5) : ton disque, tes goûts en une phrase, tes quatre mondes, tes notes,
 // l'écoute, les comptes, les réglages et le Labo (l'ancienne app, réservée au fondateur).
 // Tout est calculé à partir de tes vraies notes (sillons.rates) et de tes likes Spotify.
-import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.17-18';
-import { on, emit } from '../events.js?v=2026.12.17-18';
-import { store, session } from '../store.js?v=2026.12.17-18';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-18';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.17-18';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-18';
-import { header, meDisc } from './header.js?v=2026.12.17-18';
-import { toast } from './toast.js?v=2026.12.17-18';
-import { openGuide } from './guide.js?v=2026.12.17-18';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-18';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-18';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-18';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-18';
-import { discHtml } from './lecteur.js?v=2026.12.17-18';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-18';
+import { $, $$, esc, ic, nfr, motion } from '../util.js?v=2026.12.17-19';
+import { on, emit } from '../events.js?v=2026.12.17-19';
+import { store, session } from '../store.js?v=2026.12.17-19';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-19';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.17-19';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-19';
+import { header, meDisc } from './header.js?v=2026.12.17-19';
+import { toast } from './toast.js?v=2026.12.17-19';
+import { openGuide } from './guide.js?v=2026.12.17-19';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-19';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-19';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-19';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-19';
+import { discHtml } from './lecteur.js?v=2026.12.17-19';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-19';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 const ui = { tab: 'like', shown: 30, fix: false };

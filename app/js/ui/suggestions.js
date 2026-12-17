@@ -1,12 +1,12 @@
 // Mise en route du profil : après la connexion à Spotify, Sillons propose une grille d'artistes à suivre,
 // tirée des goûts Spotify de l'utilisateur (ses artistes les plus écoutés, ceux qu'il suit déjà sur Spotify,
 // et ceux qui reviennent le plus dans ses titres likés). Une seule fois d'office, puis depuis Profil.
-import { esc, norm } from '../util.js?v=2026.12.17-18';
-import { store } from '../store.js?v=2026.12.17-18';
-import { R } from '../rates.js?v=2026.12.17-18';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-18';
-import { suivi, suivreEnLot } from './artiste.js?v=2026.12.17-18';
-import { toast } from './toast.js?v=2026.12.17-18';
+import { esc, norm } from '../util.js?v=2026.12.17-19';
+import { store } from '../store.js?v=2026.12.17-19';
+import { R } from '../rates.js?v=2026.12.17-19';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-19';
+import { suivi, suivreEnLot } from './artiste.js?v=2026.12.17-19';
+import { toast } from './toast.js?v=2026.12.17-19';
 
 const FAIT = 'app.suggestionsVues';
 
