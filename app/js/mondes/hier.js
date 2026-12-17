@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-36';
-import { store } from '../store.js?v=2026.12.17-36';
-import { on } from '../events.js?v=2026.12.17-36';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-36';
-import { header } from '../ui/header.js?v=2026.12.17-36';
-import { toast } from '../ui/toast.js?v=2026.12.17-36';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-36';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-36';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-36';
-import * as base from '../base.js?v=2026.12.17-36';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-36';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-38';
+import { store } from '../store.js?v=2026.12.17-38';
+import { on } from '../events.js?v=2026.12.17-38';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-38';
+import { header } from '../ui/header.js?v=2026.12.17-38';
+import { toast } from '../ui/toast.js?v=2026.12.17-38';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-38';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-38';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-38';
+import * as base from '../base.js?v=2026.12.17-38';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-38';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -65,7 +65,7 @@ function drawHier(view) {
   view.className = 'view hier w-hier';
   view.dataset.c = H.era; view.dataset.e = H.shown;
   view.innerHTML = `<div class="h-lay">${sideAnnHTML()}<div class="hs-w"><div class="hs" id="hs">
-    <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
+    <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 5 ? BULLES : ''}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
     ${header({ titre: 'Hier', monde: 'hier' }).replace('<span class="ttl">Hier</span>', '<span class="ttl"><b>Hier</b> · <span id="hEra"></span></span>')}
     <div class="h-ttop"><div class="h-eyb">Remonter le temps</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
     <div class="h-stage" id="hStage">
@@ -158,6 +158,15 @@ function fit() {
 addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 250));
+
+/** Années 2000 (Frutiger Aero) : bulles translucides qui prolongent le motif sur tout le décor ordinateur.
+ *  Positions en % de la boîte du décor ; « m » = aussi sur téléphone (bords du cadre, loin du disque).
+ *  Dessinées en CSS (dégradés) à la taille réelle : le décor ordinateur est en zoom, pas en scale. */
+const BULLES = '<div class="h-bul">' + [
+  [6, 14, 46, 0], [15, 34, 22, 0], [3, 52, 70, 0], [11, 76, 34, 1], [21, 90, 52, 0], [27, 8, 18, 0], [33, 62, 26, 0],
+  [44, 93, 20, 0], [58, 4, 30, 0], [64, 88, 40, 0], [72, 22, 24, 0], [79, 56, 58, 0], [88, 9, 36, 0], [92, 38, 20, 1],
+  [95, 70, 44, 0], [85, 93, 24, 0], [52, 74, 16, 0], [7, 64, 14, 1], [90, 60, 12, 1],
+].map(([x, y, r, m], i) => `<i${m ? ' class="m"' : ''} style="left:${x}%;top:${y}%;--r:${r}px;--t:${(17 + (i * 7) % 13)}s;--o:${-(i * 3.1 % 11).toFixed(1)}s"></i>`).join('') + '</div>';
 
 /** Rotation du disque et de la lunette : posée directement sur leurs calques (une variable héritée sur la scène
  *  forçait le recalcul de style de tous les disques et de leurs dessins à chaque cran). */

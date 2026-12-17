@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-36';
-import { on, emit } from '../events.js?v=2026.12.17-36';
-import { store, session } from '../store.js?v=2026.12.17-36';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-36';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-36';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-36';
-import { lancements } from '../lancements.js?v=2026.12.17-36';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-36';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-36';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-36';
-import { header } from './header.js?v=2026.12.17-36';
-import { toast } from './toast.js?v=2026.12.17-36';
-import { openGuide } from './guide.js?v=2026.12.17-36';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-36';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-36';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-36';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-36';
-import { discHtml } from './lecteur.js?v=2026.12.17-36';
-import { cachedCount } from '../releases.js?v=2026.12.17-36';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-36';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-38';
+import { on, emit } from '../events.js?v=2026.12.17-38';
+import { store, session } from '../store.js?v=2026.12.17-38';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-38';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-38';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-38';
+import { lancements } from '../lancements.js?v=2026.12.17-38';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-38';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-38';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-38';
+import { header } from './header.js?v=2026.12.17-38';
+import { toast } from './toast.js?v=2026.12.17-38';
+import { openGuide } from './guide.js?v=2026.12.17-38';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-38';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-38';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-38';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-38';
+import { discHtml } from './lecteur.js?v=2026.12.17-38';
+import { cachedCount } from '../releases.js?v=2026.12.17-38';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-38';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -59,7 +59,7 @@ const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why })
 /** B1 · tout ce que tu aimes : tes J'aime (les plus récents d'abord), puis tes likes Spotify pas encore notés. */
 function likesTous() {
   const J = Object.values(R.rates).filter(e => e.r === 'like').sort((a, b) => (b.at || 0) - (a.at || 0)), vus = new Set(J.map(e => e.key));
-  const S = (R.likes || []).filter(l => l && !vus.has(l.key)).map(l => ({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }));
+  const S = (R.likes || []).filter(l => l && !vus.has(l.key) && !((R.dels[l.key] || 0) >= (l.added || 1))).map(l => ({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }));
   return J.concat(S);
 }
 const likesListe = () => filtre(likesTous(), ui.lq).map(e => enItem(e, 'Tes titres likés'));
@@ -164,9 +164,14 @@ function paysHtml() {
 let NOMS = null;
 const nomPays = iso => { try { NOMS ||= new Intl.DisplayNames(['fr'], { type: 'region' }); return NOMS.of(String(iso).toUpperCase()) || iso; } catch { return String(iso).toUpperCase(); } };
 
+/** État de la synchro Google, tel qu'il est vraiment : réception, envoi en attente, à jour, échec. */
+const nuTexte = () => !NU.user ? '' : NU.etat === 'erreur' ? 'Échec de la synchro' : NU.etat === 'synchro' ? 'Synchronisation…'
+  : NU.envoi ? 'Envoi de tes changements…' : NU.at ? 'À jour à ' + new Date(NU.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Connecté';
+let nuVu = '';
 function accHtml(me) {
+  nuVu = (NU.user?.uid || '') + '|' + (NU.etat === 'erreur') + '|' + NU.err;
   const pseudo = NU.user ? (NU.user.email || NU.user.nom) : '';
-  const nuTxt = NU.user ? (NU.etat === 'erreur' ? 'Échec de la synchro' : NU.etat === 'synchro' ? 'Synchronisation…' : NU.at ? 'À jour à ' + new Date(NU.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Connecté') : '';
+  const nuTxt = nuTexte();
   const spTxt = spOn() ? `Relié${me?.name ? ' · ' + me.name : ''}` : '';
   const g = NU.user
     ? `<button type="button" class="acc" id="accG" aria-expanded="${ui.acc === 'g'}" aria-controls="accP">${I('cloud')}<span class="t"><b>Synchro Google</b><small>${esc(nuTxt)}</small></span><span class="dot${NU.etat === 'erreur' ? ' ko' : ''}" role="img" aria-label="${NU.etat === 'erreur' ? 'en erreur' : 'active'}"></span></button>`
@@ -434,7 +439,14 @@ function bind() {
   });
 }
 bind();
-const re = () => { if (view?.isConnected) draw(); };
-on('rates', re); on('spotify', re); on('install', re); on('nuage', re); on('releases', re); on('lancements', re); on('origines', re);
+// un seul redessin par image, même si la synchro émet plusieurs événements d'affilée (notes, lancements, état)
+let reT = 0;
+const re = () => { if (!view?.isConnected || reT) return; reT = requestAnimationFrame(() => { reT = 0; if (view?.isConnected) draw(); }); };
+on('rates', re); on('spotify', re); on('install', re);
+// état de la synchro : on ne retouche que sa ligne (pas tout le profil, ni la liste B1 qu'on est en train de faire défiler)
+on('nuage', () => {
+  const sm = view?.isConnected && $('#accG small', view);
+  if (sm && nuVu === (NU.user?.uid || '') + '|' + (NU.etat === 'erreur') + '|' + NU.err) sm.textContent = nuTexte(); else re();
+}); on('releases', re); on('lancements', re); on('origines', re);
 on('synchro', () => { if (view?.isConnected && !view.contains(document.activeElement?.closest?.('#syForm'))) draw(); });
 addEventListener('online', re); addEventListener('offline', re);

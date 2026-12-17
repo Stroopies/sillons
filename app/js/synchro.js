@@ -4,9 +4,9 @@
 // (pour chaque entrée, la plus récente gagne : note ou suppression datée). Les champs dont la nouvelle appli ne se
 // sert pas (ccov, stars, ren) sont relus et réécrits tels quels ; les liens d'extraits (preview) ne sont jamais écrits.
 // La clé n'est envoyée qu'à api.github.com, jamais affichée ni écrite dans la console.
-import { store } from './store.js?v=2026.12.17-36';
-import { on, emit } from './events.js?v=2026.12.17-36';
-import { R, reindex, flush } from './rates.js?v=2026.12.17-36';
+import { store } from './store.js?v=2026.12.17-38';
+import { on, emit } from './events.js?v=2026.12.17-38';
+import { R, reindex, flush } from './rates.js?v=2026.12.17-38';
 
 export const gh = { repo: store.get('ghRepo', ''), token: store.get('ghToken', ''), sha: null };
 export const S = { ok: false, err: '', at: 0, busy: false };
@@ -21,16 +21,22 @@ function payload() {
   const L = loc();
   return { app: 'Sillons', version: 2, savedAt: Date.now(), rates, dels: R.dels, follows: R.follows, fdels: L.fdels, ccov: L.ccov, stars: L.stars, ren: L.ren };
 }
+/** JSON aux clés triées : deux appareils qui ont la même valeur obtiennent exactement la même chaîne. */
+export const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
+const sansP = e => { if (!e || typeof e !== 'object') return e; const { preview, ...r } = e; return r; };
+/** e (distant) l'emporte sur o (local) : plus récent ; à date égale, la version canonique la plus grande (sans l'extrait),
+ *  pour que tous les appareils gardent la même et n'aient plus rien à se renvoyer. */
+export const gagne = (e, o) => { const a = e?.at || 0, b = o?.at || 0; return a > b || (a === b && !!o && canon(sansP(e)) > canon(sansP(o))); };
 /** Fusion (reprise de mergeNotes du Labo) : renvoie true si quelque chose a changé ici. */
 export function fusionner(rem) {
   let changed = false, folChanged = false;
   const L = loc(), RT = R.rates, D = R.dels, F0 = R.follows, FD0 = L.fdels;
-  for (const [k, e] of Object.entries(rem.rates || {})) if ((e.at || 0) > Math.max(RT[k]?.at || 0, D[k] || 0)) { RT[k] = e; delete D[k]; changed = true; }
+  for (const [k, e] of Object.entries(rem.rates || {})) if ((e.at || 0) > (D[k] || 0) && (!RT[k] || gagne(e, RT[k]))) { RT[k] = e; delete D[k]; changed = true; }
   for (const [k, t] of Object.entries(rem.dels || {})) if (t > (D[k] || 0) && t > (RT[k]?.at || 0)) { if (RT[k]) { delete RT[k]; changed = true; } D[k] = t; }
-  for (const [k, e] of Object.entries(rem.ccov || {})) if ((e.at || 0) > (L.ccov[k]?.at || 0)) { L.ccov[k] = e; changed = true; }
-  for (const [k, e] of Object.entries(rem.follows || {})) if ((e.at || 0) > Math.max(F0[k]?.at || 0, FD0[k] || 0)) { F0[k] = e; delete FD0[k]; changed = folChanged = true; }
+  for (const [k, e] of Object.entries(rem.ccov || {})) if (!L.ccov[k] || gagne(e, L.ccov[k])) { L.ccov[k] = e; changed = true; }
+  for (const [k, e] of Object.entries(rem.follows || {})) if ((e.at || 0) > (FD0[k] || 0) && (!F0[k] || gagne(e, F0[k]))) { F0[k] = e; delete FD0[k]; changed = folChanged = true; }
   for (const [k, t] of Object.entries(rem.fdels || {})) if (t > (FD0[k] || 0) && t > (F0[k]?.at || 0)) { if (F0[k]) { delete F0[k]; changed = folChanged = true; } FD0[k] = t; }
-  for (const [k, e] of Object.entries(rem.stars || {})) if ((e.at || 0) > (L.stars[k]?.at || 0)) { L.stars[k] = e; changed = true; }
+  for (const [k, e] of Object.entries(rem.stars || {})) if (!L.stars[k] || gagne(e, L.stars[k])) { L.stars[k] = e; changed = true; }
   if (rem.ren) {
     const a = L.ren, b = rem.ren;
     if (b.id && (b.at || 0) > (a.at || 0)) { a.id = b.id; a.name = b.name; a.at = b.at; changed = true; }

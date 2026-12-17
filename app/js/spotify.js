@@ -3,11 +3,11 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.17-36';
-import { norm } from './util.js?v=2026.12.17-36';
-import { emit, on } from './events.js?v=2026.12.17-36';
-import { dz } from './deezer.js?v=2026.12.17-36';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.17-36';
+import { store } from './store.js?v=2026.12.17-38';
+import { norm } from './util.js?v=2026.12.17-38';
+import { emit, on } from './events.js?v=2026.12.17-38';
+import { dz } from './deezer.js?v=2026.12.17-38';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.17-38';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -121,7 +121,8 @@ export async function syncLikes() {
   }
   setLikes(all); store.set('spLikesAt', Date.now());
   let n = 0;
-  for (const l of all) { if (getRate(l)) continue; R.rates[l.key] = { key: l.key, title: l.title, artists: l.artists, year: l.year, cover: l.cover, spUri: l.uri, spArtist: l.spArtist, r: 'like', at: l.added || Date.now(), src: 'spotify' }; n++; }
+  // un like Spotify retiré ensuite dans Sillons (suppression datée, d'ici ou d'un autre appareil) ne revient pas, sauf s'il a été reliké depuis
+  for (const l of all) { if (getRate(l) || (R.dels[l.key] || 0) >= (l.added || 1)) continue; R.rates[l.key] = { key: l.key, title: l.title, artists: l.artists, year: l.year, cover: l.cover, spUri: l.uri, spArtist: l.spArtist, r: 'like', at: l.added || Date.now(), src: 'spotify' }; n++; }
   if (n) { store.set('rates', R.rates); }
   emit('rates', {}); return n;
 }
