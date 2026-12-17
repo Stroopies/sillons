@@ -1238,6 +1238,21 @@ def ecrire_tout(R, journal, meta, conf):
                 t.pop("ia", None)
     tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": gen, "pays": R["classements"], "viral": R["viraux"]})
 
+    # rang dans son pays (auditeurs/mois), pour chaque pays d'origine connu (Wikidata) : { iso: [rang, nombre d'artistes classés] }
+    par_pays = {}
+    for aid, f in fiches.items():
+        if aid in exclus or not f.get("auditeurs"):
+            continue
+        for iso in f.get("pays") or []:
+            par_pays.setdefault(iso, []).append((f["auditeurs"], aid))
+    for f in fiches.values():
+        f.pop("rang_pays", None)
+    for iso, L in par_pays.items():
+        L.sort(reverse=True)
+        for i, (_, aid) in enumerate(L):
+            fiches[aid].setdefault("rang_pays", {})[iso] = [i + 1, len(L)]
+    meta["rang_pays"] = {"pays": len(par_pays), "artistes": sum(len(L) for L in par_pays.values())}
+
     # fiches d'artistes, par seau (id → seau)
     par_seau, noms = {}, {}
     for aid, f in fiches.items():

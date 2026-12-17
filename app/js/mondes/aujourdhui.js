@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-30';
-import { store } from '../store.js?v=2026.12.17-30';
-import { on } from '../events.js?v=2026.12.17-30';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-30';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-30';
-import { header } from '../ui/header.js?v=2026.12.17-30';
-import { toast } from '../ui/toast.js?v=2026.12.17-30';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-30';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-30';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-30';
-import { distances } from '../gouts.js?v=2026.12.17-30';
-import * as base from '../base.js?v=2026.12.17-30';
-import { VERSION } from '../version.js?v=2026.12.17-30';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-31';
+import { store } from '../store.js?v=2026.12.17-31';
+import { on } from '../events.js?v=2026.12.17-31';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-31';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-31';
+import { header } from '../ui/header.js?v=2026.12.17-31';
+import { toast } from '../ui/toast.js?v=2026.12.17-31';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-31';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-31';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-31';
+import { distances } from '../gouts.js?v=2026.12.17-31';
+import * as base from '../base.js?v=2026.12.17-31';
+import { VERSION } from '../version.js?v=2026.12.17-31';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -881,3 +881,16 @@ on('rates', () => { if (vis() && J.charts) { renderCote(); majSorties(); } });
 on('sync', k => { if (k === 'app.auj.duree') J.duree = store.get('app.auj.duree', 30); else if (k === 'app.auj.cacher') J.cacher = store.get('app.auj.cacher', false); else return; if (vis() && J.charts) { renderCote(); majSorties(); } });
 on('route', r => { if (r === 'aujourdhui') return; for (const w of Object.values(wraps)) if (!w.hidden) fermer(w, true); });
 export const aujourdhuiState = J;
+
+// Cote des titres, onglets des pays : sur ordinateur, la molette et le glisser à la souris font défiler la rangée
+document.addEventListener('wheel', e => {
+  const c = e.target.closest?.('.qj .ctabs'); if (!c || c.scrollWidth <= c.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  const max = c.scrollWidth - c.clientWidth; if ((e.deltaY < 0 && c.scrollLeft <= 0) || (e.deltaY > 0 && c.scrollLeft >= max - 1)) return;
+  c.scrollLeft += e.deltaY; e.preventDefault();
+}, { passive: false });
+{
+  let g = null;
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; const c = e.target.closest?.('.qj .ctabs'); if (c && c.scrollWidth > c.clientWidth) g = { c, x: e.clientX, l: c.scrollLeft, bouge: false }; });
+  document.addEventListener('pointermove', e => { if (!g) return; const d = e.clientX - g.x; if (Math.abs(d) > 4) g.bouge = true; if (g.bouge) g.c.scrollLeft = g.l - d; });
+  document.addEventListener('pointerup', () => { if (g?.bouge) { const c = g.c, stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; c.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => c.removeEventListener('click', stop, { capture: true }), 50); } g = null; });
+}

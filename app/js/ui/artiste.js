@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.17-30';
-import { store } from '../store.js?v=2026.12.17-30';
-import { emit, on } from '../events.js?v=2026.12.17-30';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-30';
-import { setQueue, current, P } from '../player.js?v=2026.12.17-30';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-30';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-30';
-import { toast } from './toast.js?v=2026.12.17-30';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-30';
-import * as base from '../base.js?v=2026.12.17-30';
-import { VERSION } from '../version.js?v=2026.12.17-30';
+import { $, esc, norm } from '../util.js?v=2026.12.17-31';
+import { store } from '../store.js?v=2026.12.17-31';
+import { emit, on } from '../events.js?v=2026.12.17-31';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-31';
+import { setQueue, current, P } from '../player.js?v=2026.12.17-31';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-31';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-31';
+import { toast } from './toast.js?v=2026.12.17-31';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-31';
+import * as base from '../base.js?v=2026.12.17-31';
+import { VERSION } from '../version.js?v=2026.12.17-31';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -92,7 +92,7 @@ async function charger(a) {
   if (f && norm(f.nom) !== norm(a.nom) && !a.spId) f = null;
   const o = { nom: f?.nom || a.nom, spId: f?.id || a.spId || null, fiche: f, src: f ? 'base' : null };
   if (f) {
-    Object.assign(o, { image: big(f.image), auditeurs: f.auditeurs, abonnes: f.abonnes, tendance: f.tendance, villes: f.villes || [], rang: f.rang_mondial,
+    Object.assign(o, { image: big(f.image), auditeurs: f.auditeurs, abonnes: f.abonnes, tendance: f.tendance, villes: f.villes || [], rang: f.rang_mondial, rangPays: f.rang_pays || null,
       top: (f.top || []).map(t => ({ ...base.pisteTop(f, t), year: t.annee || undefined })),
       proches: (f.proches || []).slice(0, 12).map(([id, nom]) => ({ id, nom })),
       sorties: (f.sorties_recentes?.length ? f.sorties_recentes : f.derniere_sortie ? [f.derniere_sortie] : []).slice(0, 6),
@@ -163,6 +163,11 @@ export function ouvrirRecherche(from) {
 }
 
 // ---------------- petites aides ----------------
+/** Hors classement mondial : son rang dans son pays d'après les auditeurs/mois (calculé par le robot sur toute la base),
+ *  pour son premier pays, sinon le pays où il est le mieux classé. */
+const rangPays = o => { const R = o.rangPays; if (!R) return null; const P0 = (o.pays || [])[0];
+  const iso = P0 && R[P0] ? P0 : Object.keys(R).sort((a, b) => R[a][0] - R[b][0])[0]; if (!iso) return null;
+  return ['n° ' + R[iso][0], `${drapeau(iso)} ${paysNom(iso)}`]; };
 const drapeau = iso => /^[a-z]{2}$/i.test(iso || '') ? String.fromCodePoint(...[...iso.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '';
 let DN = null;
 const paysNom = iso => { try { DN ||= new Intl.DisplayNames(['fr'], { type: 'region' }); return DN.of(iso.toUpperCase()) || iso.toUpperCase(); } catch { return iso.toUpperCase(); } };
@@ -284,7 +289,7 @@ function html(o) {
   const annees = o.debut ? (o.fin && o.fin < new Date().getFullYear() - 1 ? `${o.debut}–${o.fin}` : `depuis ${o.debut}`) : '';
   const tend = o.tendance === 1 ? '<span class="up">▲ en hausse</span>' : o.tendance === -1 ? '<span class="dn">▼ en baisse</span>' : '';
   const meta = [P0 ? `<span>${drapeau(P0)} ${esc(paysNom(P0))}</span>` : '', annees ? `<span>${annees}</span>` : '', tend].filter(Boolean).join('<i aria-hidden="true">·</i>');
-  const chiffres = [o.auditeurs != null ? [court(o.auditeurs), 'auditeurs/mois'] : null, o.abonnes != null ? [court(o.abonnes), o.src === 'deezer' ? 'fans' : 'abonnés'] : null, o.rang ? ['n° ' + o.rang, 'mondial'] : null].filter(Boolean);
+  const chiffres = [o.auditeurs != null ? [court(o.auditeurs), 'auditeurs/mois'] : null, o.abonnes != null ? [court(o.abonnes), o.src === 'deezer' ? 'fans' : 'abonnés'] : null, o.rang ? ['n° ' + o.rang, 'mondial'] : rangPays(o)].filter(Boolean);
   const N = o.top?.length || 0, k = suivi({ nom, dzId: o.fiche?.deezer_artiste });
   const ia = estIA({ artists: [nom] });
   const autres = o.notes || [];
