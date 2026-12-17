@@ -57,7 +57,9 @@
   .full .fh .c{flex-direction:column;gap:2px}
   .full .fh .c b{display:block;font-size:13px}
   .full .fart{flex:none;height:212px;margin-top:6px;touch-action:auto}
-  .full .fart .stk{height:min(100cqh - 8px,72cqw)}
+  .full .fart .stk{height:min(100cqh - 6px,90cqw)}
+  .full .fh .c{border:0!important;padding:0!important}
+  .full .fh{border-bottom:0!important}
   .full .ft h2{-webkit-line-clamp:2}
   .full .seg button{flex-direction:column;gap:3px;font-size:13px}
   .full .frow{border-top:0;padding-top:0}
@@ -89,7 +91,7 @@
   /* platine en grand (F) : disque à gauche, file à droite */
   .full.big{position:fixed;inset:0 0 0 88px;width:auto;height:100vh;z-index:70;padding:28px 40px}
   .full.big .fmain{display:grid;grid-template-columns:auto minmax(320px,420px) minmax(260px,1fr);gap:40px;align-items:center}
-  .full.big .fart{width:min(560px,42vw);height:min(430px,40vw)}
+  .full.big .fart{width:min(460px,40vw);height:min(460px,40vw)}
   .full.big .plq{height:70vh}
 
   .monde .mo-body{max-width:760px;padding-top:20px}

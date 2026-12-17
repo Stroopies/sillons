@@ -1,17 +1,17 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-11';
-import { on } from '../events.js?v=2026.12.17-11';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-11';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-11';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-11';
-import { session } from '../store.js?v=2026.12.17-11';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-11';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-11';
-import { toast } from './toast.js?v=2026.12.17-11';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-11';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-11';
-import { on as on2 } from '../events.js?v=2026.12.17-11';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-13';
+import { on } from '../events.js?v=2026.12.17-13';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-13';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-13';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-13';
+import { session } from '../store.js?v=2026.12.17-13';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-13';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-13';
+import { toast } from './toast.js?v=2026.12.17-13';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-13';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-13';
+import { on as on2 } from '../events.js?v=2026.12.17-13';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 export function poser(el, it) { if (!el) return; const k = (it?.key || '') + '|' + (it?.cover || '') + '|' + (it?.world || ''); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = discHtml(it, 'spin'); }
@@ -68,54 +68,14 @@ function pourquoi(it) {
   return String(it.why || '').replace(/\s*«\s*([^»]*)»\s*/g, (m, q) => bad.some(b => norm(q).includes(b)) ? ' ' : m)
     .replace(/\s{2,}/g, ' ').replace(/^\s*·\s*|\s*·\s*$/g, '').trim();
 }
-// ---------------- l'objet de chaque univers (décor : aria-hidden, le sens est porté par les vrais contrôles) ----------------
-const pad = n => String(n).padStart(2, '0');
-const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const DECENNIE = ['années 50', 'années 60', 'années 70', 'années 80', 'années 90', 'années 2000', 'années 2010'];
-const STATIONS = ['Paris', 'Luxembourg', 'Monte-Carlo', 'Londres', 'Bruxelles'];
-const LIGNES = '<i class="gl"></i>'.repeat(9);
-function decor(it) {
-  const d = $('#fDeco'), sc = $('#fSc'); if (!d || !sc) return;
-  const w = it?.world || 'acc', [u, src] = enTete(P.ctx, it), h = hash(it?.key || it?.title || 'x');
-  const k = [w, it?.era, it?.key, P.i, P.ctx?.label].join('|'); if (d.dataset.k === k) return; d.dataset.k = k;
-  let D = '', S = '';
-  if (w === 'hier') {
-    const e = +it.era || 0, an = P.ctx?.y || '';
-    D = `<i class="rg"></i><i class="rair">On air</i><i class="rplate"><b>Sillons</b><small>${esc(an ? 'Modèle ' + an : DECENNIE[e] || '')}</small></i>`;
-    S = `<span class="fm"><em>FM</em>${[88, 92, 96, 100, 104, 108].map(x => `<b>${x}</b>`).join('')}<em>MHz</em></span>` + (e < 3 ? `<span class="po">${STATIONS.map(x => `<b>${x}</b>`).join('')}</span>` : '<span class="st"><em>Stéréo</em><em>Tuner</em><em>Auto</em></span>');
-  } else if (w === 'ailleurs') {
-    const ville = src || 'Ailleurs', lb = 'ABCDEF';
-    D = `<i class="bp-h"><b>Sillons Air</b><span>Carte d’embarquement</span></i>
-      <i class="bp-f"><span><small>Vol</small><b>SL ${100 + h % 900}</b></span><span><small>Porte</small><b>${lb[h % 6]}${1 + h % 24}</b></span><span><small>Siège</small><b>${pad((P.i || 0) + 1)}${lb[(h >> 3) % 6]}</b></span><span><small>Vers</small><b>${esc(ville)}</b></span></i>`;
-    S = `<b>Ici</b><b>${esc((P.ctx?.iso || ville.slice(0, 3)).toUpperCase())}</b>`;
-  } else if (w === 'aujourdhui') {
-    const t = new Date(), n = Math.floor((t - new Date(2024, 0, 1)) / 864e5);
-    const jour = t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    D = `<i class="np-m">Le Quotidien Sillons</i><i class="np-d"><span>${esc(jour)}</span><span>N° ${n}</span></i>
-      <i class="np-c"><b>À la une</b><em>${esc(src || 'Édition du jour')}</em>${LIGNES}</i>`;
-  } else if (w === 'demain') {
-    D = `<i class="sky"></i><i class="flr"><i class="grd"></i></i>
-      <i class="hud tl"><small>Fréquence</small><b>${esc(src || 'Demain')}</b></i><i class="hud tr"><small>Piste</small><b>${pad((P.i || 0) + 1)}</b></i>
-      <i class="hud bl"><small>Reste</small><b id="fRest">–:––</b></i><i class="hud br"><small>Signal</small><b class="sig"><i></i><i></i><i></i><i></i><i></i></b></i>`;
-  }
-  d.innerHTML = D; sc.innerHTML = S;
-}
-/** Le cadre de l'objet (poste, carte d'embarquement, page, console) va du haut jusqu'aux commandes. */
-function fitObj() {
-  const f = $('#full'), o = $('#fObj'); if (!f || !o) return;
-  const m = $('.fmain', f), c = $('.ctl', f); if (!m || !c) return;
-  o.style.height = Math.max(0, Math.round(c.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 10)) + 'px';
-}
 function paintFull(it) {
   const f = $('#full'); if (!f) return;
   f.className = 'full ' + themeOf(it) + (P.playing ? '' : ' paused') + (f.classList.contains('on') ? ' on' : '') + (f.classList.contains('big') ? ' big' : '');
   const [u, src] = enTete(P.ctx, it);
   $('#fKick').textContent = KICK[P.ctx?.world] || 'Ça joue';
   const c = $('#fCtx'); c.textContent = src ? `${u} · ${src}` : u; c.title = P.ctx?.label || '';
-  $('#fStamp').textContent = src || u;
-  const cov = safeImg(it?.cover), img = $('#fCov'), art = $('#fArt');
-  if (img.dataset.src !== (cov || '')) { img.dataset.src = cov || ''; if (cov) { img.onerror = () => art.classList.add('nocov'); img.src = cov; } else img.removeAttribute('src'); }
-  art.classList.toggle('nocov', !cov);
+  // étiquette de l'univers posée sur le disque (onglet « France, 1985 », tampon de la ville…) ; rien hors univers
+  const st = $('#fStamp'); st.textContent = P.ctx?.world ? (src || u) : ''; st.hidden = !P.ctx?.world || !it;
   if (!it) { $('#fFolRow').innerHTML = ''; $('#fT').textContent = 'Rien en lecture'; $('#fA').textContent = 'Touche ▶ sur l’accueil pour lancer Surprends-moi.'; $('#fWhy').textContent = ''; poser($('#fDisc'), null); return; }
   poser($('#fDisc'), it);
   $('#fT').textContent = it.title; $('#fT').title = it.title;
@@ -128,8 +88,6 @@ function paintFull(it) {
   const pl = $('#fPlay'); pl.innerHTML = ic(P.playing ? 'pause' : 'play'); pl.setAttribute('aria-label', P.playing ? 'Pause' : 'Lecture');
   const r = getRate(it)?.r;
   for (const b of $$('#fRate button')) b.setAttribute('aria-pressed', b.dataset.r === r);
-  f.classList.toggle('lk', r === 'like');
-  decor(it); requestAnimationFrame(fitObj);
   $('#fWith').innerHTML = `${ic('spk')}<span>${P.src === 'spotify' ? 'Spotify' : 'Extraits 30 s'}</span>`;
   $('#fWith').setAttribute('aria-label', `Écouter avec : ${P.src === 'spotify' ? 'Spotify' : 'extraits de 30 secondes'}. Changer`);
   $('#fOther').setAttribute('aria-pressed', profile.paused);
@@ -140,8 +98,6 @@ function paintProgress() {
   const p = P.dur ? Math.min(100, P.t / P.dur * 100) : 0;
   $('#mini .ring')?.style.setProperty('--p', p);
   $('#fDiscW')?.style.setProperty('--p', p);
-  $('#full .fmain')?.style.setProperty('--p', p.toFixed(1));
-  const rest = $('#fRest'); if (rest) rest.textContent = P.dur ? '−' + mmss(Math.max(0, P.dur - P.t)) : '–:––';
   const bar = $('#fBar'); if (bar) bar.style.setProperty('--p', p);
   const a = $('#fT0'), b = $('#fT1'); if (a) a.textContent = mmss(P.t); if (b) b.textContent = P.dur ? mmss(P.dur) : '–:––';
   $('#fBarW')?.setAttribute('aria-valuenow', Math.round(p));
@@ -177,7 +133,6 @@ async function openSource(from) {
 export function initLecteur() {
   const mini = $('#mini'), full = $('#full');
   glisserPourFermer(full);
-  if (window.ResizeObserver) new ResizeObserver(fitObj).observe($('.fmain', full));
   // barre du bas
   mini.addEventListener('click', e => {
     const g = e.target.closest('[data-g]')?.dataset.g;
