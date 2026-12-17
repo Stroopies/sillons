@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-62';
-import { store, surEcriture } from './store.js?v=2026.12.17-62';
-import { on, emit } from './events.js?v=2026.12.17-62';
-import { R, IA, flush } from './rates.js?v=2026.12.17-62';
-import { fusionner, canon } from './synchro.js?v=2026.12.17-62';
-import { graines } from './gouts.js?v=2026.12.17-62';
-import { toast } from './ui/toast.js?v=2026.12.17-62';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-63';
+import { store, surEcriture } from './store.js?v=2026.12.17-63';
+import { on, emit } from './events.js?v=2026.12.17-63';
+import { R, IA, flush } from './rates.js?v=2026.12.17-63';
+import { fusionner, canon } from './synchro.js?v=2026.12.17-63';
+import { graines } from './gouts.js?v=2026.12.17-63';
+import { toast } from './ui/toast.js?v=2026.12.17-63';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -28,7 +28,7 @@ const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source',
 const NH_L = 10;
 const LOURDS = {
   'app.listens': (a, b) => { const o = { ...(a || {}) }; for (const [k, n] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, n || 0); return o; },
-  'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])) }; },
+  'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])), noms: { ...(b?.noms || {}), ...(a?.noms || {}) } }; },
   'app.lancements': (a, b) => {
     const m = new Map(); for (const e of [...(a?.L || []), ...(b?.L || [])]) { if (!e?.label) continue; const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
       if (!o) { m.set(k, { ...e }); continue; }

@@ -9,19 +9,20 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-62';
-import { store } from '../store.js?v=2026.12.17-62';
-import { on } from '../events.js?v=2026.12.17-62';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-62';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-62';
-import { header } from '../ui/header.js?v=2026.12.17-62';
-import { toast } from '../ui/toast.js?v=2026.12.17-62';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-62';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-62';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-62';
-import { distances } from '../gouts.js?v=2026.12.17-62';
-import * as base from '../base.js?v=2026.12.17-62';
-import { VERSION } from '../version.js?v=2026.12.17-62';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-63';
+import { store } from '../store.js?v=2026.12.17-63';
+import { on } from '../events.js?v=2026.12.17-63';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-63';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-63';
+import { header } from '../ui/header.js?v=2026.12.17-63';
+import { toast } from '../ui/toast.js?v=2026.12.17-63';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-63';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-63';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-63';
+import { distances } from '../gouts.js?v=2026.12.17-63';
+import * as base from '../base.js?v=2026.12.17-63';
+import { VERSION } from '../version.js?v=2026.12.17-63';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-63';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -61,6 +62,9 @@ function memoire(c) {
     if (!j[code]) j[code] = ch.titres.map(t => idOf(t.uri));
   };
   for (const code of new Set(['global', pays0, J.ctry, J.sCtry])) garder(code);
+  // noms du top mondial : la nécrologie doit pouvoir nommer un titre qui n'est plus dans aucun classement
+  const noms = h.noms || {}; for (const t of c.pays.global?.titres || []) noms[idOf(t.uri)] = [t.titre, t.artistes?.[0]?.nom || '', t.uri];
+  const vus = new Set(Object.values(h.jours).flatMap(j => j.global || [])); h.noms = Object.fromEntries(Object.entries(noms).filter(([id]) => vus.has(id)));
   const dates = Object.keys(h.jours).sort().slice(-3); h.jours = Object.fromEntries(dates.map(d => [d, h.jours[d]]));
   store.set('app.auj.hist', h); J.hist = h;
 }
@@ -607,6 +611,17 @@ function bulletin(M) {
   const chaud = M[0], froid = M[M.length - 1];
   return `Plus le top d’un pays ressemble au top mondial, plus il fait chaud. Grand beau temps sur ${chaud.nom} (${Math.round(chaud.part * 100)} % de son top en commun avec le monde). Ciel bien à lui sur ${froid.nom} (${Math.round(froid.part * 100)} %) : la scène locale tient bon.`;
 }
+/** Titres sortis du top avant qu'on garde leurs noms : on les demande à Spotify (si relié), puis on redessine la rubrique. */
+let nommage = null;
+function nommer(ids) {
+  if (nommage || !spOn()) return;
+  nommage = spApi('/tracks?ids=' + ids.slice(0, 50).join(',')).then(r => {
+    const h = store.get('app.auj.hist', { jours: {} }); h.noms = h.noms || {}; let n = 0;
+    for (const t of r?.tracks || []) if (t?.id) { h.noms[t.id] = [t.name, t.artists?.[0]?.name || '', t.uri]; n++; }
+    if (!n) return; store.set('app.auj.hist', h); J.hist = h;
+    const L = J.view && $('.nList', J.view); if (L) L.innerHTML = necro();
+  }).catch(() => { }).finally(() => { setTimeout(() => { nommage = null; }, 6e4); });
+}
 function necro() {
   const W = J.charts.pays.global, a = avant('global');
   if (!a) return '<p class="empty">Premier relevé sur cet appareil : la rubrique paraîtra demain, quand on saura qui quitte le top.</p>';
@@ -614,7 +629,9 @@ function necro() {
   if (!partis.length) return '<p class="empty">Personne ne quitte le top aujourd’hui. Le carnet est vide.</p>';
   // les titres sortis ne sont plus dans le classement : on cherche leur nom dans les autres classements du jour
   const all = Object.values(J.charts.pays).flatMap(ch => ch.titres || []);
-  return partis.map((id, k) => { const t = all.find(x => idOf(x.uri) === id); const rg = a.ids.indexOf(id) + 1;
+  const nom = id => { const t = all.find(x => idOf(x.uri) === id); if (t) return t; const n = J.hist?.noms?.[id]; return n ? { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] } : null; };
+  const manquants = partis.filter(id => !nom(id)); if (manquants.length) nommer(manquants);
+  return partis.map((id, k) => { const t = nom(id); const rg = a.ids.indexOf(id) + 1;
     return t ? `<div class="dead${k >= 3 ? ' plus' : ''}"><b>« ${esc(t.titre)} »</b><span><i>${esc(t.artistes?.[0]?.nom || '')}</i> · ${rg}e du monde le ${esc(a.date)}, sorti du classement depuis.</span><button type="button" data-dead="${esc(t.uri)}">▶ Un dernier tour</button></div>`
       : `<div class="dead"><b>Un titre discret</b><span>${rg}e du monde le ${esc(a.date)}, parti sans laisser d’adresse.</span></div>`; }).join('');
 }
@@ -969,7 +986,7 @@ function bind() {
     if (b.closest('.openAll')) return ouvrirToutes(b.closest('.openAll'));
     const s = b.closest('.somm [data-p]'); if (s) { const f = $('.folio.' + s.dataset.p, v); scrollTo({ top: f.getBoundingClientRect().top + scrollY - 70, behavior: motion.reduced ? 'auto' : 'smooth' }); return; }
     const r = b.closest('.rart'); if (r) return ouvrirSortie(r.dataset.u, r);
-    const d = b.closest('[data-dead]'); if (d) { const t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: 'Nécrologie · un dernier tour' }], { ctx: { label: 'Aujourd’hui · un dernier tour', world: 'aujourdhui' }, autoplay: true }); toast(`Recueillement : un dernier tour pour « ${t.titre} »`); } return; }
+    const d = b.closest('[data-dead]'); if (d) { const n = Object.values(J.hist?.noms || {}).find(x => x[2] === d.dataset.dead), t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead) || (n && { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] }); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: 'Nécrologie · un dernier tour' }], { ctx: { label: 'Aujourd’hui · un dernier tour', world: 'aujourdhui' }, autoplay: true }); toast(`Recueillement : un dernier tour pour « ${t.titre} »`); } return; }
     const pa = b.closest('[data-pa]'); if (pa) { entourer(pa); setQueue(pistesPA(), { ctx: { label: 'Aujourd’hui · petites annonces', world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
     if (b.closest('.coupon')) { toast('Découpé ! Sillons reste gratuit, et tes données restent chez toi.'); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
