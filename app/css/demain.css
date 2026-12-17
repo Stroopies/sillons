@@ -192,3 +192,7 @@ html.rm .dem .dm-go svg,html.rm .dem .dm-go:before{transition:none}
 .dem .dm-next i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-weight:700;color:#1A0A14;background:linear-gradient(#FFE66B,#FF9A3D 50%,#FF2A6D)}
 .dem .dm-next span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dem .dm-next b{color:#FFF1F7}
+/* désodorisant soleil : un vrai pendule (js/ui/pendule.js) ; zone de prise élargie autour du petit soleil */
+.dem .fresh.pendu{pointer-events:auto;cursor:grab;touch-action:none;will-change:transform}
+.dem .fresh.pendu:active{cursor:grabbing}
+.dem .fresh.pendu:before{content:"";position:absolute;left:-16px;right:-16px;top:12px;bottom:-14px}

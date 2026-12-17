@@ -875,3 +875,7 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
 @media (min-width:900px) and (min-height:1000px){
   .ail .a-carnet .ac-list li:nth-child(4){display:list-item}
 }
+/* étiquette « Fragile musique » : un vrai pendule (js/ui/pendule.js), qu'on attrape du doigt */
+.ail .tag.pendu{cursor:grab;touch-action:none;will-change:transform}
+.ail .tag.pendu:active{cursor:grabbing}
+.ail .tag.pendu:after{pointer-events:none}
