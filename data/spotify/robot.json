@@ -1,29 +1,8 @@
 {
- "genere_le": "2026-12-17T01:48:01+00:00",
+ "genere_le": "2026-12-17T11:38:36+00:00",
  "spotapi": "2.1.3",
  "ok": true,
- "erreurs": [
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3rqtA4GJu8OopYoJjzi7KC : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response"
- ],
+ "erreurs": [],
  "classements": [
   {
    "cle": "global",
@@ -369,8 +348,8 @@
     },
     {
      "rang": 25,
-     "titre": "The Christmas Song (Merry Christmas To You)",
-     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
+     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
+     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -378,7 +357,7 @@
       }
      ],
      "ecoutes": 822760965,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 26,
@@ -490,7 +469,7 @@
     {
      "rang": 33,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -498,7 +477,7 @@
       }
      ],
      "ecoutes": 1637107092,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     },
     {
      "rang": 34,
@@ -552,7 +531,7 @@
     {
      "rang": 35,
      "titre": "Iris",
-     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -560,7 +539,7 @@
       }
      ],
      "ecoutes": 3940022459,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 36,
@@ -1617,7 +1596,7 @@
     {
      "rang": 8,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
+     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -1625,12 +1604,12 @@
       }
      ],
      "ecoutes": 1137810125,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
     },
     {
      "rang": 9,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1638,7 +1617,7 @@
       }
      ],
      "ecoutes": 822760965,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 10,
@@ -1904,8 +1883,8 @@
     },
     {
      "rang": 28,
-     "titre": "Deck The Hall - Remastered 1999",
-     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
+     "titre": "Deck The Hall",
+     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1913,7 +1892,7 @@
       }
      ],
      "ecoutes": 384427872,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 29,
@@ -2205,8 +2184,8 @@
     },
     {
      "rang": 49,
-     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
-     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
+     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2218,7 +2197,7 @@
       }
      ],
      "ecoutes": 389767084,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
     },
     {
      "rang": 50,
@@ -2696,7 +2675,7 @@
     {
      "rang": 33,
      "titre": "Iris",
-     "uri": "spotify:track:3zslQ5Mhpez7nivcOs3dXn",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -2704,7 +2683,7 @@
       }
      ],
      "ecoutes": 3940022459,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512748f509e64e6a5267fbe923"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 34,
@@ -2876,7 +2855,7 @@
     {
      "rang": 45,
      "titre": "Holly Jolly Christmas",
-     "uri": "spotify:track:6tjituizSxwSmBB5vtgHZE",
+     "uri": "spotify:track:6rqn19AqjcM5wgI1hCYciJ",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -2884,12 +2863,12 @@
       }
      ],
      "ecoutes": 982907090,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851811d5066c4493519176fb687"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
     },
     {
      "rang": 46,
      "titre": "Sweater Weather",
-     "uri": "spotify:track:0cQVqPuHQP4KEwc7ZUQmj6",
+     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
      "artistes": [
       {
        "nom": "The Neighbourhood",
@@ -2897,12 +2876,12 @@
       }
      ],
      "ecoutes": 5107013630,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c91ed3bc3c8d484f532fab2f"
+     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
     },
     {
      "rang": 47,
      "titre": "Another Love",
-     "uri": "spotify:track:7jtQIBanIiJOMS6RyCx6jZ",
+     "uri": "spotify:track:3JvKfv6T31zO0ini8iNItO",
      "artistes": [
       {
        "nom": "Tom Odell",
@@ -2910,7 +2889,7 @@
       }
      ],
      "ecoutes": 3812195802,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511b51f809c31f0d98f67c0b7d"
+     "pochette": "https://i.scdn.co/image/ab67616d000048511917a0f3f4152622a040913f"
     },
     {
      "rang": 48,
@@ -3531,7 +3510,7 @@
     {
      "rang": 42,
      "titre": "Run Away With Me",
-     "uri": "spotify:track:5hvqUsj6aRCNuQdABRbdLi",
+     "uri": "spotify:track:0Jirkb7LGNWyVhKOsKFdZ2",
      "artistes": [
       {
        "nom": "Carly Rae Jepsen",
@@ -3539,7 +3518,7 @@
       }
      ],
      "ecoutes": 227471536,
-     "pochette": "https://i.scdn.co/image/ab67616d000048513922b394a63cc1071a13ef66"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851554f127136aa7945ce442617"
     },
     {
      "rang": 43,
@@ -6318,6 +6297,6 @@
    ]
   }
  ],
- "duree_s": 2886.3,
+ "duree_s": 468.1,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
