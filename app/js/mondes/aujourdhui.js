@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-55';
-import { store } from '../store.js?v=2026.12.17-55';
-import { on } from '../events.js?v=2026.12.17-55';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-55';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-55';
-import { header } from '../ui/header.js?v=2026.12.17-55';
-import { toast } from '../ui/toast.js?v=2026.12.17-55';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-55';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-55';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-55';
-import { distances } from '../gouts.js?v=2026.12.17-55';
-import * as base from '../base.js?v=2026.12.17-55';
-import { VERSION } from '../version.js?v=2026.12.17-55';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-56';
+import { store } from '../store.js?v=2026.12.17-56';
+import { on } from '../events.js?v=2026.12.17-56';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-56';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-56';
+import { header } from '../ui/header.js?v=2026.12.17-56';
+import { toast } from '../ui/toast.js?v=2026.12.17-56';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-56';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-56';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-56';
+import { distances } from '../gouts.js?v=2026.12.17-56';
+import * as base from '../base.js?v=2026.12.17-56';
+import { VERSION } from '../version.js?v=2026.12.17-56';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -877,16 +877,13 @@ function page(ov, retour) {
   const W = x1 - x0, H = y1 - y0; if (W < 80 || H < 80) return null;
   const fond = $('.fond', ov), sc = $('.scroll', ov), remo = $('.remo', ov), feuille = $('.feuille', ov);
   const rect = [[0, 0], [W, 0], [W, H], [0, H]], N = 40, D = retour ? 700 : 960;
-  const poly = P => { P = P.length ? P.slice() : [[W, H]]; while (P.length < 8) P.push(P[P.length - 1]); return 'polygon(' + P.map(p => px(p[0] + x0) + ' ' + px(p[1] + y0)).join(',') + ')'; };
+  const poly = P => { P = P.length ? P.slice() : [[W, H]]; while (P.length < 6) P.push(P[P.length - 1]); return 'polygon(' + P.map(p => px(p[0] + x0) + ' ' + px(p[1] + y0)).join(',') + ')'; };
   const geo = p => {
     if (p < .002) return { rem: [], flap: [], M: [W, H], n: [.7071, .7071], lift: 0 };
     const P = [W - (2 * W + 80) * p, H - .22 * H * Math.sin(Math.PI * Math.min(1, p * 1.05))];
     const dx = W - P[0], dy = H - P[1], L = Math.hypot(dx, dy), n = [dx / L, dy / L], M = [(W + P[0]) / 2, (H + P[1]) / 2];
     const f = X => (X[0] - M[0]) * n[0] + (X[1] - M[1]) * n[1], rem = clipHalf(rect, X => -f(X));
-    // le rabat ne déborde jamais de la page (il dépassait au bord droit au début et à la fin : l'« éclat » dans le coin)
-    let flap = rem.map(X => { const d = f(X); return [X[0] - 2 * d * n[0], X[1] - 2 * d * n[1]]; });
-    for (const g of [X => -X[0], X => X[0] - W, X => -X[1], X => X[1] - H]) flap = clipHalf(flap, g);
-    return { rem, flap, M, n, lift: Math.sin(Math.PI * p) };
+    return { rem, flap: rem.map(X => { const d = f(X); return [X[0] - 2 * d * n[0], X[1] - 2 * d * n[1]]; }), M, n, lift: Math.sin(Math.PI * p) };
   };
   const G = ech(N, t => geo(retour ? 1 - BZ.page(t) : BZ.page(t))), o = { duration: D, easing: 'linear' };
   const kf = f => G.map(g => ({ offset: g.offset, ...f(g) }));

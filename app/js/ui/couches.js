@@ -1,6 +1,6 @@
 // Couches modales (plein écran mobile, feuilles, guide) : focus déplacé puis rendu, Échap pour fermer,
 // le reste de la page devient inerte (ni clic ni tabulation derrière la couche).
-import { $ } from '../util.js?v=2026.12.17-55';
+import { $ } from '../util.js?v=2026.12.17-56';
 
 const stack = [];
 function applyInert() {
