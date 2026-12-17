@@ -9,23 +9,23 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-59';
-import { store } from '../store.js?v=2026.12.17-59';
-import { on } from '../events.js?v=2026.12.17-59';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-59';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-59';
-import { header } from '../ui/header.js?v=2026.12.17-59';
-import { toast } from '../ui/toast.js?v=2026.12.17-59';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-59';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-59';
-import * as base from '../base.js?v=2026.12.17-59';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-59';
-import { distances } from '../gouts.js?v=2026.12.17-59';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-59';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-59';
-import { NU } from '../nuage.js?v=2026.12.17-59';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-59';
-import { VERSION } from '../version.js?v=2026.12.17-59';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-60';
+import { store } from '../store.js?v=2026.12.17-60';
+import { on } from '../events.js?v=2026.12.17-60';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-60';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-60';
+import { header } from '../ui/header.js?v=2026.12.17-60';
+import { toast } from '../ui/toast.js?v=2026.12.17-60';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-60';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-60';
+import * as base from '../base.js?v=2026.12.17-60';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-60';
+import { distances } from '../gouts.js?v=2026.12.17-60';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-60';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-60';
+import { NU } from '../nuage.js?v=2026.12.17-60';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-60';
+import { VERSION } from '../version.js?v=2026.12.17-60';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -663,6 +663,7 @@ function openBoard(from) {
   if (!term) { term = document.createElement('section'); term.className = 'a-sheet ail-sheet'; term.hidden = true; term.setAttribute('role', 'dialog'); term.setAttribute('aria-modal', 'true'); term.setAttribute('aria-labelledby', 'aTermH'); document.body.appendChild(term); }
   const blanc = destinations().filter(i => !passeport()[i]);
   A.pick = A.iso || blanc[hash(new Date().toDateString()) % (blanc.length || 1)] || destinations()[0] || null; filtre = '';
+  if (carnetVu()) delete term.dataset.tc; else term.dataset.tc = '#0A090F';   // téléphone : le tableau couvre l'écran, la barre d'état prend sa couleur
   suivreVoile(term); openLayer(term, from); paintBoard();
   const q = term.querySelector('.aQ'); if (q) q.value = '';
   setTimeout(() => $$('.brow', term).slice(0, 12).forEach(r => flap(r, 650)), 250);

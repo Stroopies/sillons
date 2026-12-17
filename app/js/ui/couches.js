@@ -1,6 +1,6 @@
 // Couches modales (plein écran mobile, feuilles, guide) : focus déplacé puis rendu, Échap pour fermer,
 // le reste de la page devient inerte (ni clic ni tabulation derrière la couche).
-import { $ } from '../util.js?v=2026.12.17-59';
+import { $ } from '../util.js?v=2026.12.17-60';
 
 const stack = [];
 function applyInert() {
@@ -15,7 +15,10 @@ function applyInert() {
 }
 export function openLayer(el, from) {
   if (stack.some(s => s.el === el)) return;
-  stack.push({ el, from: from || document.activeElement });
+  // une couche plein écran peut imposer sa couleur à la barre d'état (data-tc) ; rendue à la fermeture
+  const tc = document.querySelector('meta[name="theme-color"]'), avant = el.dataset.tc && tc ? tc.content : null;
+  if (avant != null) tc.content = el.dataset.tc;
+  stack.push({ el, from: from || document.activeElement, avant });
   el.hidden = false; void el.offsetWidth; el.classList.add('on');
   applyInert();
   const f = el.querySelector('[data-autofocus]') || el.querySelector('button:not([disabled]),a[href],[tabindex="0"]');
@@ -24,6 +27,7 @@ export function openLayer(el, from) {
 export function closeLayer(el) {
   const i = stack.findIndex(s => s.el === el); if (i < 0) return;
   const [s] = stack.splice(i, 1);
+  if (s.avant != null) { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = s.avant; }
   el.classList.remove('on');
   setTimeout(() => { if (!el.classList.contains('on') && el.dataset.keep !== '1') el.hidden = true; }, 320);
   applyInert();
