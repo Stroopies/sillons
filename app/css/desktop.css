@@ -53,7 +53,14 @@
   .full .fh .c b{display:inline;font-size:11px}
   .full .fh .big-b{display:block;border:0;background:none;color:var(--mut);font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;min-height:36px;padding:0}
   .full .fmain{min-height:0}
-  .full .fdisc{width:200px;margin-top:6px}
+  .full .fh:before{display:none}
+  .full .fh .c{flex-direction:column;gap:2px}
+  .full .fh .c b{display:block;font-size:13px}
+  .full .fart{flex:none;height:212px;margin-top:6px;touch-action:auto}
+  .full .fart .stk{height:min(100cqh - 8px,72cqw)}
+  .full .ft h2{-webkit-line-clamp:2}
+  .full .seg button{flex-direction:column;gap:3px;font-size:13px}
+  .full .frow{border-top:0;padding-top:0}
   .full .ft h2{font-size:24px}
   .full .ft{margin-top:12px}
   .full .prog{margin-top:10px}
@@ -63,9 +70,9 @@
   .full .seg{margin-top:8px}
   .full .seg button{min-height:50px}
   .full .seg .kk{display:block;position:absolute;top:4px;right:7px;border:0;padding:0;font-size:10px;opacity:.65}
-  .full .frow{grid-template-columns:1fr;margin-top:8px}
+  .full .frow{grid-template-columns:1fr 1fr;margin-top:8px}
   .full .frow #fWith,.full .frow #fQBtn{display:none}
-  .full .frow button{min-height:40px}
+  .full .frow button{min-height:44px;flex-direction:row;gap:8px;border:1px solid var(--line);font-size:12.5px}
   .full .srcrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
   .full .volrow{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--mut)}
   .full .volrow input{flex:1;accent-color:var(--ac);min-height:32px;cursor:pointer}
@@ -82,7 +89,7 @@
   /* platine en grand (F) : disque à gauche, file à droite */
   .full.big{position:fixed;inset:0 0 0 88px;width:auto;height:100vh;z-index:70;padding:28px 40px}
   .full.big .fmain{display:grid;grid-template-columns:auto minmax(320px,420px) minmax(260px,1fr);gap:40px;align-items:center}
-  .full.big .fdisc{width:min(430px,40vw)}
+  .full.big .fart{width:min(560px,42vw);height:min(430px,40vw)}
   .full.big .plq{height:70vh}
 
   .monde .mo-body{max-width:760px;padding-top:20px}

@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sillons">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.17-8">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.17-11">
 <link rel="icon" type="image/svg+xml" href="../icon.svg?v=logo2">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png?v=logo2">
 <link rel="apple-touch-icon" href="../icon-180.png?v=logo2">
@@ -19,15 +19,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,0..100;1,9..144,400..900,0..100&family=Instrument+Sans:wght@400..700&family=Orbitron:wght@600..800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/disques.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/accueil.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/lecteur.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/mondes.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/hier.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/profil.css?v=2026.12.17-8">
-<link rel="stylesheet" href="css/desktop.css?v=2026.12.17-8">
-<link rel="modulepreload" href="js/main.js?v=2026.12.17-8">
+<link rel="stylesheet" href="css/base.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/disques.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/accueil.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/lecteur.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/lecteur-objets.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/mondes.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/hier.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/profil.css?v=2026.12.17-11">
+<link rel="stylesheet" href="css/desktop.css?v=2026.12.17-11">
+<link rel="modulepreload" href="js/main.js?v=2026.12.17-11">
 <script>
 /* Secours au démarrage : si l'appli n'a pas démarré au bout de 6 s, on affiche pourquoi (sans rien effacer). */
 (function(){var E=[];function add(m){if(E.length<12)E.push(String(m).slice(0,300));}
@@ -47,7 +48,7 @@ document.getElementById('secoursCopie').onclick=function(){if(navigator.clipboar
 document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorage).filter(function(k){return k.indexOf('sillons.app.')===0;}).forEach(function(k){localStorage.removeItem(k);});location.reload();};
 },6000);})();
 </script>
-<script type="module" src="js/main.js?v=2026.12.17-8"></script>
+<script type="module" src="js/main.js?v=2026.12.17-11"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -80,15 +81,16 @@ document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorag
 <section id="full" class="full w-acc" role="dialog" aria-modal="true" aria-label="Lecteur" data-keep="1">
   <div class="fh">
     <button type="button" class="x" id="fClose" aria-label="Réduire le lecteur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="c">Ça joue<b id="fCtx">Surprends-moi</b></div>
+    <div class="c"><span id="fKick">Ça joue</span><b id="fCtx">Surprends-moi</b></div>
     <button type="button" class="x" id="fQueue" aria-label="File d’attente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7M17 14v6l4-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button type="button" class="big-b" id="fBig" aria-label="Platine en grand (F)">En grand (F)</button>
   </div>
   <div class="fmain">
-    <div class="fdisc" id="fDiscW"><span id="fDisc"></span></div>
+    <div class="fobj" id="fObj" aria-hidden="true"></div>
+    <div class="fart" id="fArt"><div class="fdeco" id="fDeco" aria-hidden="true"></div><div class="stk"><div class="fdisc" id="fDiscW"><span id="fDisc"></span></div><div class="fsl" id="fSl" aria-hidden="true"><img alt="" id="fCov" decoding="async"></div><i class="fstamp" id="fStamp" aria-hidden="true"></i></div></div>
     <div class="fside">
-      <div class="ft"><h2 id="fT">Rien en lecture</h2><p class="ar" id="fA"></p><p class="rs" id="fWhy"></p></div>
-      <div class="prog"><div class="tr" id="fBarW" role="slider" tabindex="0" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fBar"></i></div>
+      <div class="ft"><h2 id="fT">Rien en lecture</h2><div class="far"><p class="ar" id="fA"></p><span class="fol-row" id="fFolRow"></span></div><p class="rs" id="fWhy"></p></div>
+      <div class="prog"><div class="tr" id="fBarW" role="slider" tabindex="0" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fsc" id="fSc" aria-hidden="true"></span><i id="fBar"></i></div>
         <div class="tm"><span id="fT0">0:00</span><span id="fSrc">Extrait 30 s</span><span id="fT1">0:30</span></div></div>
       <div class="ctl">
         <button type="button" id="fPrev" aria-label="Titre précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 5v14L9 12zM5 5h3v14H5z"/></svg></button>
@@ -100,10 +102,11 @@ document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorag
         <button type="button" data-r="meh" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 13c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Mitigé</span><kbd class="kk">2</kbd></button>
         <button type="button" data-r="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20s-7.5-4.8-7.5-10.3A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.4C19.5 15.2 12 20 12 20z"/></svg><span>J’aime</span><kbd class="kk">3</kbd></button>
       </div>
-      <div class="frow">
+      <div class="frow" role="group" aria-label="Autres actions">
         <button type="button" id="fWith"></button>
         <button type="button" id="fQBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7M17 14v6l4-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>À suivre</span></button>
         <button type="button" id="fOther" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.3c1.7.6 2.8 2.2 3 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pour un autre</span></button>
+        <button type="button" id="fIA" data-ia><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5V7M9.5 12h.01M14.5 12h.01M9 18v2.5M15 18v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Fait par IA ?</span></button>
       </div>
       <div class="srcrow"><span>Écouter avec</span><div class="sw2" id="fSrcSw" role="group" aria-label="Source pour cette session"><button type="button" data-src="preview">Extraits 30 s</button><button type="button" data-src="spotify">Spotify</button></div></div>
       <div class="volrow"><label for="fVol">Volume</label><input type="range" id="fVol" min="0" max="100" step="1"></div>
