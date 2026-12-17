@@ -105,6 +105,8 @@ export function get(path, { strict = false } = {}) {
 export const safe = (path, o) => get(path, o).catch(() => null);
 /** Fichier déjà en mémoire (aucune requête), ou undefined. */
 export const peek = path => mem.get(path);
+/** Libère la copie en mémoire d'un gros fichier lu une seule fois (la copie IndexedDB reste). */
+export const oublier = path => { mem.delete(path); };
 
 // ---------------- artistes ----------------
 export const index = () => safe('artistes/index.json');

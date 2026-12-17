@@ -4,10 +4,10 @@
 // sur l'appareil une distance propre à chacun, en parcourant les « artistes proches » depuis SES artistes :
 // suivis, titres aimés, likes Spotify. Sans aucun goût encore, on part des artistes des Top 50 du jour (Monde et pays
 // de l'utilisateur), et on le dit.
-import * as base from './base.js?v=2026.12.17-23';
-import { R } from './rates.js?v=2026.12.17-23';
-import { norm } from './util.js?v=2026.12.17-23';
-import { on } from './events.js?v=2026.12.17-23';
+import * as base from './base.js?v=2026.12.17-25';
+import { R } from './rates.js?v=2026.12.17-25';
+import { norm } from './util.js?v=2026.12.17-25';
+import { on } from './events.js?v=2026.12.17-25';
 
 const region = () => { const r = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean); return r ? r.toLowerCase() : null; };
 export const paysUtilisateur = region;

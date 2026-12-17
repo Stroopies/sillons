@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.17-23';
-import { store } from '../store.js?v=2026.12.17-23';
-import { emit, on } from '../events.js?v=2026.12.17-23';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-23';
-import { setQueue, current, P } from '../player.js?v=2026.12.17-23';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-23';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-23';
-import { toast } from './toast.js?v=2026.12.17-23';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-23';
-import * as base from '../base.js?v=2026.12.17-23';
-import { VERSION } from '../version.js?v=2026.12.17-23';
+import { $, esc, norm } from '../util.js?v=2026.12.17-25';
+import { store } from '../store.js?v=2026.12.17-25';
+import { emit, on } from '../events.js?v=2026.12.17-25';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.17-25';
+import { setQueue, current, P } from '../player.js?v=2026.12.17-25';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-25';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-25';
+import { toast } from './toast.js?v=2026.12.17-25';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-25';
+import * as base from '../base.js?v=2026.12.17-25';
+import { VERSION } from '../version.js?v=2026.12.17-25';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -67,6 +67,13 @@ export async function suivreEnLot(L) {
   }
   store.set('follows', F); store.set('fdels', D); R.follows = F;
   if (spOn()) for (let i = 0; i < ids.length; i += 50) await spApi(`/me/following?type=artist&ids=${ids.slice(i, i + 50).join(',')}`, { method: 'PUT' }).catch(() => { });
+  emit('follows', {}); emit('rates', {}); return n;
+}
+/** Ne plus suivre plusieurs artistes dans Sillons (clés de « follows ») ; rien n'est changé sur Spotify. */
+export function nePlusSuivreEnLot(cles) {
+  const F = store.get('follows', {}), D = store.get('fdels', {}); let n = 0;
+  for (const k of cles) if (F[k]) { delete F[k]; D[k] = Date.now(); n++; }
+  store.set('follows', F); store.set('fdels', D); R.follows = F;
   emit('follows', {}); emit('rates', {}); return n;
 }
 async function spSuivre(a, oui) {

@@ -1,63 +1,87 @@
-// Mise en route du profil : après la connexion à Spotify, Sillons propose une grille d'artistes à suivre,
-// tirée des goûts Spotify de l'utilisateur (ses artistes les plus écoutés, ceux qu'il suit déjà sur Spotify,
-// et ceux qui reviennent le plus dans ses titres likés). Une seule fois d'office, puis depuis Profil.
-import { esc, norm } from '../util.js?v=2026.12.17-23';
-import { store } from '../store.js?v=2026.12.17-23';
-import { R } from '../rates.js?v=2026.12.17-23';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-23';
-import { suivi, suivreEnLot } from './artiste.js?v=2026.12.17-23';
-import { toast } from './toast.js?v=2026.12.17-23';
+// Tes artistes à suivre (depuis Profil › Artistes suivis, et une fois d'office après la connexion à Spotify).
+// Fondé d'abord sur ce que tu écoutes vraiment : le nombre de tes titres aimés par artiste (J'aime + likes Spotify),
+// tes écoutes dans Sillons (app.listens) et tes artistes les plus écoutés sur Spotify (court et moyen terme) ;
+// tes abonnements Spotify n'entrent pas en compte. Ceux que tu suis déjà dans Sillons sont cochés ; les suggestions
+// ne le sont pas. Valider suit les cases cochées et ne suit plus les cases décochées (dans Sillons seulement).
+import { esc, norm, safeImg } from '../util.js?v=2026.12.17-25';
+import { store } from '../store.js?v=2026.12.17-25';
+import { R, isExcludedArtist } from '../rates.js?v=2026.12.17-25';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-25';
+import { titresAimes } from '../origines.js?v=2026.12.17-25';
+import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.17-25';
+import { toast } from './toast.js?v=2026.12.17-25';
 
-const FAIT = 'app.suggestionsVues';
+const FAIT = 'app.suggestionsVues', MAX = 36;
+const pl = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
 
-/** Artistes proposés, du plus au moins probable : { nom, spId, img, raison, coche }. */
+/** { suivis: [...], sugg: [...] } — chaque artiste : { nom, spId, img, raison, coche, cle (clé follows si suivi) }. */
 async function proposer() {
   const M = new Map();
-  const add = (nom, spId, img, pts, raison) => {
-    const k = norm(nom); if (!k) return;
-    const o = M.get(k) || { nom, spId: '', img: '', score: 0, raisons: [] };
-    o.spId ||= spId || ''; o.img ||= img || ''; o.score += pts; if (raison && !o.raisons.includes(raison)) o.raisons.push(raison);
-    M.set(k, o);
-  };
-  const lire = async url => { try { return await spApi(url); } catch { return null; } };
-  const [court, moyen, long, suivis] = await Promise.all([
-    lire('/me/top/artists?limit=50&time_range=short_term'), lire('/me/top/artists?limit=50&time_range=medium_term'),
-    lire('/me/top/artists?limit=50&time_range=long_term'), lire('/me/following?type=artist&limit=50')]);
-  for (const [j, w, r] of [[court, 30, 'écouté ces dernières semaines'], [moyen, 40, 'parmi tes plus écoutés'], [long, 25, 'écouté depuis longtemps']])
-    (j?.items || []).forEach((a, i) => add(a.name, a.id, a.images?.at(-2)?.url || a.images?.[0]?.url, w * (1 - i / 60), r));
-  for (const a of suivis?.artists?.items || []) add(a.name, a.id, a.images?.at(-2)?.url || a.images?.[0]?.url, 60, 'suivi sur Spotify');
-  const n = new Map();
-  for (const l of R.likes || []) { const a = l.artists?.[0]; if (!a) continue; const o = n.get(a) || { c: 0, id: l.spArtist }; o.c++; n.set(a, o); }
-  for (const [nom, o] of n) if (o.c >= 2) add(nom, o.id, '', Math.min(50, 8 * o.c), `${o.c} titres likés`);
-  return [...M.values()].filter(o => !suivi(o)).sort((a, b) => b.score - a.score).slice(0, 48)
-    .map((o, i) => ({ ...o, raison: o.raisons[0] || '', coche: i < 16 || o.raisons.includes('suivi sur Spotify') }));
+  const get = (nom, spId) => { const k = norm(nom); if (!k) return null; let o = M.get(k); if (!o) M.set(k, o = { nom, k, spId: '', img: '', score: 0, titres: 0, ecoutes: 0, top: '' }); if (spId && !o.spId) o.spId = spId; return o; };
+  // 1) tes titres aimés, par artiste crédité
+  const parCle = new Map();
+  for (const it of titresAimes()) {
+    parCle.set(it.key, it);
+    (it.artists || []).forEach((a, i) => { const o = get(a, i === 0 ? it.spArtist : ''); if (o) { o.titres++; o.score += 10; } });
+  }
+  // 2) tes écoutes dans Sillons (titres retrouvés dans tes notes, tes likes ou tes lancements)
+  for (const e of store.get('app.lancements', null)?.L || []) for (const it of e.items || []) if (it?.key && !parCle.has(it.key)) parCle.set(it.key, it);
+  for (const it of Object.values(R.rates)) if (!parCle.has(it.key)) parCle.set(it.key, it);
+  for (const [k, n] of Object.entries(store.get('app.listens', {}) || {})) { const it = parCle.get(k), a = it?.artists?.[0]; const o = a && get(a, it.spArtist); if (o) { o.ecoutes += n; o.score += 3 * Math.min(n, 10); } }
+  // 3) tes plus écoutés sur Spotify (ces dernières semaines, ces derniers mois)
+  if (spOn()) {
+    const lire = url => spApi(url).catch(() => null);
+    const [court, moyen] = await Promise.all([lire('/me/top/artists?limit=50&time_range=short_term'), lire('/me/top/artists?limit=50&time_range=medium_term')]);
+    for (const [j, w, r] of [[court, 45, 'très écouté ces dernières semaines'], [moyen, 35, 'parmi tes plus écoutés sur Spotify']])
+      (j?.items || []).forEach((a, i) => { const o = get(a.name, a.id); if (!o) return; o.score += w * (1 - i / 60); o.top ||= r; o.img ||= a.images?.at(-2)?.url || a.images?.[0]?.url || ''; });
+  }
+  const raison = o => o.titres >= 2 ? `${o.titres} titres aimés` : o.top || (o.ecoutes >= 3 ? `${o.ecoutes} écoutes dans Sillons` : o.titres ? '1 titre aimé' : '');
+  // déjà suivis dans Sillons : cochés, les plus écoutés d'abord
+  const suivis = Object.entries(R.follows).map(([cle, f]) => { const o = M.get(norm(f.name)); return { nom: f.name, cle, spId: o?.spId || '', img: safeImg(f.pic) || safeImg(o?.img), raison: (o && raison(o)) || 'suivi dans Sillons', coche: true, score: o?.score || 0 }; })
+    .sort((a, b) => b.score - a.score || a.nom.localeCompare(b.nom, 'fr'));
+  const sugg = [...M.values()].filter(o => o.score >= 12 && !suivi({ nom: o.nom }) && !isExcludedArtist({ artists: [o.nom] }))
+    .sort((a, b) => b.score - a.score).slice(0, MAX).map(o => ({ nom: o.nom, spId: o.spId, img: safeImg(o.img), raison: raison(o), coche: false }));
+  // photos manquantes : une requête Spotify par 50 artistes connus par leur id (silencieux si refusé)
+  const sans = sugg.filter(a => !a.img && a.spId);
+  if (spOn()) for (let i = 0; i < sans.length; i += 50) {
+    const j = await spApi('/artists?ids=' + sans.slice(i, i + 50).map(a => a.spId).join(',')).catch(() => null);
+    for (const x of j?.artists || []) { const a = x && sans.find(s => s.spId === x.id); if (a) a.img = safeImg(x.images?.at(-2)?.url || x.images?.[0]?.url); }
+  }
+  return { suivis, sugg };
 }
 
+const CHK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4 4 10-10"/></svg>';
 let dlg = null;
 /** Ouvre la proposition. auto : seulement si jamais montrée et Spotify connecté. */
 export async function proposerArtistes({ auto = false } = {}) {
-  if (!spOn() || (auto && store.get(FAIT, 0))) return;
-  const L = await proposer().catch(() => []);
-  if (!L.length) { if (!auto) toast('Pas encore assez d’écoutes Spotify pour te proposer des artistes.'); return; }
+  if (auto && (!spOn() || store.get(FAIT, 0))) return;
+  const { suivis, sugg } = await proposer().catch(() => ({ suivis: [], sugg: [] }));
+  if (!suivis.length && !sugg.length) { if (!auto) toast('Pas encore assez d’écoutes pour te proposer des artistes : aime quelques titres d’abord.'); return; }
   store.set(FAIT, Date.now());
+  const L = [...suivis, ...sugg];
   dlg?.remove(); dlg = document.createElement('dialog'); dlg.className = 'sugg'; dlg.setAttribute('aria-labelledby', 'suggH');
+  const carte = (a, i) => `<li><button type="button" class="sg-a" data-i="${i}" aria-pressed="${a.coche}" aria-label="${esc(a.nom)}${a.raison ? ', ' + esc(a.raison) : ''}"><span class="sg-p"${a.img ? ` style="background-image:url('${esc(a.img)}')"` : ''}>${a.img ? '' : esc(a.nom.slice(0, 1).toUpperCase())}</span><i class="sg-c" aria-hidden="true">${CHK}</i><b>${esc(a.nom)}</b><small>${esc(a.raison)}</small></button></li>`;
+  const bilan = () => { const plus = L.filter(a => a.coche && !a.cle).length, moins = L.filter(a => !a.coche && a.cle).length; return { plus, moins, txt: plus || moins ? [plus && `Suivre ${plus}`, moins && `Retirer ${moins}`].filter(Boolean).join(' · ') : 'Aucun changement' }; };
   const peindre = () => {
-    const n = L.filter(a => a.coche).length;
-    dlg.innerHTML = `<div class="sg-in"><h2 id="suggH">Tes artistes</h2>
-      <p>D’après ton compte Spotify. Suis-les pour recevoir leurs sorties dans Aujourd’hui et affiner tes découvertes. Touche un artiste pour le cocher ou le décocher.</p>
-      <ul class="sg-g">${L.map((a, i) => `<li><button type="button" class="sg-a" data-i="${i}" aria-pressed="${a.coche}"><span class="sg-p" ${a.img ? `style="background-image:url('${esc(a.img)}')"` : ''}>${a.img ? '' : esc(a.nom.slice(0, 1).toUpperCase())}</span><b>${esc(a.nom)}</b><small>${esc(a.raison)}</small><i aria-hidden="true">✓</i></button></li>`).join('')}</ul>
-      <div class="sg-b"><button type="button" class="pill" data-tous>${n === L.length ? 'Tout décocher' : 'Tout cocher'}</button><span></span><button type="button" class="pill" data-plus-tard>Plus tard</button><button type="button" class="pill go" data-ok ${n ? '' : 'disabled'}>Suivre ${n} artiste${n > 1 ? 's' : ''}</button></div></div>`;
+    const b = bilan();
+    dlg.innerHTML = `<div class="sg-in"><div class="sg-h"><h2 id="suggH">Tes artistes</h2><button type="button" class="sg-x" data-plus-tard aria-label="Fermer">×</button></div>
+      <p>D’après ce que tu écoutes le plus : tes titres aimés, tes écoutes dans Sillons${spOn() ? ' et ton top Spotify' : ''}. Coche ceux dont tu veux les sorties dans Aujourd’hui.</p>
+      <div class="sg-s">${suivis.length ? `<h3>Tu les suis <small>${suivis.length}</small></h3><ul class="sg-g">${suivis.map((a, i) => carte(a, i)).join('')}</ul>` : ''}
+      ${sugg.length ? `<h3>À suivre ? <small>${sugg.length}</small></h3><ul class="sg-g">${sugg.map((a, i) => carte(a, suivis.length + i)).join('')}</ul>` : ''}</div>
+      <div class="sg-b"><button type="button" class="pill" data-plus-tard>Plus tard</button><button type="button" class="pill go" data-ok ${b.plus || b.moins ? '' : 'disabled'}>${b.txt}</button></div></div>`;
   };
   peindre();
   dlg.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) { if (e.target === dlg) dlg.close(); return; }
-    if (b.dataset.i != null) { const a = L[+b.dataset.i]; a.coche = !a.coche; b.setAttribute('aria-pressed', a.coche); const n = L.filter(x => x.coche).length; const ok = dlg.querySelector('[data-ok]'); ok.disabled = !n; ok.textContent = `Suivre ${n} artiste${n > 1 ? 's' : ''}`; }
-    else if (b.hasAttribute('data-tous')) { const tous = L.every(a => a.coche); L.forEach(a => { a.coche = !tous; }); peindre(); }
+    if (b.dataset.i != null) { const a = L[+b.dataset.i]; a.coche = !a.coche; b.setAttribute('aria-pressed', a.coche); const ok = dlg.querySelector('[data-ok]'), x = bilan(); ok.disabled = !(x.plus || x.moins); ok.textContent = x.txt; }
     else if (b.hasAttribute('data-plus-tard')) dlg.close();
     else if (b.hasAttribute('data-ok')) {
       b.disabled = true; b.textContent = 'Un instant…';
-      const n = await suivreEnLot(L.filter(a => a.coche).map(a => ({ nom: a.nom, spId: a.spId })));
-      dlg.close(); toast(n ? `Tu suis ${n} artiste${n > 1 ? 's' : ''} : leurs sorties arriveront dans Aujourd’hui.` : 'Aucun artiste n’a pu être ajouté.', { err: !n });
+      const moins = nePlusSuivreEnLot(L.filter(a => a.cle && !a.coche).map(a => a.cle));
+      const plus = await suivreEnLot(L.filter(a => !a.cle && a.coche).map(a => ({ nom: a.nom, spId: a.spId })));
+      dlg.close();
+      const voulu = L.filter(a => !a.cle && a.coche).length;
+      toast([plus && `Tu suis ${pl(plus, 'artiste')} de plus`, moins && `${pl(moins, 'artiste')} retiré${moins > 1 ? 's' : ''}`].filter(Boolean).join(' · ') + (plus < voulu ? ` (${voulu - plus} introuvable${voulu - plus > 1 ? 's' : ''})` : '') || 'Rien n’a changé.', { err: voulu > 0 && !plus });
     }
   });
   dlg.addEventListener('close', () => dlg?.remove());

@@ -3,22 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg } from '../util.js?v=2026.12.17-23';
-import { on, emit } from '../events.js?v=2026.12.17-23';
-import { store, session } from '../store.js?v=2026.12.17-23';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-23';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.17-23';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-23';
-import { header } from './header.js?v=2026.12.17-23';
-import { toast } from './toast.js?v=2026.12.17-23';
-import { openGuide } from './guide.js?v=2026.12.17-23';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-23';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-23';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-23';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-23';
-import { discHtml } from './lecteur.js?v=2026.12.17-23';
-import { cachedCount } from '../releases.js?v=2026.12.17-23';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-23';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-25';
+import { on, emit } from '../events.js?v=2026.12.17-25';
+import { store, session } from '../store.js?v=2026.12.17-25';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-25';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-25';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-25';
+import { lancements } from '../lancements.js?v=2026.12.17-25';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-25';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-25';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-25';
+import { header } from './header.js?v=2026.12.17-25';
+import { toast } from './toast.js?v=2026.12.17-25';
+import { openGuide } from './guide.js?v=2026.12.17-25';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-25';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-25';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-25';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-25';
+import { discHtml } from './lecteur.js?v=2026.12.17-25';
+import { cachedCount } from '../releases.js?v=2026.12.17-25';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-25';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -41,7 +45,7 @@ const T = {
 };
 const I = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${T[n]}</svg>`;
 
-export function renderProfil(v) { view = v; v.className = 'view profil P'; draw(); }
+export function renderProfil(v) { view = v; v.className = 'view profil P'; ui.ana = false; draw(); }
 
 function tg(id, on, label) { return `<button type="button" class="tg" role="switch" id="${id}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`; }
 
@@ -60,11 +64,32 @@ function likesTous() {
 }
 const likesListe = () => filtre(likesTous(), ui.lq).map(e => enItem(e, 'Tes titres likés'));
 /** Playlists Spotify : chargées une fois, à la première ouverture de B2. */
-function chargerPlaylists() { if (!spOn() || ui.pls !== undefined) return; ui.pls = null; spPlaylists().then(L => { ui.pls = L; }).catch(e => { ui.pls = { err: spErrMsg(e) }; }).finally(() => { if (view?.isConnected) draw(); }); }
+function chargerPlaylists() {
+  if (!spOn() || ui.pls !== undefined) return; ui.pls = null;
+  Promise.all([spPlaylists(), recentesSpotify()]).then(([L, rec]) => { ui.pls = L; ui.plRec = rec; }).catch(e => { ui.pls = { err: spErrMsg(e) }; }).finally(() => { if (view?.isConnected) draw(); });
+}
+/** Playlists jouées récemment sur Spotify (n'importe quel appareil) : id → dernière écoute. Sans le droit
+ *  user-read-recently-played (ancienne connexion) ou en cas d'erreur : rien, sans message. */
+async function recentesSpotify() {
+  const m = new Map();
+  try { for (const x of (await spApi('/me/player/recently-played?limit=50'))?.items || []) { const u = x?.context?.type === 'playlist' ? x.context.uri : ''; if (!u) continue; const id = u.split(':').pop(), t = Date.parse(x.played_at) || 0; if (t > (m.get(id) || 0)) m.set(id, t); } } catch { }
+  return m;
+}
+/** B2 rangé par dernière utilisation (Spotify + lancements depuis Sillons) ; à défaut, l'ordre de Spotify. */
+function plsTriees() {
+  if (!Array.isArray(ui.pls)) return [];
+  const lan = new Map();
+  for (const e of lancements()) { const lab = String(e.label || '').replace(/\s*\(aléatoire\)\s*$/i, ''); if (lab.startsWith('Playlist · ')) { const k = norm(lab.slice(11)); lan.set(k, Math.max(lan.get(k) || 0, e.at || 0)); } }
+  return ui.pls.map((p, i) => ({ ...p, vu: Math.max(ui.plRec?.get(p.id) || 0, lan.get(norm(p.nom)) || 0), i })).sort((a, b) => b.vu - a.vu || a.i - b.i);
+}
+const quand = t => { if (!t) return ''; const j = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return j <= 0 ? 'écoutée aujourd’hui' : j === 1 ? 'écoutée hier' : j < 7 ? `écoutée il y a ${j} jours` : 'écoutée le ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
 
 /**
  * Part de chaque monde (l'anneau) : chaque source lancée à la main (app.lancements) compte pour son monde,
- * plus les écoutes (app.listens) et les notes (rates) des titres de sa file. Rien d'inventé : sans lancement, disque vierge.
+ * plus les écoutes (app.listens) et les notes (rates) des titres de sa file. Complément d'après tes notes (les notes
+ * ne gardent pas le monde où elles ont été posées) : chaque J'aime ou Mitigé compte 1 — artiste d'un autre pays que
+ * ton port d'attache → Ailleurs, sinon sorti cette année ou l'an dernier → Aujourd'hui, sinon d'une décennie passée →
+ * Hier ; le reste (et Demain) ne compte qu'à ses lancements. Disque vierge seulement s'il n'y a vraiment rien.
  */
 function partsMondes() {
   const W = Object.fromEntries(MO.map(m => [m[0], 0])), lis = store.get('app.listens', {}) || {}, L = store.get('app.lancements', null)?.L || [];
@@ -73,11 +98,18 @@ function partsMondes() {
     W[e.world] += 3 * (e.n || 1);
     for (const it of e.items || []) { if (!it?.key) continue; W[e.world] += Math.min(lis[it.key] || 0, 5) + (R.rates[it.key] ? 2 : 0); }
   }
+  const an = new Date().getFullYear(), dec = an - an % 10, home = DEPART.iso; let nN = 0;
+  for (const e of Object.values(R.rates)) {
+    if (e?.r !== 'like' && e?.r !== 'meh') continue;
+    const o = origineDe(e), y = +e.year || 0;
+    const w = o && o !== home ? 'ailleurs' : y >= an - 1 ? 'aujourdhui' : y > 1900 && y < dec ? 'hier' : null;
+    if (w) { W[w]++; nN++; }
+  }
   const tot = Object.values(W).reduce((s, x) => s + x, 0); if (!tot) return null;
   // pourcentages entiers dont la somme fait 100 (plus forts restes)
   const raw = MO.map(([k]) => W[k] / tot * 100), p = raw.map(Math.floor); let r = 100 - p.reduce((s, x) => s + x, 0);
   raw.map((x, i) => [x - p[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (r > 0) { p[i]++; r--; } });
-  return MO.map(([k, nom, col], i) => ({ k, nom, col, v: raw[i], pc: p[i] }));
+  const out = MO.map(([k, nom, col], i) => ({ k, nom, col, v: raw[i], pc: p[i] })); out.notes = nN; return out;
 }
 
 /** Ton disque : sillons, reflets, anneau d'une seule pièce (segments jointifs sur un même cercle), étiquette en HTML. */
@@ -100,19 +132,45 @@ function disque(parts, nom, photo) {
     <span class="nm${!nom || nom.length > 10 ? ' long' : ''}">${esc(nom || 'Ton disque')}</span></div></div>`;
 }
 
-/** Tes décennies : un sillon par décennie (du plus ancien, dehors, au plus récent), épaisseur = tes J'aime. */
+/**
+ * Tes décennies : un sillon par décennie (du plus ancien, dehors, au plus récent), épaisseur = tes J'aime. Aucune
+ * étiquette sous les arcs (illisible au-delà de 8 décennies) : la valeur s'affiche au centre au toucher / survol d'un
+ * arc ou d'une case de la légende (la décennie la plus aimée par défaut), et la légende sous le dessin donne tout en clair.
+ */
+const nomDec = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
 function arcs(list) {
   let D = list.filter(([d]) => d >= 1900); if (!D.length) return '';
   const lo = D[0][0], hi = D[D.length - 1][0], m = new Map(D);
-  D = []; for (let d = Math.max(lo, hi - 80); d <= hi; d += 10) D.push([d, m.get(d) || 0]);
-  const mx = Math.max(...D.map(x => x[1])), n = D.length, cx = 160, cy = 150, st = Math.min(18.5, 116 / n);
-  let o = `<svg class="arcs" viewBox="0 0 320 172" role="img" aria-label="Tes J’aime par décennie : ${D.map(([d, v]) => `années ${d} ${v}`).join(', ')}">`;
+  D = []; for (let d = Math.max(lo, hi - 90); d <= hi; d += 10) D.push([d, m.get(d) || 0]);
+  const mx = Math.max(...D.map(x => x[1])), n = D.length, cx = 160, cy = 150, st = Math.min(18.5, 116 / n), pic = D.find(x => x[1] === mx)[0];
+  let o = `<svg class="arcs" viewBox="0 0 320 154" role="img" aria-label="Tes J’aime par décennie : ${D.map(([d, v]) => `${nomDec(d)} ${v}`).join(', ')}">`;
   D.forEach(([d, v], i) => {
-    const r = 146 - i * st, sw = v ? 2 + v / mx * Math.min(12, st - 4) : 1, top = v === mx;
-    o += `<path d="M${(cx - r).toFixed(1)} ${cy} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(cx + r).toFixed(1)} ${cy}" fill="none" stroke="${top ? '#FF6A3D' : v ? 'rgba(239,233,220,.85)' : 'rgba(239,233,220,.25)'}" stroke-width="${sw.toFixed(1)}"/>`;
-    o += `<text x="${(cx - r).toFixed(1)}" y="${cy + 16}" text-anchor="middle" class="t1">${String(d).slice(2)}</text><text x="${(cx + r).toFixed(1)}" y="${cy + 16}" text-anchor="middle" class="${top ? 't3' : 't2'}">${v}</text>`;
+    const r = 146 - i * st, sw = v ? 2 + v / mx * Math.min(12, st - 4) : 1, top = d === pic, a = `M${(cx - r).toFixed(1)} ${cy} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(cx + r).toFixed(1)} ${cy}`;
+    o += `<g class="arc${top ? ' top on' : ''}${v ? '' : ' vide'}" data-dec="${d}" data-v="${v}"><path class="hit" d="${a}" stroke-width="${st.toFixed(1)}"/><path class="vis" d="${a}" stroke-width="${sw.toFixed(1)}"/></g>`;
   });
-  return o + '</svg>';
+  o += `<text class="cv" x="${cx}" y="${cy - 14}" text-anchor="middle">${nfr(mx)}</text><text class="cl" x="${cx}" y="${cy - 2}" text-anchor="middle">${nomDec(pic)}</text></svg>`;
+  return o + `<ul class="dec-l" aria-label="J’aime par décennie">${D.filter(x => x[1]).map(([d, v]) => `<li><button type="button" data-dec="${d}" aria-pressed="${d === pic}" aria-label="${nomDec(d)} : ${nfr(v)} J’aime"><span>${d}</span><b>${nfr(v)}</b></button></li>`).join('')}</ul>`;
+}
+/** Montre une décennie au centre du dessin (toucher, survol, clavier), sans redessiner le profil. */
+function montrerDec(d) {
+  const w = view && $('.dec-w', view); if (!w) return;
+  const g = $(`.arc[data-dec="${d}"]`, w); if (!g) return;
+  w.querySelectorAll('.arc').forEach(x => x.classList.toggle('on', x === g));
+  w.querySelectorAll('.dec-l button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dec === String(d)));
+  $('.cv', w).textContent = nfr(+g.dataset.v); $('.cl', w).textContent = nomDec(+d);
+}
+/** Tes pays : tous tes titres aimés (J'aime + likes Spotify), d'après le pays d'origine de leur artiste principal. */
+function paysHtml() {
+  const { L, inconnus, enAttente, total } = paysAimes();
+  if (!total) return '<p class="wait">Tes J’aime dessineront ici la carte de tes pays.</p>';
+  if (!L.length) return `<p class="wait" role="status">${enAttente ? 'On cherche d’où viennent tes artistes…' : 'Le pays de tes artistes est encore inconnu de la base.'}</p>`;
+  const top = L.slice(0, 8), reste = L.slice(8), nR = reste.reduce((s, x) => s + x[1], 0), mx = top[0][1], connus = L.reduce((s, x) => s + x[1], 0);
+  const barre = (n, p1) => `<i style="transform:scaleX(${Math.min(1, Math.max(.03, n / mx)).toFixed(3)})"${p1 ? ' class="p1"' : ''}></i>`;
+  const lignes = top.map(([iso, n], i) => GEO[iso]
+    ? `<li><button type="button" data-pays="${esc(iso)}" aria-label="${esc(nomPays(iso))} : ${nfr(n)} titres aimés. Ouvrir sa station dans Ailleurs"><span>${esc(nomPays(iso))}</span><s>${barre(n, !i)}</s><em>${nfr(n)}</em></button></li>`
+    : `<li><div class="pr"><span>${esc(nomPays(iso))}</span><s>${barre(n, !i)}</s><em>${nfr(n)}</em></div></li>`).join('');
+  return `<ul class="pays">${lignes}${nR ? `<li><div class="pr au"><span>${reste.length} autre${reste.length > 1 ? 's' : ''} pays</span><s></s><em>${nfr(nR)}</em></div></li>` : ''}</ul>
+    <p class="pays-n">${nfr(connus)} titres situés sur ${nfr(total)}${inconnus ? ` · ${nfr(inconnus)} sans pays connu (ignorés)` : ''}${enAttente ? ` · <span role="status">${nfr(enAttente)} en cours d’analyse</span>` : ''}. Touche un pays pour sa station.</p>`;
 }
 let NOMS = null;
 const nomPays = iso => { try { NOMS ||= new Intl.DisplayNames(['fr'], { type: 'region' }); return NOMS.of(String(iso).toUpperCase()) || iso; } catch { return String(iso).toUpperCase(); } };
@@ -161,13 +219,13 @@ function b2() {
       <label class="rch"><span class="sr">Chercher dans la playlist</span><input type="search" id="plQ" placeholder="Chercher dans « ${esc(ui.plNom)} »…" autocomplete="off" value="${esc(ui.plQ || '')}"></label>
       <ul class="nl pl-tl">${L.slice(0, ui.plShown || 100).map((e, i) => `<li><button type="button" class="pl-row" data-plt="${i}">${discHtml(e)}<span class="pl-t"><b>${esc(e.title)}</b><small>${esc((e.artists || []).join(', '))}</small></span></button></li>`).join('') || '<li class="empty">Aucun titre.</li>'}</ul>`;
   }
-  const pls = Array.isArray(ui.pls) ? ui.pls : [];
+  const pls = plsTriees();
   const etat = ui.pls == null ? '<p class="muted" role="status">Chargement de tes playlists…</p>' : ui.pls.err ? `<p class="muted">${esc(ui.pls.err)}</p>` : !pls.length ? '<p class="hint">Aucune playlist sur ton compte Spotify.</p>' : '';
-  return `${pls.length ? `<ul class="pl-l">${pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i" ${safeImg(p.img) ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><span class="pl-t"><b>${esc(p.nom)}</b><small>${nfr(p.n)} titre${p.n > 1 ? 's' : ''}</small></span>${I('chev', 'cv')}</button></li>`).join('')}</ul>` : ''}${etat}`;
+  return `${pls.length ? `<ul class="pl-l">${pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i" ${safeImg(p.img) ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><span class="pl-t"><b>${esc(p.nom)}</b><small>${nfr(p.n)} titre${p.n > 1 ? 's' : ''}${p.vu ? ' · ' + quand(p.vu) : ''}</small></span>${I('chev', 'cv')}</button></li>`).join('')}</ul>` : ''}${etat}`;
 }
 function b3() {
   const F = Object.entries(R.follows).sort((a, b) => a[1].name.localeCompare(b[1].name, 'fr'));
-  return `${spOn() ? `<button type="button" class="pill sm" id="suggBtn">${I('spot')} Suggestions d’après Spotify</button>` : ''}
+  return `<button type="button" class="pill sm" id="suggBtn">${I('user')} Suggestions d’après tes écoutes</button>
     <label class="rch"><span class="sr">Chercher un artiste à suivre</span><input type="search" id="folQ" placeholder="Chercher un artiste à suivre…" autocomplete="off" value="${esc(ui.folQ || '')}"></label>
     <ul class="resl" id="folRes" aria-live="polite"></ul>
     <ul class="fl" aria-label="Artistes suivis">${F.map(([k, f]) => `<li><span class="fa" ${safeImg(f.pic) ? `style="background-image:url('${esc(f.pic)}')"` : ''}>${safeImg(f.pic) ? '' : esc((f.name || '?')[0].toUpperCase())}</span><button type="button" class="a-lnk" data-artiste="${esc(f.name)}">${esc(f.name)}</button><button type="button" class="unf" data-unf="${esc(f.name)}" aria-label="Ne plus suivre ${esc(f.name)}">Ne plus suivre</button></li>`).join('') || '<li class="hint">Tu ne suis encore personne : cherche un artiste ci-dessus, ou touche « Suivre » dans le lecteur. Ses sorties arriveront dans Aujourd’hui.</li>'}</ul>`;
@@ -238,8 +296,7 @@ function draw() {
   const own = Object.values(R.rates).filter(e => e.src !== 'spotify' && e.at), first = own.reduce((m, e) => Math.min(m, e.at), Date.now());
   const since = own.length ? new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : '';
   const parts = partsMondes(), pr = portrait(), hide = store.get('app.portraitHide', {}), D = decades();
-  const pays = Object.entries(store.get('app.passeport', {}) || {}).map(([iso, e]) => [iso, (e?.visites || 0) + (e?.gardes || 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  const pmx = pays[0]?.[1] || 1, nouveau = !c.total && !parts && !nF;
+  const PA = paysAimes(), nouveau = !c.total && !parts && !nF;
   const nLk = likesTous().length, nRel = cachedCount(), nPl = Array.isArray(ui.pls) ? ui.pls.length : null;
   chargerPlaylists();
   // on rend le focus là où il était (le profil se redessine à chaque changement)
@@ -254,7 +311,7 @@ function draw() {
       ${disque(parts, nom, photo)}
       <p class="cap">${since ? `Pressé depuis ${esc(since)} · ` : !c.total ? 'Disque vierge · ' : ''}${nfr(c.total)} note${c.total > 1 ? 's' : ''}</p>
       ${parts ? `<ul class="leg" aria-label="Part de chaque monde dans ce que tu lances et écoutes">${parts.map(p => `<li><a href="#/${p.k}"><i style="background:${p.col}"></i>${p.nom} <b>${p.pc} %</b></a></li>`).join('')}</ul>
-        <p class="leg-n">La part de chaque monde dans ce que tu lances et écoutes.</p>`
+        <p class="leg-n">${parts.notes ? 'D’après tes lancements et tes notes : artiste d’un autre pays → Ailleurs, sortie de l’année → Aujourd’hui, décennie passée → Hier.' : 'La part de chaque monde dans ce que tu lances et écoutes.'}</p>`
       : `<p class="leg-v">Écoute dans les quatre mondes : ton disque prendra leurs couleurs.</p>`}
     </section>
     ${accHtml(me)}
@@ -263,7 +320,7 @@ function draw() {
     <div class="fbl" role="group" aria-labelledby="fbH">
       ${rangee('b1', 'B1', `<span class="cvl">${ic('heartFull')}</span>`, 'Titres likés', nLk ? `${nfr(nLk)} titre${nLk > 1 ? 's' : ''}` : '<span class="hint">Touche ♥ dans le lecteur pour remplir ta face B.</span>', b1,
         nLk ? `<button type="button" class="go2 p" id="likesPlay" aria-label="Lecture aléatoire de tes titres likés">${I('shuffle')}</button>${chevB('b1', 'tes titres likés')}` : '')}
-      ${rangee('b2', 'B2', spOn() && Array.isArray(ui.pls) && ui.pls.some(p => safeImg(p.img)) ? `<span class="stack">${ui.pls.filter(p => safeImg(p.img)).slice(0, 3).map(p => `<span class="cv" style="background-image:url('${esc(p.img)}')"></span>`).join('')}</span>` : `<span class="cvn">${I('list')}</span>`, 'Mes playlists', spOn() ? (nPl != null ? `${nfr(nPl)} playlist${nPl > 1 ? 's' : ''} Spotify` : 'Tes playlists Spotify') : '<span class="hint">Relie Spotify pour les retrouver ici.</span>', b2)}
+      ${rangee('b2', 'B2', spOn() && Array.isArray(ui.pls) && ui.pls.some(p => safeImg(p.img)) ? `<span class="stack">${plsTriees().filter(p => safeImg(p.img)).slice(0, 3).map(p => `<span class="cv" style="background-image:url('${esc(p.img)}')"></span>`).join('')}</span>` : `<span class="cvn">${I('list')}</span>`, 'Mes playlists', spOn() ? (nPl != null ? `${nfr(nPl)} playlist${nPl > 1 ? 's' : ''} Spotify` : 'Tes playlists Spotify') : '<span class="hint">Relie Spotify pour les retrouver ici.</span>', b2)}
       ${rangee('b3', 'B3', faces.length ? `<span class="faces">${faces.map((f, i) => `<i style="${safeImg(f.pic) ? `background-image:url('${esc(f.pic)}')` : `background:${['#E9DAC2', '#FF8A5C', '#D9B45A'][i]}`}">${safeImg(f.pic) ? '' : esc((f.name || '?')[0].toUpperCase())}</i>`).join('')}</span>` : `<span class="cvn">${I('user')}</span>`, 'Artistes suivis', nF ? `${nfr(nF)} suivi${nF > 1 ? 's' : ''}${nRel ? ` · ${nRel} sortie${nRel > 1 ? 's' : ''} neuve${nRel > 1 ? 's' : ''}` : ''}` : '<span class="hint">« Suivre » un artiste : ses sorties arrivent dans le journal.</span>', b3)}
       ${rangee('b4', 'B4', `<span class="cvn">${I('notes')}</span>`, 'Mes notes', c.total ? `${nfr(c.total)} · ${nfr(c.like)} ♥ ${nfr(c.meh)} ~ ${nfr(c.dislike)} ⊘` : '<span class="hint">♥, mitigé ou ⊘ : tout ce que tu notes.</span>', () => b4(c),
         c.total ? `<button type="button" class="go2 p" id="notesShuffle" aria-label="Lecture aléatoire de mes notes ${LAB[ui.tab]}">${I('shuffle')}</button>${chevB('b4', 'mes notes')}` : '')}
@@ -279,11 +336,11 @@ function draw() {
     </section>
   </div></div>
 
-  ${D.list.length || pays.length ? `<div class="gg">
+  ${D.list.length || PA.total ? `<div class="gg">
     <section class="box"><h3>Tes décennies <small>${D.list.length ? 'pic : années ' + [...D.list].sort((a, b) => b[1] - a[1])[0][0] : ''}</small></h3>
-      ${D.list.length ? `${arcs(D.list)}<p class="cap">← décennie · un sillon chacune · tes J’aime →</p>` : '<p class="wait">Tes J’aime graveront un sillon par décennie.</p>'}</section>
-    <section class="box"><h3>Tes pays <small>${pays.length ? `${pays.length} au passeport` : ''}</small></h3>
-      ${pays.length ? `<ul class="pays">${pays.slice(0, 6).map(([iso, n], i) => `<li><span>${esc(nomPays(iso))}</span><i style="width:${Math.max(4, Math.round(n / pmx * 100))}%"${i ? '' : ' class="p1"'}></i><em>${n}</em></li>`).join('')}</ul>` : '<p class="wait">Pose ton aiguille sur un pays d’<a href="#/ailleurs">Ailleurs</a> : il s’inscrit ici.</p>'}</section>
+      ${D.list.length ? `<div class="dec-w">${arcs(D.list)}</div><p class="cap">Un sillon par décennie · touche-en un pour son compte</p>` : '<p class="wait">Tes J’aime graveront un sillon par décennie.</p>'}</section>
+    <section class="box" id="pfPays"><h3>Tes pays <small>${PA.L.length ? `${PA.L.length} pays` : ''}</small></h3>
+      ${paysHtml()}</section>
   </div>` : ''}
 
   <div class="sec"><h2>Réglages</h2><span>notes de pressage</span></div>
@@ -292,6 +349,8 @@ function draw() {
   </div>`;
   if (nouveau) view.classList.add('nv'); else view.classList.remove('nv');
   ui.anim = null; ui.vu = true;
+  // origine des artistes aimés : calcul paresseux (une fois par ouverture du profil, quand le navigateur est libre)
+  if (!ui.ana && PA.total) { ui.ana = true; idle(() => analyser(() => !!view?.isConnected && !view.hidden && location.hash.startsWith('#/profil')), 3000); }
   if (scroll) scrollTo(0, scroll);
   if (foc) $(foc, view)?.focus({ preventScroll: true });
   $('#syForm', view)?.addEventListener('submit', async ev => {
@@ -310,11 +369,16 @@ function draw() {
 }
 
 async function ouvrirPlaylist(i) {
-  const p = (Array.isArray(ui.pls) ? ui.pls : [])[+i]; if (!p) return;
+  const p = plsTriees()[+i]; if (!p) return;
   ui.plOpen = p.id; ui.plNom = p.nom; ui.plQ = ''; ui.plT = null; draw();
   try { ui.plT = (await spPlaylistTitres(p.id, 1000)).map(x => enItem(x, 'Ta playlist · ' + p.nom)); }
   catch (err) { toast(spErrMsg(err), { err: true }); ui.plOpen = null; }
   draw(); $('#plBack', view)?.focus();
+}
+/** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
+function ouvrirPays(iso) {
+  const A = ailleursState; if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso }); }
+  location.hash = '#/ailleurs';
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 
@@ -322,6 +386,8 @@ function bind() {
   document.addEventListener('click', async e => {
     if (!view || !view.isConnected || !view.contains(e.target)) return;
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.dec) { montrerDec(t.dataset.dec); return; }
+    if (t.dataset.pays) { ouvrirPays(t.dataset.pays); return; }
     if (t.dataset.fb) { const id = t.dataset.fb; ui.open = ui.open === id ? null : id; ui.anim = ui.open; draw(); if (ui.open) $(`#fb-${id} input, #fb-${id} button`, view)?.focus({ preventScroll: true }); else $(`[data-fb="${id}"].tr-b`, view)?.focus(); }
     else if (t.id === 'accG' || t.id === 'accS') { const k = t.id === 'accG' ? 'g' : 's'; ui.acc = ui.acc === k ? null : k; ui.anim = 'acc'; draw(); }
     else if (t.id === 'phOk') { store.set('app.portraitOk', Date.now()); toast('Merci : ton portrait est validé.'); draw(); }
@@ -363,6 +429,9 @@ function bind() {
     else if (t.id === 'instBtn') { const r = await install(); ui.instMsg = r.msg; draw(); }
     else if (t.id === 'majBtn') { t.disabled = true; const v = await checkUpdate(true); toast(v == null ? 'Impossible de vérifier (réseau ?).' : v === VERSION ? 'Sillons est à jour.' : 'Nouvelle version trouvée : touche « Recharger » en haut.'); draw(); }
   });
+  // tes décennies : survol / toucher d'un arc → sa valeur au centre
+  document.addEventListener('pointerover', e => { const g = e.target.closest?.('.arc[data-dec]'); if (g && view?.contains(g)) montrerDec(g.dataset.dec); });
+  document.addEventListener('focusin', e => { const b = e.target.closest?.('.dec-l [data-dec]'); if (b && view?.contains(b)) montrerDec(b.dataset.dec); });
   // groupes de réglages : on retient ceux qui sont ouverts (le profil se redessine souvent)
   document.addEventListener('toggle', e => {
     const d = e.target; if (!view?.contains?.(d) || !d.dataset?.g) return;
@@ -377,6 +446,6 @@ function bind() {
 }
 bind();
 const re = () => { if (view?.isConnected) draw(); };
-on('rates', re); on('spotify', re); on('install', re); on('nuage', re); on('releases', re); on('lancements', re);
+on('rates', re); on('spotify', re); on('install', re); on('nuage', re); on('releases', re); on('lancements', re); on('origines', re);
 on('synchro', () => { if (view?.isConnected && !view.contains(document.activeElement?.closest?.('#syForm'))) draw(); });
 addEventListener('online', re); addEventListener('offline', re);
