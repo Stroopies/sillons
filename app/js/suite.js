@@ -1,9 +1,9 @@
 // Suite sans fin de la file : sources de secours communes à tous les mondes (voir player.js › refill).
 //  1. « dans la lignée » : les artistes proches (réseau Spotify de la base, compact/) des derniers artistes écoutés ;
 //  2. Surprends-moi (tes goûts), en dernier recours.
-import * as base from './base.js?v=2026.12.17-46';
-import { build } from './surprise.js?v=2026.12.17-46';
-import { source } from './player.js?v=2026.12.17-46';
+import * as base from './base.js?v=2026.12.17-48';
+import { build } from './surprise.js?v=2026.12.17-48';
+import { source } from './player.js?v=2026.12.17-48';
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
