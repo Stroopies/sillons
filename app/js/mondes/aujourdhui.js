@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-52';
-import { store } from '../store.js?v=2026.12.17-52';
-import { on } from '../events.js?v=2026.12.17-52';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-52';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-52';
-import { header } from '../ui/header.js?v=2026.12.17-52';
-import { toast } from '../ui/toast.js?v=2026.12.17-52';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-52';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-52';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-52';
-import { distances } from '../gouts.js?v=2026.12.17-52';
-import * as base from '../base.js?v=2026.12.17-52';
-import { VERSION } from '../version.js?v=2026.12.17-52';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-53';
+import { store } from '../store.js?v=2026.12.17-53';
+import { on } from '../events.js?v=2026.12.17-53';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-53';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-53';
+import { header } from '../ui/header.js?v=2026.12.17-53';
+import { toast } from '../ui/toast.js?v=2026.12.17-53';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-53';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-53';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-53';
+import { distances } from '../gouts.js?v=2026.12.17-53';
+import * as base from '../base.js?v=2026.12.17-53';
+import { VERSION } from '../version.js?v=2026.12.17-53';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -879,7 +879,7 @@ function page(ov, retour) {
   const rect = [[0, 0], [W, 0], [W, H], [0, H]], N = 40, D = retour ? 700 : 960;
   const poly = P => { P = P.length ? P.slice() : [[W, H]]; while (P.length < 6) P.push(P[P.length - 1]); return 'polygon(' + P.map(p => px(p[0] + x0) + ' ' + px(p[1] + y0)).join(',') + ')'; };
   const geo = p => {
-    if (p < .002) return { rem: rect.slice(), flap: [], M: [W, H], n: [.7071, .7071], lift: 0 };   // rien de tourné : la page entière (et non un polygone vide, qui faisait disparaître la page une image au début et à la fin)
+    if (p < .002) return { rem: [], flap: [], M: [W, H], n: [.7071, .7071], lift: 0 };
     const P = [W - (2 * W + 80) * p, H - .22 * H * Math.sin(Math.PI * Math.min(1, p * 1.05))];
     const dx = W - P[0], dy = H - P[1], L = Math.hypot(dx, dy), n = [dx / L, dy / L], M = [(W + P[0]) / 2, (H + P[1]) / 2];
     const f = X => (X[0] - M[0]) * n[0] + (X[1] - M[1]) * n[1], rem = clipHalf(rect, X => -f(X));
