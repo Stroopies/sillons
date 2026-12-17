@@ -562,45 +562,118 @@ html.rm .ail-sheet .a-term .wall .ping:before{animation:none;opacity:.6}
 .pass-sh .pp-mapbox.geste .pp-mz{will-change:transform}
 
 /* =====================================================================
-   ORDINATEUR ET TABLETTE (≥ 900 px) : la station et le « carnet de voyage », dans la hauteur de l'écran
-   (la page ne défile jamais ; seul le carnet défile en lui-même s'il manque de place). Largeur utile =
-   écran (900–1099, barre du lecteur en bas) ou écran − rail (88) − platine (360) à partir de 1100.
-   Le tableau des départs n'est plus une colonne : il s'ouvre en fenêtre (« Changer de destination »).
-   La carte postale garde le format d'une vraie carte (148 × 105 mm) à toutes les tailles.
+   TÉLÉPHONE : une touche du bureau en chêne (direction A « Le bureau du voyageur ») — fond bois pâle, statique.
    ===================================================================== */
+.ail{background:radial-gradient(80% 42% at 50% 46%,rgba(255,246,228,.75),transparent 75%),
+  repeating-linear-gradient(91deg,rgba(120,72,30,.06) 0 2px,transparent 2px 13px,rgba(120,72,30,.04) 13px 14px,transparent 14px 31px),
+  repeating-linear-gradient(89.4deg,transparent 0 47px,rgba(120,72,30,.05) 47px 49px,transparent 49px 83px),
+  linear-gradient(#EEDDBF,#E2C9A0)}
+.ail .ticket .chg .sh,.ail .a-cote,.ail .a-gd,.ail .ticket .stub .bc,.ail .ticket .stub .gate{display:none}
+
+/* --- les blocs du carnet : papier crème, liseré par avion, encre marine --- */
+.ail .ac-blk{flex:none;position:relative;background:#FFFDF8;border-radius:12px;padding:16px 16px 14px;box-shadow:0 10px 24px -14px rgba(20,49,92,.45),0 0 0 1px rgba(20,49,92,.08);overflow:hidden}
+.ail .ac-blk:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(-45deg,#C8312B 0 8px,#FFFDF8 8px 12px,#1F4FA0 12px 20px,#FFFDF8 20px 24px)}
+.ail .ac-h{margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11px/1.2 var(--f-stamp);letter-spacing:.14em;text-transform:uppercase;color:#A33A26}
+.ail .ac-eh .ac-h{justify-content:flex-start}
+.ail .ac-h span{font-weight:700;letter-spacing:.08em;color:#46566E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ail .ac-vide{margin:0;font-size:13.5px;line-height:1.45;color:#46566E}
+/* vol en cours : la carte murale en petit, cadrée sur le trajet, l'avion avance avec le morceau */
+.ail .ac-map{position:relative;border-radius:8px;overflow:hidden;background:#0C2128}
+.ail .ac-map svg{position:absolute;inset:0;width:100%;height:100%}
+.ail .ac-glb{fill:#123B45}
+.ail .ac-land{fill:#E9DFC7;fill-rule:evenodd;stroke:#E9DFC7;stroke-width:1.4;stroke-linejoin:round}
+.ail .ac-rt{fill:none;stroke:#FFC24B;stroke-width:3.5;stroke-dasharray:2 7;stroke-linecap:round}
+.ail .ac-home{fill:#fff;stroke:#0C2128;stroke-width:2}
+.ail .ac-dst{fill:#FFC24B;stroke:#0C2128;stroke-width:2}
+.ail .ac-ping{position:absolute;width:0;height:0;pointer-events:none}
+.ail .ac-ping:before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;border:2.5px solid #FFC24B;animation:ping 1.6s ease-out infinite}
+.ail .ac-av path{fill:#FF6B57;stroke:#0C2128;stroke-width:1.2;transform:scale(1.25)}
+html.rm .ail .ac-ping:before{animation:none;opacity:.5}
+@media (prefers-reduced-motion:reduce){.ail .ac-ping:before,.ail .tag,.ail .hub .cl{animation:none}}
+.ail .ac-lg{position:absolute;left:8px;bottom:8px;font:700 10px/1 var(--f-stamp);letter-spacing:.08em;color:#fff;background:rgba(20,49,92,.88);padding:4px 6px;border-radius:3px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* fiche d'escale */
+.ail .ac-pays{margin:-4px 0 10px;font:800 22px/1.05 var(--f-trip);color:#14315C;letter-spacing:-.01em}
+.ail .ac-dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ail .ac-dl div{min-width:0;border-top:1px dashed #C9D3E0;padding-top:7px}
+.ail .ac-dl dt{font:700 10px/1.2 var(--f-stamp);letter-spacing:.1em;text-transform:uppercase;color:#46566E}
+.ail .ac-dl dd{margin:3px 0 0;font:800 16px/1.2 var(--f-trip);color:#14315C;overflow-wrap:anywhere}
+.ail .ac-dl dd small{display:block;margin-top:2px;font:500 12px/1.3 var(--f-ui,system-ui);color:#46566E}
+/* cartes gardées ici : petites cartes postales posées de travers */
+.ail .ac-pcs li{min-width:0;background:#fff;border-radius:3px;box-shadow:0 4px 10px -4px rgba(20,49,92,.45),0 0 0 1px rgba(20,49,92,.08);transform:rotate(var(--r,0deg))}
+.ail .ac-ph{display:block;position:relative;border-radius:2px;overflow:hidden;background:#1d2b44}
+.ail .ac-ph img,.ail .ac-ph i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ail .ac-pcs b{display:block;margin-top:5px;font:800 12px/1.2 var(--f-trip);color:#14315C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ail .ac-pcs small{display:block;font-size:11.5px;color:#46566E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* prochaines escales, dernières escales : lignes cliquables (≥ 44 px) */
+.ail .ac-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ail .ac-go{width:calc(100% + 16px);min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 8px;margin:0 -8px;border:0;border-radius:10px;background:none;color:#14315C;text-align:left;cursor:pointer;transition:background-color .15s}
+.ail .ac-go:hover{background:rgba(20,49,92,.07)}
+.ail .ac-code{flex:none;width:46px;height:34px;display:grid;place-items:center;border:2px solid var(--c);border-radius:6px;color:var(--c);font:700 12.5px/1 var(--f-stamp);letter-spacing:.06em;transform:rotate(-5deg);background:#FFFDF8;box-shadow:inset 0 0 0 2px #FFFDF8,inset 0 0 0 3px var(--c)}
+.ail .ac-tx{flex:1;min-width:0}
+.ail .ac-tx b{display:block;font:800 14.5px/1.2 var(--f-trip);overflow-wrap:anywhere}
+.ail .ac-tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.3;color:#46566E}
+.ail .ac-go:focus-visible{outline:3px solid #C8312B;outline-offset:2px}
+.ail .ac-pass{margin-top:12px;min-height:44px;width:100%;border-radius:99px;border:0;background:#14315C;color:#fff;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.ail .ac-pass svg{width:16px;height:16px;color:#FFC857}
+.ail .ac-pass:hover{background:#0b1f3d}
+.ail .ac-pass:focus-visible{outline:3px solid #C8312B;outline-offset:2px}
+
+/* =====================================================================
+   ORDINATEUR ET TABLETTE (≥ 900 px) : « le bureau du voyageur ». Vue de dessus d'un bureau en chêne :
+   au centre le sous-main (carte d'embarquement, boîte aux lettres, carte postale, gestes, vol, cartes gardées),
+   à gauche le passeport et les visas, à droite le carnet à spirale (vol, escale, dernières escales).
+   La page ne défile jamais. La carte postale garde le format 148 × 105 et prend toute la place possible :
+   sa largeur --ail-w est calculée d'après la hauteur et la largeur de .a-grid (unités cq), puis tout s'y aligne.
+   ===================================================================== */
+@property --ail-w{syntax:'<length>';inherits:true;initial-value:320px}
 .ail .a-carnet{display:none}
 @media (min-width:900px){
-  .ail{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(var(--bar-h) + 14px + var(--safe-b))}
-  .ail>.mbar{flex:none}
-  .ail .a-stamps .s1{top:auto;bottom:22%}
-  .ail .a-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,500px) minmax(270px,360px);justify-content:center;gap:28px;padding:4px 24px 0}
-  .ail .a-body{grid-area:auto;margin:0;padding:0;max-width:none;width:100%;min-height:0;height:100%}
-  .ail .a-carnet{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 18px;margin:0 -6px;scrollbar-width:thin;scrollbar-color:rgba(20,49,92,.3) transparent}
-  .ail .ac-col{display:contents}
-  .ail .a-carnet{justify-content:safe center}
-  .ail .a-body{container-type:inline-size;justify-content:safe center}
-  .ail .a-body>*{flex:none}
-  .ail .a-body>.deck{flex:0 1 auto;height:calc((100cqw - 8px) / 1.41 + 70px)}
-  /* ce que le téléphone abrège : en entier ici */
-  .ail .ticket{grid-template-columns:1fr 104px}
-  .ail .ticket:after{right:104px}
-  .ail .ticket .m{padding:12px 16px 14px 18px}
-  .ail .ticket .codes b{font-size:clamp(34px,3.2vw,46px)}
-  .ail .ticket .codes svg{width:32px;height:32px}
-  .ail .ticket .det{white-space:normal;font-size:14.5px}
-  .ail .ticket .chg{font-size:15px;padding:0 18px;margin-top:10px}
-  .ail .ticket .tstamp{right:114px;width:64px;height:64px;font-size:8.5px}
-  .ail .ticket .stub b{font-size:26px}
-  .ail .ticket .stub button{width:84px}
-  .ail .vrow{grid-template-columns:72px 1fr 56px;gap:16px;margin:14px 0 6px}
-  .ail .hub{width:72px;height:92px;border-radius:34px}
-  .ail .hub .sky{border-radius:29px}
-  .ail .vinfo b{font-size:22px;white-space:normal}
-  .ail .vinfo .lt{font-size:14.5px}
-  .ail .vinfo .clk{font-size:18px}
-  .ail .tag{width:54px;height:88px}
-  /* la station : la carte au format carte postale, centrée dans la place qui reste */
-  .ail .deck{flex:1 1 0;min-height:230px;max-height:none;margin:8px 0 0;container:adeck/size;
+  .ail{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(var(--bar-h) + 10px + var(--safe-b));
+    background:radial-gradient(55% 50% at 50% 48%,rgba(255,238,205,.5),transparent 72%),
+      repeating-linear-gradient(91deg,rgba(110,62,24,.07) 0 2px,transparent 2px 11px,rgba(110,62,24,.05) 11px 12px,transparent 12px 29px),
+      repeating-linear-gradient(89.3deg,transparent 0 61px,rgba(110,62,24,.06) 61px 63px,transparent 63px 107px),
+      linear-gradient(#D7B68A,#C99E6C)}
+  .ail>.mbar{flex:none}.ail>.mbar .ttl{color:#3A2410}
+  .ail .a-stamps{display:none}
+  .ail .vrow{display:none}
+  .ail .a-grid{flex:1;min-height:0;container-type:size;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"cote body carnet";
+    column-gap:var(--cg);padding:var(--pd);align-items:stretch;
+    --pd:clamp(10px,1.4cqh,24px);--cg:clamp(10px,1.2cqw,30px);--side:clamp(190px,9cqw + 120px,420px);--ring:clamp(10px,.9cqw,16px);--ph:clamp(10px,1.1cqw,28px);--pv:clamp(10px,1.8cqh,28px);
+    --tk:clamp(104px,13cqh,156px);--gp:clamp(6px,1.3cqh,18px);--ac:52px;--fl:24px;--gr:0px}
+  /* largeur de la carte (calculée par colonne : les unités cq se rapportent à .a-grid) */
+  .ail .a-grid>*{--ail-w:min(1180px,
+      calc(100cqw - 2 * var(--side) - 2 * var(--cg) - 2 * (var(--ring) + var(--ph)) - 2 * var(--pd) - 8px),
+      calc((100cqh - 2 * var(--pd) - 2 * var(--ring) - 2 * var(--pv) - var(--tk) - 4 * var(--gp) - 62px - var(--ac) - var(--fl) - var(--gr)) * 1.41))}
+  .ail .a-body{grid-area:body;position:relative;margin:var(--ring);padding:var(--pv) var(--ph);width:calc(var(--ail-w) + 8px + 2 * var(--ph));max-width:none;min-height:0;height:auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gp);border-radius:14px;
+    background:radial-gradient(80% 60% at 50% 40%,#FFFDF6,#F6EBD6);
+    box-shadow:0 0 0 var(--ring) #14315C,0 0 0 calc(var(--ring) + 1px) #0b1f3d,0 24px 40px -14px rgba(60,30,10,.6)}
+  .ail .a-body:before{content:"";position:absolute;inset:-7px;border:1.5px dashed rgba(255,200,87,.55);border-radius:18px;pointer-events:none}
+  .ail .a-body>*{flex:none;width:var(--ail-w);margin:0}
+  .ail .a-body>.deck{width:calc(var(--ail-w) + 8px)}
+  /* ---- carte d'embarquement horizontale ---- */
+  .ail .ticket{container:atk/inline-size;height:var(--tk);grid-template-columns:1fr clamp(88px,7.5cqw,128px)}
+  .ail .ticket:after{right:clamp(88px,7.5cqw,128px)}
+  .ail .ticket .m{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;grid-template-areas:"k k" "codes chg" "det chg";column-gap:14px;align-items:center;align-content:space-between;padding:clamp(9px,1.3cqh,18px) clamp(12px,1.2cqw,22px)}
+  .ail .ticket .k{grid-area:k}
+  .ail .ticket .codes{grid-area:codes;margin:0;align-self:end}
+  .ail .ticket .codes b{font-size:clamp(26px,3.9cqh,54px)}
+  .ail .ticket .codes svg{width:.8em;height:.8em}
+  .ail .ticket .det{grid-area:det;margin-top:4px;font-size:clamp(12.5px,1.45cqh,16px)}
+  .ail .ticket .chg{grid-area:chg;margin:0;align-self:end;font-size:clamp(13.5px,1.5cqh,16px);padding:0 16px}
+  .ail .ticket .tstamp{left:50%;right:auto;top:6px;bottom:auto;width:58px;height:58px;opacity:.6}
+  .ail .ticket .stub{justify-content:center;gap:clamp(3px,.7cqh,8px);padding:8px 6px}
+  .ail .ticket .stub .live{font-size:9.5px;white-space:nowrap;letter-spacing:.04em}
+  .ail .ticket .stub b{font-size:clamp(22px,3.2cqh,36px)}
+  .ail .ticket .stub #aPassBtn{display:none}
+  .ail .ticket .stub .bc{display:block;width:72%;height:clamp(10px,1.6cqh,18px);background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 5px,transparent 5px 6px);opacity:.8}
+  @media (min-height:1000px){ .ail .ticket .stub .gate{display:block} }
+  @container atk (max-width:640px){ .ail .ticket .tstamp{display:none} }
+  @container atk (max-width:600px){ .ail .ticket .chg .lo{display:none}.ail .ticket .chg .sh{display:inline} }
+  @container atk (max-width:470px){ .ail .ticket .m{grid-template-rows:auto auto auto;grid-template-areas:"k k" "codes codes" "det chg"}.ail .ticket .chg{min-height:44px}.ail .ticket .codes b{font-size:30px}.ail .ticket .k{font-size:10px;letter-spacing:.07em} }
+  @container atk (max-width:420px){ .ail .ticket .m{column-gap:8px}.ail .ticket .chg{padding:0 12px;font-size:13px}.ail .ticket .chg svg{display:none} }
+  /* ---- la station : la carte au format carte postale, exactement --ail-w ---- */
+  .ail .deck{flex:none;height:calc(var(--ail-w) / 1.41 + 62px);min-height:0;max-height:none;margin:0;container:adeck/size;
     --cw:min(100cqw - 8px,(100cqh - 62px) * 1.41);--ch:calc(var(--cw) / 1.41);--oy:max(0px,(100cqh - var(--ch) - 62px) / 2);--ox:calc((100cqw - var(--cw)) / 2)}
   .ail .deck .boite{left:calc(var(--ox) + 6px);right:calc(var(--ox) + 6px);top:var(--oy)}
   .ail .deck .bac{left:calc(var(--ox) - 28px);right:calc(var(--ox) - 28px);top:calc(var(--oy) + 18px);bottom:auto;height:calc(var(--ch) + 52px)}
@@ -617,9 +690,89 @@ html.rm .ail-sheet .a-term .wall .ping:before{animation:none;opacity:.6}
   .ail .face.f .strip{height:calc(46px * var(--pk))}
   .ail .face.r .note{font-size:calc(19px * var(--pk))}
   .ail .face.r .info{font-size:calc(13.5px * var(--pk))}
-  .ail .acts{margin-top:14px;gap:14px}
-  .ail .acts button{min-height:52px;padding:0 22px;font-size:15.5px}
-  .ail .flight{margin:14px 4px 2px;font-size:13px}
+  .ail .face.r .adr div{height:calc(30px * var(--pk));line-height:calc(30px * var(--pk));font-size:calc(19px * var(--pk))}
+  .ail .face.r .adr{padding-top:calc(70px * var(--pk))}
+  .ail .face .stp{width:calc(40px * var(--pk));height:calc(50px * var(--pk))}
+  .ail .face .pm{width:calc(58px * var(--pk));height:calc(58px * var(--pk));font-size:calc(9.5px * var(--pk));right:calc(46px * var(--pk));top:calc(52px * var(--pk))}
+  /* ---- gestes, vol ---- */
+  .ail .acts{position:relative;z-index:10;margin:0;gap:clamp(8px,1cqw,16px);height:var(--ac);align-items:center}
+  .ail .acts button{min-height:48px;height:min(var(--ac),56px);padding:0 clamp(14px,1.4cqw,26px);font-size:clamp(14.5px,1.6cqh,17px)}
+  .ail .flight{margin:0;height:var(--fl);font-size:13px}
+  /* ---- cartes gardées, posées sur le sous-main (la hauteur qui reste) ---- */
+  .ail .a-gd{display:flex;flex:1 1 0;min-height:0;container:agd/size;align-items:stretch;justify-content:center;gap:clamp(10px,1.2cqw,22px)}
+  .ail .a-gd .ac-gl{flex:none;align-self:center;margin:0;text-align:right;font:700 clamp(18px,2.4cqh,30px)/1.05 var(--f-hand);color:#14315C;max-width:6em}
+  .ail .a-gd .ac-gl small{display:block;margin-top:4px;font:700 10px/1.3 var(--f-stamp);letter-spacing:.1em;color:#A33A26}
+  .ail .a-gd .ac-pcs{display:flex;flex-wrap:wrap;align-content:center;height:100cqh;gap:10px clamp(8px,1cqw,18px);min-width:0;padding:4px 0 0;margin:0;list-style:none;overflow:hidden;align-items:center}
+  .ail .a-gd .ac-pcs li{flex:none;height:min(100cqh - 8px,210px,30cqw);aspect-ratio:.86;display:flex;flex-direction:column;padding:4px 4px 6px}
+  .ail .a-gd .ac-ph{flex:1;min-height:0;aspect-ratio:auto}
+  .ail .a-gd .ac-pcs b{font-size:clamp(10.5px,1.2cqh,14px)}.ail .a-gd .ac-pcs small{font-size:clamp(10px,1.1cqh,12.5px)}
+  .ail .a-gd .ac-vide{align-self:center;max-width:22em}
+  @container agd (max-height:76px){ .ail .a-gd>*,.ail .a-gd>.ac-pcs{display:none} }
+  /* ---- à gauche : le passeport et les visas ---- */
+  .ail .a-cote{grid-area:cote;justify-self:end;width:min(100%,460px);min-height:0;display:flex;flex-direction:column;justify-content:space-around;align-items:stretch;gap:var(--gp);padding:6px 4px}
+  .ail .ac-ppt{position:relative;flex:0 1 auto;align-self:center;width:min(100%,calc(min(44cqh,620px) * .72));height:min(44cqh,620px);min-height:180px;border:0;cursor:pointer;
+    border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#0b1f3d 0 7px,#14315C 7px);color:#E9C46A;transform:rotate(-2.5deg);
+    box-shadow:4px 0 0 -1px #EFE4C9,6px 1px 0 -1px #E2D3B0,0 22px 30px -14px rgba(40,20,5,.7);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  .ail .ac-ppt:hover{transform:rotate(-2.5deg) translateY(-4px)}
+  .ail .ac-ppt:focus-visible{outline:3px solid #FFC857;outline-offset:4px}
+  .ail .ac-ppt:before{content:"";position:absolute;inset:12px 12px 12px 20px;border:1.5px solid rgba(233,196,106,.45);border-radius:4px;pointer-events:none}
+  .ail .ac-ppin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.4cqh,18px);text-align:center;padding:0 14px 0 20px}
+  .ail .ac-ppin .pp-crest{width:clamp(52px,9cqh,120px);height:auto;aspect-ratio:1}
+  .ail .ac-ppin b{font:800 clamp(16px,2.3cqh,32px)/1 var(--f-trip);letter-spacing:.12em}
+  .ail .ac-ppin small{font:700 clamp(10px,1.2cqh,13px)/1.4 var(--f-stamp);letter-spacing:.14em;color:#F3E6CC}
+  .ail .ac-op{margin-top:2px;padding:8px 18px;border-radius:99px;border:1.5px solid #E9C46A;font:700 13px/1 var(--f-ui,system-ui);color:#E9C46A}
+  .ail .ac-peek{position:absolute;right:-30px;width:44px;height:36px;border-radius:4px;background:#FFFDF8;display:grid;place-items:end center;padding-bottom:9px;font:700 9px/1 var(--f-stamp);font-style:normal;color:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:-1}
+  /* fiches papier (visas à gauche) */
+  .ail .a-cote .ac-blk{flex:0 1 auto;min-height:0;border-radius:4px;transform:rotate(-.8deg);box-shadow:0 14px 24px -14px rgba(40,20,5,.6);padding:clamp(12px,1.5cqh,20px) clamp(12px,1.1cqw,20px)}
+  .ail .a-cote .ac-blk:before{height:5px}
+  .ail .a-cote .ac-h{flex-wrap:wrap}
+  /* ---- à droite : le carnet à spirale ---- */
+  .ail .a-carnet{grid-area:carnet;justify-self:start;width:min(100%,460px);container:acn/inline-size;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(8px,1.4cqh,20px);min-height:0;overflow:hidden;
+    padding:clamp(14px,2cqh,30px) clamp(12px,1.2cqw,24px) clamp(12px,1.6cqh,24px) clamp(28px,2.2cqw,40px);margin:4px 0 4px 10px;
+    background:linear-gradient(90deg,transparent 0 calc(clamp(28px,2.2cqw,40px) - 9px),rgba(200,49,43,.35) 0 calc(clamp(28px,2.2cqw,40px) - 8px),transparent 0),
+      repeating-linear-gradient(transparent 0 27px,rgba(31,79,160,.12) 27px 28px),#FFFCF3;
+    border-radius:4px 10px 10px 4px;transform:rotate(1deg);box-shadow:0 22px 34px -16px rgba(40,20,5,.65),3px 3px 0 #EFE4C9;scrollbar-width:none}
+  .ail .a-carnet:before{content:"";position:absolute;left:-9px;top:16px;bottom:16px;width:18px;background:radial-gradient(circle at 9px 9px,#8a8f99 0 4px,transparent 4.5px) 0 0/18px 26px repeat-y}
+  .ail .a-carnet .ac-blk{flex:none;background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible;animation:none}
+  .ail .a-carnet .ac-blk:before{display:none}
+  .ail .ac-hd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+  .ail .ac-ti{margin:0;font:700 clamp(21px,2.8cqh,34px)/1 var(--f-hand);color:#14315C}
+  .ail .ac-hd span{font:700 10.5px/1.2 var(--f-stamp);letter-spacing:.12em;color:#A33A26}
+  .ail .a-carnet .ac-vol{background:none}
+  .ail .a-carnet .ac-map{width:min(100cqw - 6px,min(30cqh,460px) * 1.3);aspect-ratio:1.3;margin:0 auto;border-radius:6px;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(20,49,92,.3);transform:rotate(-1deg)}
+  .ail .ac-tp{position:absolute;right:-8px;top:-6px;width:58px;height:18px;background:rgba(255,200,87,.72);transform:rotate(18deg)}
+  .ail .ac-eh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hub h tag" "hub nx tag" "pays pays pays";gap:2px 12px;align-items:center;margin-bottom:8px}
+  .ail .ac-eh .ac-et{display:contents}.ail .ac-eh .hub{grid-area:hub}.ail .ac-eh .tag{grid-area:tag}.ail .ac-eh .ac-h{grid-area:h;align-self:end}.ail .ac-eh .ac-nx{grid-area:nx;align-self:start}.ail .ac-eh .ac-pays{grid-area:pays}
+  .ail .ac-eh .hub{width:clamp(46px,6cqh,72px);height:clamp(60px,7.8cqh,94px);border-radius:30px;padding:4px}
+  .ail .ac-eh .hub .sky{border-radius:26px}
+  .ail .ac-eh .tag{position:relative;width:46px;height:72px;margin:0 4px 0 0;padding-top:17px;align-self:start}
+  .ail .ac-eh .tag:after{display:none}
+  .ail .ac-eh .ac-h{margin:0}
+  .ail .a-carnet .ac-pays{margin:6px 0 0;font-size:min(clamp(20px,3cqh,38px),11cqw);overflow-wrap:normal}
+  .ail .ac-ti{font-size:min(clamp(21px,2.8cqh,34px),12cqw)}
+  .ail .ac-nx{margin:4px 0 0;font:700 10.5px/1.2 var(--f-stamp);letter-spacing:.06em;color:#A33A26}
+  .ail .ac-clk{display:inline-block;background:#14315C;color:#FFD27A;padding:3px 6px;border-radius:4px;font:700 1em/1 var(--f-stamp);letter-spacing:.04em}
+  .ail .ac-dl dd{font-size:clamp(14px,1.9cqh,21px)}
+  .ail .ac-dl dd sup{font-size:.6em;line-height:0}
+  .ail .a-carnet .ac-go,.ail .a-cote .ac-go{min-height:44px;padding:4px 8px;gap:10px}
+  .ail .ac-tx b{font-size:clamp(13.5px,1.7cqh,19px)}
+  .ail .ac-tx small{font-size:clamp(11.5px,1.35cqh,14.5px)}
+  .ail .ac-list{gap:clamp(0px,.6cqh,8px)}
+  @container acn (min-width:250px){ .ail .ac-eh{grid-template-areas:"hub h tag" "hub pays tag" "hub nx tag"}.ail .a-carnet .ac-pays{margin:0} }
+  @container acn (max-width:230px){ .ail .ac-eh .tag{display:none}.ail .ac-dl{gap:8px 10px} }
+  /* écrans bas : on resserre */
+  @media (max-height:860px){ .ail .ac-tx small{-webkit-line-clamp:1} }
+  @media (max-height:780px){
+    .ail .a-grid{--ac:48px;--fl:20px}
+    .ail .ac-tx small{display:none}
+    .ail .ac-dl div:nth-child(n+3){display:none}
+    .ail .ac-nx{display:none}
+    .ail .a-carnet .ac-map{width:min(100cqw - 6px,24cqh * 1.3)}
+    .ail .a-carnet .ac-list li:nth-child(n+4),.ail .a-cote .ac-list li:nth-child(n+4){display:none}
+    .ail .ac-ppt{height:min(38cqh,300px);width:min(100%,calc(min(38cqh,300px) * .72))}
+  }
+  @media (min-height:800px){ .ail .a-grid{--gr:clamp(80px,10cqh,190px)} }
+  @media (min-height:1100px){ .ail .a-grid{--ac:56px} }
   /* tableau des départs : une fenêtre au-dessus de la station, carte murale à gauche, palettes à droite */
   .a-sheet.ail-sheet{display:grid;place-items:center;padding:24px;overflow:hidden;background:rgba(6,14,30,.6);transform:none;opacity:0;transition:opacity .25s ease}
   .a-sheet.ail-sheet.on{opacity:1}
@@ -640,115 +793,85 @@ html.rm .ail-sheet .a-term .wall .ping:before{animation:none;opacity:.6}
   .a-sheet.ail-sheet .brow .c{width:16px;height:28px;font-size:17px;line-height:28px}
   html.rm .a-sheet.ail-sheet .a-term{transition:none;transform:none}
   /* pendant le passeport ou le tableau, la station derrière ne s'anime plus (rien à repeindre sous le voile) */
+  /* pendant le passeport ou le tableau, la station derrière ne s'anime plus (rien à repeindre sous le voile) */
   .ail.a-voile *{animation-play-state:paused}
 }
-/* écrans bas : on resserre l'en-tête de la station pour laisser la place à la carte */
-@media (min-width:900px) and (max-height:820px){
-  .ail .ticket .codes b{font-size:32px}
-  .ail .ticket .m{padding:9px 14px 10px 16px}
-  .ail .ticket .chg{margin-top:7px}
-  .ail .vrow{grid-template-columns:56px 1fr 50px;gap:12px;margin:10px 0 2px}
-  .ail .hub{width:56px;height:72px;border-radius:27px}
-  .ail .hub .sky{border-radius:22px}
-  .ail .vinfo b{font-size:19px}
-  .ail .tag{height:72px;padding-top:16px}
-  .ail .acts{margin-top:10px}
-  .ail .acts button{min-height:48px}
-  .ail .flight{margin-top:10px}
+/* écrans bas sans lecteur latéral (900–1099) : l'en-tête reste, on gagne de la place ailleurs */
+@media (min-width:900px) and (max-width:1099px){
+  .ail .a-grid{--side:clamp(176px,19cqw,260px)}
 }
 @media (min-width:1100px){
   .a-sheet.ail-sheet{left:88px;right:360px}
-  .ail{padding-bottom:18px}
-  .ail .a-grid{grid-template-columns:minmax(330px,470px) minmax(240px,330px);gap:20px;padding:4px 16px 0}
-}
-@media (min-width:1100px) and (max-width:1279px){
-  .ail .ticket .codes b{font-size:32px}
-  .ail .ticket .det{font-size:13.5px}
-  .ail .acts button{padding:0 16px}
-}
-@media (min-width:1360px){
-  .ail .a-grid{grid-template-columns:minmax(400px,540px) minmax(290px,400px);gap:28px;padding:4px 24px 0}
-}
-/* écran large : le carnet passe sur deux colonnes, la station s'élargit */
-@media (min-width:1600px){
-  .ail .a-grid{grid-template-columns:minmax(440px,580px) minmax(560px,780px);gap:36px;padding:4px 32px 0}
-  .ail .a-carnet{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;align-content:safe center}
-  .ail .ac-col{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .ail .ac-pcs{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media (min-width:1920px){
-  .ail .a-grid{grid-template-columns:minmax(480px,660px) minmax(620px,880px);gap:44px;padding:8px 40px 0}
-  .ail .ticket .det{font-size:15.5px}
-  .ail .vinfo b{font-size:25px}
-  .ail .a-carnet .ac-h{font-size:12.5px}
-  .ail .a-carnet .ac-pays{font-size:26px}
-  .ail .ac-dl dd{font-size:17.5px}
-  .ail .ac-tx b{font-size:15.5px}
-  .ail .ac-tx small{font-size:13.5px}
-}
-@media (min-width:2300px){
-  .ail .a-grid{grid-template-columns:minmax(560px,780px) minmax(760px,1060px);gap:56px;padding:12px 56px 0}
-  .ail .ticket .codes b{font-size:52px}
-  .ail .acts button{min-height:56px;font-size:16.5px}
-  .ail .ac-blk{padding:20px 20px 18px}
-  .ail .ac-pcs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ail{padding-bottom:0}
+  .ail>.mbar{display:none}
 }
 @container adeck (min-width:520px){ .ail .deck .pc{--pk:1.14} }
 @container adeck (min-width:620px){ .ail .deck .pc{--pk:1.28} }
 @container adeck (min-width:720px){ .ail .deck .pc{--pk:1.42} }
+@container adeck (min-width:860px){ .ail .deck .pc{--pk:1.62} }
+@container adeck (min-width:1000px){ .ail .deck .pc{--pk:1.82} }
 
 
-/* --- les blocs du carnet : papier crème, liseré par avion, encre marine --- */
-.ail .ac-blk{flex:none;position:relative;background:#FFFDF8;border-radius:12px;padding:16px 16px 14px;box-shadow:0 10px 24px -14px rgba(20,49,92,.45),0 0 0 1px rgba(20,49,92,.08);overflow:hidden;opacity:1;animation:acIn .4s cubic-bezier(.2,.8,.2,1) backwards}
-.ail .ac-blk:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(-45deg,#C8312B 0 8px,#FFFDF8 8px 12px,#1F4FA0 12px 20px,#FFFDF8 20px 24px)}
-.ail .ac-blk:nth-child(2){animation-delay:.05s}.ail .ac-blk:nth-child(3){animation-delay:.1s}.ail .ac-blk:nth-child(4){animation-delay:.15s}.ail .ac-blk:nth-child(5){animation-delay:.2s}
-@keyframes acIn{from{opacity:0;transform:translateY(10px)}}
-html.rm .ail .ac-blk{animation:none}
-@media (prefers-reduced-motion:reduce){.ail .ac-blk{animation:none}}
-.ail .ac-h{margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11.5px/1.2 var(--f-stamp);letter-spacing:.14em;text-transform:uppercase;color:#A33A26}
-.ail .ac-h span{font-weight:700;letter-spacing:.08em;color:#46566E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ail .ac-vide{margin:0;font-size:13.5px;line-height:1.45;color:#46566E}
-/* vol en cours : la carte murale en petit, cadrée sur le trajet, l'avion avance avec le morceau */
-.ail .ac-vol{padding:14px 14px 12px;background:#0E1318}
-.ail .ac-vol .ac-h{color:#FFC24B}.ail .ac-vol .ac-h span{color:#B9C2CC}
-.ail .ac-map{position:relative;aspect-ratio:2/1;border-radius:8px;overflow:hidden;background:#0C2128}
-.ail .ac-map svg{position:absolute;inset:0;width:100%;height:100%}
-.ail .ac-glb{fill:#123B45}
-.ail .ac-land{fill:#E9DFC7;fill-rule:evenodd;stroke:#E9DFC7;stroke-width:1.4;stroke-linejoin:round}
-.ail .ac-rt{fill:none;stroke:#FFC24B;stroke-width:3.5;stroke-dasharray:2 7;stroke-linecap:round}
-.ail .ac-home{fill:#fff;stroke:#0C2128;stroke-width:2}
-.ail .ac-dst{fill:#FFC24B;stroke:#0C2128;stroke-width:2}
-.ail .ac-ping{position:absolute;width:0;height:0;pointer-events:none}
-.ail .ac-ping:before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;border:2.5px solid #FFC24B;animation:ping 1.6s ease-out infinite}
-.ail .ac-av path{fill:#FF6B57;stroke:#0C2128;stroke-width:1.2;transform:scale(1.25)}
-html.rm .ail .ac-ping:before{animation:none;opacity:.5}
-.ail .ac-lg{position:absolute;left:8px;bottom:8px;font:500 10.5px/1 'DM Mono',ui-monospace,monospace;letter-spacing:.1em;color:#E9DFC7;background:rgba(14,19,24,.72);padding:5px 7px;border-radius:4px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* fiche d'escale */
-.ail .ac-pays{margin:-4px 0 10px;font:800 22px/1.05 var(--f-trip);color:#14315C;letter-spacing:-.01em}
-.ail .ac-dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
-.ail .ac-dl div{min-width:0;border-top:1px dashed #C9D3E0;padding-top:7px}
-.ail .ac-dl dt{font:700 10.5px/1.2 var(--f-stamp);letter-spacing:.1em;text-transform:uppercase;color:#46566E}
-.ail .ac-dl dd{margin:3px 0 0;font:800 16px/1.2 var(--f-trip);color:#14315C;overflow-wrap:anywhere}
-.ail .ac-dl dd small{display:block;margin-top:2px;font:500 12px/1.3 var(--f-ui,system-ui);color:#46566E}
-/* cartes gardées ici : petites cartes postales posées de travers */
-.ail .ac-pcs{list-style:none;margin:0;padding:4px 2px 2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
-.ail .ac-pcs li{min-width:0;background:#fff;padding:4px 4px 6px;border-radius:3px;box-shadow:0 4px 10px -4px rgba(20,49,92,.45),0 0 0 1px rgba(20,49,92,.08);transform:rotate(var(--r,0deg))}
-.ail .ac-ph{display:block;position:relative;aspect-ratio:1;border-radius:2px;overflow:hidden;background:#1d2b44}
-.ail .ac-ph img,.ail .ac-ph i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ail .ac-pcs b{display:block;margin-top:5px;font:800 12px/1.2 var(--f-trip);color:#14315C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ail .ac-pcs small{display:block;font-size:11.5px;color:#46566E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* prochaines escales, dernières escales : lignes cliquables (≥ 44 px) */
-.ail .ac-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.ail .ac-go{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:10px;background:none;color:#14315C;text-align:left;cursor:pointer;transition:background-color .15s}
-.ail .ac-go:hover{background:rgba(20,49,92,.07)}
-.ail .ac-go:hover .ac-arr{transform:translateX(3px)}
-.ail .ac-code{flex:none;width:46px;height:34px;display:grid;place-items:center;border:2px solid var(--c);border-radius:6px;color:var(--c);font:700 12.5px/1 var(--f-stamp);letter-spacing:.06em;transform:rotate(-5deg);background:#FFFDF8;box-shadow:inset 0 0 0 2px #FFFDF8,inset 0 0 0 3px var(--c)}
-.ail .ac-tx{flex:1;min-width:0}
-.ail .ac-tx b{display:block;font:800 14.5px/1.2 var(--f-trip);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ail .ac-tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.3;color:#46566E}
-.ail .ac-arr{flex:none;width:20px;height:20px;color:#C8312B;transition:transform .15s}
-.ail .ac-arr svg{width:20px;height:20px;transform:rotate(90deg)}
-.ail .ac-pass{margin-top:10px;min-height:44px;width:100%;border-radius:99px;border:1.5px solid #14315C;background:none;color:#14315C;font-weight:700;font-size:14px;cursor:pointer}
-.ail .ac-pass:hover{background:#14315C;color:#fff}
-.ail .ac-go:focus-visible,.ail .ac-pass:focus-visible{outline:3px solid #C8312B;outline-offset:2px}
-
+/* =====================================================================
+   PC 5 — fidélité à la maquette A (sous-main aéré, carte dominante, carnet épuré).
+   Téléphone : le cachet et les vagues de la carte postale montent au ras du timbre (plus de chevauchement
+   avec « Bons baisers de … »).
+   ===================================================================== */
+.ail .face .pm{top:12px;right:62px;width:50px;height:50px;font-size:8.5px}
+.ail .face .wv{top:22px;right:118px;width:56px}
+@media (min-width:900px){
+  .ail .face .pm{top:calc(14px * var(--pk));right:calc(66px * var(--pk));width:calc(56px * var(--pk));height:calc(56px * var(--pk))}
+  .ail .face .wv{top:calc(26px * var(--pk));right:calc(128px * var(--pk));transform:scale(var(--pk));transform-origin:100% 0}
+  /* sous-main : éléments répartis avec de l'air, comme la maquette */
+  .ail .a-body{justify-content:space-evenly}
+  /* carte d'embarquement épurée : codes + un seul bouton, souche CARTE N° / numéro / code-barres / porte */
+  .ail .ticket .tstamp,.ail .ticket .stub .live{display:none}
+  .ail .ticket .stub .gate{display:block}
+  .ail .ticket .stub{gap:clamp(4px,.8cqh,10px)}
+  .ail .ticket .m{grid-template-rows:auto 1fr auto;align-content:space-between;row-gap:2px}
+  .ail .ticket .codes{align-self:center}
+  .ail .ticket .chg{align-self:center;min-height:clamp(40px,4.6cqh,52px)}
+  @container atk (max-width:560px){ .ail .ticket .det{display:none} }
+  @container atk (min-width:471px) and (max-width:560px){ .ail .ticket .m{grid-template-areas:"k k" "codes chg" "codes chg"} }
+  @container atk (max-width:470px){ .ail .ticket .m{grid-template-rows:auto auto auto;grid-template-areas:"k k" "codes codes" "det chg";row-gap:4px}.ail .ticket .chg{justify-self:end;min-height:40px} }
+  /* fente « par avion » : plus étroite et fine (82 % de la carte), libellés de part et d'autre */
+  .ail .deck .boite{left:calc(var(--ox) + var(--cw) * .09);right:calc(var(--ox) + var(--cw) * .09);height:30px;border-width:5px 6px;border-radius:8px}
+  .ail .deck .boite .fente{left:58px;right:64px;top:7px;height:6px}
+  .ail .deck .boite .clap{left:58px;right:64px;top:7px;height:6px;border-radius:3px;background:linear-gradient(90deg,#FFC857,#F0A030)}
+  .ail .deck .boite b{top:2px;font-size:7.5px;line-height:8px}
+  .ail .deck .boite:after{content:"LETTRES";position:absolute;right:8px;top:50%;margin-top:-4px;font:700 7.5px/8px var(--f-stamp);letter-spacing:.1em;color:#FFC857}
+  /* pile : sous la carte, les cartes précédentes ne montrent que leur liseré par avion (ou le papier) */
+  .ail .deck .pc:not(.top) .face.f:after{content:"";position:absolute;inset:0;z-index:9;border-radius:6px;opacity:1;transition:opacity .35s ease;
+    background:linear-gradient(#FFFDF8,#FFFDF8) padding-box,repeating-linear-gradient(-45deg,#C8312B 0 10px,#FFFDF8 10px 15px,#1F4FA0 15px 25px,#FFFDF8 25px 30px) border-box;border:calc(8px * var(--pk)) solid transparent}
+  .ail .deck .pc[data-h="2"]:not(.top) .face.f:after{background:#FFFDF8;border-color:#FFFDF8}
+  .ail .deck .pc.top .face.f:after{content:"";opacity:0}
+  .ail .deck .pc .psh{box-shadow:0 26px 40px -16px rgba(20,49,92,.6),0 4px 8px -2px rgba(20,49,92,.22)}
+  /* cartes gardées : posées comme des photos, plus grandes ; masquées sur les écrans bas (comme la maquette) */
+  .ail .a-grid{--gr:clamp(96px,15cqh,210px)}
+  .ail .a-gd .ac-pcs{gap:10px clamp(12px,1.4cqw,26px)}
+  .ail .a-gd .ac-pcs li{height:min(100cqh - 10px,230px,34cqw);aspect-ratio:1.08;padding:5px 5px 7px;box-shadow:0 8px 16px -6px rgba(40,20,5,.5),0 0 0 1px rgba(20,49,92,.08)}
+  .ail .a-gd .ac-pcs li:nth-child(even){transform:rotate(var(--r,0deg)) translateY(-4px)}
+  @media (max-height:780px){ .ail .a-grid{--gr:0px}.ail .a-gd{display:none} }
+  /* passeport : grand et net ; visas : trois fiches nettes */
+  .ail .a-cote{justify-content:space-around}
+  .ail .a-cote .ac-list li:nth-child(n+4){display:none}
+  .ail .a-cote .ac-blk{transform:rotate(-.8deg)}
+  .ail .a-cote .ac-h span{overflow:visible}
+  /* carnet : sans hublot ni étiquette, en-tête sur deux lignes, trois escales lisibles */
+  .ail .a-carnet .ac-eh .hub,.ail .a-carnet .ac-eh .tag,.ail .a-carnet .ac-nx{display:none}
+  .ail .a-carnet .ac-eh,.ail .a-carnet .ac-eh{display:block;margin-bottom:8px}
+  .ail .a-carnet .ac-eh .ac-h{margin:0 0 4px}
+  .ail .a-carnet .ac-pays{margin:0;font-size:min(clamp(22px,3.2cqh,40px),12cqw)}
+  .ail .a-carnet .ac-h{flex-wrap:wrap;row-gap:4px}
+  .ail .a-carnet .ac-h span{overflow:visible;white-space:normal}
+  .ail .ac-hd{flex-direction:column;align-items:flex-start;gap:6px}
+  .ail .ac-ti{line-height:1}
+  .ail .a-carnet .ac-map{width:calc(100cqw - 8px);max-height:34cqh;aspect-ratio:1.3}
+  .ail .a-carnet .ac-list li:nth-child(n+4){display:none}
+  .ail .a-carnet .ac-tx small{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ail .a-carnet .ac-dl{gap:12px 14px}
+  .ail .a-carnet .ac-dl dd small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (min-width:900px) and (min-height:1000px){
+  .ail .a-carnet .ac-list li:nth-child(4){display:list-item}
+}
