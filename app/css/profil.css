@@ -284,3 +284,9 @@ html.rm dialog.sugg,html.rm .sugg *{animation:none!important;transition:none!imp
 .sg-b .go{background:#FF6A3D;color:#fff;border-color:#FF6A3D}.sg-b .go:disabled{opacity:.5}
 .P .tr,.P .fbp,.P .prg{scroll-margin-top:72px}
 .P .tg:before{content:"";position:absolute;inset:-7px -4px}
+
+/* décennies : pas de sélection de texte ni de surlignage au toucher (iOS) */
+.dec-w{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.dec-w *{-webkit-tap-highlight-color:transparent}
+.dec-w .arcs:focus,.dec-w .arcs :focus{outline:none}
+.dec-w .arcs text{pointer-events:none}

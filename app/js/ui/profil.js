@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-26';
-import { on, emit } from '../events.js?v=2026.12.17-26';
-import { store, session } from '../store.js?v=2026.12.17-26';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-26';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-26';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-26';
-import { lancements } from '../lancements.js?v=2026.12.17-26';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-26';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-26';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-26';
-import { header } from './header.js?v=2026.12.17-26';
-import { toast } from './toast.js?v=2026.12.17-26';
-import { openGuide } from './guide.js?v=2026.12.17-26';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-26';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-26';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-26';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-26';
-import { discHtml } from './lecteur.js?v=2026.12.17-26';
-import { cachedCount } from '../releases.js?v=2026.12.17-26';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-26';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-27';
+import { on, emit } from '../events.js?v=2026.12.17-27';
+import { store, session } from '../store.js?v=2026.12.17-27';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-27';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-27';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-27';
+import { lancements } from '../lancements.js?v=2026.12.17-27';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-27';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-27';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-27';
+import { header } from './header.js?v=2026.12.17-27';
+import { toast } from './toast.js?v=2026.12.17-27';
+import { openGuide } from './guide.js?v=2026.12.17-27';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-27';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-27';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-27';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-27';
+import { discHtml } from './lecteur.js?v=2026.12.17-27';
+import { cachedCount } from '../releases.js?v=2026.12.17-27';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-27';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -130,8 +130,8 @@ function disque(parts, nom, photo) {
 const nomDec = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
 function arcs(list) {
   let D = list.filter(([d]) => d >= 1950); if (!D.length) return '';
-  const lo = D[0][0], hi = D[D.length - 1][0], m = new Map(D);
-  D = []; for (let d = Math.max(lo, hi - 90); d <= hi; d += 10) D.push([d, m.get(d) || 0]);
+  const hi = Math.max(D[D.length - 1][0], new Date().getFullYear() - new Date().getFullYear() % 10), m = new Map(D);
+  D = []; for (let d = 1950; d <= hi; d += 10) /* toutes les décennies depuis les années 50, même vides */ D.push([d, m.get(d) || 0]);
   const mx = Math.max(...D.map(x => x[1])), n = D.length, cx = 160, cy = 150, st = Math.min(18.5, 116 / n), pic = D.find(x => x[1] === mx)[0];
   let o = `<svg class="arcs" viewBox="0 0 320 154" role="img" aria-label="Tes J’aime par décennie : ${D.map(([d, v]) => `${nomDec(d)} ${v}`).join(', ')}">`;
   D.forEach(([d, v], i) => {
@@ -139,7 +139,7 @@ function arcs(list) {
     o += `<g class="arc${top ? ' top on' : ''}${v ? '' : ' vide'}" data-dec="${d}" data-v="${v}"><path class="hit" d="${a}" stroke-width="${st.toFixed(1)}"/><path class="vis" d="${a}" stroke-width="${sw.toFixed(1)}"/></g>`;
   });
   o += `<text class="cv" x="${cx}" y="${cy - 14}" text-anchor="middle">${nfr(mx)}</text><text class="cl" x="${cx}" y="${cy - 2}" text-anchor="middle">${nomDec(pic)}</text></svg>`;
-  return o + `<ul class="dec-l" aria-label="J’aime par décennie">${D.filter(x => x[1]).map(([d, v]) => `<li><button type="button" data-dec="${d}" aria-pressed="${d === pic}" aria-label="${nomDec(d)} : ${nfr(v)} J’aime"><span>${d}</span><b>${nfr(v)}</b></button></li>`).join('')}</ul>`;
+  return o + `<ul class="dec-l" aria-label="J’aime par décennie">${D.map(([d, v]) => `<li><button type="button" data-dec="${d}" aria-pressed="${d === pic}" aria-label="${nomDec(d)} : ${nfr(v)} J’aime"><span>${String(d).slice(2)}’</span><b>${nfr(v)}</b></button></li>`).join('')}</ul>`;
 }
 /** Montre une décennie au centre du dessin (toucher, survol, clavier), sans redessiner le profil. */
 function montrerDec(d) {
