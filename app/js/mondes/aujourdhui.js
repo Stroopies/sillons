@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-35';
-import { store } from '../store.js?v=2026.12.17-35';
-import { on } from '../events.js?v=2026.12.17-35';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-35';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-35';
-import { header } from '../ui/header.js?v=2026.12.17-35';
-import { toast } from '../ui/toast.js?v=2026.12.17-35';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-35';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-35';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-35';
-import { distances } from '../gouts.js?v=2026.12.17-35';
-import * as base from '../base.js?v=2026.12.17-35';
-import { VERSION } from '../version.js?v=2026.12.17-35';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-36';
+import { store } from '../store.js?v=2026.12.17-36';
+import { on } from '../events.js?v=2026.12.17-36';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-36';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-36';
+import { header } from '../ui/header.js?v=2026.12.17-36';
+import { toast } from '../ui/toast.js?v=2026.12.17-36';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-36';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-36';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-36';
+import { distances } from '../gouts.js?v=2026.12.17-36';
+import * as base from '../base.js?v=2026.12.17-36';
+import { VERSION } from '../version.js?v=2026.12.17-36';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -227,7 +227,8 @@ function dessiner() {
       <div class="ctabs cTabs" role="group" aria-label="Classement par pays"></div>
       <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true"></i>Cacher les titres que j’ai déjà notés</button>
       <ol class="rows cRows"></ol>
-      <button type="button" class="morel openTop">La cote complète : le top 50 <em>›</em></button></section>
+      <button type="button" class="morel openTop">La cote complète : le top 50 <em>›</em></button>
+      <div class="cExtra" hidden><div class="cxh">Et ailleurs aujourd’hui <small>les têtes des autres pays</small></div><ol class="rows cxRows" aria-label="Titres en tête dans d’autres pays"></ol></div></section>
       <section class="qp qp3" aria-label="Page 3, les sorties"><div class="folio p3">Page 3 · ${S.mines.length ? 'Les sorties de tes artistes' : 'Les sorties du moment'}</div>
       <div class="durees" role="group" aria-label="Période des sorties"><span>Sorties des</span>${DUREES.map(([n, l]) => `<button type="button" data-d="${n}" aria-pressed="${n === J.duree}">${l}</button>`).join('')}</div>
       <div class="rcols rCols"></div>
@@ -249,6 +250,11 @@ function dessiner() {
   renderCote(); renderRels(); bind();
   if (plie) arrivee($('.paper', v));
   requestAnimationFrame(fitHl); document.fonts?.ready.then(fitHl); setTimeout(fitHl, 400);
+  // la place libre de la cote dépend de la hauteur réelle des colonnes voisines (images, polices, annonces chargées
+  // après coup) : on la remesure dès qu'elles changent de taille, une fois par image
+  J.ro?.disconnect(); let roT = 0;
+  J.ro = new ResizeObserver(() => { if (roT || !vis()) return; roT = requestAnimationFrame(() => { roT = 0; equilibrer(); }); });
+  for (const e of $$('.flapwrap, .somm, .qp3, .qp4, .top', v)) J.ro.observe(e);
   annonces();
   chargerReseau().then(majSorties).catch(() => { });
   if (J.duree > 60) chargerDzRel().then(majSorties).catch(() => { });
@@ -310,9 +316,9 @@ function ongletsPays(sel) {
   return L.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === sel}">${esc(c === 'global' ? 'Monde' : g[c].nom)}</button>`).join('')
     + `<select aria-label="Autres pays"><option value="">Autres pays…</option>${autres.map(c => `<option value="${c}">${esc(g[c].nom)}</option>`).join('')}</select>`;
 }
-function ligne(code, t, i, grand) {
+function ligne(code, t, i, grand, pays) {
   const it = pisteDe(code, t), r = getRate(it)?.r, cur = current()?.key === it.key;
-  return `<li tabindex="0" data-c="${code}" data-i="${i}" class="${r ? 'rated-' + r : ''}${cur ? ' playing' : ''}" aria-label="${t.rang}, ${esc(t.titre)}, ${esc(it.artists.join(', '))}. Écouter"><span class="rk">${t.rang}</span>${grand ? img(t.pochette, 'cv cvimg') : ''}<div style="min-width:0"><b>${esc(base.titreLisible(t.titre))}</b><span class="ar">${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '' } : {})).join(', ')}</span></div><div style="text-align:right">${mvHtml(mouvement(code, t))}${grand && t.ecoutes ? `<span class="ec">${base.ecoutesTxt(t.ecoutes)}</span>` : ''}</div></li>`;
+  return `<li tabindex="0" data-c="${code}" data-i="${i}" class="${r ? 'rated-' + r : ''}${cur ? ' playing' : ''}" aria-label="${t.rang}, ${esc(t.titre)}, ${esc(it.artists.join(', '))}${pays ? ', Top 50 ' + esc(nomC(code)) : ''}. Écouter"><span class="rk">${t.rang}</span>${grand ? img(t.pochette, 'cv cvimg') : ''}<div style="min-width:0"><b>${esc(base.titreLisible(t.titre))}</b><span class="ar">${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '' } : {})).join(', ')}</span></div><div style="text-align:right">${pays ? `<span class="pz">${esc(nomC(code))}</span>` : mvHtml(mouvement(code, t))}${grand && t.ecoutes ? `<span class="ec">${base.ecoutesTxt(t.ecoutes)}</span>` : ''}</div></li>`;
 }
 const nomC = code => code === 'global' ? 'Monde' : J.charts.pays[code]?.nom || code;
 function pisteDe(code, t) {
@@ -328,17 +334,32 @@ function renderCote() {
   $('.cacher', v)?.setAttribute('aria-checked', J.cacher);
   equilibrer();
 }
-/** Ordinateur : la colonne de la cote s'étire sur la hauteur de la une et des sorties ; on y ajoute des titres
- *  (une seule mesure, puis un seul ajout) jusqu'à la remplir, au lieu de laisser un blanc sous la cote. */
+/** Ordinateur : la colonne de la cote s'étire sur la hauteur des colonnes voisines ; on mesure la place réellement
+ *  libre sous « La cote complète » et on la remplit : d'abord les titres suivants du top (filtre « notés » compris),
+ *  puis, si le top est épuisé, les têtes des autres pays (bloc « Et ailleurs »). Jamais de blanc sous la cote. */
 function equilibrer() {
   const v = J.view, p2 = v && $('.paper.open .qp2', v), ol = p2 && $('.cRows', p2);
   if (!ol || !large()) return;
-  // repartir de la base (la colonne de gauche a pu raccourcir) : retirer les titres ajoutés
+  // repartir de la base (la colonne voisine a pu raccourcir) : retirer les titres ajoutés et le bloc d'appoint
   const extra = $$('li.plus', ol); if (extra.length) { J.coteReste = extra.map(li => [J.charts.pays[li.dataset.c]?.titres?.[+li.dataset.i], +li.dataset.i]).filter(x => x[0]).concat(J.coteReste || []); extra.forEach(li => li.remove()); }
-  const li = $('li[data-i]', ol), fin = $('.morel', p2); if (!li || !fin || !J.coteReste?.length) return;
-  const libre = p2.getBoundingClientRect().bottom - fin.getBoundingClientRect().bottom - 8, h = li.offsetHeight;
-  const n = Math.min(J.coteReste.length, Math.floor(libre / h)); if (n <= 0) return;
-  ol.insertAdjacentHTML('beforeend', J.coteReste.splice(0, n).map(([t, i]) => ligne(J.ctry, t, i, true).replace('class="', 'class="plus ')).join(''));
+  const cx = $('.cExtra', p2), cxo = cx && $('.cxRows', cx); if (cx) { cx.hidden = true; cxo.innerHTML = ''; }
+  const li = $('li[data-i]', ol), fin = $('.morel', p2); if (!fin) return;
+  const libre = () => p2.getBoundingClientRect().bottom - fin.getBoundingClientRect().bottom - 8;
+  const h = li?.offsetHeight || 52;
+  const n = Math.min(J.coteReste?.length || 0, Math.floor(libre() / h));
+  if (n > 0) ol.insertAdjacentHTML('beforeend', J.coteReste.splice(0, n).map(([t, i]) => ligne(J.ctry, t, i, true).replace('class="', 'class="plus ')).join(''));
+  if (J.coteReste?.length || !cx || libre() < h * 2) return;
+  // top épuisé : les têtes des autres pays, à tour de rôle (n° 1 de chacun, puis n° 2…), sans doublon ni titre noté caché
+  cx.hidden = false; const m = Math.floor((libre() - cx.offsetHeight) / h); if (m <= 0) { cx.hidden = true; return; }
+  const g = J.charts.pays, vu = new Set((g[J.ctry]?.titres || []).map(t => idOf(t.uri)));
+  const C = [...new Set([pays0, ...Object.keys(store.get('app.passeport', {})), 'global', 'us', 'gb', 'br', 'jp', 'kr', 'ng', 'es', 'de', 'mx', 'it', 'in', ...Object.keys(g)])].filter(c => c !== J.ctry && g[c]?.titres?.length);
+  const L = [];
+  for (let r = 0; r < 50 && L.length < m; r++) for (const c of C) {
+    const t = g[c].titres[r]; if (!t || vu.has(idOf(t.uri))) continue;
+    const it = pisteDe(c, t); if (estIA(it) || (J.cacher && getRate(it))) continue;
+    vu.add(idOf(t.uri)); L.push(ligne(c, t, r, true, true)); if (L.length >= m) break;
+  }
+  if (L.length) cxo.innerHTML = L.join(''); else cx.hidden = true;
 }
 function indice() {
   const W = J.charts.pays.global; const tot = (W?.titres || []).reduce((s, t) => s + (t.ecoutes || 0), 0);
@@ -395,7 +416,7 @@ function carteSortie(r, lead) {
 }
 /** Nombre de sorties à la une de la p. 3 : selon la place réelle de la colonne (CSS --qj-nr), sinon 3 (4 au téléphone). */
 function nbVar(nom, def) { const f = J.view && $('.feed', J.view), n = f ? parseInt(getComputedStyle(f).getPropertyValue(nom)) : 0; return n > 0 ? n : def; }
-const nbUne = () => nbVar('--qj-nr', matchMedia('(min-width:700px)').matches ? 3 : 4);
+const nbUne = () => nbVar('--qj-nr', matchMedia('(min-width:700px)').matches ? 3 : 4) * (large() ? nbVar('--qj-nrl', 1) : 1);
 function renderRels() {
   const v = J.view, S = J.S;
   $('.rCols', v).innerHTML = S.toutes.length ? S.toutes.slice(0, nbUne()).map((r, i) => carteSortie(r, i === 0)).join('') : `<p class="empty">Pas de sortie chez tes artistes ni dans les classements sur ${DUREES.find(d => d[0] === J.duree)?.[1] || J.duree + ' jours'}.</p>`;
@@ -905,10 +926,10 @@ function bind() {
     if (b.closest('.coupon')) { toast('Découpé ! Sillons reste gratuit, et tes données restent chez toi.'); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
     const du = b.closest('.durees [data-d]'); if (du) { J.duree = +du.dataset.d; store.set('app.auj.duree', J.duree); $$('.durees [data-d]', J.view).forEach(x => x.setAttribute('aria-pressed', x === du)); majSorties(); encre($('.rCols', J.view)); if (J.duree > 60 && !J.dzRel) chargerDzRel().then(majSorties); return; }
-    if (b.closest('.cTabs, .cRows')) clicCote(e, false);
+    if (b.closest('.cTabs, .cRows, .cxRows')) clicCote(e, false);
   };
   v.onchange = e => { if (e.target.matches('.cTabs select') && e.target.value) { J.ctry = e.target.value; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); } };
-  v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.cRows li[data-i]')) clicCote(e, false); };
+  v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.cRows li[data-i], .cxRows li[data-i]')) clicCote(e, false); };
 }
 
 // suite d'un classement : le Viral 50 du pays s'il existe, puis les Top 50 des autres pays (Monde, ton pays, voisins…)

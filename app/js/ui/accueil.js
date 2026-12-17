@@ -4,21 +4,21 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-35';
-import { on } from '../events.js?v=2026.12.17-35';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-35';
-import { getRate, R } from '../rates.js?v=2026.12.17-35';
-import { store } from '../store.js?v=2026.12.17-35';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-35';
-import { meLink } from './header.js?v=2026.12.17-35';
-import { love, nope } from './gestes.js?v=2026.12.17-35';
-import { poser, openFull } from './lecteur.js?v=2026.12.17-35';
-import { entrerMonde } from './transition.js?v=2026.12.17-35';
-import { openGuide } from './guide.js?v=2026.12.17-35';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-35';
-import { cached } from '../surprise.js?v=2026.12.17-35';
-import { NAME } from '../archives.js?v=2026.12.17-35';
-import { demainResume } from '../mondes/demain.js?v=2026.12.17-35';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-36';
+import { on } from '../events.js?v=2026.12.17-36';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-36';
+import { getRate, R } from '../rates.js?v=2026.12.17-36';
+import { store } from '../store.js?v=2026.12.17-36';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-36';
+import { meLink } from './header.js?v=2026.12.17-36';
+import { love, nope } from './gestes.js?v=2026.12.17-36';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-36';
+import { entrerMonde } from './transition.js?v=2026.12.17-36';
+import { openGuide } from './guide.js?v=2026.12.17-36';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-36';
+import { cached } from '../surprise.js?v=2026.12.17-36';
+import { NAME } from '../archives.js?v=2026.12.17-36';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-36';
 
 export const home = { state: 'loading', rel: null, out: false };
 

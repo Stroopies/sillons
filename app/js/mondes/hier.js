@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-35';
-import { store } from '../store.js?v=2026.12.17-35';
-import { on } from '../events.js?v=2026.12.17-35';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-35';
-import { header } from '../ui/header.js?v=2026.12.17-35';
-import { toast } from '../ui/toast.js?v=2026.12.17-35';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-35';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-35';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-35';
-import * as base from '../base.js?v=2026.12.17-35';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-35';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-36';
+import { store } from '../store.js?v=2026.12.17-36';
+import { on } from '../events.js?v=2026.12.17-36';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-36';
+import { header } from '../ui/header.js?v=2026.12.17-36';
+import { toast } from '../ui/toast.js?v=2026.12.17-36';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-36';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-36';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-36';
+import * as base from '../base.js?v=2026.12.17-36';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-36';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -148,7 +148,11 @@ function fit() {
     const x0 = (vr.left - hr.left) / k - 4, y0 = (vr.top - hr.top) / k - 4, w = vr.width / k + 8, h = vr.height / k + 8;
     const Cx = cx, Cy = sy + 150 * d, bx = (Cx - x0) / d, by2 = (Cy - y0) / d;
     bs.setProperty('--bcx', bx.toFixed(1) + 'px'); bs.setProperty('--bcy', by2.toFixed(1) + 'px');
-    bs.left = (Cx - bx).toFixed(1) + 'px'; bs.top = (Cy - by2).toFixed(1) + 'px'; bs.width = (w / d).toFixed(1) + 'px'; bs.height = (h / d).toFixed(1) + 'px';
+    bs.left = (x0 / d).toFixed(1) + 'px'; bs.top = (y0 / d).toFixed(1) + 'px'; bs.width = (w / d).toFixed(1) + 'px'; bs.height = (h / d).toFixed(1) + 'px';
+    // (.h-bgs a zoom: var(--d) en CSS : la position est elle aussi zoomée, d'où x0 / d)
+    // disque-onde : le canevas suit la taille réelle affichée (k × d × écran), sinon il est étiré
+    const cv = $('#hSups .s6 .viz', v), px = Math.min(1024, Math.round(252 * k * d * (devicePixelRatio || 1) / 2) * 2);
+    if (cv && px > cv.width) { cv.width = cv.height = px; drawViz(cv, 3, false); }
   } else if (bs.width) { ['--bcx', '--bcy', 'left', 'top', 'width', 'height'].forEach(n => bs.removeProperty(n)); }
 }
 addEventListener('resize', fit);

@@ -163,3 +163,4 @@ body[data-route="accueil"] .pop{bottom:calc(20px + var(--safe-b))}
 .prog .tr:after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
 .prog .tr i:after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px rgba(0,0,0,.15);transform:scale(.7);transition:transform .15s}
 .prog .tr:hover i:after,.prog .tr.seeking i:after,.prog .tr:focus-visible i:after{transform:scale(1)}
+.w-dem .fstamp{display:none!important} /* Demain : pas d'étiquette de station sur le disque (le nom est déjà dans l'en-tête) */

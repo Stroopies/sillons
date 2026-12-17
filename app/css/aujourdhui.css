@@ -518,3 +518,50 @@
 /* calques fixes de la feuille (vieillissement, pli central, ombre portée) : sur leur propre couche, rastérisés une fois,
    au lieu d'être repeints avec tout le journal à chaque image d'une animation */
 .qj .paper:after,.qj .paper:before,.qj .paper>.ombre{will-change:transform}
+
+/* ---------- ordinateur, retours fondateur (pc 3) ----------
+   La cote occupe toute la colonne de droite (une, sommaire, sorties, météo) et se remplit jusqu'en bas (JS : equilibrer,
+   bloc d'appoint « Et ailleurs » quand le top est épuisé). Météo et carnet gardent leur taille de téléphone, sous les
+   sorties ; les sorties montrent deux rangées ; les petites annonces s'étalent sur toute la largeur. */
+.qj .cExtra[hidden]{display:none}
+@container qj (min-width:760px){
+  .qj .feed{--qj-nc:6;--qj-nrl:2}
+  /* un vrai blanc sous la manchette, proportionné à l'écran, avant le pli et la photo */
+  .qj .unehead{padding:4px 0 clamp(14px,calc(.9cqi + 1.2vh),40px)}
+  .qj .paper.open{grid-template-areas:"une une" "vis p2" "somm p2" "p3 p2" "p4 p2" "p5 p5" "colo colo"}
+  .qj .paper.open .qp4{align-self:start;display:block}
+  .qj .paper.open .qp5{border-left:0;padding-left:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,30%);gap:0 24px;align-items:start}
+  .qj .qp5 .folio{grid-column:1/-1}
+  .qj .qp5 .pa{grid-column:1;grid-row:2;column-count:2}
+  .qj .qp5 .recl{grid-column:2;grid-row:2/span 2;align-self:stretch;margin-top:0}
+  .qj .qp5 .coupon{grid-column:1;grid-row:3}
+  /* météo et carnet : taille téléphone (6 pays, cases compactes ; 3 faire-part) */
+  .qj .qp4 .meteo{display:block}
+  .qj .qp4 .mmap{grid-auto-rows:auto}
+  .qj .mmap .plus,.qj .dead.plus{display:none}
+  .qj .qp4 .meteo p{margin-top:0}
+  .qj .qp4 .necro{display:block}
+  .qj .qp4 .nList{display:block}
+  /* bloc d'appoint de la cote */
+  .qj .cExtra{margin-top:10px}
+  .qj .cRows .ar,.qj .cxRows .ar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .qj .cxh{font:400 19px/1.1 var(--f-shout);text-transform:uppercase;padding:6px 0 4px;border-bottom:1px solid #1B1714}
+  .qj .cxh small{font:italic 400 13px var(--f-old);text-transform:none;color:var(--red);margin-left:6px}
+  .qj .cxRows li{grid-template-columns:34px 40px minmax(0,1fr) auto}
+  .qj .cxRows .cv{width:40px;height:40px;border:1px solid #1B1714}
+  .qj .rows .pz{display:block;font:700 10.5px var(--f-type);color:#5a4334;text-transform:uppercase;letter-spacing:.06em;max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@container qj (min-width:1180px){
+  .qj .feed{--qj-nc:6}
+  .qj .paper.open .qp4{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;gap:0 18px;align-items:stretch}
+  .qj .paper.open .qp4:has(.nList>.empty){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto}
+  .qj .qp4:has(.nList>.empty) .mmap{grid-template-columns:repeat(3,1fr)}
+  .qj .qp4:has(.nList>.empty) .necro{margin-top:0}
+  .qj .qp4 .necro{margin:3px 4px 0 0}
+  .qj .paper.open .qp5{grid-template-columns:minmax(0,1fr) minmax(260px,26%);gap:0 30px}
+  .qj .qp5 .pa{column-count:3}
+}
+@container qj (min-width:1700px){
+  .qj .qp5 .pa{column-count:3}
+  .qj .meteo .mmap{grid-template-columns:repeat(3,1fr)}
+}
