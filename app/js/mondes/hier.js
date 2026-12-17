@@ -3,17 +3,17 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-63';
-import { store } from '../store.js?v=2026.12.17-63';
-import { on } from '../events.js?v=2026.12.17-63';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-63';
-import { header } from '../ui/header.js?v=2026.12.17-63';
-import { toast } from '../ui/toast.js?v=2026.12.17-63';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-63';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-63';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-63';
-import * as base from '../base.js?v=2026.12.17-63';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-63';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-64';
+import { store } from '../store.js?v=2026.12.17-64';
+import { on } from '../events.js?v=2026.12.17-64';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-64';
+import { header } from '../ui/header.js?v=2026.12.17-64';
+import { toast } from '../ui/toast.js?v=2026.12.17-64';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-64';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-64';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-64';
+import * as base from '../base.js?v=2026.12.17-64';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-64';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');

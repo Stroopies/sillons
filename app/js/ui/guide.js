@@ -2,15 +2,15 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc } from '../util.js?v=2026.12.17-63';
-import { store } from '../store.js?v=2026.12.17-63';
-import { on } from '../events.js?v=2026.12.17-63';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-63';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-63';
-import { ouvrirCle } from './cle.js?v=2026.12.17-63';
-import { spOn } from '../spotify.js?v=2026.12.17-63';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-63';
-import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-63';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-64';
+import { store } from '../store.js?v=2026.12.17-64';
+import { on } from '../events.js?v=2026.12.17-64';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-64';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-64';
+import { ouvrirCle } from './cle.js?v=2026.12.17-64';
+import { spOn } from '../spotify.js?v=2026.12.17-64';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-64';
+import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-64';
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -50,8 +50,8 @@ const MONDE = {
     { el: () => vis('#aOpen'), k: 'Ailleurs', h: 'Change de destination.', b: '<p>Le tableau des départs : cherche un pays ou laisse-toi tenter par un vol au hasard.</p>' },
     { el: () => vis('#aPassBtn'), k: 'Ailleurs', h: 'Ton passeport.', b: '<p>Chaque pays écouté y laisse un visa. Combien de tampons iras-tu chercher ?</p>' },
   ] },
-  aujourdhui: { avant: replierJournal, pret: () => !!vis('.qj .paper.folded'), etapes: [
-    { el: () => vis('.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
+  aujourdhui: { pret: () => { if (!vis('.qj .paper')) return false; if (!$('.qj .paper.folded')) { replierJournal(); return false; } return true; }, etapes: [   // journal replié pour le tuto
+    { el: () => vis('.qj .paper .top', '.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
     { el: () => vis('.qj .unebox'), k: 'Aujourd’hui', h: 'La une.', b: '<p>Le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
     { el: () => vis('.qj .qp2'), k: 'Aujourd’hui', h: 'La cote des titres.', b: '<p>Page 2 : le top 50 de chaque pays, à écouter d’un geste. Change de pays avec les onglets ; le supplément saumon donne le classement complet.</p>' },
     { el: () => vis('.qj .qp3'), k: 'Aujourd’hui', h: 'Tes sorties.', b: '<p>Page 3 : les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.</p>' },
@@ -71,34 +71,52 @@ let G = null;   // guide en cours : { etapes, i, fin() }
 // le guide a pu être fermé par Échap (pile des couches) : il n'est plus en cours
 const actif = () => { if (G && !$('#guide').classList.contains('on')) G = null; return !!G; };
 const vusMondes = () => store.get('app.guideMondes', {}) || {};
+/** Place le projecteur, la main et la bulle sur l'élément de l'étape (appelé à chaque image pendant un défilement). */
+function placer() {
+  if (!G) return;
+  const st = G.etapes[G.i], el = st.el?.();
+  let r = el?.getBoundingClientRect(); const pad = 8;
+  if (r && r.height > innerHeight * .5) r = { left: r.left, right: r.right, top: Math.max(r.top, 64), bottom: Math.max(r.top, 64) + innerHeight * .42 };
+  // projecteur gardé dans l'écran (un journal penché déborde sur les côtés)
+  const x = r ? Math.max(4, r.left - pad) : innerWidth / 2, y = r ? Math.max(4, r.top - pad) : innerHeight * .42;
+  const w = r ? Math.min(innerWidth - 4, r.right + pad) - x : 0, h = r ? Math.min(innerHeight - 4, r.bottom + pad) - y : 0;
+  Object.assign($('#gHole').style, { left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
+  const gt = $('#gTap'); gt.hidden = !st.tap || !r; if (r) { gt.style.left = (x + w * .7) + 'px'; gt.style.top = (y + h * .6) + 'px'; }
+  const bub = $('#gBub'), bw = Math.min(st.fin ? 420 : 380, innerWidth - 32); bub.style.width = bw + 'px';
+  const bh = bub.offsetHeight || 220, vh = innerHeight;
+  bub.style.left = Math.max(16, Math.min(innerWidth - bw - 16, x + w / 2 - bw / 2)) + 'px';
+  // sous l'élément si ça tient, sinon au-dessus ; sinon collée au bord où il reste le plus de place (sans cacher le haut)
+  const dessous = vh - (y + h), dessus = y;
+  bub.style.top = (!r ? Math.max(12, (vh - bh) / 2) : y + h + 14 + bh < vh - 8 ? y + h + 14 : y - bh - 14 >= 12 ? y - bh - 14 : dessous >= dessus ? vh - bh - 12 : 12) + 'px';
+  return !!r;
+}
+/** Suit l'élément pendant un moment (défilement doux, journal qui finit de se poser). */
+function suivre(ms = 1400) {
+  const g = G, fin = performance.now() + ms; cancelAnimationFrame(g?.raf);
+  const pas = () => { if (G !== g) return; placer(); if (performance.now() < fin) g.raf = requestAnimationFrame(pas); };
+  pas();
+}
 function show() {
   if (!G) return;
   const st = G.etapes[G.i], el = st.el?.();
+  // défilement doux jusqu'à l'élément, pour qu'on voie où l'on va
   if (el) {
-    const h0 = el.getBoundingClientRect().height;
-    if (h0 > innerHeight * .5) { el.scrollIntoView({ block: 'start' }); scrollBy(0, -72); }   // grand bloc (pages du journal) : on montre son haut
-    else { el.scrollIntoView({ block: 'nearest' }); if (el.getBoundingClientRect().top < 0) scrollTo(0, 0); }
+    const b = el.getBoundingClientRect(), doux = motion.reduced ? 'auto' : 'smooth';
+    if (b.height > innerHeight * .5) scrollTo({ top: scrollY + b.top - 72, behavior: doux });   // grand bloc (pages du journal) : on montre son haut
+    else if (b.top < 64 || b.bottom > innerHeight - 8) scrollTo({ top: Math.max(0, scrollY + b.top - (innerHeight - b.height) / 2), behavior: doux });
   }
-  let r = el?.getBoundingClientRect(); const pad = 8;
-  if (r && r.height > innerHeight * .5) r = { left: r.left, right: r.right, width: r.width, top: Math.max(r.top, 64), height: innerHeight * .42, bottom: Math.max(r.top, 64) + innerHeight * .42 };
-  const x = r ? r.left - pad : innerWidth / 2, y = r ? r.top - pad : innerHeight * .42, w = r ? r.width + pad * 2 : 0, h = r ? r.height + pad * 2 : 0;
-  Object.assign($('#gHole').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const n = G.etapes.length;
   $('#gK').textContent = `${G.i + 1} / ${n} · ${st.k}`; $('#gH').textContent = st.h; $('#gB').innerHTML = typeof st.b === 'function' ? st.b() : st.b;
   $('#guide .dots').innerHTML = Array.from({ length: n }, (_, j) => `<i class="${j === G.i ? 'on' : ''}"></i>`).join('');
   $('#gNext').textContent = st.nx || (G.i === n - 1 ? 'C’est parti' : 'Suivant ›');
+  $('#gSkip').textContent = st.fin ? 'Plus tard' : 'Passer';
+  $('#gBub').classList.toggle('fin', !!st.fin);
+  const r = placer(); suivre();
   // étape à faire soi-même : le projecteur laisse passer le doigt, on continue tout seul une fois le geste fait
-  const libre = !!st.faire && !!r; $('#guide').classList.toggle('libre', libre); $('#gNext').hidden = libre;
+  const libre = !!st.faire && r; $('#guide').classList.toggle('libre', libre); $('#gNext').hidden = libre;
   if ($('#main')) $('#main').inert = !libre;
   clearInterval(G.attente);
-  if (libre) { const g = G; g.attente = setInterval(() => { if (G !== g) return clearInterval(g.attente); if (st.faire()) { clearInterval(g.attente); $('#guide').classList.remove('libre'); $('#main').inert = true; setTimeout(() => { if (G === g && g.i < g.etapes.length - 1) { g.i++; show(); } else if (G === g) close(true); }, 1100); } }, 150); }
-  $('#gSkip').textContent = st.fin ? 'Plus tard' : 'Passer';
-  const gt = $('#gTap'); gt.hidden = !st.tap || !r; if (r) { gt.style.left = (x + w * .7) + 'px'; gt.style.top = (y + h * .6) + 'px'; }
-  const bub = $('#gBub'); bub.classList.toggle('fin', !!st.fin);
-  const bw = Math.min(st.fin ? 420 : 380, innerWidth - 32); bub.style.width = bw + 'px';
-  const bh = bub.offsetHeight || 220, vh = innerHeight;
-  bub.style.left = Math.max(16, Math.min(innerWidth - bw - 16, x + w / 2 - bw / 2)) + 'px';
-  bub.style.top = (!r ? Math.max(12, (vh - bh) / 2) : y + h + 14 + bh < vh - 8 ? y + h + 14 : Math.max(12, y - bh - 14)) + 'px';
+  if (libre) { const g = G; g.attente = setInterval(() => { if (G !== g) return clearInterval(g.attente); if (!st.faire()) return placer(); clearInterval(g.attente); $('#guide').classList.remove('libre'); $('#main').inert = true; setTimeout(() => { if (G === g && g.i < g.etapes.length - 1) { g.i++; show(); } else if (G === g) close(true); }, 1100); }, 150); }
 }
 function lancer(etapes, fin) {
   if (actif()) return;
@@ -116,7 +134,6 @@ export function guideMonde(k, force) {
   let n = 0;
   const essai = () => {
     if ((document.body.dataset.route || '') !== k || actif()) return;
-    if (n === 0) M.avant?.();
     if (!M.pret()) { if (++n < 400) setTimeout(essai, 700); return; }   // Ailleurs : on attend que la destination soit choisie
     lancer(M.etapes, () => store.set('app.guideMondes', { ...vusMondes(), [k]: Date.now() }));
   };
@@ -135,6 +152,6 @@ export function initGuide() {
   on('nuage', () => { if (G?.etapes[G.i]?.fin) show(); });
   on('spotify', () => { if (G?.etapes[G.i]?.fin) show(); });
   on('route', k => { if (actif() && G.etapes[G.i]?.faire) close(false); if (k && MONDE[k] && guideSeen()) guideMonde(k); });   // on est parti ailleurs pendant une étape à faire
-  addEventListener('resize', () => { if (G) show(); });
+  addEventListener('resize', () => { if (G) placer(); });
 }
 export const guideSeen = () => !!store.get('app.guideVu', 0);
