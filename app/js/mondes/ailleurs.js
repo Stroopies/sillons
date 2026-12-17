@@ -9,22 +9,23 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-2';
-import { store } from '../store.js?v=2026.12.17-2';
-import { on } from '../events.js?v=2026.12.17-2';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-2';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-2';
-import { header } from '../ui/header.js?v=2026.12.17-2';
-import { toast } from '../ui/toast.js?v=2026.12.17-2';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-2';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-2';
-import * as base from '../base.js?v=2026.12.17-2';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-2';
-import { distances } from '../gouts.js?v=2026.12.17-2';
-import { proj } from './ailleurs-carte.js?v=2026.12.17-2';
-import { PAYS } from './monde-110m.js?v=2026.12.17-2';
-import { NU } from '../nuage.js?v=2026.12.17-2';
-import { VERSION } from '../version.js?v=2026.12.17-2';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-4';
+import { store } from '../store.js?v=2026.12.17-4';
+import { on } from '../events.js?v=2026.12.17-4';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-4';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-4';
+import { header } from '../ui/header.js?v=2026.12.17-4';
+import { toast } from '../ui/toast.js?v=2026.12.17-4';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-4';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-4';
+import * as base from '../base.js?v=2026.12.17-4';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-4';
+import { distances } from '../gouts.js?v=2026.12.17-4';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-4';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-4';
+import { NU } from '../nuage.js?v=2026.12.17-4';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-4';
+import { VERSION } from '../version.js?v=2026.12.17-4';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -486,7 +487,7 @@ function ordreDest() {
 function termHTML(inline) {
   return `<div class="a-term ${inline ? 'inline' : ''}">
     <div class="hd"><div><h2 id="aTermH">Départs</h2><p>${esc(DV().toUpperCase())} · TERMINAL SILLONS · <span class="aClock"></span></p></div>${inline ? '' : '<button type="button" class="x" data-close aria-label="Fermer le tableau">✕</button>'}</div>
-    <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 -20 921.6 360" preserveAspectRatio="xMidYMid meet"><path class="land" d="${terre()}"/>
+    <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet"><path class="glb" d="${SPHERE}"/><path class="land" d="${terre()}"/>
       <g class="dots"></g><path class="rt" d=""/><rect class="home" x="0" y="0" width="12" height="12" rx="2"/><circle class="dsth" r="9"/><circle class="dst" r="7"/></svg>
       <span class="lg">■ ${esc(DV().toUpperCase())}  ● DESTINATION</span></div>
     <label class="srch"><span class="sr">Chercher une destination</span><input type="search" class="aQ" placeholder="Chercher une destination…" autocomplete="off"></label>
@@ -631,7 +632,7 @@ const NIV = ['Pas encore', 'Escale', 'Habitué', 'Coup de cœur'];
 const favori = P0 => Object.entries(P0).filter(([i, e]) => GEO[i] && e.gardes).sort((a, b) => (b[1].gardes - a[1].gardes) || ((b[1].visites || 0) - (a[1].visites || 0)))[0]?.[0] || null;
 const duMois = (P0) => { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return Object.entries(P0).filter(([i, e]) => GEO[i] && (e.premier || 0) >= m0).sort((a, b) => a[1].premier - b[1].premier).map(([i]) => i); };
 const CREST = `<svg class="pp-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M3 32h58M32 3c-9 8-9 50 0 58M32 3c9 8 9 50 0 58" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
-const MAPVB = [8, -14, 906, 342];
+const MAPVB = [0, 0, MW, MH]; // monde entier (Natural Earth I, ailleurs-carte.js)
 let TERRE = '';
 /** Toutes les terres en un chemin (tableau des départs, liseré des côtes du passeport). */
 const terre = () => TERRE || (TERRE = Object.values(PAYS).join(''));
@@ -660,14 +661,12 @@ function carteHTML(P0, fav, neufs) {
   const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]), DST = new Set(destinations());
   const cl = i => P0[i] && GEO[i] ? 'n' + niveau(P0[i]) : DST.has(i) ? 'n0' : 'nx', rk = c => c === 'nx' ? -1 : +c[1];
   const L = Object.keys(PAYS).map(i => [i, cl(i), neufs.includes(i)]).sort((a, b) => (a[2] - b[2]) || (rk(a[1]) - rk(b[1])));
-  const R = `x="${MAPVB[0]}" y="${MAPVB[1]}" width="${MAPVB[2]}" height="${MAPVB[3]}"`;
   return `<div class="pp-mz"><svg class="pp-mapsvg" width="${MAPVB[2]}" height="${MAPVB[3]}" viewBox="${MAPVB.join(' ')}" aria-hidden="true" focusable="false">
-      <defs><pattern id="ppGrat" width="38.4" height="38.4" y="2.56" patternUnits="userSpaceOnUse"><path d="M38.4 0H0V38.4" fill="none" stroke="#14315C" stroke-opacity=".1" stroke-width=".5"/></pattern>
-        <pattern id="ppMer" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5h3" stroke="#14315C" stroke-opacity=".045" stroke-width=".7"/></pattern></defs>
-      <rect class="mer" ${R}/><rect ${R} fill="url(#ppMer)"/><rect ${R} fill="url(#ppGrat)"/>
+      <defs><pattern id="ppMer" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5h3" stroke="#14315C" stroke-opacity=".045" stroke-width=".7"/></pattern></defs>
+      <path class="mer" d="${SPHERE}"/><path d="${SPHERE}" fill="url(#ppMer)"/><path class="grat" d="${GRAT}"/>
       <path class="cote" d="${terre()}"/>
       <g class="pays">${L.map(([i, c, n]) => `<path class="${c}${n ? ' neuf' : ''}" data-iso="${i}" d="${PAYS[i]}"/>`).join('')}</g>
-      <path class="selp" d=""/></svg></div>
+      <path class="selp" d=""/><path class="glb" d="${SPHERE}"/></svg></div>
     <div class="pp-pins" aria-hidden="true">${pointsCarte(P0).map(p => `<i class="pin n${p.n}${neufs.includes(p.i) ? ' neuf' : ''}${fav === p.i ? ' fav' : ''}" data-iso="${p.i}" data-x="${p.x.toFixed(1)}" data-y="${p.y.toFixed(1)}"><b>${esc(nomPays(p.i))}</b></i>`).join('')}
       <i class="pin home" data-x="${(hx - MAPVB[0]).toFixed(1)}" data-y="${(hy - MAPVB[1]).toFixed(1)}"><b>${esc(DV())}</b></i></div>
     <div class="pp-zm"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer">−</button><button type="button" data-z="0" aria-label="Recentrer la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
@@ -793,11 +792,10 @@ function selHTML(iso, P0) {
 function visaHTML(v) {
   const i = v.iso, g = GEO[i], c = STAMP_C[hash(i) % STAMP_C.length];
   return `<li class="pp-visa" style="--c:${c}">
-    <div class="vh"><span>${v.conseil ? 'VISA CONSEILLÉ' : 'VISA DU JOUR'}</span><span>N° ${String(hash(i + 'v') % 90000 + 10000)}</span></div>
-    <div class="vb"><b>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span></div>
-    <i class="slot" aria-hidden="true">À<br>TAMPONNER</i>
+    <div class="vb"><span class="vh">${v.conseil ? 'VISA CONSEILLÉ' : 'VISA DU JOUR'} · N° ${String(hash(i + 'v') % 90000 + 10000)}</span><b${nomPays(i).length > 20 ? ' class="xl"' : nomPays(i).length > 12 ? ' class="lg"' : ''}>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span></div>
+    <button type="button" class="vgo" data-go="${i}" aria-label="Embarquer pour ${esc(g[0])}, ${esc(nomPays(i))}">${PLANE}Embarquer</button>
     <p>${v.conseil ? `Proche de ce que tu aimes : <em>${esc(v.nom)}</em>, ${esc(v.ou || 'au Top 50 du pays')}, ${esc(v.raison)}.` : `Pour voir du pays : <em>${esc(v.raison)}</em>.`}</p>
-    <button type="button" class="vgo" data-go="${i}">${PLANE}Embarquer pour ${esc(g[0])}</button>
+    <i class="slot" aria-hidden="true">À<br>TAMPON-<br>NER</i>
   </li>`;
 }
 function defisHTML(P0, D) {
@@ -884,36 +882,65 @@ function face(v, side, verso) {
 }
 const ombre = (f, c) => { const i = document.createElement('i'); i.className = c; f.appendChild(i); return i; };
 /**
- * Prépare une tourne : la page dessous (ul/ur, ombre portée douce qui croît puis décroît), le feuillet (recto fr /
- * verso bk, faces opaques dont une seule est visible à la fois, bascule à 90° quand le feuillet est de chant) et le
- * dégradé de pli (courbure simulée) dont l'opacité suit l'angle continûment. Seuls transform et opacity sont animés.
+ * Prépare une tourne. Sous le feuillet : les pages dessous (ul/ur, ombre portée douce qui croît puis décroît).
+ * Le feuillet se cintre : il est fait de NB bandes verticales imbriquées (chacune pivote un peu plus que la
+ * précédente, la courbure suit la progression puis se détend à l'arrivée) ; chaque bande porte un morceau du recto
+ * et du verso (copies inertes et opaques des pages : une seule face visible à la fois, bascule exacte quand la bande
+ * est de chant) et un dégradé de courbure dont seule l'opacité varie. Trajectoire en arc : le feuillet se soulève un
+ * peu (translateZ / translateY) au milieu de la tourne. Seuls transform et opacity sont animés.
  */
+const NB = 4, CINTRE = 9, LEVE = 26;
 function preparer(from, to) {
   const book = $('.pp-book', pass), vf = from < 0 ? COVER : B.views[from], vt = B.views[to], fwd = to > from;
   const lay = document.createElement('div'); lay.className = 'pp-anim'; lay.setAttribute('aria-hidden', 'true'); lay.inert = true;
   const ul = face(fwd ? vf : vt, 'l'), ur = face(fwd ? vt : vf, 'r');
-  const leaf = document.createElement('div'); leaf.className = 'pp-leaf';
-  const fr = face(fwd ? vf : vt, 'r'), bk = face(fwd ? vt : vf, 'l', true); fr.classList.add('fr'); bk.classList.add('bk');
   ul.classList.add('ul'); ur.classList.add('ur');
-  const O = { ul: ombre(ul, 'sh'), ur: ombre(ur, 'sh'), fpl: ombre(fr, 'pl'), bpl: ombre(bk, 'pl'), fr, bk };
-  leaf.append(fr, bk); lay.append(ul, ur, leaf); book.appendChild(lay);
+  const leaf = document.createElement('div'); leaf.className = 'pp-leaf';
+  const O = { ul: ombre(ul, 'sh'), ur: ombre(ur, 'sh') }, BD = [];
+  let parent = leaf;
+  for (let k = 0; k < NB; k++) {
+    const bd = document.createElement('div'); bd.className = 'pp-bd' + (k ? '' : ' b0'); bd.style.setProperty('--n', NB);
+    for (const [nom, v, side, verso, dec] of [['f', fwd ? vf : vt, 'r', false, k], ['b', fwd ? vt : vf, 'l', true, NB - 1 - k]]) {
+      const pc = document.createElement('div'); pc.className = 'pp-pc ' + nom;
+      const fc = face(v, side, verso); fc.style.cssText = `display:block;left:calc(${-dec} * (100% - 1px));width:calc(${NB} * (100% - 1px))`; // la bande déborde d'1 px (pas de jour entre bandes)
+      pc.appendChild(fc); O[nom + k] = pc; O['s' + nom + k] = ombre(pc, 'pl'); bd.appendChild(pc);
+    }
+    parent.appendChild(bd); BD.push(bd); parent = bd;
+  }
+  lay.append(ul, ur, leaf); book.appendChild(lay);
   book.classList.add('turning');
   // angle du feuillet : 0 = posé à droite, 180 = posé à gauche (double page) ; en page simple il s'efface vers le
   // dos jusqu'à 90° (de chant), pour que toute la durée de la tourne reste visible à l'écran
-  const amax = B.mode === 'p' ? 90 : 180, ang = p => (fwd ? p : 1 - p) * amax;
-  const st = p => { const a = ang(p), q = a / amax, s = Math.sin(q * Math.PI);
-    return { leaf: `rotateY(${(-a).toFixed(2)}deg)`, fr: a <= 90 ? 1 : 0, bk: a > 90 ? 1 : 0, fpl: s, bpl: s, ul: s * q * 1.1, ur: s * (1 - q) * 1.1 }; };
-  const NOMS = ['fr', 'bk', 'fpl', 'bpl', 'ul', 'ur'];
+  const amax = B.mode === 'p' ? 90 : 180, sg = fwd ? 1 : -1, ang = p => (fwd ? p : 1 - p) * amax;
+  const R = Math.PI / 180;
+  /** Angle total de la bande k (le bord libre devance le dos à l'aller, le suit au retour). */
+  const angK = (p, k) => { const a = ang(p); return a + k * sg * CINTRE * Math.sin(a / amax * Math.PI); };
+  const st = p => {
+    const a = ang(p), q = a / amax, s = Math.sin(q * Math.PI), b = sg * CINTRE * s, o = { ul: s * q * 1.1, ur: s * (1 - q) * 1.1 };
+    for (let k = 0; k < NB; k++) { const A = a + k * b, vu = A <= 90, sh = Math.min(1, Math.abs(Math.sin(A * R)) * (.55 + .12 * k));
+      o['f' + k] = vu ? 1 : 0; o['b' + k] = vu ? 0 : 1; o['sf' + k] = vu ? sh : 0; o['sb' + k] = vu ? 0 : sh; }
+    return { leaf: `translate3d(0,${(-5 * s).toFixed(2)}px,${(LEVE * s).toFixed(2)}px) rotateY(${(-a).toFixed(2)}deg)`, bd: `rotateY(${(-b).toFixed(2)}deg)`, o };
+  };
+  const NOMS = Object.keys(st(0).o);
   const T = { from, to, fwd, p: 0, anims: [], ok: true,
-    set(p) { T.p = p; const s = st(p); leaf.style.transform = s.leaf; for (const n of NOMS) O[n].style.opacity = s[n]; },
+    set(p) { T.p = p; const s = st(p); leaf.style.transform = s.leaf; for (let k = 1; k < NB; k++) BD[k].style.transform = s.bd; for (const n of NOMS) O[n].style.opacity = s.o[n]; },
     jouer(p1, dur, easing = 'cubic-bezier(.45,.05,.25,1)') {
       const p0 = T.p; T.ok = p1 > .5;
       if (Math.abs(p1 - p0) < 1e-3) { T.set(p1); T.anims = []; return Promise.resolve(); }
-      const N = 18, K = [];
-      for (let i = 0; i <= N; i++) { const p = p0 + (p1 - p0) * i / N; if (Math.abs(p - .5) > 1e-6) K.push([i / N, st(p)]); }
-      if ((p0 - .5) * (p1 - .5) < 0) { const o = (.5 - p0) / (p1 - p0), sg = Math.sign(p1 - p0); K.push([o, st(.5 - sg * 1e-4)], [o, st(.5 + sg * 1e-4)]); K.sort((a, b) => a[0] - b[0]); }
+      const N = 24, K = [], d = p1 - p0, eps = 1e-5 * Math.sign(d);
+      for (let i = 0; i <= N; i++) K.push([i / N, st(p0 + d * i / N)]);
+      // bascules recto/verso de chaque bande : deux images-clés au même instant, exactement quand la bande est de chant
+      for (let k = 0; k < NB; k++) for (let i = 0; i < N; i++) {
+        let lo = p0 + d * i / N, hi = p0 + d * (i + 1) / N; const f = p => angK(p, k) - 90;
+        if (f(lo) * f(hi) >= 0) continue;
+        for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
+        const pc = (lo + hi) / 2, o = (pc - p0) / d; K.push([o, st(pc - eps)], [o, st(pc + eps)]);
+      }
+      K.sort((x, y) => x[0] - y[0]);
       const opt = { duration: dur, easing, fill: 'forwards' };
-      T.anims = [leaf.animate(K.map(([o, s]) => ({ offset: o, transform: s.leaf })), opt), ...NOMS.map(n => O[n].animate(K.map(([o, s]) => ({ offset: o, opacity: s[n] })), opt))];
+      T.anims = [leaf.animate(K.map(([o, s]) => ({ offset: o, transform: s.leaf })), opt),
+        ...BD.slice(1).map(el => el.animate(K.map(([o, s]) => ({ offset: o, transform: s.bd })), opt)),
+        ...NOMS.map(n => O[n].animate(K.map(([o, s]) => ({ offset: o, opacity: s.o[n] })), opt))];
       T.p = p1; return Promise.all(T.anims.map(a => a.finished)).catch(() => {});
     },
     clore(ok) { if (B.T !== T) return; B.T = null; if (ok) poser(to); lay.remove(); book.classList.remove('turning'); if (B.repag) { B.repag = false; disposer(true); } },
@@ -996,12 +1023,46 @@ function visasPrets(V) {
   S.list = '<ul class="pp-visas"></ul>';
   S.items = V.length ? V.map(visaHTML) : ['<li class="pp-wait">Tous les visas sont tamponnés : tu as fait le tour du monde.</li>'];
 }
+// ---- photo du titulaire : Spotify (si connecté) > compte Google (nuage) > silhouette gravée ----
+// Cache léger sillons.app.spPhoto = { url, t } : l'image de profil Spotify, redemandée au plus une fois par jour.
+let photoEnCours = null;
+function photoSpotify() {
+  if (!spOn()) return '';
+  const c = store.get('app.spPhoto', null);
+  const qui = store.get('spMe', null)?.name || '';
+  if (!c || !(Date.now() - (c.t || 0) < 864e5) || (c.qui ?? qui) !== qui) rafraichirPhoto(); // autre compte Spotify : on redemande
+  return c?.url && /^https:/.test(c.url) ? c.url : '';
+}
+function rafraichirPhoto() {
+  if (photoEnCours) return;
+  photoEnCours = spApi('/me').then(j => {
+    const im = (j?.images || []).filter(x => x?.url).sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || '';
+    const url = /^https:/.test(im) ? im : '', avant = store.get('app.spPhoto', null)?.url || '';
+    store.set('app.spPhoto', { url, t: Date.now(), qui: j?.display_name || j?.id || '' });
+    if (url !== avant) majPhoto();
+  }).catch(() => {}).finally(() => { photoEnCours = null; });
+}
+function photoHTML() {
+  const sp = photoSpotify(), g = NU.user?.photo && /^https:/.test(NU.user.photo) ? NU.user.photo : '', src = sp || g;
+  return src ? `<img src="${esc(src)}"${sp && g ? ` data-repli="${esc(g)}"` : ''} alt="" referrerpolicy="no-referrer" decoding="async">` : '';
+}
+/** La photo a changé (Spotify répond après l'ouverture) : on la remplace dans le livret, sans le refaire. */
+function majPhoto() {
+  const S = B.S.find(x => x.id === 'idt'); if (!S || !pass || pass.hidden) return;
+  const h = photoHTML(), it = S.items[0].replace(/<img [^>]*>/, '');
+  S.items[0] = it.replace('<i class="sc">', h + '<i class="sc">');
+  for (const ph of $$('.pp-idt .ph', pass)) { ph.querySelector('img')?.remove(); ph.querySelector('.sc')?.insertAdjacentHTML('beforebegin', h); }
+}
+// déconnexion de Spotify (ou autre compte) : la photo en cache ne vaut plus
+on('spotify', e => { if (e && e.on === false) store.set('app.spPhoto', null); });
+
 function openPasseport(from) {
   const deja = pass && !pass.hidden && pass.classList.contains('on');
   if (!pass) {
     pass = document.createElement('section'); pass.className = 'pass-sh'; pass.hidden = true; pass.setAttribute('role', 'dialog'); pass.setAttribute('aria-modal', 'true'); pass.setAttribute('aria-labelledby', 'aPassH');
     document.body.appendChild(pass);
-    pass.addEventListener('error', e => { if (e.target.matches?.('.ph img')) e.target.remove(); }, true);
+    // photo qui ne charge pas : la suivante (Google après Spotify), sinon la silhouette gravée
+    pass.addEventListener('error', e => { const im = e.target; if (!im.matches?.('.ph img')) return; const r = im.dataset.repli; if (r) { im.removeAttribute('data-repli'); im.src = r; } else im.remove(); }, true);
     pass.addEventListener('click', e => {
       if (pass._glisse) { pass._glisse = false; e.preventDefault(); e.stopPropagation(); return; }
       if (e.target.closest('[data-close]')) { closeLayer(pass); return; }
@@ -1024,7 +1085,7 @@ function openPasseport(from) {
     pass.addEventListener('pointerdown', e => {
       g = null;
       if (!e.target.closest('.pp-book,.pp-ctl') || e.target.closest('.pp-mapbox,input,select') || (e.pointerType === 'mouse' && e.button)) return;
-      const ul = e.target.closest('.pp-tes ul'); if (ul && ul.scrollWidth > ul.clientWidth + 2) return;
+      const ul = e.target.closest('.pp-tes ul,.pp-hl ul'); if (ul && ul.scrollWidth > ul.clientWidth + 2) return;
       g = { id: e.pointerId, x: e.clientX, y: e.clientY, T: null, dir: 0, w: (B.mode === 'd' ? 1.1 : .8) * parseFloat(getComputedStyle(pass).getPropertyValue('--pw')), t: performance.now(), vx: 0, lx: e.clientX };
     });
     pass.addEventListener('pointermove', e => {
@@ -1056,7 +1117,7 @@ function openPasseport(from) {
   const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' });
   const tes = [...L].sort((a, b) => (niveau(b[1]) - niveau(a[1])) || ((b[1].dernier || 0) - (a[1].dernier || 0)));
   const u = NU.user, nom = (u?.nom || '').trim().split(/\s+/)[0] || 'Toi';
-  const photo = u?.photo && /^https:/.test(u.photo) ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer" decoding="async">` : '';
+  const photo = photoHTML();
   B.S = [
     { id: 'idt', t: 'Titulaire', head: `<h3 class="pp-h">Titulaire</h3><span class="wm" aria-hidden="true">${CREST}</span>`, items: [
       `<div class="idg"><div class="ph" aria-hidden="true">${SIL}${photo}<i class="sc"></i></div><dl>
