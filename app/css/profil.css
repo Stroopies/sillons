@@ -19,10 +19,11 @@
 
 /* ---- ton disque ---- */
 .hero{display:flex;flex-direction:column;align-items:center;padding-top:4px}
-.disc-w{position:relative;width:262px;height:262px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6))}
+.disc-w{position:relative;width:262px;height:262px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
+.disc-w:before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,120,.16),rgba(255,190,120,0));pointer-events:none} /* halo chaud : le disque se détache du fond sombre */
 .disc-w.entre{animation:pfIn .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pfIn{from{opacity:0;transform:scale(.94) rotate(-14deg)}to{opacity:1;transform:none}}
-.disc{width:100%;height:100%;display:block}
+.disc{position:relative;width:100%;height:100%;display:block}
 .lab{position:absolute;left:50%;top:50%;width:41.3%;height:41.3%;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#2a1d14;text-align:center}
 .lab .fb{font:500 8.5px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:#7a4c28}
 .lab .av{position:relative;width:34%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#E3D3B6;overflow:hidden}

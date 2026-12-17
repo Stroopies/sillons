@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-27';
-import { on, emit } from '../events.js?v=2026.12.17-27';
-import { store, session } from '../store.js?v=2026.12.17-27';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-27';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-27';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-27';
-import { lancements } from '../lancements.js?v=2026.12.17-27';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-27';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-27';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-27';
-import { header } from './header.js?v=2026.12.17-27';
-import { toast } from './toast.js?v=2026.12.17-27';
-import { openGuide } from './guide.js?v=2026.12.17-27';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-27';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-27';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-27';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-27';
-import { discHtml } from './lecteur.js?v=2026.12.17-27';
-import { cachedCount } from '../releases.js?v=2026.12.17-27';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-27';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-28';
+import { on, emit } from '../events.js?v=2026.12.17-28';
+import { store, session } from '../store.js?v=2026.12.17-28';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-28';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-28';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-28';
+import { lancements } from '../lancements.js?v=2026.12.17-28';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-28';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-28';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-28';
+import { header } from './header.js?v=2026.12.17-28';
+import { toast } from './toast.js?v=2026.12.17-28';
+import { openGuide } from './guide.js?v=2026.12.17-28';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-28';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-28';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-28';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-28';
+import { discHtml } from './lecteur.js?v=2026.12.17-28';
+import { cachedCount } from '../releases.js?v=2026.12.17-28';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-28';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -105,9 +105,8 @@ function partsMondes() {
 /** Ton disque : sillons, reflets, anneau d'une seule pièce (segments jointifs sur un même cercle), étiquette en HTML. */
 function disque(parts, nom, photo) {
   const c = 150, rr = 71;
-  let s = `<svg class="disc" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><defs><radialGradient id="pfSh" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="148" fill="#0c0a09"/>`;
-  for (let r = 84; r < 146; r += 3) s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(255,240,220,${r % 9 ? .035 : .07})" stroke-width="1"/>`;
-  s += `<path d="M150 150 L200.6 10.9 A148 148 0 0 1 249 40Z" fill="#fff" opacity=".06"/><path d="M150 150 L99.4 289.1 A148 148 0 0 1 51 260Z" fill="#fff" opacity=".045"/><circle cx="${c}" cy="${c}" r="148" fill="url(#pfSh)"/>`;
+  let s = `<svg class="disc" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><circle cx="${c}" cy="${c}" r="147" fill="#151213" stroke="#EFE9DC" stroke-opacity=".55" stroke-width="2.5"/>`;
+  for (let r = 84; r < 146; r += 3) s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(255,240,220,${r % 9 ? .06 : .12})" stroke-width="1"/>`;
   if (!parts) s += `<circle cx="${c}" cy="${c}" r="${rr}" fill="none" stroke="rgba(255,226,190,.3)" stroke-width="8" stroke-dasharray="3 5"/>`;
   else {
     // un seul cercle de base, puis chaque part posée dessus (longueurs normalisées à 100, léger recouvrement : aucune couture)
