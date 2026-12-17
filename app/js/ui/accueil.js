@@ -4,22 +4,22 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-50';
-import { pochetteDe } from '../pochettes.js?v=2026.12.17-50';
-import { on } from '../events.js?v=2026.12.17-50';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-50';
-import { getRate, R } from '../rates.js?v=2026.12.17-50';
-import { store } from '../store.js?v=2026.12.17-50';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-50';
-import { meLink } from './header.js?v=2026.12.17-50';
-import { love, nope } from './gestes.js?v=2026.12.17-50';
-import { poser, openFull } from './lecteur.js?v=2026.12.17-50';
-import { entrerMonde } from './transition.js?v=2026.12.17-50';
-import { openGuide } from './guide.js?v=2026.12.17-50';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-50';
-import { cached } from '../surprise.js?v=2026.12.17-50';
-import { NAME } from '../archives.js?v=2026.12.17-50';
-import { demainResume } from '../mondes/demain.js?v=2026.12.17-50';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-51';
+import { pochetteDe } from '../pochettes.js?v=2026.12.17-51';
+import { on } from '../events.js?v=2026.12.17-51';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-51';
+import { getRate, R } from '../rates.js?v=2026.12.17-51';
+import { store } from '../store.js?v=2026.12.17-51';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-51';
+import { meLink } from './header.js?v=2026.12.17-51';
+import { love, nope } from './gestes.js?v=2026.12.17-51';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-51';
+import { entrerMonde } from './transition.js?v=2026.12.17-51';
+import { openGuide } from './guide.js?v=2026.12.17-51';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-51';
+import { cached } from '../surprise.js?v=2026.12.17-51';
+import { NAME } from '../archives.js?v=2026.12.17-51';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-51';
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -148,7 +148,7 @@ export function paintNow() {
   for (const b of ctl) { b.disabled = false; b.hidden = false; }
   const autre = P.ctx?.world !== 'accueil'; H.classList.toggle('autre', autre);
   eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (autre ? (P.ctx?.label || 'ta file') : 'Surprends-moi');
-  poser($('#hDisc'), it.world ? it : { ...it, cover: null });   // Surprends-moi : le disque des quatre mondes
+  poser($('#hDisc'), { key: 'accueil', cover: null });   // le disque du carrefour garde toujours le logo des quatre mondes
   t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
   pp.innerHTML = autre ? DE : ic(P.playing ? 'pause' : 'play');
   { const l = autre ? 'Revenir à Surprends-moi' : P.playing ? 'Pause (Surprends-moi)' : 'Lecture (Surprends-moi)'; hub.setAttribute('aria-label', l); hub.title = l; }
