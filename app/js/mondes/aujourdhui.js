@@ -9,19 +9,19 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-53';
-import { store } from '../store.js?v=2026.12.17-53';
-import { on } from '../events.js?v=2026.12.17-53';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.17-53';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.17-53';
-import { header } from '../ui/header.js?v=2026.12.17-53';
-import { toast } from '../ui/toast.js?v=2026.12.17-53';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-53';
-import { dz, fromDz } from '../deezer.js?v=2026.12.17-53';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-53';
-import { distances } from '../gouts.js?v=2026.12.17-53';
-import * as base from '../base.js?v=2026.12.17-53';
-import { VERSION } from '../version.js?v=2026.12.17-53';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-54';
+import { store } from '../store.js?v=2026.12.17-54';
+import { on } from '../events.js?v=2026.12.17-54';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.17-54';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.17-54';
+import { header } from '../ui/header.js?v=2026.12.17-54';
+import { toast } from '../ui/toast.js?v=2026.12.17-54';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-54';
+import { dz, fromDz } from '../deezer.js?v=2026.12.17-54';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-54';
+import { distances } from '../gouts.js?v=2026.12.17-54';
+import * as base from '../base.js?v=2026.12.17-54';
+import { VERSION } from '../version.js?v=2026.12.17-54';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -891,7 +891,7 @@ function page(ov, retour) {
     anime(fond, kf(g => ({ clipPath: poly(g.rem) })), o),
     anime(sc, kf(g => ({ clipPath: poly(g.rem) })), o),
     anime(remo, kf(g => ({ clipPath: poly(g.rem) })), o),
-    anime(feuille, kf(g => ({ clipPath: poly(g.flap), opacity: (retour ? Math.min(1, g.offset / .3) : Math.min(1, (1 - g.offset) / .32)).toFixed(3) })), o),
+    anime(feuille, kf(g => ({ clipPath: poly(g.flap), opacity: (retour ? Math.min(1, g.offset / .3, (1 - g.offset) / .08) : Math.min(1, g.offset / .08, (1 - g.offset) / .32)).toFixed(3) })), o),   // le coin naît et s'éteint en fondu (plus d'éclat d'une image dans le coin)
     // reflet du verso, le long du pli (dans la partie qui tourne)
     anime($('.fs', feuille), kf(g => ({ transform: `translate(${px(g.M[0] + x0)},${px(g.M[1] + y0)}) rotate(${Math.atan2(g.n[0], -g.n[1]).toFixed(4)}rad) translate(-1500px,0px)` })), o),
     // ombre portée sur la page découverte, d'autant plus large que la feuille est levée

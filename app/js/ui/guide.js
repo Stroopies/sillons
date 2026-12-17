@@ -1,9 +1,9 @@
 // Mini-guide du premier lancement : trois cartes avec un projecteur sur la zone concernée.
 // « Passer » toujours visible, Échap ferme, se revoit avec le « ? » (ou Profil › Réglages).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-53';
-import { store } from '../store.js?v=2026.12.17-53';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-53';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-53';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-54';
+import { store } from '../store.js?v=2026.12.17-54';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-54';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-54';
 
 const STEPS = [
   { el: () => $('#hNow'), k: 'Bienvenue', h: 'Ça joue déjà.', b: '<p>Le disque au centre, c’est Surprends-moi : de la musique dès l’ouverture. Touche-le pour lancer ou mettre en pause. Garde ce qui te plaît (♥), écarte le reste (⊘) : l’appli apprend de tes choix.</p>' },
