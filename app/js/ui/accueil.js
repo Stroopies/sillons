@@ -4,21 +4,22 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-43';
-import { on } from '../events.js?v=2026.12.17-43';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-43';
-import { getRate, R } from '../rates.js?v=2026.12.17-43';
-import { store } from '../store.js?v=2026.12.17-43';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-43';
-import { meLink } from './header.js?v=2026.12.17-43';
-import { love, nope } from './gestes.js?v=2026.12.17-43';
-import { poser, openFull } from './lecteur.js?v=2026.12.17-43';
-import { entrerMonde } from './transition.js?v=2026.12.17-43';
-import { openGuide } from './guide.js?v=2026.12.17-43';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-43';
-import { cached } from '../surprise.js?v=2026.12.17-43';
-import { NAME } from '../archives.js?v=2026.12.17-43';
-import { demainResume } from '../mondes/demain.js?v=2026.12.17-43';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.17-44';
+import { pochetteDe } from '../pochettes.js?v=2026.12.17-44';
+import { on } from '../events.js?v=2026.12.17-44';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.17-44';
+import { getRate, R } from '../rates.js?v=2026.12.17-44';
+import { store } from '../store.js?v=2026.12.17-44';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-44';
+import { meLink } from './header.js?v=2026.12.17-44';
+import { love, nope } from './gestes.js?v=2026.12.17-44';
+import { poser, openFull } from './lecteur.js?v=2026.12.17-44';
+import { entrerMonde } from './transition.js?v=2026.12.17-44';
+import { openGuide } from './guide.js?v=2026.12.17-44';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.17-44';
+import { cached } from '../surprise.js?v=2026.12.17-44';
+import { NAME } from '../archives.js?v=2026.12.17-44';
+import { demainResume } from '../mondes/demain.js?v=2026.12.17-44';
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -266,7 +267,7 @@ function paintRecents() {
   const g = $('#hRecG'); if (!g) return;
   recL = Object.values(R.rates).filter(e => e.r === 'like' && e.title).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30);
   $('#hRec').hidden = recL.length < 4;
-  g.innerHTML = recL.map((e, i) => { const img = safeImg(e.cover), a = (e.artists || [])[0] || '';
+  g.innerHTML = recL.map((e, i) => { const img = safeImg(e.cover || pochetteDe(e)), a = (e.artists || [])[0] || '';
     return `<li><button type="button" class="rk" data-i="${i}" aria-label="Écouter ${esc(e.title)}${a ? ' de ' + esc(a) : ''}, puis tes autres J’aime"><span class="cv" style="--h:${[...(e.title + a)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<i>${esc((a || e.title)[0] || '♪')}</i>`}</span><span class="t" aria-hidden="true"><b>${esc(e.title)}</b><small>${esc(a)}${e.year ? ' · ' + e.year : ''}</small></span></button></li>`; }).join('');
 }
 function lancerRecent(i) {
@@ -313,6 +314,7 @@ const vis = () => !!$('#hRg')?.isConnected;
 let lastCtx = null;
 on('player', () => { paintNow(); if (vis() && P.ctx !== lastCtx) { lastCtx = P.ctx; paintRaccourcis(); } });
 on('rates', () => { paintNow(); if (vis()) paintRecents(); });
+on('pochettes', () => { if (vis()) paintRecents(); });
 on('progress', () => { const g = $('#hProg'); if (!g) return; const f = P.ctx?.world === 'accueil' && P.dur ? Math.min(1, P.t / P.dur) : 0; g.style.transform = `scaleX(${f.toFixed(4)})`; });
 on('lancements', () => { if (vis()) { paintRaccourcis(); paintMondes(); } });
 on('releases', n => paintSticker(n));

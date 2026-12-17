@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-43';
-import { on, emit } from '../events.js?v=2026.12.17-43';
-import { store, session } from '../store.js?v=2026.12.17-43';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-43';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-43';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-43';
-import { lancements } from '../lancements.js?v=2026.12.17-43';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-43';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-43';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-43';
-import { header } from './header.js?v=2026.12.17-43';
-import { toast } from './toast.js?v=2026.12.17-43';
-import { openGuide } from './guide.js?v=2026.12.17-43';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-43';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-43';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-43';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-43';
-import { discHtml } from './lecteur.js?v=2026.12.17-43';
-import { cachedCount } from '../releases.js?v=2026.12.17-43';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-43';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-44';
+import { on, emit } from '../events.js?v=2026.12.17-44';
+import { store, session } from '../store.js?v=2026.12.17-44';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-44';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-44';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-44';
+import { lancements } from '../lancements.js?v=2026.12.17-44';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-44';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-44';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-44';
+import { header } from './header.js?v=2026.12.17-44';
+import { toast } from './toast.js?v=2026.12.17-44';
+import { openGuide } from './guide.js?v=2026.12.17-44';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-44';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-44';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-44';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-44';
+import { discHtml } from './lecteur.js?v=2026.12.17-44';
+import { cachedCount } from '../releases.js?v=2026.12.17-44';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-44';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -442,7 +442,7 @@ bind();
 // un seul redessin par image, même si la synchro émet plusieurs événements d'affilée (notes, lancements, état)
 let reT = 0;
 const re = () => { if (!view?.isConnected || reT) return; reT = requestAnimationFrame(() => { reT = 0; if (view?.isConnected) draw(); }); };
-on('rates', re); on('spotify', re); on('install', re);
+on('rates', re); on('spotify', re); on('install', re); on('pochettes', re);
 // état de la synchro : on ne retouche que sa ligne (pas tout le profil, ni la liste B1 qu'on est en train de faire défiler)
 on('nuage', () => {
   const sm = view?.isConnected && $('#accG small', view);
