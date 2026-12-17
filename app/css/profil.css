@@ -240,7 +240,9 @@ html.rm .P *,html.rm .P{animation:none!important;transition:none!important}
 @container pf (min-width:760px){
   .P .pv{max-width:1180px;padding:24px 32px 20px}
   .P .top{display:grid;grid-template-columns:clamp(280px,32cqw,340px) minmax(0,1fr);gap:clamp(28px,3cqw,44px);align-items:start}
-  .P .top .cg{position:sticky;top:20px}
+  /* la colonne de gauche s'étire sur toute sa rangée et c'est son contenu qui colle : il ne sort jamais de la rangée
+     (sinon, en 3 colonnes où .top est « contents », il collait sur toute la page et passait sur les réglages) */
+  .P .top .cg{align-self:stretch}.P .cg-in{position:sticky;top:20px}
   .P .disc-w{width:min(300px,100%);height:auto;aspect-ratio:1}
   .P .lab .nm{font-size:22px}.P .lab .nm.long{font-size:16px}
   .P .accs{grid-template-columns:1fr}

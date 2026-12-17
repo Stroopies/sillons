@@ -3,26 +3,26 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-45';
-import { on, emit } from '../events.js?v=2026.12.17-45';
-import { store, session } from '../store.js?v=2026.12.17-45';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-45';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-45';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-45';
-import { lancements } from '../lancements.js?v=2026.12.17-45';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-45';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-45';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-45';
-import { header } from './header.js?v=2026.12.17-45';
-import { toast } from './toast.js?v=2026.12.17-45';
-import { openGuide } from './guide.js?v=2026.12.17-45';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-45';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-45';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-45';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-45';
-import { discHtml } from './lecteur.js?v=2026.12.17-45';
-import { cachedCount } from '../releases.js?v=2026.12.17-45';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-45';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-46';
+import { on, emit } from '../events.js?v=2026.12.17-46';
+import { store, session } from '../store.js?v=2026.12.17-46';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-46';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-46';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-46';
+import { lancements } from '../lancements.js?v=2026.12.17-46';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-46';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-46';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-46';
+import { header } from './header.js?v=2026.12.17-46';
+import { toast } from './toast.js?v=2026.12.17-46';
+import { openGuide } from './guide.js?v=2026.12.17-46';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-46';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-46';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-46';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-46';
+import { discHtml } from './lecteur.js?v=2026.12.17-46';
+import { cachedCount } from '../releases.js?v=2026.12.17-46';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-46';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -45,7 +45,7 @@ const T = {
 };
 const I = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${T[n]}</svg>`;
 
-export function renderProfil(v) { view = v; v.className = 'view profil P'; ui.ana = false; draw(); }
+export function renderProfil(v) { view = v; v.className = 'view profil P'; ui.ana = false; zSig = ''; draw(); }
 
 function tg(id, on, label) { return `<button type="button" class="tg" role="switch" id="${id}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`; }
 
@@ -171,10 +171,9 @@ let nuVu = '';
 function accHtml(me) {
   nuVu = (NU.user?.uid || '') + '|' + (NU.etat === 'erreur') + '|' + NU.err;
   const pseudo = NU.user ? (NU.user.email || NU.user.nom) : '';
-  const nuTxt = nuTexte();
   const spTxt = spOn() ? `Relié${me?.name ? ' · ' + me.name : ''}` : '';
   const g = NU.user
-    ? `<button type="button" class="acc" id="accG" aria-expanded="${ui.acc === 'g'}" aria-controls="accP">${I('cloud')}<span class="t"><b>Synchro Google</b><small>${esc(nuTxt)}</small></span><span class="dot${NU.etat === 'erreur' ? ' ko' : ''}" role="img" aria-label="${NU.etat === 'erreur' ? 'en erreur' : 'active'}"></span></button>`
+    ? `<button type="button" class="acc" id="accG" aria-expanded="${ui.acc === 'g'}" aria-controls="accP">${I('cloud')}<span class="t"><b>Synchro Google</b><small id="nuSt"></small></span><span class="dot${NU.etat === 'erreur' ? ' ko' : ''}" role="img" aria-label="${NU.etat === 'erreur' ? 'en erreur' : 'active'}"></span></button>`
     : `<button type="button" class="acc go" id="nuIn"${NU.etat === 'connexion' ? ' aria-busy="true"' : ''}>${I('cloud')}<span class="t"><b>${NU.etat === 'connexion' ? 'Connexion…' : 'Continuer avec Google'}</b><small>Tes notes sur téléphone et ordinateur</small></span></button>`;
   const s = spOn()
     ? `<button type="button" class="acc" id="accS" aria-expanded="${ui.acc === 's'}" aria-controls="accP">${I('spot')}<span class="t"><b>Spotify</b><small>${esc(spTxt)}</small></span><span class="dot" role="img" aria-label="relié"></span></button>`
@@ -186,14 +185,14 @@ function accHtml(me) {
     <div class="sy-b"><button type="button" class="pill" id="spSync">Synchroniser mes likes</button><button type="button" class="pill" id="spOut">Se déconnecter</button></div></div>`;
   const err = NU.err && !NU.user ? `<p class="acc-err" role="alert">${esc(NU.err)}</p>` : '';
   const gh2 = ghOn() && !NU.user ? `<p class="acc-note">Synchro par dépôt GitHub active sur cet appareil (Réglages › Avancé).</p>` : '';
-  return `<div class="accs${NU.user ? "" : " un"}">${g}${s}</div>${p}${err}${gh2}`;
+  return `<div class="acz" data-z="accs"><div class="accs${NU.user ? "" : " un"}">${g}${s}</div>${p}${err}${gh2}</div>`;
 }
 
 /** Une ligne de la face B (même grammaire que « Tes sillons » de l'accueil) + son intercalaire ouvert sur place. */
 function rangee(id, k, vis, titre, meta, panneau, extra = '') {
   const o = ui.open === id;
-  return `<div class="tr${o ? ' on' : ''}"><button type="button" class="tr-b" data-fb="${id}" aria-expanded="${o}" aria-controls="fb-${id}"><span class="k">${k}</span>${vis}<span class="t"><b>${titre}</b><small>${meta}</small></span>${extra ? '' : `<span class="go2" aria-hidden="true">${I('chev', 'cv')}</span>`}</button>${extra}</div>
-    <div class="fbp${o && ui.anim === id ? ' in' : ''}" id="fb-${id}" role="region" aria-label="${titre}" ${o ? '' : 'hidden'}>${o ? panneau() : ''}</div>`;
+  return `<div class="tr${o ? ' on' : ''}" data-z="tr-${id}"><button type="button" class="tr-b" data-fb="${id}" aria-expanded="${o}" aria-controls="fb-${id}"><span class="k">${k}</span>${vis}<span class="t"><b>${titre}</b><small>${meta}</small></span>${extra ? '' : `<span class="go2" aria-hidden="true">${I('chev', 'cv')}</span>`}</button>${extra}</div>
+    <div class="fbp${o && ui.anim === id ? ' in' : ''}" id="fb-${id}" data-z="fb-${id}" role="region" aria-label="${titre}" ${o ? '' : 'hidden'}>${o ? panneau() : ''}</div>`;
 }
 const chevB = (id, label) => `<button type="button" class="go2" data-fb="${id}" aria-expanded="${ui.open === id}" aria-controls="fb-${id}" aria-label="${ui.open === id ? 'Refermer' : 'Ouvrir'} ${label}">${I('chev', 'cv')}</button>`;
 
@@ -236,7 +235,12 @@ function b4(c) {
 }
 
 /** Un groupe de réglages replié (<details>), dont l'état ouvert est gardé le temps de la session de page. */
-const groupe = (id, icone, titre, resume, corps) => `<details class="prg" data-g="${id}"${ui.reg.has(id) ? ' open' : ''}><summary>${I(icone)}<span class="t"><b>${titre}</b><small>${resume}</small></span>${I('chev', 'cv')}</summary><div class="rg-in">${corps}</div></details>`;
+const groupe = (id, icone, titre, resume, corps) => `<details class="prg" data-g="${id}" data-z="g-${id}"><summary>${I(icone)}<span class="t"><b>${titre}</b><small>${resume}</small></span>${I('chev', 'cv')}</summary><div class="rg-in">${corps}</div></details>`;
+
+/** Ligne d'état de la synchro GitHub (mise à jour seule, sans redessiner les réglages). */
+const ghStatut = () => `${ghOn() ? (SY.busy ? `Synchronisation avec ${esc(gh.repo)}…` : SY.err ? `Connecté à ${esc(gh.repo)}, mais la dernière synchro a échoué : ${esc(SY.err)}.` : `Connecté à <b>${esc(gh.repo)}</b>${SY.at ? ' · dernière synchro à ' + new Date(SY.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}.`) : 'Pas de synchro GitHub sur cet appareil.'}${ui.syMsg ? `<br><span class="${ui.syErr ? 'err' : ''}">${esc(ui.syMsg)}</span>` : ''}`;
+/** Un groupe de réglages est-il ouvert ? (l'état vit dans ui.reg, pas dans le HTML : un redessin ne rejoue rien) */
+const ouvertG = g => ui.reg.has(g) || (g === 'gh' && ghOn() && !NU.user && !ui.reg.has('!gh'));
 
 function reglages(me) {
   const src = store.get('app.source', null) ?? defaultSource(), auto = store.get('autoLike', true);
@@ -259,9 +263,9 @@ function reglages(me) {
       <button type="button" class="pill" id="instBtn" ${inst.installed ? 'disabled' : ''}>${inst.installed ? 'Installée' : 'Installer'}</button></div>
       ${ui.instMsg ? `<p class="inst-msg" role="status">${esc(ui.instMsg)}</p>` : ''}</div>
     <div class="li"><div>Version<small>${esc(VERSION)} · vérifiée à chaque ouverture</small></div><button type="button" class="pill" id="majBtn">Chercher une mise à jour</button></div>`;
-  const avance = `<details class="sy-gh sub" data-g="gh"${ui.reg.has('gh') || (ghOn() && !NU.user && !ui.reg.has('!gh')) ? ' open' : ''}><summary>Synchro par dépôt GitHub <small>ancienne méthode, partagée avec le Labo</small></summary>
+  const avance = `<details class="sy-gh sub" data-g="gh"><summary>Synchro par dépôt GitHub <small>ancienne méthode, partagée avec le Labo</small></summary>
       <p class="muted">Tes notes et tes artistes suivis, identiques sur ton téléphone et ton ordinateur, grâce à un dépôt GitHub privé à toi. C’est la même synchro que le Labo : si elle y est déjà réglée sur cet appareil, elle marche ici aussi.</p>
-      <p class="sy-st" role="status">${ghOn() ? (SY.busy ? `Synchronisation avec ${esc(gh.repo)}…` : SY.err ? `Connecté à ${esc(gh.repo)}, mais la dernière synchro a échoué : ${esc(SY.err)}.` : `Connecté à <b>${esc(gh.repo)}</b>${SY.at ? ' · dernière synchro à ' + new Date(SY.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}.`) : 'Pas de synchro GitHub sur cet appareil.'}${ui.syMsg ? `<br><span class="${ui.syErr ? 'err' : ''}">${esc(ui.syMsg)}</span>` : ''}</p>
+      <p class="sy-st" id="ghSt" role="status"></p>
       <form id="syForm" class="sy-f" autocomplete="off">
         <label>Dépôt (pseudo/nom)<input type="text" id="syRepo" value="${esc(gh.repo)}" placeholder="ton-pseudo/sillons-notes" spellcheck="false" autocapitalize="off"></label>
         <label>Clé d’accès GitHub${ghOn() ? ' <small>(laisse vide pour garder la clé enregistrée)</small>' : ''}<input type="password" id="syTok" placeholder="${ghOn() ? '••••••••' : 'github_pat_…'}" autocomplete="off" spellcheck="false"></label>
@@ -269,7 +273,7 @@ function reglages(me) {
       </form>
       ${ghOn() ? '<div class="sy-b"><button type="button" class="pill" id="syNow">Synchroniser maintenant</button><button type="button" class="pill" id="syOff">Désactiver sur cet appareil</button></div>' : ''}
     </details>
-    ${spOn() ? `<details class="sp-diag sub" data-g="diag"${ui.reg.has('diag') ? ' open' : ''}><summary>Diagnostic du lecteur Spotify</summary><pre id="spDiag">${esc(spJournal.join('\n') || 'Rien pour l’instant : lance un titre en mode Spotify, puis reviens ici.')}</pre><button type="button" class="pill" id="spDiagCopy">Copier le diagnostic</button></details>` : ''}
+    ${spOn() ? `<details class="sp-diag sub" data-g="diag"><summary>Diagnostic du lecteur Spotify</summary><pre id="spDiag">${esc(spJournal.join('\n') || 'Rien pour l’instant : lance un titre en mode Spotify, puis reviens ici.')}</pre><button type="button" class="pill" id="spDiagCopy">Copier le diagnostic</button></details>` : ''}
     <div class="labo"><p><b>Le Labo</b> <small>RÉSERVÉ AU FONDATEUR</small></p>
       <p>Renégat (notes de 1 à 5 et réordonnancement de playlist), Archives, Tops et Pépites restent dans l’ancienne app pour l’instant. Tes notes sont partagées entre les deux.</p>
       <p><a class="pill" href="../">Ouvrir le Labo (ancienne app) ${ic('ext')}</a></p></div>`;
@@ -280,6 +284,48 @@ function reglages(me) {
     ${groupe('appli', 'app', 'Appli', `Animations, installer, guide · v${esc(VERSION)}`, appli)}
     ${groupe('avance', 'code', 'Avancé', `Synchro GitHub${ghOn() ? ' (active)' : ''}, diagnostic Spotify, le Labo`, avance)}
   </div>`;
+}
+
+/**
+ * Pose le profil par zones (en-tête, disque, comptes, chaque rangée et chaque intercalaire de la face B, goûts, chaque
+ * groupe de réglages…) : seule une zone dont le HTML a changé est remplacée ; le reste du DOM (groupe ouvert, liste
+ * qu'on fait défiler, champ en cours de saisie, animation) n'est pas touché. Si seules des pochettes (.dk) ont changé
+ * dans une zone (lots de l'événement « pochettes »), on n'échange que ces images. Renvoie les zones remplacées.
+ */
+let zSig = ''; const zHtml = new Map();
+// classes d'animation d'entrée passagères (in, entre) : hors de la comparaison, sinon la fin d'une animation reconstruirait la zone
+const cle = h => h.replace(/ class="([^"]*?) (?:in|entre)"/g, ' class="$1"');
+function poser(html) {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const Z = [...tpl.content.querySelectorAll('[data-z]')];
+  const sq = tpl.content.cloneNode(true); for (const z of sq.querySelectorAll('[data-z]')) z.replaceWith(document.createComment(z.dataset.z));
+  const box = document.createElement('div'); box.append(sq); const sig = box.innerHTML;
+  if (sig !== zSig || !view.firstElementChild) {
+    zSig = sig; zHtml.clear(); for (const z of Z) zHtml.set(z.dataset.z, cle(z.outerHTML));
+    view.replaceChildren(tpl.content); return [view];
+  }
+  const neufs = [];
+  for (const z of Z) {
+    const id = z.dataset.z, h = cle(z.outerHTML); if (zHtml.get(id) === h) continue;
+    const old = view.querySelector(`[data-z="${id}"]`); zHtml.set(id, h);
+    if (!old) { zSig = ''; return poser(html); }
+    if (memeSansPochettes(old, z)) continue;
+    old.replaceWith(z); neufs.push(z);
+  }
+  return neufs;
+}
+/** Échange en place les pochettes (.dk) qui diffèrent, si c'est la seule différence entre l'ancienne zone et la neuve. */
+function memeSansPochettes(old, z) {
+  const a = [...old.querySelectorAll('i.dk')], b = [...z.querySelectorAll('i.dk')]; if (a.length !== b.length || !a.length) return false;
+  const nu = n => { const c = n.cloneNode(true); c.querySelectorAll('i.dk').forEach(x => x.remove()); c.querySelectorAll('[data-b]').forEach(x => x.removeAttribute('data-b')); return cle(c.outerHTML); };
+  if (nu(old) !== nu(z)) return false;
+  a.forEach((x, i) => { if (x.outerHTML !== b[i].outerHTML) x.replaceWith(b[i].cloneNode(true)); });
+  return true;
+}
+/** Lignes d'état mises à jour seules (synchro Google, synchro GitHub) : hors du HTML des zones, donc sans redessin. */
+function majEtats() {
+  const n = $('#nuSt', view); if (n && n.textContent !== nuTexte()) n.textContent = nuTexte();
+  const g = $('#ghSt', view); if (g) { const h = ghStatut(); if (g.innerHTML !== h) g.innerHTML = h; }
 }
 
 function draw() {
@@ -297,10 +343,10 @@ function draw() {
   const a = document.activeElement, foc = a && view.contains(a) ? (a.id ? '#' + CSS.escape(a.id) : a.dataset.fb ? `[data-fb="${a.dataset.fb}"]${a.classList.contains('go2') ? '.go2' : '.tr-b'}` : a.dataset.src ? `[data-src="${a.dataset.src}"]` : a.dataset.duree ? `[data-duree="${a.dataset.duree}"]` : a.matches('summary') ? `[data-g="${a.parentElement.dataset.g}"]>summary` : null) : null;
   const scroll = scrollY;
   const faces = Object.values(R.follows).slice(0, 3);
-  view.innerHTML = `${header({ titre: 'Profil', profil: true })}
-  <div class="pv">${navigator.onLine === false ? `<p class="horsl" role="status">${I('off')} Hors ligne : tes notes restent ici et se synchroniseront au retour du réseau.</p>` : ''}
-  <div class="top"><div class="cg">
-    <section class="hero" aria-labelledby="pfNom">
+  const html = `${header({ titre: 'Profil', profil: true }).replace(/^\s*<header/, '<header data-z="hd"')}
+  <div class="pv">${navigator.onLine === false ? `<p class="horsl" data-z="horsl" role="status">${I('off')} Hors ligne : tes notes restent ici et se synchroniseront au retour du réseau.</p>` : ''}
+  <div class="top"><div class="cg"><div class="cg-in">
+    <section class="hero" data-z="hero" aria-labelledby="pfNom">
       <h1 class="sr" id="pfNom">Profil de ${esc(nom || 'toi')}</h1>
       ${disque(parts, nom, photo)}
       <p class="cap">${since ? `Pressé depuis ${esc(since)} · ` : !c.total ? 'Disque vierge · ' : ''}${nfr(c.total)} note${c.total > 1 ? 's' : ''}</p>
@@ -309,7 +355,7 @@ function draw() {
       : `<p class="leg-v">Écoute dans les quatre mondes : ton disque prendra leurs couleurs.</p>`}
     </section>
     ${accHtml(me)}
-  </div><div class="cd">
+  </div></div><div class="cd">
     <div class="sec"><h2 id="fbH">Face B</h2><span>ta musique</span></div>
     <div class="fbl" role="group" aria-labelledby="fbH">
       ${rangee('b1', 'B1', `<span class="cvl">${ic('heartFull')}</span>`, 'Titres likés', nLk ? `${nfr(nLk)} titre${nLk > 1 ? 's' : ''}` : '<span class="hint">Touche ♥ dans le lecteur pour remplir ta face B.</span>', b1,
@@ -320,8 +366,8 @@ function draw() {
         c.total ? `<button type="button" class="go2 p" id="notesShuffle" aria-label="Lecture aléatoire de mes notes ${LAB[ui.tab]}">${I('shuffle')}</button>${chevB('b4', 'mes notes')}` : '')}
     </div>
 
-    <div class="sec"><h2 id="ph-h">Tes goûts</h2><span>${c.like ? `d’après tes ${nfr(c.like)} J’aime` : 'à graver'}</span></div>
-    <section class="phr" aria-labelledby="ph-h">
+    <div class="sec" data-z="gsec"><h2 id="ph-h">Tes goûts</h2><span>${c.like ? `d’après tes ${nfr(c.like)} J’aime` : 'à graver'}</span></div>
+    <section class="phr" data-z="phr" aria-labelledby="ph-h">
       ${pr ? `<q>${pr.map(p => p.mark ? `<mark>${esc(p.txt)}</mark>` : esc(p.txt)).join('')}</q>
       <div class="bt"><button type="button" class="chip${store.get('app.portraitOk', 0) ? ' ok' : ''}" id="phOk" aria-pressed="${!!store.get('app.portraitOk', 0)}">${I('check')}${store.get('app.portraitOk', 0) ? 'C’est moi ✓' : 'C’est moi'}</button><button type="button" class="chip" id="phFix" aria-expanded="${ui.fix}" aria-controls="phFixBox">Corriger</button></div>
       <div class="fix ${ui.fix ? 'on' : ''}" id="phFixBox">${pr.filter(p => p.mark).map(p => `<div><span>${esc(p.txt)}</span><button type="button" data-hide="${esc(p.id)}">Pas moi</button></div>`).join('')}
@@ -330,7 +376,7 @@ function draw() {
     </section>
   </div></div>
 
-  ${D.list.length || PA.total ? `<div class="gg">
+  ${D.list.length || PA.total ? `<div class="gg" data-z="gg">
     <section class="box"><h3>Tes décennies <small>${D.list.length ? 'pic : années ' + [...D.list].sort((a, b) => b[1] - a[1])[0][0] : ''}</small></h3>
       ${D.list.length ? `<div class="dec-w">${arcs(D.list)}</div><p class="cap">Un sillon par décennie · touche-en un pour son compte</p>` : '<p class="wait">Tes J’aime graveront un sillon par décennie.</p>'}</section>
     <section class="box" id="pfPays"><h3>Tes pays <small>${PA.L.length ? `${PA.L.length} pays` : ''}</small></h3>
@@ -341,22 +387,28 @@ function draw() {
   ${reglages(me)}
   <p class="foot">Sillons · version ${esc(VERSION)}</p>
   </div>`;
-  if (nouveau) view.classList.add('nv'); else view.classList.remove('nv');
+  const neufs = poser(html);
+  view.classList.toggle('nv', nouveau);
   ui.anim = null; ui.vu = true;
   // origine des artistes aimés : calcul paresseux (une fois par ouverture du profil, quand le navigateur est libre)
   if (!ui.ana && PA.total) { ui.ana = true; idle(() => analyser(() => !!view?.isConnected && !view.hidden && location.hash.startsWith('#/profil')), 3000); }
-  if (scroll) scrollTo(0, scroll);
-  if (foc) $(foc, view)?.focus({ preventScroll: true });
-  $('#syForm', view)?.addEventListener('submit', async ev => {
+  // zones neuves : état ouvert des groupes (sans animation : ui.reg ne change pas), lignes d'état, focus, écouteurs
+  for (const d of view.querySelectorAll('details[data-g]')) { const o = ouvertG(d.dataset.g); if (d.open !== o) d.open = o; }
+  majEtats();
+  if (!neufs.length) return;
+  if (scroll && scrollY !== scroll) scrollTo(0, scroll);
+  if (foc && !view.contains(document.activeElement)) $(foc, view)?.focus({ preventScroll: true });
+  const dans = sel => { const n = $(sel, view); return n && !n.dataset.b && neufs.some(z => z.contains(n)) ? (n.dataset.b = 1, n) : null; };
+  dans('#syForm')?.addEventListener('submit', async ev => {
     ev.preventDefault(); const f = ev.currentTarget, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Vérification…';
     try { ui.syMsg = await connecter($('#syRepo', view).value, $('#syTok', view).value); ui.syErr = false; } catch (e) { ui.syMsg = 'Connexion impossible : ' + e.message; ui.syErr = true; }
     draw();
   });
-  const q = $('#folQ', view), res = $('#folRes', view);
+  const q = dans('#folQ'), res = $('#folRes', view);
   if (q) { brancherRecherche(q, res); q.addEventListener('input', () => { ui.folQ = q.value; }); if (ui.folQ) q.dispatchEvent(new Event('input')); }
   // recherche dans mes notes / mes likés / une playlist : on redessine, puis on rend le curseur où il était
   for (const [id, k] of [['notesQ', 'nq'], ['plQ', 'plQ'], ['likesQ', 'lq']]) {
-    const inp = $('#' + id, view); if (!inp) continue;
+    const inp = dans('#' + id); if (!inp) continue;
     let tq = 0;
     inp.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { ui[k] = inp.value; const pos = inp.selectionStart; draw(); const n = $('#' + id, view); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { } } }, 200); });
   }
@@ -429,7 +481,8 @@ function bind() {
   // groupes de réglages : on retient ceux qui sont ouverts (le profil se redessine souvent)
   document.addEventListener('toggle', e => {
     const d = e.target; if (!view?.contains?.(d) || !d.dataset?.g) return;
-    const g = d.dataset.g; if (d.open) { ui.reg.add(g); ui.reg.delete('!' + g); if (e.isTrusted) { d.classList.add('ouvre'); setTimeout(() => d.classList.remove('ouvre'), 400); } } else { ui.reg.delete(g); ui.reg.add('!' + g); }
+    // un <details> recréé ou rouvert par le code émet aussi un toggle « de confiance » : on n'anime que si l'état change vraiment
+    const g = d.dataset.g, avant = ouvertG(g); if (d.open) { ui.reg.add(g); ui.reg.delete('!' + g); if (!avant) { d.classList.add('ouvre'); setTimeout(() => d.classList.remove('ouvre'), 400); } } else { ui.reg.delete(g); ui.reg.add('!' + g); }
   }, true);
   // onglets : flèches gauche / droite
   document.addEventListener('keydown', e => {
@@ -442,11 +495,14 @@ bind();
 // un seul redessin par image, même si la synchro émet plusieurs événements d'affilée (notes, lancements, état)
 let reT = 0;
 const re = () => { if (!view?.isConnected || reT) return; reT = requestAnimationFrame(() => { reT = 0; if (view?.isConnected) draw(); }); };
-on('rates', re); on('spotify', re); on('install', re); on('pochettes', re);
+on('rates', re); on('spotify', re); on('install', re);
+// pochettes trouvées (par lots) : on n'échange que les images des listes ouvertes, rien d'autre
+on('pochettes', re);
 // état de la synchro : on ne retouche que sa ligne (pas tout le profil, ni la liste B1 qu'on est en train de faire défiler)
 on('nuage', () => {
-  const sm = view?.isConnected && $('#accG small', view);
+  const sm = view?.isConnected && $('#nuSt', view);
   if (sm && nuVu === (NU.user?.uid || '') + '|' + (NU.etat === 'erreur') + '|' + NU.err) sm.textContent = nuTexte(); else re();
 }); on('releases', re); on('lancements', re); on('origines', re);
-on('synchro', () => { if (view?.isConnected && !view.contains(document.activeElement?.closest?.('#syForm'))) draw(); });
+// synchro GitHub : seulement sa ligne d'état (le formulaire, le groupe ouvert et le focus restent)
+on('synchro', () => { if (view?.isConnected) majEtats(); });
 addEventListener('online', re); addEventListener('offline', re);

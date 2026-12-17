@@ -1,18 +1,18 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-45';
-import { on } from '../events.js?v=2026.12.17-45';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-45';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-45';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-45';
-import { session } from '../store.js?v=2026.12.17-45';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-45';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-45';
-import { toast } from './toast.js?v=2026.12.17-45';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-45';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-45';
-import { on as on2 } from '../events.js?v=2026.12.17-45';
-import { pochetteDe } from '../pochettes.js?v=2026.12.17-45';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.17-46';
+import { on } from '../events.js?v=2026.12.17-46';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.17-46';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.17-46';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.17-46';
+import { session } from '../store.js?v=2026.12.17-46';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.17-46';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.17-46';
+import { toast } from './toast.js?v=2026.12.17-46';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-46';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.17-46';
+import { on as on2 } from '../events.js?v=2026.12.17-46';
+import { pochetteDe } from '../pochettes.js?v=2026.12.17-46';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 export function poser(el, it) { if (!el) return; const k = (it?.key || '') + '|' + (it?.cover || '') + '|' + (it?.world || ''); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = discHtml(it, 'spin'); }
