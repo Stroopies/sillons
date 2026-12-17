@@ -2,14 +2,15 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc } from '../util.js?v=2026.12.17-61';
-import { store } from '../store.js?v=2026.12.17-61';
-import { on } from '../events.js?v=2026.12.17-61';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-61';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-61';
-import { ouvrirCle } from './cle.js?v=2026.12.17-61';
-import { spOn } from '../spotify.js?v=2026.12.17-61';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-61';
+import { $, $$, esc } from '../util.js?v=2026.12.17-62';
+import { store } from '../store.js?v=2026.12.17-62';
+import { on } from '../events.js?v=2026.12.17-62';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-62';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-62';
+import { ouvrirCle } from './cle.js?v=2026.12.17-62';
+import { spOn } from '../spotify.js?v=2026.12.17-62';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-62';
+import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-62';
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -49,11 +50,13 @@ const MONDE = {
     { el: () => vis('#aOpen'), k: 'Ailleurs', h: 'Change de destination.', b: '<p>Le tableau des départs : cherche un pays ou laisse-toi tenter par un vol au hasard.</p>' },
     { el: () => vis('#aPassBtn'), k: 'Ailleurs', h: 'Ton passeport.', b: '<p>Chaque pays écouté y laisse un visa. Combien de tampons iras-tu chercher ?</p>' },
   ] },
-  aujourdhui: { pret: () => !!vis('.qj .paper'), etapes: [
-    { el: () => vis('.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays. Touche-le pour le déplier.</p>' },
-    { el: () => null, k: 'Aujourd’hui', h: 'La une et la cote.', b: '<p>La une raconte le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Page 2, <b>la cote des titres</b> : le top 50 de chaque pays, à écouter d’un geste ; le supplément saumon donne le top complet.</p>' },
-    { el: () => null, k: 'Aujourd’hui', h: 'Tes sorties.', b: '<p>Page 3, les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.</p>' },
-    { el: () => null, k: 'Aujourd’hui', h: 'Et le reste du journal.', b: '<p>Page 4, la météo des charts et les titres qui quittent le top ; page 5, les petites annonces : des pépites à découvrir. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
+  aujourdhui: { avant: replierJournal, pret: () => !!vis('.qj .paper.folded'), etapes: [
+    { el: () => vis('.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
+    { el: () => vis('.qj .unebox'), k: 'Aujourd’hui', h: 'La une.', b: '<p>Le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
+    { el: () => vis('.qj .qp2'), k: 'Aujourd’hui', h: 'La cote des titres.', b: '<p>Page 2 : le top 50 de chaque pays, à écouter d’un geste. Change de pays avec les onglets ; le supplément saumon donne le classement complet.</p>' },
+    { el: () => vis('.qj .qp3'), k: 'Aujourd’hui', h: 'Tes sorties.', b: '<p>Page 3 : les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.</p>' },
+    { el: () => vis('.qj .qp4'), k: 'Aujourd’hui', h: 'Météo et carnet.', b: '<p>Page 4 : la météo des charts (quels pays s’ouvrent au top mondial) et le carnet des titres qui quittent le top.</p>' },
+    { el: () => vis('.qj .qp5'), k: 'Aujourd’hui', h: 'Les petites annonces.', b: '<p>Page 5 : des pépites à découvrir, toutes à écouter. Bonne lecture !</p>' },
   ] },
   demain: { pret: () => !!vis('.dem .d-rail'), etapes: [
     { el: () => null, k: 'Demain', h: 'La route de tes futurs coups de cœur.', b: '<p>Une autoradio qui ne passe que des artistes que tu ne connais pas encore, choisis à partir de tes goûts. Plus tu gardes et écartes de titres, plus elle tombe juste.</p>' },
@@ -71,14 +74,24 @@ const vusMondes = () => store.get('app.guideMondes', {}) || {};
 function show() {
   if (!G) return;
   const st = G.etapes[G.i], el = st.el?.();
-  if (el) { el.scrollIntoView({ block: 'nearest' }); if (el.getBoundingClientRect().top < 0) scrollTo(0, 0); }
-  const r = el?.getBoundingClientRect(), pad = 8;
+  if (el) {
+    const h0 = el.getBoundingClientRect().height;
+    if (h0 > innerHeight * .5) { el.scrollIntoView({ block: 'start' }); scrollBy(0, -72); }   // grand bloc (pages du journal) : on montre son haut
+    else { el.scrollIntoView({ block: 'nearest' }); if (el.getBoundingClientRect().top < 0) scrollTo(0, 0); }
+  }
+  let r = el?.getBoundingClientRect(); const pad = 8;
+  if (r && r.height > innerHeight * .5) r = { left: r.left, right: r.right, width: r.width, top: Math.max(r.top, 64), height: innerHeight * .42, bottom: Math.max(r.top, 64) + innerHeight * .42 };
   const x = r ? r.left - pad : innerWidth / 2, y = r ? r.top - pad : innerHeight * .42, w = r ? r.width + pad * 2 : 0, h = r ? r.height + pad * 2 : 0;
   Object.assign($('#gHole').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const n = G.etapes.length;
   $('#gK').textContent = `${G.i + 1} / ${n} · ${st.k}`; $('#gH').textContent = st.h; $('#gB').innerHTML = typeof st.b === 'function' ? st.b() : st.b;
   $('#guide .dots').innerHTML = Array.from({ length: n }, (_, j) => `<i class="${j === G.i ? 'on' : ''}"></i>`).join('');
   $('#gNext').textContent = st.nx || (G.i === n - 1 ? 'C’est parti' : 'Suivant ›');
+  // étape à faire soi-même : le projecteur laisse passer le doigt, on continue tout seul une fois le geste fait
+  const libre = !!st.faire && !!r; $('#guide').classList.toggle('libre', libre); $('#gNext').hidden = libre;
+  if ($('#main')) $('#main').inert = !libre;
+  clearInterval(G.attente);
+  if (libre) { const g = G; g.attente = setInterval(() => { if (G !== g) return clearInterval(g.attente); if (st.faire()) { clearInterval(g.attente); $('#guide').classList.remove('libre'); $('#main').inert = true; setTimeout(() => { if (G === g && g.i < g.etapes.length - 1) { g.i++; show(); } else if (G === g) close(true); }, 1100); } }, 150); }
   $('#gSkip').textContent = st.fin ? 'Plus tard' : 'Passer';
   const gt = $('#gTap'); gt.hidden = !st.tap || !r; if (r) { gt.style.left = (x + w * .7) + 'px'; gt.style.top = (y + h * .6) + 'px'; }
   const bub = $('#gBub'); bub.classList.toggle('fin', !!st.fin);
@@ -91,7 +104,7 @@ function lancer(etapes, fin) {
   if (actif()) return;
   G = { etapes, i: 0, fin }; openLayer($('#guide'), document.activeElement); requestAnimationFrame(show);
 }
-function close(suivant) { if (!G) return; const f = G.fin, ap = suivant && G.etapes[G.i]?.apres; G = null; closeLayer($('#guide')); f?.(); ap?.(); }
+function close(suivant) { if (!G) return; clearInterval(G.attente); $('#guide').classList.remove('libre'); $('#gNext').hidden = false; const f = G.fin, ap = suivant && G.etapes[G.i]?.apres; G = null; closeLayer($('#guide')); f?.(); ap?.(); }
 
 export function openGuide() {
   if (location.hash && location.hash !== '#/' && location.hash !== '#') { location.hash = '#/'; setTimeout(openGuide, 350); return; }
@@ -103,6 +116,7 @@ export function guideMonde(k, force) {
   let n = 0;
   const essai = () => {
     if ((document.body.dataset.route || '') !== k || actif()) return;
+    if (n === 0) M.avant?.();
     if (!M.pret()) { if (++n < 400) setTimeout(essai, 700); return; }   // Ailleurs : on attend que la destination soit choisie
     lancer(M.etapes, () => store.set('app.guideMondes', { ...vusMondes(), [k]: Date.now() }));
   };
@@ -120,7 +134,7 @@ export function initGuide() {
   });
   on('nuage', () => { if (G?.etapes[G.i]?.fin) show(); });
   on('spotify', () => { if (G?.etapes[G.i]?.fin) show(); });
-  on('route', k => { if (k && MONDE[k] && guideSeen()) guideMonde(k); });
+  on('route', k => { if (actif() && G.etapes[G.i]?.faire) close(false); if (k && MONDE[k] && guideSeen()) guideMonde(k); });   // on est parti ailleurs pendant une étape à faire
   addEventListener('resize', () => { if (G) show(); });
 }
 export const guideSeen = () => !!store.get('app.guideVu', 0);

@@ -416,3 +416,7 @@
 .guide .bub ul.g-ul{display:block;margin:6px 0 0;padding-left:18px;list-style:disc}
 .guide .bub ul.g-ul li{display:list-item;font-size:14px;line-height:1.4;margin:3px 0}
 .guide .bub p+p{margin-top:8px}
+/* étape à faire soi-même : on touche à travers le projecteur */
+.guide.libre{pointer-events:none}
+.guide.libre .bub{pointer-events:auto}
+.guide .bub .g-faire{margin-top:8px;font-weight:700;color:#B33E1B}
