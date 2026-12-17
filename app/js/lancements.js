@@ -3,10 +3,10 @@
 // avec un instantané de sa file pour la relancer en un geste depuis l'accueil, au titre où on s'était arrêté.
 // Nouvelle clé, ajout seulement : aucun format existant n'est touché. Format :
 //   { v: 1, L: [ { k, label, world, ctx, n, at, h: [dates], last, items: [titres allégés] } ] }
-import { store } from './store.js?v=2026.12.17-19';
-import { on, emit } from './events.js?v=2026.12.17-19';
-import { P, current, setQueue } from './player.js?v=2026.12.17-19';
-import { norm } from './util.js?v=2026.12.17-19';
+import { store } from './store.js?v=2026.12.17-20';
+import { on, emit } from './events.js?v=2026.12.17-20';
+import { P, current, setQueue } from './player.js?v=2026.12.17-20';
+import { norm } from './util.js?v=2026.12.17-20';
 
 const KEY = 'app.lancements', MAX = 14, NIT = 40, NH = 10, DEMI_VIE = 12 * 864e5;
 export const cleDe = ctx => (ctx.world || 'profil') + ':' + norm(String(ctx.label || '').replace(ALEA, ''));
@@ -58,6 +58,7 @@ on('player', () => {
 });
 addEventListener('pagehide', () => { if (tEcr) ecrire(true); });
 // une autre fenêtre (ou la synchro) a écrit : on relit
+on('sync', k => { if (k === KEY) { L = lire(); emit('lancements', L); } }); // arrivé d'un autre appareil
 addEventListener('storage', ev => { if (ev.key === 'sillons.' + KEY) { L = lire(); emit('lancements', L); } });
 
 /** Fréquence et récence : chaque lancement compte, de moins en moins avec le temps (demi-vie 12 jours). */

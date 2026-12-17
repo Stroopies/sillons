@@ -7,20 +7,38 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-19';
-import { store, surEcriture } from './store.js?v=2026.12.17-19';
-import { on, emit } from './events.js?v=2026.12.17-19';
-import { R, IA } from './rates.js?v=2026.12.17-19';
-import { fusionner } from './synchro.js?v=2026.12.17-19';
-import { graines } from './gouts.js?v=2026.12.17-19';
-import { toast } from './ui/toast.js?v=2026.12.17-19';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-20';
+import { store, surEcriture } from './store.js?v=2026.12.17-20';
+import { on, emit } from './events.js?v=2026.12.17-20';
+import { R, IA } from './rates.js?v=2026.12.17-20';
+import { fusionner } from './synchro.js?v=2026.12.17-20';
+import { graines } from './gouts.js?v=2026.12.17-20';
+import { toast } from './ui/toast.js?v=2026.12.17-20';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const paquet = k => 'n' + String(hash(k) % N).padStart(2, '0');
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
-const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une'];
-const SUIVIES = new Set(['rates', 'dels', 'follows', 'fdels', 'ccov', 'stars', 'ren', 'app.ia', 'app.excl', 'app.passeport', 'app.ailleurs', ...REGLAGES]);
+// Règle : tout ce qui est propre à l'utilisateur est synchronisé entre ses appareils. Restent locaux seulement les secrets
+// (jetons Spotify/GitHub), les caches recalculables (données Spotify, archives, Deezer) et la mécanique de la synchro.
+const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une',
+  'app.auj.deplie', 'app.auj.lus', 'app.auj.premier', 'app.auj.trame', 'app.auj.vus', 'app.dem', 'app.dem.vu', 'app.dem.vus',
+  'app.hier', 'app.hier.recent', 'app.guideVu', 'app.instHide', 'app.portraitHide', 'app.portraitOk', 'app.reduceMotion',
+  'app.suggestionsVues', 'app.volume', 'autoLike', 'relSeen'];
+// états plus lourds : un document chacun, fusionnés (jamais écrasés) pour ne rien perdre quand deux appareils servent en même temps
+const NH_L = 10;
+const LOURDS = {
+  'app.listens': (a, b) => { const o = { ...(a || {}) }; for (const [k, n] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, n || 0); return o; },
+  'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) j[d] = { ...(j[d] || {}), ...v }; const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])) }; },
+  'app.lancements': (a, b) => {
+    const m = new Map(); for (const e of [...(a?.L || []), ...(b?.L || [])]) { if (!e?.label) continue; const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
+      if (!o) { m.set(k, { ...e }); continue; }
+      const r = (e.at || 0) > (o.at || 0) ? { ...o, ...e } : { ...e, ...o }; r.n = Math.max(o.n || 0, e.n || 0); r.h = [...new Set([...(o.h || []), ...(e.h || [])])].sort((x, y) => y - x).slice(0, NH_L); m.set(k, r); }
+    return { v: 1, L: [...m.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 14) };
+  },
+};
+const docLourd = k => 'x_' + k.replace(/\./g, '_');
+const SUIVIES = new Set(['rates', 'dels', 'follows', 'fdels', 'ccov', 'stars', 'ren', 'app.ia', 'app.excl', 'app.passeport', 'app.ailleurs', ...REGLAGES, ...Object.keys(LOURDS)]);
 
 export const NU = { user: null, etat: 'hors', err: '', at: 0 };
 let fb = null, col = null, stop = null, distant = new Map(), envoiT = 0, applique = false, envoi = Promise.resolve();
@@ -114,6 +132,7 @@ function documents() {
   D.stars = { stars: store.get('stars', {}) };
   D.ren = { ren: store.get('ren', {}) };
   D.perso = perso();
+  for (const k of Object.keys(LOURDS)) { const v = store.get(k, null); if (v != null) D[docLourd(k)] = { k, v }; }
   return D;
 }
 const flushLocal = () => { R.rates = store.get('rates', R.rates) || R.rates; };
@@ -150,6 +169,7 @@ function appliquer(docs) {
       else if (id === 'stars') rem.stars = d.stars || {};
       else if (id === 'ren') ren = d.ren || null;
       else if (id === 'perso') p = d;
+      else if (id.startsWith('x_') && LOURDS[d?.k]) { const loc = store.get(d.k, null), f = LOURDS[d.k](loc, d.v); if (canon(f) !== canon(loc)) { store.set(d.k, f); emit('sync', d.k); } }
     }
     if (ren) rem.ren = ren;
     fusionner(rem);
@@ -169,7 +189,7 @@ function fusionPerso(p) {
     miroir[t] = Object.keys(L);
   }
   const reg = store.get('app.nuage.reg', {});
-  for (const [k, e] of Object.entries(p.reglages || {})) if (REGLAGES.includes(k) && (e?.at || 0) > (reg[k]?.at || 0)) { reg[k] = e; store.set(k, e.v); ch = true; }
+  for (const [k, e] of Object.entries(p.reglages || {})) if (REGLAGES.includes(k) && (e?.at || 0) > (reg[k]?.at || 0)) { reg[k] = e; store.set(k, e.v); emit('sync', k); ch = true; }
   const ai = store.get('app.ailleurs', null);
   if (p.ailleurs && (p.ailleurs.at || 0) > (ai?.at || 0)) { store.set('app.ailleurs', p.ailleurs); ch = true; }
   store.set('app.nuage.supp', supp); store.set('app.nuage.miroir', miroir); store.set('app.nuage.reg', reg);
