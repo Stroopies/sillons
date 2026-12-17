@@ -3,27 +3,27 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-58';
-import { on, emit } from '../events.js?v=2026.12.17-58';
-import { store, session } from '../store.js?v=2026.12.17-58';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-58';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-58';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-58';
-import { lancements } from '../lancements.js?v=2026.12.17-58';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-58';
-import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-58';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-58';
-import { header } from './header.js?v=2026.12.17-58';
-import { toast } from './toast.js?v=2026.12.17-58';
-import { openGuide } from './guide.js?v=2026.12.17-58';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.17-58';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-58';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-58';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-58';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-58';
-import { discHtml } from './lecteur.js?v=2026.12.17-58';
-import { cachedCount } from '../releases.js?v=2026.12.17-58';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-58';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.17-59';
+import { on, emit } from '../events.js?v=2026.12.17-59';
+import { store, session } from '../store.js?v=2026.12.17-59';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-59';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.17-59';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.17-59';
+import { lancements } from '../lancements.js?v=2026.12.17-59';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.17-59';
+import { ailleursState } from '../mondes/ailleurs.js?v=2026.12.17-59';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-59';
+import { header } from './header.js?v=2026.12.17-59';
+import { toast } from './toast.js?v=2026.12.17-59';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.17-59';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.17-59';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-59';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-59';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-59';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-59';
+import { discHtml } from './lecteur.js?v=2026.12.17-59';
+import { cachedCount } from '../releases.js?v=2026.12.17-59';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-59';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -260,6 +260,7 @@ function reglages(me) {
     <div class="li"><div>Cacher les titres déjà notés<small>Dans les Top 50 d’Aujourd’hui.</small></div>${tg('tgCacher', cach, 'Cacher les titres que j’ai déjà notés')}</div>`;
   const appli = `<div class="li"><div>Réduire les animations<small>Disques fixes, pas de transitions. Suit aussi le réglage du téléphone.</small></div>${tg('tgMotion', store.get('app.reduceMotion', false), 'Réduire les animations')}</div>
     <div class="li"><div>Le guide du premier lancement</div><button type="button" class="pill" id="reGuide">Revoir le guide</button></div>
+    <div class="li"><div>Les guides des mondes<small>Ils se remontrent à la prochaine entrée dans chaque monde</small></div><button type="button" class="pill" id="reMondes">Revoir</button></div>
     <div class="li col"><div class="li-in"><div>Installer l’appli<small>${inst.installed ? 'Sillons tourne en appli installée sur cet appareil.' : inst.prompt ? 'Sur ' + (platform === 'desktop' ? 'cet ordinateur' : 'ton écran d’accueil') + ', comme une vraie appli.' : 'Une icône Sillons sur ' + (platform === 'desktop' ? 'ton ordinateur' : 'ton écran d’accueil') + '.'}</small></div>
       <button type="button" class="pill" id="instBtn" ${inst.installed ? 'disabled' : ''}>${inst.installed ? 'Installée' : 'Installer'}</button></div>
       ${ui.instMsg ? `<p class="inst-msg" role="status">${esc(ui.instMsg)}</p>` : ''}</div>
@@ -475,6 +476,7 @@ function bind() {
     else if (t.id === 'tgAutoLike') { store.set('autoLike', !store.get('autoLike', true)); draw(); }
     else if (t.id === 'tgMotion') { const v = !store.get('app.reduceMotion', false); store.set('app.reduceMotion', v); motion.apply(v); draw(); }
     else if (t.id === 'reGuide') openGuide();
+    else if (t.id === 'reMondes') { revoirMondes(); toast('Les guides se remontreront à ta prochaine entrée dans chaque monde.'); }
     else if (t.id === 'cleTest') ouvrirCle({ depuis: 'test' });   // temporaire
     else if (t.id === 'instBtn') { const r = await install(); ui.instMsg = r.msg; draw(); }
     else if (t.id === 'majBtn') { t.disabled = true; const v = await checkUpdate(true); toast(v == null ? 'Impossible de vérifier (réseau ?).' : v === VERSION ? 'Sillons est à jour.' : 'Nouvelle version trouvée : touche « Recharger » en haut.'); draw(); }

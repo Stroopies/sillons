@@ -400,3 +400,16 @@
 .guide{z-index:140}
 .guide .hole{border-radius:20px}
 .tr-ail .cnt{font-size:clamp(24px,7.4vw,40px);white-space:nowrap}
+/* guide : dernière carte de l'accueil (Spotify, Google) */
+.guide .bub.fin{max-width:420px}
+.guide .g-opt{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:11px 12px;border-radius:14px;background:#E9E0CF;color:#121016;box-shadow:inset 0 0 0 1px rgba(18,16,22,.08)}
+.guide .g-opt:hover{background:#E2D7C2}
+.guide .g-opt:focus-visible{outline:2px solid #B33E1B;outline-offset:2px}
+.guide .g-opt[disabled]{cursor:default;opacity:.85}
+.guide .g-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:18px}
+.guide .g-ic.sp{background:#1ED760;color:#0b130d}
+.guide .g-ic.gg{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.guide .g-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.guide .g-t b{font-size:15px;font-weight:700}
+.guide .g-t span{font-size:12.5px;line-height:1.3;color:#5B544B}
+.guide .g-ok{font-style:normal;font-size:12.5px;font-weight:700;color:#1B7A3A;flex:none}
