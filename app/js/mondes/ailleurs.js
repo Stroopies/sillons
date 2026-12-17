@@ -9,23 +9,23 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-5';
-import { store } from '../store.js?v=2026.12.17-5';
-import { on } from '../events.js?v=2026.12.17-5';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-5';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-5';
-import { header } from '../ui/header.js?v=2026.12.17-5';
-import { toast } from '../ui/toast.js?v=2026.12.17-5';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-5';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-5';
-import * as base from '../base.js?v=2026.12.17-5';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-5';
-import { distances } from '../gouts.js?v=2026.12.17-5';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-5';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-5';
-import { NU } from '../nuage.js?v=2026.12.17-5';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-5';
-import { VERSION } from '../version.js?v=2026.12.17-5';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-6';
+import { store } from '../store.js?v=2026.12.17-6';
+import { on } from '../events.js?v=2026.12.17-6';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-6';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-6';
+import { header } from '../ui/header.js?v=2026.12.17-6';
+import { toast } from '../ui/toast.js?v=2026.12.17-6';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-6';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-6';
+import * as base from '../base.js?v=2026.12.17-6';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-6';
+import { distances } from '../gouts.js?v=2026.12.17-6';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-6';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-6';
+import { NU } from '../nuage.js?v=2026.12.17-6';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-6';
+import { VERSION } from '../version.js?v=2026.12.17-6';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -905,7 +905,7 @@ function preparer(from, to) {
     for (const [nom, v, side, verso, dec] of [['f', fwd ? vf : vt, 'r', false, k], ['b', fwd ? vt : vf, 'l', true, NB - 1 - k]]) {
       const pc = document.createElement('div'); pc.className = 'pp-pc ' + nom;
       const fc = face(v, side, verso); fc.style.cssText = `display:block;left:calc(${-dec} * (100% - 1px));width:calc(${NB} * (100% - 1px))`; // la bande déborde d'1 px (pas de jour entre bandes)
-      pc.appendChild(fc); O[nom + k] = pc; O['s' + nom + k] = ombre(pc, 'pl'); bd.appendChild(pc);
+      pc.appendChild(fc); O[nom + k] = pc; const pl = O['s' + nom + k] = ombre(pc, 'pl'); pl.style.cssText = `right:auto;left:calc(${-dec} * (100% - 1px));width:calc(${NB} * (100% - 1px))`; bd.appendChild(pc); // reflet : un seul dégradé continu découpé entre les bandes (pas de rayures)
     }
     parent.appendChild(bd); BD.push(bd); parent = bd;
   }
@@ -919,7 +919,7 @@ function preparer(from, to) {
   const angK = (p, k) => { const a = ang(p); return a + k * sg * CINTRE * Math.sin(a / amax * Math.PI); };
   const st = p => {
     const a = ang(p), q = a / amax, s = Math.sin(q * Math.PI), b = sg * CINTRE * s, o = { ul: s * q * 1.1, ur: s * (1 - q) * 1.1 };
-    for (let k = 0; k < NB; k++) { const A = a + k * b, vu = A <= 90, sh = Math.min(1, Math.abs(Math.sin(A * R)) * (.55 + .12 * k));
+    for (let k = 0; k < NB; k++) { const A = a + k * b, vu = A <= 90, sh = Math.min(1, Math.abs(Math.sin(a * R)) * .8); // même intensité sur toutes les bandes : le dégradé reste continu
       o['f' + k] = vu ? 1 : 0; o['b' + k] = vu ? 0 : 1; o['sf' + k] = vu ? sh : 0; o['sb' + k] = vu ? 0 : sh; }
     return { leaf: `translate3d(0,${(-5 * s).toFixed(2)}px,${(LEVE * s).toFixed(2)}px) rotateY(${(-a).toFixed(2)}deg)`, bd: `rotateY(${(-b).toFixed(2)}deg)`, o };
   };

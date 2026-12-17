@@ -348,8 +348,9 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .pp-pc>.pp-face{top:0;height:100%}
 /* courbure : dégradé (creux vers le dos, bord qui fuit) dont seule l'opacité varie avec l'angle de la bande */
 .pp-pc .pl{position:absolute;inset:0;z-index:9;opacity:0;pointer-events:none}
-.pp-pc.f .pl{background:linear-gradient(90deg,rgba(8,18,38,.1),rgba(8,18,38,.22) 55%,rgba(255,251,240,.06) 85%,rgba(8,18,38,.18))}
-.pp-pc.b .pl{background:linear-gradient(270deg,rgba(8,18,38,.1),rgba(8,18,38,.22) 55%,rgba(255,251,240,.06) 85%,rgba(8,18,38,.18))}
+.pp-pc .pl{inset:0 auto 0 0}
+.pp-pc.f .pl{background:linear-gradient(90deg,rgba(8,18,38,.2),rgba(8,18,38,.08) 30%,rgba(255,251,240,.12) 62%,rgba(8,18,38,.06) 82%,rgba(8,18,38,.16))}
+.pp-pc.b .pl{background:linear-gradient(270deg,rgba(8,18,38,.2),rgba(8,18,38,.08) 30%,rgba(255,251,240,.12) 62%,rgba(8,18,38,.06) 82%,rgba(8,18,38,.16))}
 /* ombre portée sur la page dessous, depuis le dos */
 .pp-face.ur .sh{background:linear-gradient(90deg,rgba(8,18,38,.32),rgba(8,18,38,.12) 18%,rgba(8,18,38,0) 50%)}
 .pp-face.ul .sh{background:linear-gradient(270deg,rgba(8,18,38,.32),rgba(8,18,38,.12) 18%,rgba(8,18,38,0) 50%)}
