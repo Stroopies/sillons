@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-17T11:38:36+00:00",
+ "genere_le": "2026-12-17T15:54:51+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [],
@@ -167,7 +167,7 @@
     {
      "rang": 11,
      "titre": "Feliz Navidad",
-     "uri": "spotify:track:0oPdaY4dXtc3ZsaG17V972",
+     "uri": "spotify:track:5rgStA2VSw8K6jragj6yBx",
      "artistes": [
       {
        "nom": "José Feliciano",
@@ -175,7 +175,7 @@
       }
      ],
      "ecoutes": 1072552632,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ddf52275ffabcc1151c65cae"
+     "pochette": "https://i.scdn.co/image/ab67616d000048512ac93e41d74e138cf5740b9e"
     },
     {
      "rang": 12,
@@ -348,8 +348,8 @@
     },
     {
      "rang": 25,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -357,7 +357,7 @@
       }
      ],
      "ecoutes": 822760965,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 26,
@@ -469,7 +469,7 @@
     {
      "rang": 33,
      "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -477,7 +477,7 @@
       }
      ],
      "ecoutes": 1637107092,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
      "rang": 34,
@@ -1596,7 +1596,7 @@
     {
      "rang": 8,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -1604,12 +1604,12 @@
       }
      ],
      "ecoutes": 1137810125,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 9,
-     "titre": "The Christmas Song (Merry Christmas To You)",
-     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
+     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
+     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1617,7 +1617,7 @@
       }
      ],
      "ecoutes": 822760965,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 10,
@@ -1713,7 +1713,7 @@
     {
      "rang": 17,
      "titre": "Mistletoe",
-     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
+     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -1721,7 +1721,7 @@
       }
      ],
      "ecoutes": 1162959729,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
     },
     {
      "rang": 18,
@@ -1883,8 +1883,8 @@
     },
     {
      "rang": 28,
-     "titre": "Deck The Hall",
-     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
+     "titre": "Deck The Hall - Remastered 1999",
+     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1892,7 +1892,7 @@
       }
      ],
      "ecoutes": 384427872,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 29,
@@ -2184,8 +2184,8 @@
     },
     {
      "rang": 49,
-     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
+     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
+     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2197,7 +2197,7 @@
       }
      ],
      "ecoutes": 389767084,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
     },
     {
      "rang": 50,
@@ -3291,7 +3291,7 @@
     {
      "rang": 27,
      "titre": "Mistletoe",
-     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
+     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3299,7 +3299,7 @@
       }
      ],
      "ecoutes": 1162959729,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
     },
     {
      "rang": 28,
@@ -3510,7 +3510,7 @@
     {
      "rang": 42,
      "titre": "Run Away With Me",
-     "uri": "spotify:track:0Jirkb7LGNWyVhKOsKFdZ2",
+     "uri": "spotify:track:7aTOuXRPYaDXVSwhuA3Eie",
      "artistes": [
       {
        "nom": "Carly Rae Jepsen",
@@ -3518,7 +3518,7 @@
       }
      ],
      "ecoutes": 227471536,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851554f127136aa7945ce442617"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ef47c9fe64a125374bac43ad"
     },
     {
      "rang": 43,
@@ -6297,6 +6297,6 @@
    ]
   }
  ],
- "duree_s": 468.1,
+ "duree_s": 161.7,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
