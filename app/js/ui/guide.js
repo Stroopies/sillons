@@ -2,19 +2,20 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.17-65';
-import { store } from '../store.js?v=2026.12.17-65';
-import { on } from '../events.js?v=2026.12.17-65';
-import { MONDES } from '../mondes/index.js?v=2026.12.17-65';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.17-65';
-import { ouvrirCle } from './cle.js?v=2026.12.17-65';
-import { spOn } from '../spotify.js?v=2026.12.17-65';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-65';
-import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-65';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.17-66';
+import { store } from '../store.js?v=2026.12.17-66';
+import { on } from '../events.js?v=2026.12.17-66';
+import { MONDES } from '../mondes/index.js?v=2026.12.17-66';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.17-66';
+import { ouvrirCle } from './cle.js?v=2026.12.17-66';
+import { spOn } from '../spotify.js?v=2026.12.17-66';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.17-66';
+import { replierJournal } from '../mondes/aujourdhui.js?v=2026.12.17-66';
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
 
+const grand = () => matchMedia('(min-width:1100px)').matches;   // ordinateur : platine à droite
 const ok = b => b ? '<em class="g-ok">✓ fait</em>' : '';
 const optG = () => `<button type="button" class="g-opt" data-g="gg"${NU.user ? ' disabled' : ''}><span class="g-ic gg">G</span><span class="g-t"><b>${NU.user ? 'Synchro Google active' : 'Continuer avec Google'}</b><span>${NU.user ? esc(NU.user.email || NU.user.nom || 'Connecté') : 'Un clic, avec ton compte Google'}</span></span>${ok(!!NU.user)}</button>`;
 const optS = () => `<button type="button" class="g-opt" data-g="sp"${spOn() ? ' disabled' : ''}><span class="g-ic sp">♫</span><span class="g-t"><b>${spOn() ? 'Spotify relié' : 'Relier Spotify'}</b><span>${spOn() ? 'Titres entiers et likes' : 'Un assistant t’accompagne · 5 min'}</span></span>${ok(spOn())}</button>`;
@@ -41,7 +42,7 @@ const MONDE = {
     { el: () => vis('#hStage'), k: 'Hier', h: 'Choisis l’année.', b: '<p>Fais tourner le disque, ou glisse sur la frise juste en dessous. Les flèches avancent d’un an.</p>' },
     { el: () => vis('#hGlass'), k: 'Hier', h: 'Puis le pays.', b: '<p>Les flèches changent de station. La <b>loupe</b> ouvre l’annuaire : tous les pays par continent, et tes dernières stations.</p>' },
     { el: () => vis('#hGo'), k: 'Hier', h: 'Et écoute.', b: '<p>La radio de ce pays, cette année-là. Le programme défile tout seul ; ce que tu lances se grave dans Tes sillons, sur l’accueil.</p>' },
-    { el: () => vis('#mini', '#fBar'), k: 'Hier', h: 'Comme partout.', b: '<p><b>♥</b> garde un titre, <b>⊘</b> l’écarte. Touche le lecteur pour l’ouvrir en grand : file d’attente et fiche de l’artiste.</p>' },
+    { el: () => grand() ? vis('#full', '#fRate') : vis('#mini', '#fBar'), k: 'Hier', h: 'Comme partout.', b: () => grand() ? '<p>À droite, la platine : <b>J’aime</b> garde un titre, <b>J’aime pas</b> l’écarte. En dessous, la file d’attente ; touche l’artiste pour ouvrir sa fiche.</p>' : '<p><b>♥</b> garde un titre, <b>⊘</b> l’écarte. Touche le lecteur pour l’ouvrir en grand : file d’attente et fiche de l’artiste.</p>' },
   ] },
   ailleurs: { pret: () => !$('.ail-sheet.on') && !!vis('#aDeck .pc'), etapes: [
     { el: () => null, k: 'Ailleurs', h: 'Un voyage en musique.', b: '<p>Choisis une destination : la station du pays joue sans fin, avec l’heure et la météo de là-bas. De quoi découvrir les artistes de chaque pays.</p>' },
@@ -52,7 +53,7 @@ const MONDE = {
   ] },
   aujourdhui: { pret: () => { if (!vis('.qj .paper')) return false; if (!$('.qj .paper.folded')) { replierJournal(); return false; } return true; }, etapes: [   // journal replié pour le tuto
     { el: () => vis('.qj .paper .top', '.qj .paper'), k: 'Aujourd’hui', h: 'Le journal du jour.', tap: true, faire: () => !$('.qj .paper.folded'), anim: () => $('.qj .paper'), b: '<p><b>Le Quotidien Sillons</b> est imprimé chaque matin à partir des vrais classements Spotify de dizaines de pays.</p><p class="g-faire">Touche-le pour le déplier.</p>' },
-    { el: () => vis('.qj .unebox'), k: 'Aujourd’hui', h: 'La une.', b: '<p>Le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
+    { el: () => vis('.qj .unebox', '.qj .unehead'), k: 'Aujourd’hui', h: 'La une.', b: '<p>Le fait du jour : une sortie d’un de tes artistes, une grosse montée, un nouveau n° 1. Touche un article pour l’ouvrir, à côté pour le refermer.</p>' },
     { el: () => vis('.qj .qp2'), k: 'Aujourd’hui', h: 'La cote des titres.', b: '<p>Page 2 : le top 50 de chaque pays, à écouter d’un geste. Change de pays avec les onglets ; le supplément saumon donne le classement complet.</p>' },
     { el: () => vis('.qj .qp3'), k: 'Aujourd’hui', h: 'Tes sorties.', b: '<p>Page 3 : les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.</p>' },
     { el: () => vis('.qj .qp4'), k: 'Aujourd’hui', h: 'Météo et carnet.', b: '<p>Page 4 : la météo des charts (quels pays s’ouvrent au top mondial) et le carnet des titres qui quittent le top.</p>' },
@@ -71,12 +72,13 @@ let G = null;   // guide en cours : { etapes, i, fin() }
 // le guide a pu être fermé par Échap (pile des couches) : il n'est plus en cours
 const actif = () => { if (G && !$('#guide').classList.contains('on')) G = null; return !!G; };
 const vusMondes = () => store.get('app.guideMondes', {}) || {};
+const fixe = el => { for (let e = el; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; };
 /** Place le projecteur, la main et la bulle sur l'élément de l'étape (appelé à chaque image pendant un défilement). */
 function placer() {
   if (!G) return;
   const st = G.etapes[G.i], el = st.el?.();
   let r = el?.getBoundingClientRect(); const pad = 8;
-  if (r && r.height > innerHeight * .5) r = { left: r.left, right: r.right, top: Math.max(r.top, 64), bottom: Math.max(r.top, 64) + innerHeight * .42 };
+  if (r && r.height > innerHeight * .5 && !fixe(el)) r = { left: r.left, right: r.right, top: Math.max(r.top, 64), bottom: Math.max(r.top, 64) + innerHeight * .42 };
   // projecteur gardé dans l'écran (un journal penché déborde sur les côtés)
   const x = r ? Math.max(4, r.left - pad) : innerWidth / 2, y = r ? Math.max(4, r.top - pad) : innerHeight * .42;
   const w = r ? Math.min(innerWidth - 4, r.right + pad) - x : 0, h = r ? Math.min(innerHeight - 4, r.bottom + pad) - y : 0;
@@ -87,6 +89,9 @@ function placer() {
   bub.style.left = Math.max(16, Math.min(innerWidth - bw - 16, x + w / 2 - bw / 2)) + 'px';
   // sous l'élément si ça tient, sinon au-dessus ; sinon collée au bord où il reste le plus de place (sans cacher le haut)
   const dessous = vh - (y + h), dessus = y;
+  if (r && h > vh * .6 && (x > bw + 40 || innerWidth - (x + w) > bw + 40)) {   // colonne haute (platine) : bulle à côté
+    bub.style.left = (x > bw + 40 ? x - bw - 20 : x + w + 20) + 'px'; bub.style.top = Math.max(12, (vh - bh) / 2) + 'px'; return true;
+  }
   bub.style.top = (!r ? Math.max(12, (vh - bh) / 2) : y + h + 14 + bh < vh - 8 ? y + h + 14 : y - bh - 14 >= 12 ? y - bh - 14 : dessous >= dessus ? vh - bh - 12 : 12) + 'px';
   return !!r;
 }
@@ -102,7 +107,8 @@ function show() {
   // défilement doux jusqu'à l'élément, pour qu'on voie où l'on va
   if (el) {
     const b = el.getBoundingClientRect(), doux = motion.reduced ? 'auto' : 'smooth';
-    if (b.height > innerHeight * .5) scrollTo({ top: scrollY + b.top - 72, behavior: doux });   // grand bloc (pages du journal) : on montre son haut
+    if (fixe(el)) { /* panneau fixe (platine sur ordinateur) : rien à faire défiler */ }
+    else if (b.height > innerHeight * .5) scrollTo({ top: scrollY + b.top - 72, behavior: doux });   // grand bloc (pages du journal) : on montre son haut
     else if (b.top < 64 || b.bottom > innerHeight - 8) scrollTo({ top: Math.max(0, scrollY + b.top - (innerHeight - b.height) / 2), behavior: doux });
   }
   const n = G.etapes.length;

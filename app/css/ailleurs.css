@@ -669,7 +669,7 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
   .ail .ticket .stub .bc{display:block;width:72%;height:clamp(10px,1.6cqh,18px);background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 5px,transparent 5px 6px);opacity:.8}
   @media (min-height:1000px){ .ail .ticket .stub .gate{display:block} }
   @container atk (max-width:640px){ .ail .ticket .tstamp{display:none} }
-  @container atk (max-width:600px){ .ail .ticket .chg .lo{display:none}.ail .ticket .chg .sh{display:inline} }
+  @container atk (max-width:360px){ .ail .ticket .chg .lo{display:none}.ail .ticket .chg .sh{display:inline} }
   @container atk (max-width:470px){ .ail .ticket .m{grid-template-rows:auto auto auto;grid-template-areas:"k k" "codes codes" "det chg"}.ail .ticket .chg{min-height:44px}.ail .ticket .codes b{font-size:30px}.ail .ticket .k{font-size:10px;letter-spacing:.07em} }
   @container atk (max-width:420px){ .ail .ticket .m{column-gap:8px}.ail .ticket .chg{padding:0 12px;font-size:13px}.ail .ticket .chg svg{display:none} }
   /* ---- la station : la carte au format carte postale, exactement --ail-w ---- */
