@@ -561,3 +561,11 @@ html.rm .ail .tag,html.rm .ail .pc.top,html.rm .ticket .stub .live i,html.rm .hu
 .pp-def .dt b{font-size:clamp(14px,3.3cqh,16.5px)}
 .pp-def .dots i{width:clamp(11px,2.6cqh,14px);height:clamp(11px,2.6cqh,14px)}
 .pp-def .medal{width:clamp(44px,10cqh,56px);height:clamp(44px,10cqh,56px);margin:-3px 0}
+/* pendant la tourne : pas de motifs fins (guillochis, trames) sur les copies en 3D, ils crénelaient en rayures */
+.pp-anim .pp-pg{background:linear-gradient(#FBF4E4,#F2E5C6)!important}
+.pp-anim .pp-face.verso{background:linear-gradient(#F3E7CB,#E9DAB6)!important}
+.pp-anim .pp-visa{background:linear-gradient(#FFFBF0,#F5E8CA)!important}
+.pp-anim .pp-pg *{-webkit-mask-image:none!important;mask-image:none!important}
+.pp-anim .pp-pc,.pp-anim .pp-face{-webkit-font-smoothing:antialiased}
+/* carte : pendant un geste, la carte devient une image composée (fluide) ; nette à nouveau au repos */
+.pp-mapbox.geste .pp-mz{will-change:transform}

@@ -9,23 +9,23 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-4';
-import { store } from '../store.js?v=2026.12.17-4';
-import { on } from '../events.js?v=2026.12.17-4';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-4';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-4';
-import { header } from '../ui/header.js?v=2026.12.17-4';
-import { toast } from '../ui/toast.js?v=2026.12.17-4';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-4';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-4';
-import * as base from '../base.js?v=2026.12.17-4';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-4';
-import { distances } from '../gouts.js?v=2026.12.17-4';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-4';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-4';
-import { NU } from '../nuage.js?v=2026.12.17-4';
-import { spOn, spApi } from '../spotify.js?v=2026.12.17-4';
-import { VERSION } from '../version.js?v=2026.12.17-4';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.17-5';
+import { store } from '../store.js?v=2026.12.17-5';
+import { on } from '../events.js?v=2026.12.17-5';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.17-5';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.17-5';
+import { header } from '../ui/header.js?v=2026.12.17-5';
+import { toast } from '../ui/toast.js?v=2026.12.17-5';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-5';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.17-5';
+import * as base from '../base.js?v=2026.12.17-5';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.17-5';
+import { distances } from '../gouts.js?v=2026.12.17-5';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.17-5';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.17-5';
+import { NU } from '../nuage.js?v=2026.12.17-5';
+import { spOn, spApi } from '../spotify.js?v=2026.12.17-5';
+import { VERSION } from '../version.js?v=2026.12.17-5';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -700,12 +700,14 @@ function carteVive(box, P0, onSel) {
     const [zp, zm] = $$('.pp-zm [data-z]', box); zp.disabled = M.k >= M.kmax - 1e-3; zm.disabled = M.k <= M.kmin + 1e-3;
   }
   const plan = () => { if (!M.raf) M.raf = requestAnimationFrame(peindre); };
+  let repos = 0; const geste = () => { box.classList.add('geste'); clearTimeout(repos); repos = setTimeout(() => { if (!M.pr.size) box.classList.remove('geste'); }, 260); }; // calque composé pendant le geste, retracé net au repos
   function zoomA(k, cx, cy) { k = lim(k, M.kmin, M.kmax); const mx = (cx - M.tx) / M.k, my = (cy - M.ty) / M.k; M.k = k; M.tx = cx - mx * k; M.ty = cy - my * k; borne(); plan(); }
   /** Va doucement vers (k, centre x,y en unités carte). */
   function voler(k, x, y) {
     k = lim(k, M.kmin, M.kmax); const t = { k, tx: M.bw / 2 - x * k, ty: M.bh / 2 - y * k };
     const s = { k: M.k, tx: M.tx, ty: M.ty }; cancelAnimationFrame(M.tw);
     if (motion.reduced) { Object.assign(M, t); borne(); plan(); return; }
+    geste(); setTimeout(geste, 300);
     const t0 = performance.now(), d = 380;
     const pas = now => { const u = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - u, 3);
       M.k = s.k + (t.k - s.k) * e; M.tx = s.tx + (t.tx - s.tx) * e; M.ty = s.ty + (t.ty - s.ty) * e; borne(); peindre(); if (u < 1) M.tw = requestAnimationFrame(pas); };
@@ -750,7 +752,7 @@ function carteVive(box, P0, onSel) {
   const loc = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   box.addEventListener('pointerdown', e => {
     if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button)) return;
-    cancelAnimationFrame(M.tw); box.setPointerCapture(e.pointerId); M.pr.set(e.pointerId, loc(e));
+    cancelAnimationFrame(M.tw); box.classList.add('geste'); clearTimeout(repos); box.setPointerCapture(e.pointerId); M.pr.set(e.pointerId, loc(e));
     const P = [...M.pr.values()];
     if (P.length === 1) g = { t: 'pan', x: P[0][0], y: P[0][1], tx: M.tx, ty: M.ty, bouge: false, X: e.clientX, Y: e.clientY };
     else if (P.length === 2) { const [a, b] = P; g = { t: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k: M.k, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, ux: ((a[0] + b[0]) / 2 - M.tx) / M.k, uy: ((a[1] + b[1]) / 2 - M.ty) / M.k, bouge: true }; }
@@ -762,12 +764,12 @@ function carteVive(box, P0, onSel) {
       M.k = lim(g.k * d / g.d, M.kmin, M.kmax); M.tx = mx - g.ux * M.k; M.ty = my - g.uy * M.k; borne(); plan(); }
   });
   const fin = e => {
-    if (!M.pr.has(e.pointerId)) return; const [x, y] = M.pr.get(e.pointerId); M.pr.delete(e.pointerId); box.classList.remove('drag');
+    if (!M.pr.has(e.pointerId)) return; const [x, y] = M.pr.get(e.pointerId); M.pr.delete(e.pointerId); box.classList.remove('drag'); if (!M.pr.size) geste();
     if (e.type === 'pointerup' && g?.t === 'pan' && !g.bouge && !M.pr.size) { const iso = viser(x, y, e.clientX, e.clientY); if (iso || M.sel) choisir(iso, false); }
     if (M.pr.size === 1) { const [p] = [...M.pr.values()]; g = { t: 'pan', x: p[0], y: p[1], tx: M.tx, ty: M.ty, bouge: true }; } else if (!M.pr.size) g = null;
   };
   box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
-  box.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = loc(e); zoomA(M.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), x, y); }, { passive: false });
+  box.addEventListener('wheel', e => { e.preventDefault(); geste(); const [x, y] = loc(e); zoomA(M.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), x, y); }, { passive: false });
   box.addEventListener('dblclick', e => { if (e.target.closest('button')) return; const [x, y] = loc(e); cancelAnimationFrame(M.tw); zoomA(M.k * 2, x, y); });
   box.addEventListener('click', e => { const z = e.target.closest('[data-z]'); if (!z) return; const d = +z.dataset.z;
     if (!d) recentrer(true); else { const k = M.k * (d > 0 ? 1.8 : 1 / 1.8), cx = (M.bw / 2 - M.tx) / M.k, cy = (M.bh / 2 - M.ty) / M.k; voler(k, cx, cy); } });
