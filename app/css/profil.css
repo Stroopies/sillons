@@ -318,7 +318,7 @@ html.rm dialog.sugg,html.rm .sugg *{animation:none!important;transition:none!imp
     radial-gradient(circle,transparent 0 33%,rgba(255,255,255,.07) 33.6% 34.2%,transparent 34.8% 63%,rgba(0,0,0,.55) 63.4% 64.6%,transparent 65% 96%,#050506 97%),
     conic-gradient(from 32deg,transparent 0 6%,var(--sh) 10.5%,transparent 15.5% 56%,var(--sh) 60.5%,transparent 65.5%),
     conic-gradient(from 100deg,transparent 0 20%,rgba(255,255,255,.06) 25%,transparent 30% 70%,rgba(255,255,255,.05) 75%,transparent 80%),
-    repeating-radial-gradient(circle,var(--g1) 0 .8px,var(--g2) .8px 1.5px,var(--g3) 1.5px 2.3px);box-shadow:none}
+    repeating-radial-gradient(circle,var(--g1) 0,var(--g2) 1.15px,var(--g3) 2.3px,var(--g1) 3.4px);box-shadow:none}
 .P .disc-w:before{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,140,.32),rgba(255,180,110,.12) 62%,rgba(255,180,110,0));pointer-events:none}
 .P .disc-w>.pf-dk,.P .disc-w>.disc{z-index:1}
 .P .disc-w>.lab{z-index:2}
