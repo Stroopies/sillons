@@ -3,22 +3,22 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg } from '../util.js?v=2026.12.17-22';
-import { on, emit } from '../events.js?v=2026.12.17-22';
-import { store, session } from '../store.js?v=2026.12.17-22';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-22';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.17-22';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-22';
-import { header } from './header.js?v=2026.12.17-22';
-import { toast } from './toast.js?v=2026.12.17-22';
-import { openGuide } from './guide.js?v=2026.12.17-22';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-22';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-22';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-22';
-import { proposerArtistes } from './suggestions.js?v=2026.12.17-22';
-import { discHtml } from './lecteur.js?v=2026.12.17-22';
-import { cachedCount } from '../releases.js?v=2026.12.17-22';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-22';
+import { $, esc, ic, nfr, motion, safeImg } from '../util.js?v=2026.12.17-23';
+import { on, emit } from '../events.js?v=2026.12.17-23';
+import { store, session } from '../store.js?v=2026.12.17-23';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.17-23';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres } from '../spotify.js?v=2026.12.17-23';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.17-23';
+import { header } from './header.js?v=2026.12.17-23';
+import { toast } from './toast.js?v=2026.12.17-23';
+import { openGuide } from './guide.js?v=2026.12.17-23';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.17-23';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.17-23';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant } from '../nuage.js?v=2026.12.17-23';
+import { proposerArtistes } from './suggestions.js?v=2026.12.17-23';
+import { discHtml } from './lecteur.js?v=2026.12.17-23';
+import { cachedCount } from '../releases.js?v=2026.12.17-23';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.17-23';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo

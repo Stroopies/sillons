@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-22';
-import { store, surEcriture } from './store.js?v=2026.12.17-22';
-import { on, emit } from './events.js?v=2026.12.17-22';
-import { R, IA } from './rates.js?v=2026.12.17-22';
-import { fusionner } from './synchro.js?v=2026.12.17-22';
-import { graines } from './gouts.js?v=2026.12.17-22';
-import { toast } from './ui/toast.js?v=2026.12.17-22';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.17-23';
+import { store, surEcriture } from './store.js?v=2026.12.17-23';
+import { on, emit } from './events.js?v=2026.12.17-23';
+import { R, IA } from './rates.js?v=2026.12.17-23';
+import { fusionner } from './synchro.js?v=2026.12.17-23';
+import { graines } from './gouts.js?v=2026.12.17-23';
+import { toast } from './ui/toast.js?v=2026.12.17-23';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -38,6 +38,8 @@ const LOURDS = {
   },
 };
 const docLourd = k => 'x_' + k.replace(/\./g, '_');
+// Firestore refuse les tableaux imbriqués : les valeurs libres (réglages, états lourds, station d'Ailleurs) voyagent en JSON.
+const enJ = v => JSON.stringify(v ?? null), deJ = e => e && typeof e.j === 'string' ? (() => { try { return JSON.parse(e.j); } catch { return null; } })() : e?.v;
 const SUIVIES = new Set(['rates', 'dels', 'follows', 'fdels', 'ccov', 'stars', 'ren', 'app.ia', 'app.excl', 'app.passeport', 'app.ailleurs', ...REGLAGES, ...Object.keys(LOURDS)]);
 
 export const NU = { user: null, etat: 'hors', err: '', at: 0 };
@@ -132,7 +134,7 @@ function documents() {
   D.stars = { stars: store.get('stars', {}) };
   D.ren = { ren: store.get('ren', {}) };
   D.perso = perso();
-  for (const k of Object.keys(LOURDS)) { const v = store.get(k, null); if (v != null) D[docLourd(k)] = { k, v }; }
+  for (const k of Object.keys(LOURDS)) { const v = store.get(k, null); if (v != null) D[docLourd(k)] = { k, j: enJ(v) }; }
   return D;
 }
 const flushLocal = () => { R.rates = store.get('rates', R.rates) || R.rates; };
@@ -152,7 +154,7 @@ function perso() {
   const reg = store.get('app.nuage.reg', {});
   for (const k of REGLAGES) { const v = store.get(k, null); if (canon(v) !== canon(reg[k]?.v ?? null)) reg[k] = { v, at: k === 'app.auj.une' ? datUne(v, now) : now }; }
   store.set('app.nuage.miroir', miroir); store.set('app.nuage.supp', supp); store.set('app.nuage.reg', reg);
-  out.reglages = reg; out.supp = supp; out.ailleurs = store.get('app.ailleurs', null);
+  out.reglages = Object.fromEntries(Object.entries(reg).map(([k, e]) => [k, { j: enJ(e.v), at: e.at || 0 }])); out.supp = supp; out.ailleurs = enJ(store.get('app.ailleurs', null));
   return out;
 }
 
@@ -169,7 +171,7 @@ function appliquer(docs) {
       else if (id === 'stars') rem.stars = d.stars || {};
       else if (id === 'ren') ren = d.ren || null;
       else if (id === 'perso') p = d;
-      else if (id.startsWith('x_') && LOURDS[d?.k]) { const loc = store.get(d.k, null), f = LOURDS[d.k](loc, d.v); if (canon(f) !== canon(loc)) { store.set(d.k, f); emit('sync', d.k); } }
+      else if (id.startsWith('x_') && LOURDS[d?.k]) { const loc = store.get(d.k, null), f = LOURDS[d.k](loc, deJ(d)); if (canon(f) !== canon(loc)) { store.set(d.k, f); emit('sync', d.k); } }
     }
     if (ren) rem.ren = ren;
     fusionner(rem);
@@ -189,9 +191,10 @@ function fusionPerso(p) {
     miroir[t] = Object.keys(L);
   }
   const reg = store.get('app.nuage.reg', {});
-  for (const [k, e] of Object.entries(p.reglages || {})) if (REGLAGES.includes(k) && (e?.at || 0) > (reg[k]?.at || 0)) { reg[k] = e; store.set(k, e.v); emit('sync', k); ch = true; }
+  for (const [k, e] of Object.entries(p.reglages || {})) if (REGLAGES.includes(k) && (e?.at || 0) > (reg[k]?.at || 0)) { const v = deJ(e); reg[k] = { v, at: e.at }; store.set(k, v); emit('sync', k); ch = true; }
   const ai = store.get('app.ailleurs', null);
-  if (p.ailleurs && (p.ailleurs.at || 0) > (ai?.at || 0)) { store.set('app.ailleurs', p.ailleurs); ch = true; }
+  const pa = typeof p.ailleurs === 'string' ? deJ({ j: p.ailleurs }) : p.ailleurs;
+  if (pa && (pa.at || 0) > (ai?.at || 0)) { store.set('app.ailleurs', pa); ch = true; }
   store.set('app.nuage.supp', supp); store.set('app.nuage.miroir', miroir); store.set('app.nuage.reg', reg);
   if (ch) {
     store.set('app.ia', tables.ia); store.set('app.passeport', tables.passeport); store.set('app.excl', { artists: tables.excl_artists, genres: tables.excl_genres });
