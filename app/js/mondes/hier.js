@@ -3,17 +3,18 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.17-68';
-import { store } from '../store.js?v=2026.12.17-68';
-import { on } from '../events.js?v=2026.12.17-68';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.17-68';
-import { header } from '../ui/header.js?v=2026.12.17-68';
-import { toast } from '../ui/toast.js?v=2026.12.17-68';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.17-68';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.17-68';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.17-68';
-import * as base from '../base.js?v=2026.12.17-68';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.17-68';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-1';
+import { store } from '../store.js?v=2026.12.18-1';
+import { on } from '../events.js?v=2026.12.18-1';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-1';
+import { header } from '../ui/header.js?v=2026.12.18-1';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-1';
+import { toast } from '../ui/toast.js?v=2026.12.18-1';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-1';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-1';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-1';
+import * as base from '../base.js?v=2026.12.18-1';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-1';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -238,7 +239,8 @@ function setYear(y, { fast = false } = {}) {
   y = Math.max(Y_MIN, Math.min(Y_MAX, Math.round(y)));
   if (y === H.year && !pendingCommit) return;
   H.year = y; H.rot = (y - Y_MIN) * DPY;
-  const dec = Math.floor(y / 10); if (dec !== lastDecade) { lastDecade = dec; cran(); }
+  const dec = Math.floor(y / 10), nouvelle = dec !== lastDecade; if (nouvelle) { lastDecade = dec; cran(); }
+  vibreAnnee(nouvelle);   // un petit cran sous le doigt (Android)
   const n = eraOf(y);
   if (n !== H.era) { H.era = n; H.view.dataset.c = n; }
   if (H.era !== H.shown) { if (fast) { pendingCommit = true; render(); } else commit(); } else render();

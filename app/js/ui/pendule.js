@@ -2,11 +2,13 @@
 // se balancent pour de vrai. Un pendule amorti, poussé par une petite brise ; on le lance du doigt (on l'attrape, on le
 // lâche avec son élan) ; sur téléphone il reste d'aplomb quand on incline l'écran et sursaute quand on le secoue.
 // Un seul observateur trouve les pendentifs dès qu'ils apparaissent : les mondes n'ont rien à appeler.
-import { motion } from '../util.js?v=2026.12.17-68';
+import { motion } from '../util.js?v=2026.12.18-1';
 
 const CIBLES = '.ail .tag, .dem .fresh';
 const vus = new WeakSet(), actifs = new Set();
 let incl = 0, secousse = 0, capteurs = false, demande = false, raf = 0, dernier = 0;
+/** Inclinaison du téléphone, partagée avec les autres détails (relief des mondes de l'accueil). */
+export const capteur = { gamma: 0, beta: 0, ok: false };
 
 /** Capteurs du téléphone. Sur iPhone il faut une permission, demandée au premier geste sur un pendentif. */
 function ecouterCapteurs() {
@@ -16,10 +18,11 @@ function ecouterCapteurs() {
     const paysage = Math.abs(screen.orientation?.angle ?? window.orientation ?? 0) === 90;
     const g = paysage ? (e.beta || 0) * Math.sign(screen.orientation?.angle ?? window.orientation ?? 1) : e.gamma;
     incl = Math.max(-35, Math.min(35, g));
+    capteur.gamma = e.gamma; capteur.beta = e.beta || 0; capteur.ok = true;
   });
   addEventListener('devicemotion', e => { const x = e.acceleration?.x; if (x != null && Math.abs(x) > 1.2) secousse += x * 9; });
 }
-function permission() {
+export function permission() {
   if (demande) return; demande = true;
   const D = window.DeviceOrientationEvent, M = window.DeviceMotionEvent;
   if (D?.requestPermission) Promise.all([D.requestPermission().catch(() => 'denied'), M?.requestPermission?.().catch(() => 'denied')]).then(r => { if (r[0] === 'granted') ecouterCapteurs(); });
