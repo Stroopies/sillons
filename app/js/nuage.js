@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.18-5';
-import { store, surEcriture } from './store.js?v=2026.12.18-5';
-import { on, emit } from './events.js?v=2026.12.18-5';
-import { R, IA, flush } from './rates.js?v=2026.12.18-5';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-5';
-import { graines } from './gouts.js?v=2026.12.18-5';
-import { toast } from './ui/toast.js?v=2026.12.18-5';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.18-6';
+import { store, surEcriture } from './store.js?v=2026.12.18-6';
+import { on, emit } from './events.js?v=2026.12.18-6';
+import { R, IA, flush } from './rates.js?v=2026.12.18-6';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-6';
+import { graines } from './gouts.js?v=2026.12.18-6';
+import { toast } from './ui/toast.js?v=2026.12.18-6';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -28,7 +28,7 @@ const REGLAGES = ['app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source',
 const NH_L = 10;
 const LOURDS = {
   'app.listens': (a, b) => { const o = { ...(a || {}) }; for (const [k, n] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, n || 0); return o; },
-  'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])), noms: { ...(b?.noms || {}), ...(a?.noms || {}) } }; },
+  'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])), ...((n => Object.keys(n).length ? { noms: n } : {})({ ...(b?.noms || {}), ...(a?.noms || {}) })) }; },
   'app.lancements': (a, b) => {
     const m = new Map(); for (const e of [...(a?.L || []), ...(b?.L || [])]) { if (!e?.label) continue; const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
       if (!o) { m.set(k, { ...e }); continue; }
@@ -146,12 +146,20 @@ async function demarrer(u) {
   const { db, fs } = fb;
   col = fs.collection(db, 'utilisateurs', u.uid, 'paquets');
   try {
-    const snap = await fs.getDocs(col);
-    if (!col) return;
-    distant = new Map(snap.docs.map(d => [d.id, d.data()]));
-    appliquer([...distant.entries()]);          // 1) ce que le compte a déjà, fusionné avec l'appareil (rien ne se perd)
-    NU.etat = 'ok'; NU.at = Date.now(); NU.err = ''; signal();   // l'appareil est à jour : l'envoi se fait ensuite, sans bloquer
-    stop = fs.onSnapshot(col, s => {            // 2) temps réel : seulement ce qui a vraiment changé ailleurs
+    // Une seule lecture du compte : le premier instantané de l'écoute en temps réel sert d'état initial (avant, une
+    // lecture complète puis l'écoute relisaient tout : deux fois le quota de lectures de Firebase à chaque ouverture).
+    let premier = true;
+    stop = fs.onSnapshot(col, { includeMetadataChanges: true }, s => {
+      if (premier) {
+        if (s.metadata?.fromCache) return;      // on attend la réponse du serveur, pas le cache vide du démarrage
+        premier = false; if (!col) return;
+        distant = new Map((s.docs || []).map(d => [d.id, d.data()]));
+        appliquer([...distant.entries()]);      // 1) ce que le compte a déjà, fusionné avec l'appareil (rien ne se perd)
+        NU.etat = 'ok'; NU.at = Date.now(); NU.err = ''; signal();   // l'appareil est à jour : l'envoi se fait ensuite
+        pousser();                               // 3) ce que l'appareil a de plus (documents modifiés seulement)
+        resume(); return;
+      }
+      // 2) temps réel : seulement ce qui a vraiment changé ailleurs
       const ch = []; for (const c of s.docChanges()) {
         if (c.doc.metadata.hasPendingWrites || c.type === 'removed') continue;
         const d = c.doc.data(), id = c.doc.id; if (!d || norme(d) === norme(distant.get(id))) continue;   // déjà vu (1er instantané, écho)
@@ -159,8 +167,6 @@ async function demarrer(u) {
       }
       if (ch.length) { appliquer(ch); planifier(400); NU.at = Date.now(); if (NU.etat !== 'erreur') NU.etat = 'ok'; signal(); }
     }, e => { NU.etat = 'erreur'; NU.err = message(e); signal(); relancer(u, e); });
-    pousser();                                   // 3) ce que l'appareil a de plus (documents modifiés seulement)
-    resume();
   } catch (e) { NU.etat = 'erreur'; NU.err = message(e); signal(); relancer(u, e); }
 }
 /** Erreur interne de Firestore (état corrompu) : on repart d'une instance neuve, une fois par minute au plus. */

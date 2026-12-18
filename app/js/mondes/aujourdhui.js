@@ -9,20 +9,20 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-5';
-import { store } from '../store.js?v=2026.12.18-5';
-import { on } from '../events.js?v=2026.12.18-5';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-5';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-5';
-import { header } from '../ui/header.js?v=2026.12.18-5';
-import { toast } from '../ui/toast.js?v=2026.12.18-5';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-5';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-5';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-5';
-import { distances } from '../gouts.js?v=2026.12.18-5';
-import * as base from '../base.js?v=2026.12.18-5';
-import { VERSION } from '../version.js?v=2026.12.18-5';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-5';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-6';
+import { store } from '../store.js?v=2026.12.18-6';
+import { on } from '../events.js?v=2026.12.18-6';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-6';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-6';
+import { header } from '../ui/header.js?v=2026.12.18-6';
+import { toast } from '../ui/toast.js?v=2026.12.18-6';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-6';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-6';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-6';
+import { distances } from '../gouts.js?v=2026.12.18-6';
+import * as base from '../base.js?v=2026.12.18-6';
+import { VERSION } from '../version.js?v=2026.12.18-6';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-6';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -64,7 +64,7 @@ function memoire(c) {
   for (const code of new Set(['global', pays0, J.ctry, J.sCtry])) garder(code);
   // noms du top mondial : la nécrologie doit pouvoir nommer un titre qui n'est plus dans aucun classement
   const noms = h.noms || {}; for (const t of c.pays.global?.titres || []) noms[idOf(t.uri)] = [t.titre, t.artistes?.[0]?.nom || '', t.uri];
-  const vus = new Set(Object.values(h.jours).flatMap(j => j.global || [])); h.noms = Object.fromEntries(Object.entries(noms).filter(([id]) => vus.has(id)));
+  const vus = new Set(Object.values(h.jours).flatMap(j => j.global || [])); const gardes = Object.fromEntries(Object.entries(noms).filter(([id]) => vus.has(id))); if (Object.keys(gardes).length) h.noms = gardes; else delete h.noms;
   const dates = Object.keys(h.jours).sort().slice(-3); h.jours = Object.fromEntries(dates.map(d => [d, h.jours[d]]));
   store.set('app.auj.hist', h); J.hist = h;
 }
