@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-6';
-import { store } from '../store.js?v=2026.12.18-6';
-import { emit, on } from '../events.js?v=2026.12.18-6';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-6';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-6';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-6';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-6';
-import { toast } from './toast.js?v=2026.12.18-6';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-6';
-import * as base from '../base.js?v=2026.12.18-6';
-import { VERSION } from '../version.js?v=2026.12.18-6';
+import { $, esc, norm } from '../util.js?v=2026.12.18-8';
+import { store } from '../store.js?v=2026.12.18-8';
+import { emit, on } from '../events.js?v=2026.12.18-8';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-8';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-8';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-8';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-8';
+import { toast } from './toast.js?v=2026.12.18-8';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-8';
+import * as base from '../base.js?v=2026.12.18-8';
+import { VERSION } from '../version.js?v=2026.12.18-8';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -349,7 +349,7 @@ function aller(monde) {
   closeLayer(sh);
   const go = () => emit('aller', { monde, ...d });
   if (document.body.dataset.route === monde) return go();
-  const off = on('route', r => { off(); if (r === monde) setTimeout(go, 0); });
+  const off = on('monde-pret', r => { off(); if (r === monde) setTimeout(go, 0); });   // le monde peut se charger à la demande
   location.hash = '#/' + monde;
 }
 /** Proches sans photo : celles des fiches déjà chargées (aucun fichier en plus). */

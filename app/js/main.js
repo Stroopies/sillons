@@ -1,48 +1,54 @@
 // Démarrage de Sillons (nouvelle app) : premier écran immédiat, puis données en arrière-plan.
 // Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
 // connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
-import { $, $$, idle, motion, esc } from './util.js?v=2026.12.18-6';
-import { on, emit } from './events.js?v=2026.12.18-6';
-import { store } from './store.js?v=2026.12.18-6';
-import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.18-6';
-import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.18-6';
-import { proposerArtistes } from './ui/suggestions.js?v=2026.12.18-6';
-import { initNuage } from './nuage.js?v=2026.12.18-6';
-import { initSynchro } from './synchro.js?v=2026.12.18-6';
-import { chargerIA } from './ia.js?v=2026.12.18-6';
-import './suite.js?v=2026.12.18-6';
-import './pochettes.js?v=2026.12.18-6';
-import { cached, build } from './surprise.js?v=2026.12.18-6';
-import { cachedCount, countReleases } from './releases.js?v=2026.12.18-6';
-import { MONDES, MONDE } from './mondes/index.js?v=2026.12.18-6';
-import { renderMonde } from './mondes/bientot.js?v=2026.12.18-6';
-import { renderAilleurs, ailleursKey } from './mondes/ailleurs.js?v=2026.12.18-6';
-import { renderDemain, demainKey } from './mondes/demain.js?v=2026.12.18-6';
-import { renderAujourdhui } from './mondes/aujourdhui.js?v=2026.12.18-6';
-import { renderHier, hierKey } from './mondes/hier.js?v=2026.12.18-6';
-import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.18-6';
-import { renderProfil } from './ui/profil.js?v=2026.12.18-6';
-import { initArtiste } from './ui/artiste.js?v=2026.12.18-6';
-import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.18-6';
-import { initNuance, rate } from './ui/gestes.js?v=2026.12.18-6';
-import { initCouches, openLayer, closeLayer, anyLayer, baseBarre } from './ui/couches.js?v=2026.12.18-6';
-import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.18-6';
-import { initPendules } from './ui/pendule.js?v=2026.12.18-6';
-import { initDetails } from './ui/details.js?v=2026.12.18-6';
-import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.18-6';
-import { toast } from './ui/toast.js?v=2026.12.18-6';
-import { meDisc } from './ui/header.js?v=2026.12.18-6';
-import { flush } from './rates.js?v=2026.12.18-6';
-import { checkUpdate } from './ui/maj.js?v=2026.12.18-6';
+import { $, $$, idle, motion, esc } from './util.js?v=2026.12.18-8';
+import { on, emit } from './events.js?v=2026.12.18-8';
+import { store } from './store.js?v=2026.12.18-8';
+import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.18-8';
+import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.18-8';
+import { proposerArtistes } from './ui/suggestions.js?v=2026.12.18-8';
+import { initNuage } from './nuage.js?v=2026.12.18-8';
+import { initSynchro } from './synchro.js?v=2026.12.18-8';
+import { chargerIA } from './ia.js?v=2026.12.18-8';
+import './suite.js?v=2026.12.18-8';
+import './pochettes.js?v=2026.12.18-8';
+import { cached, build } from './surprise.js?v=2026.12.18-8';
+import { cachedCount, countReleases } from './releases.js?v=2026.12.18-8';
+import { MONDES, MONDE } from './mondes/index.js?v=2026.12.18-8';
+import { renderMonde } from './mondes/bientot.js?v=2026.12.18-8';
+import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.18-8';
+import { renderProfil } from './ui/profil.js?v=2026.12.18-8';
+import { initArtiste } from './ui/artiste.js?v=2026.12.18-8';
+import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.18-8';
+import { initNuance, rate } from './ui/gestes.js?v=2026.12.18-8';
+import { initCouches, openLayer, closeLayer, anyLayer, baseBarre } from './ui/couches.js?v=2026.12.18-8';
+import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.18-8';
+import { initPendules } from './ui/pendule.js?v=2026.12.18-8';
+import { initDetails } from './ui/details.js?v=2026.12.18-8';
+import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.18-8';
+import { toast } from './ui/toast.js?v=2026.12.18-8';
+import { meDisc } from './ui/header.js?v=2026.12.18-8';
+import { flush } from './rates.js?v=2026.12.18-8';
+import { checkUpdate } from './ui/maj.js?v=2026.12.18-8';
 
 motion.apply(store.get('app.reduceMotion', false));
 const desk = matchMedia('(min-width:1100px)');
 
+// ---------------- les mondes, chargés à la demande (l'accueil s'affiche sans attendre leur code) ----------------
+const CHARGE = {
+  hier: () => import('./mondes/hier.js?v=2026.12.18-8').then(m => ({ render: m.renderHier, touche: m.hierKey })),
+  ailleurs: () => import('./mondes/ailleurs.js?v=2026.12.18-8').then(m => ({ render: m.renderAilleurs, touche: m.ailleursKey })),
+  aujourdhui: () => import('./mondes/aujourdhui.js?v=2026.12.18-8').then(m => ({ render: m.renderAujourdhui })),
+  demain: () => import('./mondes/demain.js?v=2026.12.18-8').then(m => ({ render: m.renderDemain, touche: m.demainKey })),
+};
+const MOD = {}, EN_COURS = {};
+const monde = k => EN_COURS[k] ??= CHARGE[k]().then(m => (MOD[k] = m));
 // ---------------- routes (#/, #/hier, #/ailleurs, #/aujourdhui, #/demain, #/profil) ----------------
 // couleur de la barre d'état du téléphone : celle du haut de chaque page (mesurée sur les écrans actuels)
 const THEME_COLOR = { '': '#110C0F', hier: '#150E10', ailleurs: '#36302D', aujourdhui: '#110D11', demain: '#0A080E', profil: '#1E150E' };
 let route = null;
 baseBarre(() => route === 'hier' ? null : THEME_COLOR[route || ''] || null);
+function focusTitre(k) { const h = $(`#${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h1, #${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 function show(first) {
   const r = (location.hash.replace(/^#\/?/, '') || '').split('/')[0];
   const k = MONDE[r] ? r : r === 'profil' ? 'profil' : '';
@@ -50,10 +56,10 @@ function show(first) {
   if (!enEntree(k)) { stopTransition(); if (!first && prevR !== null) passage(k, THEME_COLOR[k]); }
   const A = $('#v-accueil'), M = $('#v-monde'), Pf = $('#v-profil');
   A.hidden = k !== ''; M.hidden = !MONDE[k]; Pf.hidden = k !== 'profil';
-  if (k === 'hier') renderHier(M);
-  else if (k === 'ailleurs') renderAilleurs(M);
-  else if (k === 'aujourdhui') renderAujourdhui(M);
-  else if (k === 'demain') renderDemain(M);
+  if (CHARGE[k]) {
+    if (MOD[k]) MOD[k].render(M);
+    else { M.innerHTML = ''; monde(k).then(m => { if (route === k) { m.render(M); focusTitre(k); emit('monde-pret', k); } }).catch(() => { M.innerHTML = '<p class="m-err">Ce monde n’a pas pu se charger. Vérifie ta connexion, puis reviens à l’accueil.</p>'; }); }
+  }
   else if (MONDE[k]) { renderMonde(M, k); M.classList.add('enter'); setTimeout(() => M.classList.remove('enter'), 700); }
   if (k === 'profil') renderProfil(Pf);
   if (k === '') renderAccueil(A);
@@ -61,9 +67,10 @@ function show(first) {
   document.title = (k === '' ? 'Sillons' : (MONDE[k]?.nom || 'Profil') + ' · Sillons');
   if (k !== 'hier' && !anyLayer()) $('meta[name="theme-color"]').content = THEME_COLOR[k] || '#121016';
   for (const a of $$('#rail [data-r]')) { if (a.dataset.r === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-  if (!first) { scrollTo(0, 0); const h = $(`#${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h1, #${k === '' ? 'v-accueil' : MONDE[k] ? 'v-monde' : 'v-profil'} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  if (!first) { scrollTo(0, 0); focusTitre(k); }
   if (k !== '' && prevR === '' && !first) home.out = false;
   emit('route', k);
+  if (MOD[k]) emit('monde-pret', k);   // monde déjà chargé : prêt tout de suite (sinon, à l'arrivée de son code)
 }
 addEventListener('hashchange', () => show(false));
 
@@ -129,9 +136,9 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey && k === 'ArrowRight') { e.preventDefault(); next(); return; }
   if (e.shiftKey && k === 'ArrowLeft') { e.preventDefault(); prev(); return; }
   if (anyLayer() && k !== '?') return;
-  if (route === 'hier' && !e.shiftKey && hierKey(e)) { e.preventDefault(); return; }
-  if (route === 'ailleurs' && !anyLayer() && ailleursKey(e)) { e.preventDefault(); return; }
-  if (route === 'demain' && !anyLayer() && demainKey(e)) { e.preventDefault(); return; }
+  if (route === 'hier' && !e.shiftKey && MOD.hier?.touche(e)) { e.preventDefault(); return; }
+  if (route === 'ailleurs' && !anyLayer() && MOD.ailleurs?.touche(e)) { e.preventDefault(); return; }
+  if (route === 'demain' && !anyLayer() && MOD.demain?.touche(e)) { e.preventDefault(); return; }
   if (k === '1' || k === '2' || k === '3') { rate({ 1: 'dislike', 2: 'meh', 3: 'like' }[k]); return; }
   const m = MONDES.find(x => x.key === k.toLowerCase());
   if (m && !e.shiftKey) { location.hash = '#/' + m.k; return; }
@@ -173,6 +180,7 @@ function boot() {
     else if (!store.get('app.suggestionsVues', 0)) setTimeout(() => { if (guideSeen()) proposerArtistes({ auto: true }); }, 6000);
   }
   idle(() => countReleases().catch(() => { }), 5000);
+  setTimeout(() => idle(() => Object.keys(CHARGE).forEach(k => monde(k).catch(() => { })), 4000), 4000);   // les mondes se chargent en fond : y entrer reste instantané
   setTimeout(() => checkUpdate(true), 2500);
   if (!guideSeen() && route === '') setTimeout(openGuide, motion.reduced ? 50 : 700);
 }
