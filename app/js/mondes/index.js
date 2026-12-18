@@ -1,4 +1,4 @@
-import { t as _t } from '../i18n.js?v=2026.12.18-36';
+import { t as _t } from '../i18n.js?v=2026.12.18-37';
 // Les quatre mondes : nom, ligne d'explication, disque, couleurs (classe w-*), touche clavier, transition d'entrée.
 // Les écrans eux-mêmes seront construits aux étapes suivantes (voir mondes/bientot.js pour l'écran provisoire).
 
