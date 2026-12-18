@@ -4,25 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-38';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-38';
-import { on } from '../events.js?v=2026.12.18-38';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-38';
-import { getRate, R } from '../rates.js?v=2026.12.18-38';
-import { store } from '../store.js?v=2026.12.18-38';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-38';
-import { meLink } from './header.js?v=2026.12.18-38';
-import { love, nope } from './gestes.js?v=2026.12.18-38';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-38';
-import { entrerMonde } from './transition.js?v=2026.12.18-38';
-import { openGuide } from './guide.js?v=2026.12.18-38';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-38';
-import { cached } from '../surprise.js?v=2026.12.18-38';
-import { NAME } from '../archives.js?v=2026.12.18-38';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-38';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-39';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-39';
+import { on } from '../events.js?v=2026.12.18-39';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-39';
+import { getRate, R } from '../rates.js?v=2026.12.18-39';
+import { store } from '../store.js?v=2026.12.18-39';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-39';
+import { meLink } from './header.js?v=2026.12.18-39';
+import { love, nope } from './gestes.js?v=2026.12.18-39';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-39';
+import { entrerMonde } from './transition.js?v=2026.12.18-39';
+import { openGuide } from './guide.js?v=2026.12.18-39';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-39';
+import { cached } from '../surprise.js?v=2026.12.18-39';
+import { NAME } from '../archives.js?v=2026.12.18-39';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-39';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-38').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-39').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -85,7 +85,7 @@ export function renderAccueil(view) {
   view.innerHTML = `<div class="H">
     <header class="top">
       <a class="logo" href="#/" aria-label="${_t("Sillons, accueil")}"><i aria-hidden="true"></i>Sillons</a>
-      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="${_t("Chercher un artiste")}" title="${_t("Chercher un artiste")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${meLink(false)}</div>
+      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="${_t("Chercher un artiste, un titre ou un album")}" title="${_t("Chercher")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${meLink(false)}</div>
     </header>
     <div class="hello"><h1>${greeting()}${name ? ' ' + esc(name) : ''}.</h1><span><i class="ct">${esc(dateCourte())}</i><i class="lg">${_t("{0} · où va-t-on ?</i>", [esc(dateDuJour())])}</span><button type="button" class="help" id="hHelp" aria-label="${_t("Revoir le guide")}" title="${_t("Revoir le guide")}"><i aria-hidden="true">?</i></button></div>
     <div class="hgrid">

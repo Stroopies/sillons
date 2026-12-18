@@ -1,9 +1,9 @@
 // En-tête commun : retour, libellé, les 4 petits disques des mondes, et « ton disque » (accès au Profil).
-import { esc, ic, safeImg } from '../util.js?v=2026.12.18-38';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-38';
-import { store } from '../store.js?v=2026.12.18-38';
-import { spOn } from '../spotify.js?v=2026.12.18-38';
-import { t as _t } from '../i18n.js?v=2026.12.18-38';
+import { esc, ic, safeImg } from '../util.js?v=2026.12.18-39';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-39';
+import { store } from '../store.js?v=2026.12.18-39';
+import { spOn } from '../spotify.js?v=2026.12.18-39';
+import { t as _t } from '../i18n.js?v=2026.12.18-39';
 
 /** Les 4 petits disques (liens vers les mondes). cur = monde affiché. */
 export const discNav = cur => `<nav class="mnav" aria-label="${_t("Mondes")}">${MONDES.map(m =>

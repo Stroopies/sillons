@@ -7,21 +7,21 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-38';
-import { store, surEcriture } from './store.js?v=2026.12.18-38';
-import { on, emit } from './events.js?v=2026.12.18-38';
-import { R, IA, flush } from './rates.js?v=2026.12.18-38';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-38';
-import { graines } from './gouts.js?v=2026.12.18-38';
-import { toast } from './ui/toast.js?v=2026.12.18-38';
-import { t as _t } from './i18n.js?v=2026.12.18-38';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-39';
+import { store, surEcriture } from './store.js?v=2026.12.18-39';
+import { on, emit } from './events.js?v=2026.12.18-39';
+import { R, IA, flush } from './rates.js?v=2026.12.18-39';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-39';
+import { graines } from './gouts.js?v=2026.12.18-39';
+import { toast } from './ui/toast.js?v=2026.12.18-39';
+import { t as _t } from './i18n.js?v=2026.12.18-39';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const paquet = k => 'n' + String(hash(k) % N).padStart(2, '0');
 // Règle : tout ce qui est propre à l'utilisateur est synchronisé entre ses appareils. Restent locaux seulement les secrets
 // (jetons Spotify/GitHub), les caches recalculables (données Spotify, archives, Deezer) et la mécanique de la synchro.
-const REGLAGES = ['app.langue', 'app.invites', 'app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une',
+const REGLAGES = ['app.langue', 'app.recherches', 'app.invites', 'app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une',
   'app.auj.deplie', 'app.auj.lus', 'app.auj.premier', 'app.auj.trame', 'app.auj.vus', 'app.dem', 'app.dem.vu', 'app.dem.vus',
   'app.hier', 'app.hier.recent', 'app.guideVu', 'app.instHide', 'app.portraitHide', 'app.portraitOk', 'app.reduceMotion',
   'app.suggestionsVues', 'app.volume', 'autoLike', 'relSeen', 'spCid', 'app.cleVue', 'app.guideMondes'];  // spCid : Client ID Spotify (pas un secret)

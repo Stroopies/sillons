@@ -3,12 +3,12 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.18-38';
-import { norm } from './util.js?v=2026.12.18-38';
-import { emit, on } from './events.js?v=2026.12.18-38';
-import { dz } from './deezer.js?v=2026.12.18-38';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.18-38';
-import { t as _t, LOC } from './i18n.js?v=2026.12.18-38';
+import { store } from './store.js?v=2026.12.18-39';
+import { norm } from './util.js?v=2026.12.18-39';
+import { emit, on } from './events.js?v=2026.12.18-39';
+import { dz } from './deezer.js?v=2026.12.18-39';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.18-39';
+import { t as _t, LOC } from './i18n.js?v=2026.12.18-39';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
