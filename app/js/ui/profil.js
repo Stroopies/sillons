@@ -3,26 +3,27 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-10';
-import { on, emit } from '../events.js?v=2026.12.18-10';
-import { store, session } from '../store.js?v=2026.12.18-10';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-10';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-10';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-10';
-import { lancements } from '../lancements.js?v=2026.12.18-10';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-10';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-10';
-import { header } from './header.js?v=2026.12.18-10';
-import { toast } from './toast.js?v=2026.12.18-10';
-import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-10';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-10';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-10';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-10';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-10';
-import { proposerArtistes } from './suggestions.js?v=2026.12.18-10';
-import { discHtml } from './lecteur.js?v=2026.12.18-10';
-import { cachedCount } from '../releases.js?v=2026.12.18-10';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-10';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-11';
+import { on, emit } from '../events.js?v=2026.12.18-11';
+import { store, session } from '../store.js?v=2026.12.18-11';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-11';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-11';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-11';
+import { lancements } from '../lancements.js?v=2026.12.18-11';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-11';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-11';
+import { header } from './header.js?v=2026.12.18-11';
+import { toast } from './toast.js?v=2026.12.18-11';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-11';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-11';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-11';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-11';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-11';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-11';
+import { proposerArtistes } from './suggestions.js?v=2026.12.18-11';
+import { discHtml } from './lecteur.js?v=2026.12.18-11';
+import { cachedCount } from '../releases.js?v=2026.12.18-11';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-11';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -261,6 +262,7 @@ function reglages(me) {
       <div class="sw2 sw4" role="group" aria-label="Période des sorties">${DUREES.map(([n, l]) => `<button type="button" data-duree="${n}" aria-pressed="${n === du}">${l}</button>`).join('')}</div></div>
     <div class="li"><div>Cacher les titres déjà notés<small>Dans les Top 50 d’Aujourd’hui.</small></div>${tg('tgCacher', cach, 'Cacher les titres que j’ai déjà notés')}</div>`;
   const appli = `<div class="li"><div>Tes données<small>Ce que Sillons garde, et pourquoi.</small></div><a class="pill" href="confidentialite.html">Confidentialité</a></div>
+    <div class="li"><div>Importer mes likes Spotify<small>Sans Premium : le fichier « Télécharger tes données » de Spotify (Compte › Confidentialité), reçu par e-mail.</small></div><button type="button" class="pill" id="impSp">Choisir le fichier</button></div>
     <div class="li"><div>Télécharger mes données<small>Un fichier avec tes notes, tes artistes et tes réglages.</small></div><button type="button" class="pill" id="dlData">Télécharger</button></div>
     <div class="li"><div>Réduire les animations<small>Disques fixes, pas de transitions. Suit aussi le réglage du téléphone.</small></div>${tg('tgMotion', store.get('app.reduceMotion', false), 'Réduire les animations')}</div>
     <div class="li"><div>Le guide du premier lancement</div><button type="button" class="pill" id="reGuide">Revoir le guide</button></div>
@@ -430,7 +432,7 @@ async function ouvrirPlaylist(i) {
 /** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
 function ouvrirPays(iso) {
   if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso });
-  import('../mondes/ailleurs.js?v=2026.12.18-10').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
+  import('../mondes/ailleurs.js?v=2026.12.18-11').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 
@@ -479,6 +481,7 @@ function bind() {
     else if (t.id === 'tgAutoLike') { store.set('autoLike', !store.get('autoLike', true)); draw(); }
     else if (t.id === 'tgMotion') { const v = !store.get('app.reduceMotion', false); store.set('app.reduceMotion', v); motion.apply(v); draw(); }
     else if (t.id === 'reGuide') openGuide();
+    else if (t.id === 'impSp') choisirExportSpotify((m, err) => { toast(m, { err }); draw(); });
     else if (t.id === 'dlData') { exporterDonnees(); toast('Fichier « sillons-mes-donnees.json » téléchargé.'); }
     else if (t.id === 'nuSuppr') toast('Supprimer ton compte efface pour toujours tes notes, artistes et réglages en ligne. Ce qui est sur cet appareil reste.', { ms: 9000, actions: [{ label: 'Supprimer', u: true, fn: async () => {
       try { await supprimerCompte(); ui.acc = null; toast('Compte supprimé. Tes données en ligne sont effacées.'); draw(); }

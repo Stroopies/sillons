@@ -2,12 +2,13 @@
 // dans Sillons. Pas à pas, un écran par étape, tout ce qui doit être recopié a son bouton « Copier ».
 // Ouvert à la fin du guide du premier lancement, et par « Relier Spotify » quand aucune clé n'est enregistrée.
 // La clé (spCid) n'est pas un secret : elle suit le compte Sillons sur tous les appareils (REGLAGES de nuage.js).
-import { esc } from '../util.js?v=2026.12.18-10';
-import { store } from '../store.js?v=2026.12.18-10';
-import { teinteBarre } from './couches.js?v=2026.12.18-10';
-import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-10';
-import { NU } from '../nuage.js?v=2026.12.18-10';
-import { toast } from './toast.js?v=2026.12.18-10';
+import { esc } from '../util.js?v=2026.12.18-11';
+import { store } from '../store.js?v=2026.12.18-11';
+import { teinteBarre } from './couches.js?v=2026.12.18-11';
+import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-11';
+import { NU } from '../nuage.js?v=2026.12.18-11';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-11';
+import { toast } from './toast.js?v=2026.12.18-11';
 
 const DASH = 'https://developer.spotify.com/dashboard';
 const VUE = 'app.cleVue';
@@ -41,6 +42,8 @@ const ECRANS = {
 
   sans: () => `<h2 id="clH">Pas de souci</h2>
     <p>Écoute les extraits, garde ce qui te plaît avec ♥ : Sillons apprend de tes choix comme avec Spotify.</p>
+    <p><b>Tu peux quand même importer tes likes Spotify</b> : sur spotify.com, Compte › Confidentialité › Télécharger tes données. Spotify t’envoie un fichier .zip par e-mail en quelques jours ; choisis-le ici.</p>
+    <button type="button" class="cl-btn cl-big" data-import>Importer mon fichier Spotify</button>
     <p class="cl-n">Si tu passes à Premium un jour : Profil › Relier Spotify.</p>
     <div class="cl-b"><button type="button" class="cl-btn go" data-va="fermer">Compris</button></div>`,
 
@@ -118,6 +121,7 @@ export function ouvrirCle({ depuis = 'profil' } = {}) {
       try { const t = await navigator.clipboard.readText(); const i = dlg.querySelector('#clCle'); i.value = t.trim(); verifier(); }
       catch { dlg.querySelector('#clCle').focus(); toast('Colle avec un appui long dans le champ (ou Ctrl+V).'); }
     } else if (b.hasAttribute('data-relier')) relier(false);
+    else if (b.hasAttribute('data-import')) choisirExportSpotify((m, err) => { toast(m, { err }); if (!err) fermer(); });
     else if (b.hasAttribute('data-ouvert')) store.set(VUE, Date.now());
     else if (b.dataset.va === 'fermer') fermer();
     else if (b.dataset.va === 'fin-plus-tard') { store.set(VUE, Date.now()); fermer(); toast('Tu pourras relier Spotify plus tard : Profil › Relier Spotify.'); }

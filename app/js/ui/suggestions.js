@@ -3,14 +3,14 @@
 // tes écoutes dans Sillons (app.listens) et tes artistes les plus écoutés sur Spotify (court et moyen terme) ;
 // tes abonnements Spotify n'entrent pas en compte. Ceux que tu suis déjà dans Sillons sont cochés ; les suggestions
 // ne le sont pas. Valider suit les cases cochées et ne suit plus les cases décochées (dans Sillons seulement).
-import { esc, norm, safeImg } from '../util.js?v=2026.12.18-10';
-import { store } from '../store.js?v=2026.12.18-10';
-import { teinteBarre } from './couches.js?v=2026.12.18-10';
-import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-10';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-10';
-import { titresAimes } from '../origines.js?v=2026.12.18-10';
-import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-10';
-import { toast } from './toast.js?v=2026.12.18-10';
+import { esc, norm, safeImg } from '../util.js?v=2026.12.18-11';
+import { store } from '../store.js?v=2026.12.18-11';
+import { teinteBarre } from './couches.js?v=2026.12.18-11';
+import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-11';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-11';
+import { titresAimes } from '../origines.js?v=2026.12.18-11';
+import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-11';
+import { toast } from './toast.js?v=2026.12.18-11';
 
 const FAIT = 'app.suggestionsVues', MAX = 36;
 const pl = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
