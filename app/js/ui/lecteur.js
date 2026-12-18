@@ -1,19 +1,19 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-51';
-import { on } from '../events.js?v=2026.12.18-51';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-51';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-51';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-51';
-import { session } from '../store.js?v=2026.12.18-51';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-51';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-51';
-import { toast } from './toast.js?v=2026.12.18-51';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-51';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-51';
-import { on as on2 } from '../events.js?v=2026.12.18-51';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-51';
-import { t as _t, fr, tl } from '../i18n.js?v=2026.12.18-51';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-52';
+import { on } from '../events.js?v=2026.12.18-52';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-52';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-52';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-52';
+import { session } from '../store.js?v=2026.12.18-52';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-52';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-52';
+import { toast } from './toast.js?v=2026.12.18-52';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-52';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-52';
+import { on as on2 } from '../events.js?v=2026.12.18-52';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-52';
+import { t as _t, fr, tl } from '../i18n.js?v=2026.12.18-52';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 /** Pochette Spotify en 300 px pour l'étiquette du disque (le robot garde la vignette 64 px). */

@@ -3,21 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-51';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-51';
-import { on as surEvt } from '../events.js?v=2026.12.18-51';
-import { store } from '../store.js?v=2026.12.18-51';
-import { on } from '../events.js?v=2026.12.18-51';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-51';
-import { header } from '../ui/header.js?v=2026.12.18-51';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-51';
-import { toast } from '../ui/toast.js?v=2026.12.18-51';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-51';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-51';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-51';
-import * as base from '../base.js?v=2026.12.18-51';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-51';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-51';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-52';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-52';
+import { on as surEvt } from '../events.js?v=2026.12.18-52';
+import { store } from '../store.js?v=2026.12.18-52';
+import { on } from '../events.js?v=2026.12.18-52';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-52';
+import { header } from '../ui/header.js?v=2026.12.18-52';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-52';
+import { toast } from '../ui/toast.js?v=2026.12.18-52';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-52';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-52';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-52';
+import * as base from '../base.js?v=2026.12.18-52';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-52';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-52';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -70,7 +70,7 @@ function drawHier(view) {
   view.dataset.c = H.era; view.dataset.e = H.shown;
   view.innerHTML = `<div class="h-lay">${sideAnnHTML()}<div class="hs-w"><div class="hs" id="hs">
     <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 5 ? BULLES : ''}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
-    ${header({ titre: _t("Hier"), monde: 'hier' }).replace(`<span class="ttl">${_t("Hier")}</span>`, `<span class="ttl"><b>${_t("Hier")}</b> · <span id="hEra"></span></span>`)}
+    ${header({ titre: _t("Hier"), monde: 'hier' })}
     <div class="h-ttop"><div class="h-eyb">${_t("Remonter le temps")}</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
     <div class="h-stage" id="hStage">
       <div class="h-bezel"></div>
@@ -215,7 +215,7 @@ function render() {
   const sup = $$('#hSups .h-sup')[H.shown];
   if (sup) { for (const x of $$('.yr', sup)) if (x.textContent !== String(H.year)) x.textContent = H.year; for (const x of $$('.cty', sup)) if (x.textContent !== name) x.textContent = name; }
   $('#hCap').innerHTML = e.cap;
-  $('#hEra').textContent = ERAS[H.era].short;
+
   const hd = $('#hHd'); hd.innerHTML = `<span><em>${esc(name)}</em>, ${H.year}</span>`;
   const L = name.length; hd.style.setProperty('--kk', L > 12 ? .62 : L > 9 ? .74 : L > 7 ? .84 : L > 5 ? .94 : 1);
   const gt = $('#hGoTx'); gt.textContent = H.busy ? `${_t("On cherche {0}, {1}…", [name, H.year])}` : `${_t("Écouter {0}, {1}", [name, H.year])}`;

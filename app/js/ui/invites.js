@@ -4,10 +4,10 @@
 // jamais une fois le geste fait (app.invites, synchronisé : même mémoire sur le téléphone et l'ordinateur).
 // Rien si « réduire les animations », tant que le tuto de l'écran n'a pas été vu, pendant un tuto (il efface l'invitation
 // en s'ouvrant), ou si l'utilisateur touche déjà l'écran.
-import { store } from '../store.js?v=2026.12.18-51';
-import { on } from '../events.js?v=2026.12.18-51';
-import { motion } from '../util.js?v=2026.12.18-51';
-import { t as _t } from '../i18n.js?v=2026.12.18-51';
+import { store } from '../store.js?v=2026.12.18-52';
+import { on } from '../events.js?v=2026.12.18-52';
+import { motion } from '../util.js?v=2026.12.18-52';
+import { t as _t } from '../i18n.js?v=2026.12.18-52';
 
 const CLE = 'app.invites', MAX = 3, ATTENTE = 2600;
 const INVITES = [
