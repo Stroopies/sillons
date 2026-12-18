@@ -1,6 +1,6 @@
 // Bandeau de message (annoncé aux lecteurs d'écran), avec actions éventuelles (« Annuler », « L'artiste »…).
-import { $, esc } from '../util.js?v=2026.12.18-46';
-import { on } from '../events.js?v=2026.12.18-46';
+import { $, esc } from '../util.js?v=2026.12.18-47';
+import { on } from '../events.js?v=2026.12.18-47';
 
 let t = null;
 /** toast('Texte', { err, ms, actions: [{ label, fn, u }] }) */

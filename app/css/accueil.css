@@ -226,11 +226,11 @@
 .H .rc .bras{position:absolute;left:42px;right:18px;bottom:12px;height:10px}
 .H .rc .bras:before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;border-radius:1px;background:rgba(255,236,210,.14)}
 .H .rc .lu{position:absolute;left:0;top:4px;height:2px;width:calc(var(--p)*100%);border-radius:1px;background:#FF8A63}
-.H .rc .tige{position:absolute;left:calc(var(--p)*100%);right:4px;top:-1px;height:2px;border-radius:1px;background:#8F8172;transform-origin:right center;transform:rotate(-1deg)}
-.H .rc .tete{position:absolute;left:calc(var(--p)*100% - 5px);top:-3px;width:11px;height:8px;border-radius:2px;background:#E9DCC8;box-shadow:0 1px 3px rgba(0,0,0,.6)}
-.H .rc .pivot{position:absolute;right:-6px;top:-4px;width:10px;height:10px;border-radius:50%;background:#8F8172}
-.H .rc.big .tete,.H .rc.big .tige{transition:transform .5s cubic-bezier(.3,.8,.3,1)}
-.H .rc.big:hover .tete{transform:translateY(-2px)}
+/* position dans la file : une piste simple (gravé en orange jusqu'à la tête de lecture), sans bras en travers */
+.H .rc .tige,.H .rc .pivot{display:none}
+.H .rc .tete{position:absolute;left:calc(var(--p)*100% - 5px);top:0;width:10px;height:10px;border-radius:50%;background:#FFB896;box-shadow:0 0 0 3px rgba(255,138,99,.22),0 1px 3px rgba(0,0,0,.6)}
+.H .rc.big .tete{transition:transform .3s cubic-bezier(.3,.8,.3,1)}
+.H .rc.big:hover .tete{transform:scale(1.15)}
 
 /* disque vierge : rien encore de gravé */
 .H .rg .vide{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:14px 14px 14px 12px;color:#DCCDBB;font-size:13.5px;line-height:1.42}
