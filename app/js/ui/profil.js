@@ -3,27 +3,27 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-13';
-import { on, emit } from '../events.js?v=2026.12.18-13';
-import { store, session } from '../store.js?v=2026.12.18-13';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-13';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-13';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-13';
-import { lancements } from '../lancements.js?v=2026.12.18-13';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-13';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-13';
-import { header } from './header.js?v=2026.12.18-13';
-import { toast } from './toast.js?v=2026.12.18-13';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-13';
-import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-13';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-13';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-13';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-13';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-13';
-import { proposerArtistes } from './suggestions.js?v=2026.12.18-13';
-import { discHtml } from './lecteur.js?v=2026.12.18-13';
-import { cachedCount } from '../releases.js?v=2026.12.18-13';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-13';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-16';
+import { on, emit } from '../events.js?v=2026.12.18-16';
+import { store, session } from '../store.js?v=2026.12.18-16';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-16';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-16';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-16';
+import { lancements } from '../lancements.js?v=2026.12.18-16';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-16';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-16';
+import { header } from './header.js?v=2026.12.18-16';
+import { toast } from './toast.js?v=2026.12.18-16';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-16';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-16';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-16';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-16';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-16';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-16';
+import { proposerArtistes } from './suggestions.js?v=2026.12.18-16';
+import { discHtml } from './lecteur.js?v=2026.12.18-16';
+import { cachedCount } from '../releases.js?v=2026.12.18-16';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-16';
 
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 // les quatre mondes, aux couleurs du logo
@@ -370,7 +370,7 @@ function draw() {
         nLk ? `<button type="button" class="go2 p" id="likesPlay" aria-label="Lecture aléatoire de tes titres likés">${I('shuffle')}</button>${chevB('b1', 'tes titres likés')}` : '')}
       ${rangee('b2', 'B2', spOn() && Array.isArray(ui.pls) && ui.pls.some(p => safeImg(p.img)) ? `<span class="stack">${plsTriees().filter(p => safeImg(p.img)).slice(0, 3).map(p => `<span class="cv" style="background-image:url('${esc(p.img)}')"></span>`).join('')}</span>` : `<span class="cvn">${I('list')}</span>`, 'Mes playlists', spOn() ? (nPl != null ? `${nfr(nPl)} playlist${nPl > 1 ? 's' : ''} Spotify` : 'Tes playlists Spotify') : '<span class="hint">Relie Spotify pour les retrouver ici.</span>', b2)}
       ${rangee('b3', 'B3', faces.length ? `<span class="faces">${faces.map((f, i) => `<i style="${safeImg(f.pic) ? `background-image:url('${esc(f.pic)}')` : `background:${['#E9DAC2', '#FF8A5C', '#D9B45A'][i]}`}">${safeImg(f.pic) ? '' : esc((f.name || '?')[0].toUpperCase())}</i>`).join('')}</span>` : `<span class="cvn">${I('user')}</span>`, 'Artistes suivis', nF ? `${nfr(nF)} suivi${nF > 1 ? 's' : ''}${nRel ? ` · ${nRel} sortie${nRel > 1 ? 's' : ''} neuve${nRel > 1 ? 's' : ''}` : ''}` : '<span class="hint">« Suivre » un artiste : ses sorties arrivent dans le journal.</span>', b3)}
-      ${rangee('b4', 'B4', `<span class="cvn">${I('notes')}</span>`, 'Mes notes', c.total ? `${nfr(c.total)} · ${nfr(c.like)} ♥ ${nfr(c.meh)} ~ ${nfr(c.dislike)} ⊘` : '<span class="hint">♥, mitigé ou ⊘ : tout ce que tu notes.</span>', () => b4(c),
+      ${rangee('b4', 'B4', `<span class="cvn">${I('notes')}</span>`, 'Mes notes', c.total ? `${nfr(c.like)} J’aime · ${nfr(c.meh)} mitigé${c.meh > 1 ? 's' : ''} · ${nfr(c.dislike)} J’aime pas` : '<span class="hint">J’aime, Mitigé ou J’aime pas : tout ce que tu notes.</span>', () => b4(c),
         c.total ? `<button type="button" class="go2 p" id="notesShuffle" aria-label="Lecture aléatoire de mes notes ${LAB[ui.tab]}">${I('shuffle')}</button>${chevB('b4', 'mes notes')}` : '')}
     </div>
 
@@ -432,7 +432,7 @@ async function ouvrirPlaylist(i) {
 /** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
 function ouvrirPays(iso) {
   if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso });
-  import('../mondes/ailleurs.js?v=2026.12.18-13').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
+  import('../mondes/ailleurs.js?v=2026.12.18-16').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 

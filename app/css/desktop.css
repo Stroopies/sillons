@@ -15,14 +15,14 @@
   .rail{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0;background:#0c0b0f;border-right:1px solid #24212a;z-index:40}
   .rl-logo{font-size:0;color:transparent;text-decoration:none;min-height:44px;min-width:44px;display:grid;place-items:center;margin-bottom:10px;background:url('../../icon.svg?v=logo4') center/34px no-repeat}
   #railMondes{display:contents}
-  .rl{width:72px;min-height:64px;border:0;background:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:600;color:#C4BCCF;position:relative;text-decoration:none}
+  .rl{width:72px;min-height:64px;border:0;background:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;color:#C4BCCF;position:relative;text-decoration:none}
   .rl:hover{background:#1c1a21;color:#fff}
   .rl[aria-current="page"]{background:#24212a;color:#fff}
   .rl[aria-current="page"]:before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:3px;border-radius:2px;background:#FF6A3D}
   .rl .dk{width:34px;height:34px;transition:transform .25s;will-change:transform}
   .rl:hover .dk{transform:rotate(90deg) scale(1.06)}
   .rl svg{width:22px;height:22px}
-  .rl .kb{position:absolute;right:4px;top:4px;font-size:10.5px;padding:1px 3px;border-color:transparent;opacity:.85}
+  .rl .kb{position:absolute;right:4px;top:4px;font-size:12px;padding:1px 3px;border-color:transparent;opacity:.85}
   .rl .hint{position:absolute;left:80px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#F3ECDF;color:#121016;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .15s;z-index:50;text-align:left;line-height:1.3}
   .rl .hint small{display:block;font-weight:500;color:#5B544B}
   .rl:hover .hint{opacity:1}
@@ -34,15 +34,15 @@
      (non collant, transparent au pointeur) — les mondes qui posent leur propre .mbar gardent leur placement */
   .mbar .mnav,.mbar .me-btn,.mbar .back,.H .topr{display:none}
   .mbar{position:relative;min-height:40px;padding:14px 28px 0;background:transparent;pointer-events:none}
-  .mbar .ttl{font-size:11px;letter-spacing:.18em;opacity:.85}
+  .mbar .ttl{font-size:12px;letter-spacing:.18em;opacity:.85}
 
   /* platine */
   .full{grid-column:3;grid-row:1;inset:auto;position:sticky;top:0;height:100vh;transform:none!important;visibility:visible!important;transition:background .35s,color .35s;z-index:20;border-left:1px solid var(--bd);padding:16px 22px 14px;overflow:hidden}
   .full .fh{min-height:36px}
   .full .fh .x{display:none}
   .full .fh .c{text-align:left;display:flex;gap:8px;align-items:baseline}
-  .full .fh .c b{display:inline;font-size:11px}
-  .full .fh .big-b{display:block;border:0;background:none;color:var(--mut);font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;min-height:36px;padding:0}
+  .full .fh .c b{display:inline;font-size:12px}
+  .full .fh .big-b{display:block;border:0;background:none;color:var(--mut);font:500 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;min-height:36px;padding:0}
   .full .fmain{min-height:0}
   .full .fh:before{display:none}
   .full .fh .c{flex-direction:column;gap:2px}
@@ -67,7 +67,7 @@
   .full .ctl .bigp{width:58px;height:58px}
   .full .seg{margin-top:8px}
   .full .seg button{min-height:50px}
-  .full .seg .kk{display:block;position:absolute;top:4px;right:7px;border:0;padding:0;font-size:10px;opacity:.65}
+  .full .seg .kk{display:block;position:absolute;top:4px;right:7px;border:0;padding:0;font-size:12px;opacity:.65}
   .full .frow{grid-template-columns:1fr 1fr;margin-top:8px}
   .full .frow #fWith,.full .frow #fQBtn{display:none}
   .full .frow button{min-height:44px;flex-direction:row;gap:8px;border:1px solid var(--line);font-size:12.5px}
@@ -78,7 +78,7 @@
   .full .srcrow .sw2 button{color:var(--fg);min-height:36px}
   .full .srcrow .sw2 button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
   .full .plq{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
-  .full .qh{display:flex;justify-content:space-between;font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+  .full .qh{display:flex;justify-content:space-between;font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
   .full .plq .qlist{overflow-y:auto;flex:1;min-height:0}
   .full .q-it{min-height:48px}
   .full .q-it .dk{width:30px;height:30px}

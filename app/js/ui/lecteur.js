@@ -1,18 +1,18 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-13';
-import { on } from '../events.js?v=2026.12.18-13';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-13';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-13';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-13';
-import { session } from '../store.js?v=2026.12.18-13';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-13';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-13';
-import { toast } from './toast.js?v=2026.12.18-13';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-13';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-13';
-import { on as on2 } from '../events.js?v=2026.12.18-13';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-13';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-16';
+import { on } from '../events.js?v=2026.12.18-16';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-16';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-16';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-16';
+import { session } from '../store.js?v=2026.12.18-16';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-16';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-16';
+import { toast } from './toast.js?v=2026.12.18-16';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-16';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-16';
+import { on as on2 } from '../events.js?v=2026.12.18-16';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-16';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 /** Pochette Spotify en 300 px pour l'étiquette du disque (le robot garde la vignette 64 px). */
@@ -24,7 +24,8 @@ export function discHtml(it, cls = '') {
   if (w && !img) return `<i class="dk ${w.dk} ${cls}"></i>`;
   return img ? `<i class="dk dk-cov ${cls}" style="--lc:url('${img}') center/cover no-repeat"></i>` : `<i class="dk dk-acc ${cls}"></i>`;
 }
-const srcLabel = () => profile.paused ? 'profil en pause' : P.src === 'spotify' ? 'Spotify' : '30 s';
+// le mini-lecteur ne rappelle plus « 30 s » à chaque titre : l'extrait est dit une fois, dans le grand lecteur
+const srcLabel = () => profile.paused ? 'profil en pause' : P.src === 'spotify' ? 'Spotify' : '';
 const longSrc = () => P.src === 'spotify' ? 'Spotify' + (P.device ? ' · ' + P.device : '') : 'Extrait 30 s';
 const LAB = { like: 'J’aime', meh: 'Mitigé', dislike: 'J’aime pas' };
 
@@ -38,7 +39,7 @@ function paintMini(it) {
   poser($('.ring', m), it);
   $('.tx b', m).textContent = it.title;
   $('.tx em', m).textContent = it.artists.join(', ');
-  const s = $('.src', m); s.textContent = srcLabel(); s.className = 'src' + (P.src === 'spotify' ? ' sp' : '') + (profile.paused ? ' pz' : '');
+  const s = $('.src', m); s.textContent = srcLabel(); s.hidden = !s.textContent; s.className = 'src' + (P.src === 'spotify' ? ' sp' : '') + (profile.paused ? ' pz' : '');
   const lv = $('[data-g="love"]', m);
   lv.innerHTML = r === 'meh' ? ic('meh') : r === 'like' ? ic('heartFull') : ic('heart');
   lv.dataset.st = r === 'like' ? 'love' : r === 'meh' ? 'meh' : '';

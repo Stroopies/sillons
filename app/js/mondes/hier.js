@@ -3,18 +3,20 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-13';
-import { store } from '../store.js?v=2026.12.18-13';
-import { on } from '../events.js?v=2026.12.18-13';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-13';
-import { header } from '../ui/header.js?v=2026.12.18-13';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-13';
-import { toast } from '../ui/toast.js?v=2026.12.18-13';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-13';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-13';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-13';
-import * as base from '../base.js?v=2026.12.18-13';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-13';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-16';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-16';
+import { on as surEvt } from '../events.js?v=2026.12.18-16';
+import { store } from '../store.js?v=2026.12.18-16';
+import { on } from '../events.js?v=2026.12.18-16';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-16';
+import { header } from '../ui/header.js?v=2026.12.18-16';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-16';
+import { toast } from '../ui/toast.js?v=2026.12.18-16';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-16';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-16';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-16';
+import * as base from '../base.js?v=2026.12.18-16';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-16';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -86,18 +88,32 @@ function drawHier(view) {
       <button type="button" id="hCNext" aria-label="Pays suivant">›</button>
       <button type="button" class="h-find" id="hFind" aria-label="Chercher un pays (annuaire des stations)" title="Chercher un pays"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </div>
+    <button type="button" class="h-share" id="hShare" aria-label="Partager cette station" title="Partager cette station">${ICONE_PARTAGE}</button>
     <button type="button" class="h-go" id="hGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="hGoTx"></span></button>
     <div class="h-meta" id="hMeta" aria-live="polite"></div>
   </div></div>${sideAsideHTML()}</div>`;
   for (let y = Y_MIN; y <= Y_MAX; y += 5) { const s = document.createElement('span'); s.dataset.y = y; s.textContent = y % 10 ? '·' : y; s.style.transform = `rotate(${-(y - Y_MIN) * DPY}deg) translateY(-136px)`; $('#hRing', view).appendChild(s); }
   $$('.h-sup', view)[H.shown].classList.add('on');
   buildStrip(); bind(view); bindSide(view); fit(); render(); loop();
+  appliquerLien();
   base.hierIndex().then(ix => {
     // premier passage : le pays de l'utilisateur (région de la langue du navigateur) plutôt qu'un pays imposé
     if (H.cAuto && ix?.pays) { H.cAuto = false; const reg = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean)?.toLowerCase(); const q = reg && ix.pays[reg]?.wikidata; if (q && NAME[q] && q !== H.c && hvis()) { setCountry(q); return; } }
     if (hvis()) { renderMeta(); side(true); }
   });
   setTimeout(prefetch, 1200);
+}
+
+/** Lien partagé (#/hier/Q142-1978) : on règle le pays et l'année, sans lancer la lecture. */
+function appliquerLien() {
+  const m = /^(Q\d+)-(\d{4})$/.exec(prendreArg('hier')); if (!m || !NAME[m[1]]) return;
+  H.cAuto = false; setCountry(m[1], { pushRecent: true }); setYear(+m[2]);
+  toast(`Station partagée : ${NAME[m[1]]}, ${m[2]}. Touche « Écouter » pour la lancer.`);
+}
+surEvt('lien-station', k => { if (k === 'hier' && H.view?.isConnected) appliquerLien(); });
+function partagerHier() {
+  const nom = NAME[H.c], txt = `Écoute la radio de ${nom} en ${H.year} sur Sillons`;
+  partagerStation({ titre: `${nom}, ${H.year} · Sillons`, texte: txt, url: lienStation('hier', `${H.c}-${H.year}`) });
 }
 
 function buildStrip() {
@@ -327,7 +343,7 @@ function bind(v) {
   };
   g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin);
   g.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) { e.preventDefault(); stepCountry(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
-  $('#hGo', v).onclick = () => ecouter();
+  $('#hGo', v).onclick = () => ecouter(); $('#hShare', v).onclick = partagerHier;
   // grand écran : l'annuaire est déjà ouvert à côté de la radio, la loupe y place le curseur
   $('#hFind', v).onclick = e => { const q = $('#hAQ', v); if (q && q.offsetParent) { q.focus(); q.select(); } else openDir(e.currentTarget); };
   $('#hMeta', v).addEventListener('click', e => {

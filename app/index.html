@@ -21,7 +21,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sillons">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.18-13">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.18-16">
 <link rel="icon" type="image/svg+xml" href="../icon.svg?v=logo4">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png?v=logo4">
 <link rel="apple-touch-icon" href="../icon-180.png?v=logo4">
@@ -29,16 +29,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,0..100;1,9..144,400..900,0..100&family=Instrument+Sans:wght@400..700&family=Orbitron:wght@600..800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/disques.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/accueil.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/lecteur.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/mondes.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/hier.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/profil.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/cle.css?v=2026.12.18-13">
-<link rel="stylesheet" href="css/desktop.css?v=2026.12.18-13">
-<link rel="modulepreload" href="js/main.js?v=2026.12.18-13">
+<!-- sillons:charge -->
+<link rel="stylesheet" href="css/app.min.css?v=2026.12.18-16">
+<link rel="modulepreload" href="js/min/main.js?v=2026.12.18-16">
+<script type="module">import(new URLSearchParams(location.search).has('src') ? './js/main.js?v=2026.12.18-16' : './js/min/main.js?v=2026.12.18-16');</script>
+<!-- /sillons:charge -->
 <script>
 /* Secours au démarrage : si l'appli n'a pas démarré au bout de 6 s, on affiche pourquoi (sans rien effacer). */
 (function(){var E=[];function add(m){if(E.length<12)E.push(String(m).slice(0,300));}
@@ -50,7 +45,7 @@ var box=document.createElement('div');box.setAttribute('role','alert');
 box.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:auto;z-index:99999;background:#f4ead8;color:#1a1414;font:14px/1.45 system-ui,sans-serif;padding:18px 20px;border-radius:14px;box-shadow:0 10px 40px #000a';
 box.innerHTML='<b style="font-size:16px">Sillons n’a pas réussi à démarrer.</b><p style="margin:6px 0">Tes notes ne sont pas touchées. Recherche de la cause…</p><pre id="secoursTxt" style="white-space:pre-wrap;font-size:12px;background:#fff8;padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:0 0 10px"></pre><button id="secoursCopie" style="min-height:44px;padding:0 14px;margin-right:8px">Copier le rapport</button><button id="secoursRaz" style="min-height:44px;padding:0 14px">Réinitialiser les réglages de l’appli</button>';
 document.body.appendChild(box);
-var v=(document.querySelector('script[type=module]')||{}).src||'';v=v.split('?v=')[1]||'';
+var v=(document.querySelector('link[rel=modulepreload]')||{}).href||'';v=v.split('?v=')[1]||'';
 Promise.all(FILES.map(function(f){return fetch(f+'?v='+v,{cache:'no-store'}).then(function(r){return r.ok?null:f+' : HTTP '+r.status;},function(){return f+' : bloqué (bloqueur de publicité ou extension ?)';});})).then(function(res){
 var bad=res.filter(Boolean);var txt='Version '+v+' · '+navigator.userAgent+'\n'+(bad.length?'Fichiers inaccessibles :\n'+bad.join('\n')+'\n':'Tous les fichiers sont accessibles.\n')+(E.length?'Erreurs :\n'+E.join('\n'):'Aucune erreur captée.');
 document.getElementById('secoursTxt').textContent=txt;
@@ -58,7 +53,6 @@ document.getElementById('secoursCopie').onclick=function(){if(navigator.clipboar
 document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorage).filter(function(k){return k.indexOf('sillons.app.')===0;}).forEach(function(k){localStorage.removeItem(k);});location.reload();};
 },6000);})();
 </script>
-<script type="module" src="js/main.js?v=2026.12.18-13"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>

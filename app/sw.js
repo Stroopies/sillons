@@ -1,6 +1,6 @@
 // Service worker de Sillons : ouverture instantanée aux visites suivantes, et appli qui s'ouvre sans réseau.
 //  - la page (index.html) : réseau d'abord, la dernière version gardée sinon (une mise à jour arrive donc dès qu'il y a du réseau) ;
-//  - code et styles versionnés (?v=…), données versionnées du robot, polices : cache d'abord (un fichier versionné ne change
+//  - code et styles versionnés (?v=…) ou empaquetés sous un nom haché (js/min/…-ABCD1234.js), données versionnées du robot, polices : cache d'abord (un fichier versionné ne change
 //    jamais ; une nouvelle version a une autre adresse) ;
 //  - meta.json et version.json : réseau, avec la dernière copie en secours hors ligne ;
 //  - tout le reste (Spotify, Deezer, Firebase, extraits audio) : jamais touché.
@@ -13,10 +13,11 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-/** Garde une seule version de chaque fichier : la nouvelle remplace l'ancienne (même chemin, autre ?v=). */
+/** Garde une seule version de chaque fichier : la nouvelle remplace l'ancienne (même chemin, autre ?v= ; ou même morceau empaqueté, autre hachage). */
 async function ranger(c, req, rep) {
   const u = new URL(req.url);
-  for (const k of await c.keys()) { const v = new URL(k.url); if (v.origin === u.origin && v.pathname === u.pathname && v.search !== u.search) await c.delete(k); }
+  const fam = p => { const f = (/\/js\/min\/([a-z]+)-[A-Z0-9]{8}\.js$/.exec(p) || [])[1]; return f === "chunk" ? null : f; };   // monde empaqueté : même famille, autre hachage (les morceaux communs « chunk » sont tous gardés)
+  for (const k of await c.keys()) { const v = new URL(k.url); if (v.origin === u.origin && (v.pathname === u.pathname ? v.search !== u.search : fam(u.pathname) && fam(u.pathname) === fam(v.pathname) && v.pathname !== u.pathname)) await c.delete(k); }
   await c.put(req, rep);
 }
 async function cacheDabord(req) {
@@ -47,7 +48,7 @@ self.addEventListener('fetch', e => {
   const ici = u.origin === location.origin;
   if (req.mode === 'navigate' && ici) return e.respondWith(reseauDabord(req));
   if (ici && /\/version\.json$/.test(u.pathname)) return e.respondWith(reseauDabord(req, { sansParametres: true }));
-  if (ici && (u.searchParams.has('v') || /\.(png|svg|jpg|webmanifest)$/.test(u.pathname))) return e.respondWith(cacheDabord(req));
+  if (ici && (u.searchParams.has('v') || /\.(png|svg|jpg|webmanifest)$/.test(u.pathname) || /\/js\/min\/[a-z]+-[A-Z0-9]{8}\.js$/.test(u.pathname))) return e.respondWith(cacheDabord(req));
   if (u.href.startsWith(DONNEES)) {
     if (/\/meta\.json$/.test(u.pathname)) return e.respondWith(reseauDabord(req, { sansParametres: true }));
     if (u.searchParams.has('v')) return e.respondWith(cacheDabord(req));

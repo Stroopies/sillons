@@ -4,24 +4,24 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.18-13';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-13';
-import { on } from '../events.js?v=2026.12.18-13';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-13';
-import { getRate, R } from '../rates.js?v=2026.12.18-13';
-import { store } from '../store.js?v=2026.12.18-13';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-13';
-import { meLink } from './header.js?v=2026.12.18-13';
-import { love, nope } from './gestes.js?v=2026.12.18-13';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-13';
-import { entrerMonde } from './transition.js?v=2026.12.18-13';
-import { openGuide } from './guide.js?v=2026.12.18-13';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-13';
-import { cached } from '../surprise.js?v=2026.12.18-13';
-import { NAME } from '../archives.js?v=2026.12.18-13';
+import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.18-16';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-16';
+import { on } from '../events.js?v=2026.12.18-16';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-16';
+import { getRate, R } from '../rates.js?v=2026.12.18-16';
+import { store } from '../store.js?v=2026.12.18-16';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-16';
+import { meLink } from './header.js?v=2026.12.18-16';
+import { love, nope } from './gestes.js?v=2026.12.18-16';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-16';
+import { entrerMonde } from './transition.js?v=2026.12.18-16';
+import { openGuide } from './guide.js?v=2026.12.18-16';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-16';
+import { cached } from '../surprise.js?v=2026.12.18-16';
+import { NAME } from '../archives.js?v=2026.12.18-16';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-13').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-16').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -258,7 +258,7 @@ function paintRaccourcis() {
   const items = autres.concat(sug);
   let n = 1, html = r0 ? piste(vue(r0), n++, { big: true }) : '';
   html += items.map(x => piste(x, n++, { now: x.k === cur })).join('');
-  if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">Disque vierge · face A</span><b>Tes sillons se graveront ici.</b> Lance une radio d’Hier, un pays d’Ailleurs, un Top 50 ou une playlist : chaque source devient une piste, plus large à mesure que tu la relances, et « Reprendre » repose le bras au titre où tu t’étais arrêté.</p></div>`;
+  if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">Disque vierge · face A</span><b>Tes sillons se graveront ici.</b> Chaque radio que tu lances devient une piste, à reprendre d’un toucher.</p></div>`;
   g.innerHTML = `<span class="lead" aria-hidden="true"></span>${html}<span class="rim" aria-hidden="true"></span>`;
   g.classList.toggle('vierge', !L.length);
   $('#hRacS').textContent = L.length ? 'face A · tes plus relancés' : 'face A · à graver';

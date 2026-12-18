@@ -9,23 +9,25 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-13';
-import { store } from '../store.js?v=2026.12.18-13';
-import { on } from '../events.js?v=2026.12.18-13';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-13';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-13';
-import { header } from '../ui/header.js?v=2026.12.18-13';
-import { toast } from '../ui/toast.js?v=2026.12.18-13';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-13';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-13';
-import * as base from '../base.js?v=2026.12.18-13';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-13';
-import { distances } from '../gouts.js?v=2026.12.18-13';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-13';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-13';
-import { NU } from '../nuage.js?v=2026.12.18-13';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-13';
-import { VERSION } from '../version.js?v=2026.12.18-13';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-16';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-16';
+import { on as surEvt } from '../events.js?v=2026.12.18-16';
+import { store } from '../store.js?v=2026.12.18-16';
+import { on } from '../events.js?v=2026.12.18-16';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-16';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-16';
+import { header } from '../ui/header.js?v=2026.12.18-16';
+import { toast } from '../ui/toast.js?v=2026.12.18-16';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-16';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-16';
+import * as base from '../base.js?v=2026.12.18-16';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-16';
+import { distances } from '../gouts.js?v=2026.12.18-16';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-16';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-16';
+import { NU } from '../nuage.js?v=2026.12.18-16';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-16';
+import { VERSION } from '../version.js?v=2026.12.18-16';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -206,6 +208,7 @@ export function renderAilleurs(view) {
   </div>`;
   bind(view);
   const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', 'Avancement du titre : glisser l’avion'); rt.setAttribute('aria-valuemin', '0'); rt.setAttribute('aria-valuemax', '100'); rt.setAttribute('aria-valuenow', '0'); seekable(rt);
+  lienEnAttente = prendreArg('ailleurs') || lienEnAttente;
   (async () => {
     A.ix = await base.ailleursIndex();
     if (!vis()) return;
@@ -214,9 +217,22 @@ export function renderAilleurs(view) {
     if (A.iso && !destinations().includes(A.iso)) A.iso = null;
     paintBoard();
     if (A.iso) { if (!A.pool.length || A.pool[0]?.iso !== A.iso) await charger(A.iso); meteo(A.iso); paint(); }
-    else { paint(); if (!carnetVu()) openBoard(); }
+    else { paint(); if (!carnetVu() && !lienEnAttente) openBoard(); }
+    appliquerLien();
   })();
   paint();
+}
+/** Lien partagé (#/ailleurs/JP) : le tableau des départs s'ouvre sur ce pays, prêt à embarquer. */
+let lienEnAttente = '';
+function appliquerLien() {
+  const iso = (lienEnAttente || prendreArg('ailleurs')).toLowerCase(); lienEnAttente = '';
+  if (!iso || !GEO[iso] || !destinations().includes(iso)) return;
+  openBoard(null, iso); paintBoard();
+}
+surEvt('lien-station', k => { if (k === 'ailleurs' && vis() && A.ix) appliquerLien(); });
+function partagerAilleurs() {
+  if (!A.iso) return;
+  partagerStation({ titre: `Station ${ville(A.iso)} · Sillons`, texte: `Pars écouter ${nomPays(A.iso)} sur Sillons`, url: lienStation('ailleurs', A.iso) });
 }
 const vis = () => !!A.view?.isConnected && !A.view.hidden && A.view.classList.contains('ail');
 
@@ -230,7 +246,7 @@ function paintTicket() {
       <div class="k"><span>CARTE D’EMBARQUEMENT</span><span>${d}</span></div>
       <div class="codes" aria-label="${g ? `${esc(DV())} vers ${esc(ville(A.iso))}` : 'Destination à choisir'}"><b>${DC()}</b>${PLANE}<b>${g ? g[3] : '???'}</b></div>
       <div class="det">${g ? `${esc(DV())} → ${esc(ville(A.iso))}, ${esc(nomPays(A.iso))} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km` : 'Choisis ta destination au tableau des départs'}</div>
-      <button type="button" class="chg" id="aOpen">${PLANE}${g ? '<span class="lo">Changer de destination</span><span class="sh">Changer</span>' : '<span class="lo">Choisir une destination</span><span class="sh">Choisir</span>'}</button>
+      <div class="chgs"><button type="button" class="chg" id="aOpen">${PLANE}${g ? '<span class="lo">Changer de destination</span><span class="sh">Changer</span>' : '<span class="lo">Choisir une destination</span><span class="sh">Choisir</span>'}</button>${g ? `<button type="button" class="chg shr" id="aShare" aria-label="Partager la station ${esc(ville(A.iso))}" title="Partager cette station">${ICONE_PARTAGE}</button>` : ''}</div>
     </div>
     <div class="stub"><span class="live"><i></i>EN CONTINU</span><small>CARTE N°</small><b>${g ? A.num : '–'}</b><button type="button" id="aPassBtn" aria-label="Ouvrir le passeport (${n} pays)">PASSE-<br>PORT · ${n}</button><em class="bc" aria-hidden="true"></em><small class="gate">${g ? 'PORTE ' + porte(A.iso) : 'PORTE –'}</small></div>`;
 }
@@ -495,7 +511,7 @@ function paintCarnet() {
       <span class="ac-ppin" aria-hidden="true">${CREST}<b>PASSEPORT</b><small>SILLONS · VOYAGEUR<br>${pl(np, 'pays').replace('payss', 'pays')} · ${pl(vz.length, 'visa')}</small><span class="ac-op">Ouvrir</span></span></button>
     <section class="ac-blk ac-next" aria-labelledby="acNextH"><h3 class="ac-h" id="acNextH">Prochaines escales <span>visas</span></h3>
     ${vz.length ? `<ul class="ac-list">${vz.slice(0, 4).map(v => `<li><button type="button" class="ac-go" data-ac-go="${v.iso}" aria-label="Embarquer pour ${esc(ville(v.iso))}, ${esc(nomPays(v.iso))}"><span class="ac-code" style="--c:${STAMP_C[hash(v.iso) % STAMP_C.length]}">${esc(GEO[v.iso][3])}</span><span class="ac-tx"><b>${esc(ville(v.iso))}, ${esc(nomPays(v.iso))}</b><small>${esc(v.nom ? v.nom + ' ' + v.raison : v.raison)}</small></span></button></li>`).join('')}</ul>`
-      : `<p class="ac-vide">${A.ix ? 'Les visas se préparent…' : 'Visas indisponibles hors ligne.'}</p>`}</section>`;
+      : `<p class="ac-vide">${A.ix ? 'Les visas se préparent…' : 'Les visas reviendront avec le réseau.'}</p>`}</section>`;
   // sous la carte : les cartes gardées ici, posées sur le sous-main
   if (gd) gd.innerHTML = !iso ? '' : `<p class="ac-gl">Gardées ici<small>${gard.length} À ${esc(ville(iso).toUpperCase())}</small></p>${gard.length ? `<ul class="ac-pcs">${gard.slice(0, [4, 5, 6][lg]).map(x => { const c = coverUrl(x.cover); return `<li style="--r:${((hash(x.key) % 7) - 3) * .8}deg"><span class="ac-ph">${c ? `<img src="${esc(c)}" alt="" loading="lazy" decoding="async">` : `<i class="sc-${SCENES[hash(x.key) % SCENES.length]}"></i>`}</span><b>${esc(x.title)}</b><small>${esc((x.artists || []).join(', '))}</small></li>`; }).join('')}</ul>`
     : '<p class="ac-vide">Garde une carte (♥) : elle se pose ici, avec ses voisines de voyage.</p>'}`;
@@ -563,6 +579,7 @@ function bind(v) {
     else if (b.id === 'aGo') lancer();
     else if (b.hasAttribute('data-retry')) renderAilleurs(A.view);
     else if (b.id === 'aOpen' || b.hasAttribute('data-open')) openBoard(b);
+    else if (b.id === 'aShare') partagerAilleurs();
     else if (b.id === 'aPassBtn' || b.hasAttribute('data-ac-pass')) openPasseport(b);
     else if (b.dataset.acGo) partir(b.dataset.acGo);
   });
@@ -659,10 +676,10 @@ function monter() {
   if (iso === A.iso && stationJoue()) return;
   embarquer(iso);
 }
-function openBoard(from) {
+function openBoard(from, choix) {
   if (!term) { term = document.createElement('section'); term.className = 'a-sheet ail-sheet'; term.hidden = true; term.setAttribute('role', 'dialog'); term.setAttribute('aria-modal', 'true'); term.setAttribute('aria-labelledby', 'aTermH'); document.body.appendChild(term); }
   const blanc = destinations().filter(i => !passeport()[i]);
-  A.pick = A.iso || blanc[hash(new Date().toDateString()) % (blanc.length || 1)] || destinations()[0] || null; filtre = '';
+  A.pick = choix || A.iso || blanc[hash(new Date().toDateString()) % (blanc.length || 1)] || destinations()[0] || null; filtre = '';
   if (carnetVu()) delete term.dataset.tc; else term.dataset.tc = '#0A090F';   // téléphone : le tableau couvre l'écran, la barre d'état prend sa couleur
   suivreVoile(term); openLayer(term, from); paintBoard();
   const q = term.querySelector('.aQ'); if (q) q.value = '';
