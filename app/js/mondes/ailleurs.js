@@ -9,27 +9,27 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-33';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-33';
-import { on as surEvt } from '../events.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { canon } from '../synchro.js?v=2026.12.18-33';
-import { on } from '../events.js?v=2026.12.18-33';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-33';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-33';
-import { header } from '../ui/header.js?v=2026.12.18-33';
-import { toast } from '../ui/toast.js?v=2026.12.18-33';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-33';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-33';
-import * as base from '../base.js?v=2026.12.18-33';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-33';
-import { distances } from '../gouts.js?v=2026.12.18-33';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-33';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-33';
-import { NU } from '../nuage.js?v=2026.12.18-33';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-33';
-import { VERSION } from '../version.js?v=2026.12.18-33';
-import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-33';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-36';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-36';
+import { on as surEvt } from '../events.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { canon } from '../synchro.js?v=2026.12.18-36';
+import { on } from '../events.js?v=2026.12.18-36';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-36';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-36';
+import { header } from '../ui/header.js?v=2026.12.18-36';
+import { toast } from '../ui/toast.js?v=2026.12.18-36';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-36';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-36';
+import * as base from '../base.js?v=2026.12.18-36';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-36';
+import { distances } from '../gouts.js?v=2026.12.18-36';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-36';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-36';
+import { NU } from '../nuage.js?v=2026.12.18-36';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-36';
+import { VERSION } from '../version.js?v=2026.12.18-36';
+import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-36';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -53,6 +53,13 @@ const A = {
   ix: null, pool: [], pi: 0, name: '', view: null, num: 1, loading: false, flipped: false, topKey: null, wx: null,
 };
 const passeport = () => store.get('app.passeport', {});
+// Port d'attache : fixé une fois pour le compte, d'après le pays où l'on se trouve à la première ouverture (fuseau
+// horaire, sinon région de la langue), puis synchronisé. Horodatage « ancien » et décroissant avec le temps : la valeur
+// déjà présente sur le compte l'emporte toujours, et entre deux appareils neufs, la plus ancienne gagne.
+if (store.get('app.depart', null) == null) {
+  const iso = choisirDepart(null).auto; store.set('app.depart', iso);
+  const reg = store.get('app.nuage.reg', {}); if (!reg['app.depart']) { reg['app.depart'] = { v: iso, at: Math.round((4e12 - Date.now()) / 1e3) }; store.set('app.nuage.reg', reg); }
+}
 choisirDepart(store.get('app.depart', null));
 const DV = () => DEPART.g[0], DC = () => DEPART.g[3];
 function tamponner(iso, champ) {
@@ -150,7 +157,7 @@ function lancer() {
   A.reprise = null;
   if (!passeport()[A.iso]) { tamponner(A.iso, 'visites'); paintTicket(); }
   const items = A.pool.slice(0, 30); A.pi = items.length;
-  setQueue(items, { ctx: { label: `${fr(_t("Ailleurs · {0}"), [villeFr(A.iso)])}`, world: 'ailleurs', iso: A.iso }, autoplay: true });
+  setQueue(items, { ctx: { label: `${fr("Ailleurs · {0}", [villeFr(A.iso)])}`, world: 'ailleurs', iso: A.iso }, autoplay: true });
 }
 /** La pile ne se vide jamais : player.js redemande des titres avant la fin ; une fois le stock passé, on le
  *  remélange (les titres déjà joués dans la session sont écartés par le lecteur), puis les voisins prennent le relais. */
@@ -1126,6 +1133,10 @@ function disposer(force) {
 function repaginer() { if (!pass || pass.hidden) return; if (B.T) B.repag = true; else disposer(true); }
 function aller(id) { const i = B.views.findIndex(v => v.some(el => el.dataset.s === id)); if (i >= 0) tourner(i); }
 
+// port d'attache reçu du compte (autre appareil) : on le prend sans rouvrir le passeport
+on('sync', k => { if (k !== 'app.depart') return; choisirDepart(store.get('app.depart', null));
+  const st = A.view && $('.a-stamps .s1', A.view); if (st) st.innerHTML = `${esc(DV().toUpperCase())}<br>${today()}<br>✦`;
+  if (term) term.innerHTML = ''; try { paint(); paintBoard(); } catch {} const dv = pass && $('.depv', pass); if (dv) dv.textContent = DV(); });
 /** Nouveau port d'attache : on redessine Ailleurs et le passeport. */
 function changerDepart(iso) {
   store.set('app.depart', iso); choisirDepart(iso);

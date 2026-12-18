@@ -2,22 +2,22 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.18-33';
-import { emit, on } from './events.js?v=2026.12.18-33';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.18-33';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.18-33';
-import { keysOf } from './util.js?v=2026.12.18-33';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.18-33';
-import { safeImg } from './util.js?v=2026.12.18-33';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.18-33';
-import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-33';
+import { store, session } from './store.js?v=2026.12.18-36';
+import { emit, on } from './events.js?v=2026.12.18-36';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.18-36';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.18-36';
+import { keysOf } from './util.js?v=2026.12.18-36';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.18-36';
+import { safeImg } from './util.js?v=2026.12.18-36';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.18-36';
+import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-36';
 
 export const P = {
   queue: [], i: -1,
   src: 'preview',          // 'preview' | 'spotify'
   playing: false, loading: false, blocked: false,
   t: 0, dur: 30,
-  ctx: { label: fr(_t("Surprends-moi")), world: 'accueil' },
+  ctx: { label: fr("Surprends-moi"), world: 'accueil' },
   device: '',              // nom de l'appareil Spotify
   ext: null,               // titre joué sur Spotify hors de notre file
 };

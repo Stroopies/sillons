@@ -3,21 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-33';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-33';
-import { on as surEvt } from '../events.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { on } from '../events.js?v=2026.12.18-33';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-33';
-import { header } from '../ui/header.js?v=2026.12.18-33';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-33';
-import { toast } from '../ui/toast.js?v=2026.12.18-33';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-33';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-33';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-33';
-import * as base from '../base.js?v=2026.12.18-33';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-33';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-33';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-36';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-36';
+import { on as surEvt } from '../events.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { on } from '../events.js?v=2026.12.18-36';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-36';
+import { header } from '../ui/header.js?v=2026.12.18-36';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-36';
+import { toast } from '../ui/toast.js?v=2026.12.18-36';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-36';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-36';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-36';
+import * as base from '../base.js?v=2026.12.18-36';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-36';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-36';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -172,6 +172,15 @@ function fit() {
     const cv = $('#hSups .s6 .viz', v), px = Math.min(1024, Math.round(252 * k * d * (devicePixelRatio || 1) / 2) * 2);
     if (cv && px > cv.width) { cv.width = cv.height = px; drawViz(cv, 3, false); }
   } else if (bs.width) { ['--bcx', '--bcy', 'left', 'top', 'width', 'height'].forEach(n => bs.removeProperty(n)); }
+  caleSol();
+}
+/** Sol du décor : jamais sous le texte ni sous les boutons. Mesuré à l'écran (le décor et les commandes n'ont pas la même échelle). */
+function caleSol() {
+  const m = $('#hMeta'), bg = $('.h-bgs'), dec = bg && $('.h-bg svg.dec', bg); if (!m || !dec) return;
+  const r = dec.getBoundingClientRect(), u = r.height / 844; if (!u) return;
+  const bas = Math.max(m.getBoundingClientRect().bottom, ...[...document.querySelectorAll('#hGo, #hShare')].map(e => e.getBoundingClientRect().bottom));
+  const fl = Math.max(0, (bas - r.top) / u + 10 - 714);
+  bg.style.setProperty('--fl', fl.toFixed(1) + 'px');
 }
 addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
@@ -213,7 +222,7 @@ function render() {
   const ci = DIAL.indexOf(H.c);
   if (!H.sdrag) { const st = $('#hStrip'); st.style.transition = ''; st.style.transform = `translateX(${-(Math.max(0, ci) * 112 + 56)}px)`; H.spos = Math.max(0, ci) * 112 + 56; }
   $$('#hStrip button').forEach((b, i) => b.setAttribute('aria-pressed', i === ci));
-  renderMeta(); side();
+  renderMeta(); side(); caleSol();
   const tc = $('meta[name="theme-color"]'); if (tc && !v.hidden && (H.tcE !== H.era || tc.content !== H.tcC)) { H.tcE = H.era; tc.content = getComputedStyle(v).getPropertyValue('--base').trim() || tc.content; H.tcC = tc.content; }
 }
 /** Ligne sous le bouton : titres prêts, recherche en cours, ou état vide honnête. */
@@ -225,7 +234,7 @@ function renderMeta() {
   if (nb >= 12) { m.textContent = `${_t("{0} titres prêts · {1}, années {2}", [nb, name, dm >= 2000 ? dm : String(dm).slice(2)])}`; return; }
   m.textContent = hit ? `${_t("{0} titres prêts · {1}, {2}–{3}", [hit.length, name, f, t])}` : `${_t("Les titres connus de {0}, de {1} à {2}", [name, f, t])}`;
 }
-const setMeta = html => { H.meta = { c: H.c, y: H.year, html }; renderMeta(); };
+const setMeta = html => { H.meta = { c: H.c, y: H.year, html }; renderMeta(); caleSol(); };
 
 // ---------------- changer d'époque ----------------
 let lastDecade = Math.floor(H.year / 10), pendingCommit = false;

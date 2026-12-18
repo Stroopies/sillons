@@ -2,14 +2,14 @@
 // dans Sillons. Pas à pas, un écran par étape, tout ce qui doit être recopié a son bouton « Copier ».
 // Ouvert à la fin du guide du premier lancement, et par « Relier Spotify » quand aucune clé n'est enregistrée.
 // La clé (spCid) n'est pas un secret : elle suit le compte Sillons sur tous les appareils (REGLAGES de nuage.js).
-import { esc } from '../util.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { teinteBarre } from './couches.js?v=2026.12.18-33';
-import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-33';
-import { NU } from '../nuage.js?v=2026.12.18-33';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-33';
-import { toast } from './toast.js?v=2026.12.18-33';
-import { t as _t } from '../i18n.js?v=2026.12.18-33';
+import { esc } from '../util.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { teinteBarre } from './couches.js?v=2026.12.18-36';
+import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-36';
+import { NU } from '../nuage.js?v=2026.12.18-36';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-36';
+import { toast } from './toast.js?v=2026.12.18-36';
+import { t as _t } from '../i18n.js?v=2026.12.18-36';
 
 const DASH = 'https://developer.spotify.com/dashboard';
 const VUE = 'app.cleVue';

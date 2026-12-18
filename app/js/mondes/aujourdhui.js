@@ -9,21 +9,21 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { on } from '../events.js?v=2026.12.18-33';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-33';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-33';
-import { header } from '../ui/header.js?v=2026.12.18-33';
-import { toast } from '../ui/toast.js?v=2026.12.18-33';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-33';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-33';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-33';
-import { distances } from '../gouts.js?v=2026.12.18-33';
-import * as base from '../base.js?v=2026.12.18-33';
-import { VERSION } from '../version.js?v=2026.12.18-33';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-33';
-import { t as _t, fr, tl, LOC, pays } from '../i18n.js?v=2026.12.18-33';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { on } from '../events.js?v=2026.12.18-36';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-36';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-36';
+import { header } from '../ui/header.js?v=2026.12.18-36';
+import { toast } from '../ui/toast.js?v=2026.12.18-36';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-36';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-36';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-36';
+import { distances } from '../gouts.js?v=2026.12.18-36';
+import * as base from '../base.js?v=2026.12.18-36';
+import { VERSION } from '../version.js?v=2026.12.18-36';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-36';
+import { t as _t, fr, tl, LOC, pays } from '../i18n.js?v=2026.12.18-36';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -423,7 +423,7 @@ function clicCote(e, supp) {
   const li = e.target.closest('li[data-i]'); if (!li) return;
   const code = li.dataset.c, T0 = J.charts.pays[code].titres, i0 = +li.dataset.i;
   const T = T0.filter((t, i) => i === i0 || (!estIA(pisteDe(code, t)) && (!J.cacher || !getRate(pisteDe(code, t)))));
-  setQueue(T.map(t => pisteDe(code, t)), { ctx: { label: `${fr(_t("Aujourd’hui · Top 50 {0}"), [nomC(code)])}`, world: 'aujourdhui', kind: 'chart', code }, start: T.indexOf(T0[i0]), autoplay: true });
+  setQueue(T.map(t => pisteDe(code, t)), { ctx: { label: `${fr("Aujourd’hui · Top 50 {0}", [nomC(code)])}`, world: 'aujourdhui', kind: 'chart', code }, start: T.indexOf(T0[i0]), autoplay: true });
 }
 
 // p. 3 : les sorties
@@ -564,8 +564,8 @@ async function ouvrirSortie(uri, from) {
   derouler($('.ov', w));
   w.onclick = e => {
     const b = e.target.closest('.tl button[data-i]'), k = e.target.closest('.keep'), ph = e.target.closest('.tl button[data-p]');
-    if (b || k) setQueue(L, { ctx: { label: `${fr(_t("Aujourd’hui · {0} · {1}"), [r.an, r.nom])}`, world: 'aujourdhui', kind: 'sortie' }, start: b ? +b.dataset.i : 0, autoplay: true });
-    else if (ph) setQueue(PH, { ctx: { label: `${fr(_t("Aujourd’hui · {0}"), [r.an])}`, world: 'aujourdhui' }, start: +ph.dataset.p, autoplay: true });
+    if (b || k) setQueue(L, { ctx: { label: `${fr("Aujourd’hui · {0} · {1}", [r.an, r.nom])}`, world: 'aujourdhui', kind: 'sortie' }, start: b ? +b.dataset.i : 0, autoplay: true });
+    else if (ph) setQueue(PH, { ctx: { label: `${fr("Aujourd’hui · {0}", [r.an])}`, world: 'aujourdhui' }, start: +ph.dataset.p, autoplay: true });
   };
 }
 // article de la une (montée, n° 1, tour du monde)
@@ -593,7 +593,7 @@ function ouvrirUne(from) {
     <div class="tl">${L.map((t, i) => `<button type="button" data-i="${i}"><i>${PLSVG}</i><b>${esc(t.title)}</b><span>${esc(t.artists[0] || '')}</span></button>`).join('')}</div></div><i class="pli" aria-hidden="true"></i></div></div></div>
     <button type="button" class="x" aria-label="${_t("Fermer l’article")}">✕</button></div>`);
   ouvrir(w, from); derouler($('.ov', w));
-  w.onclick = e => { const b = e.target.closest('.tl button[data-i]'); if (b) setQueue(L, { ctx: { label: fr(_t("Aujourd’hui · à la une")), world: 'aujourdhui' }, start: +b.dataset.i, autoplay: true }); };
+  w.onclick = e => { const b = e.target.closest('.tl button[data-i]'); if (b) setQueue(L, { ctx: { label: fr("Aujourd’hui · à la une"), world: 'aujourdhui' }, start: +b.dataset.i, autoplay: true }); };
 }
 
 // p. 4 : météo des charts (honnête : part du top de chaque pays qu'on retrouve dans le top mondial)
@@ -615,9 +615,13 @@ function bulletin(M) {
 }
 /** Titres sortis du top avant qu'on garde leurs noms : on les demande à Spotify (si relié), puis on redessine la rubrique. */
 let nommage = null;
+// sans compte Spotify relié : la page publique d'intégration (oEmbed) donne au moins le nom du titre
+const oembed = ids => Promise.all(ids.slice(0, 5).map(id => fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/track/' + id))
+  .then(r => r.ok ? r.json() : null).then(j => j?.title ? { id, name: j.title, artists: [], uri: 'spotify:track:' + id } : null).catch(() => null)))
+  .then(L => ({ tracks: L.filter(Boolean) }));
 function nommer(ids) {
-  if (nommage || !spOn()) return;
-  nommage = spApi('/tracks?ids=' + ids.slice(0, 50).join(',')).then(r => {
+  if (nommage) return;
+  nommage = (spOn() ? spApi('/tracks?ids=' + ids.slice(0, 50).join(',')) : oembed(ids)).then(r => {
     const h = store.get('app.auj.hist', { jours: {} }); h.noms = h.noms || {}; let n = 0;
     for (const t of r?.tracks || []) if (t?.id) { h.noms[t.id] = [t.name, t.artists?.[0]?.name || '', t.uri]; n++; }
     if (!n) return; store.set('app.auj.hist', h); J.hist = h;
@@ -631,10 +635,10 @@ function necro() {
   if (!partis.length) return `<p class="empty">${_t("Personne ne quitte le top aujourd’hui. Le carnet est vide.")}</p>`;
   // les titres sortis ne sont plus dans le classement : on cherche leur nom dans les autres classements du jour
   const all = Object.values(J.charts.pays).flatMap(ch => ch.titres || []);
-  const nom = id => { const t = all.find(x => idOf(x.uri) === id); if (t) return t; const n = J.hist?.noms?.[id]; return n ? { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] } : null; };
+  const nom = id => { const t = all.find(x => idOf(x.uri) === id); if (t) return t; const n = J.hist?.noms?.[id] || J.charts?.noms?.[id]; return n ? { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] } : null; };
   const manquants = partis.filter(id => !nom(id)); if (manquants.length) nommer(manquants);
   return partis.map((id, k) => { const t = nom(id); const rg = a.ids.indexOf(id) + 1;
-    return t ? `<div class="dead${k >= 3 ? ' plus' : ''}"><b>« ${esc(t.titre)} »</b><span>${_t("<i>{0}</i> · {1}e du monde le {2}, sorti du classement depuis.", [esc(t.artistes?.[0]?.nom || ''), rg, esc(a.date)])}</span><button type="button" data-dead="${esc(t.uri)}">${_t("▶ Un dernier tour")}</button></div>`
+    return t ? `<div class="dead${k >= 3 ? ' plus' : ''}"><b>« ${esc(t.titre)} »</b><span>${(t.artistes?.[0]?.nom ? _t("<i>{0}</i> · {1}e du monde le {2}, sorti du classement depuis.", [esc(t.artistes?.[0]?.nom || ''), rg, esc(a.date)]) : _t("{0}e du monde le {1}, sorti du classement depuis.", [rg, esc(a.date)]))}</span><button type="button" data-dead="${esc(t.uri)}">${_t("▶ Un dernier tour")}</button></div>`
       : `<div class="dead">${_t("<b>Un titre discret</b>")}<span>${_t("{0}e du monde le {1}, parti sans laisser d’adresse.", [rg, esc(a.date)])}</span></div>`; }).join('');
 }
 
@@ -988,8 +992,8 @@ function bind() {
     if (b.closest('.openAll')) return ouvrirToutes(b.closest('.openAll'));
     const s = b.closest('.somm [data-p]'); if (s) { const f = $('.folio.' + s.dataset.p, v); scrollTo({ top: f.getBoundingClientRect().top + scrollY - 70, behavior: motion.reduced ? 'auto' : 'smooth' }); return; }
     const r = b.closest('.rart'); if (r) return ouvrirSortie(r.dataset.u, r);
-    const d = b.closest('[data-dead]'); if (d) { const n = Object.values(J.hist?.noms || {}).find(x => x[2] === d.dataset.dead), t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead) || (n && { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] }); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: _t("Nécrologie · un dernier tour") }], { ctx: { label: fr(_t("Aujourd’hui · un dernier tour")), world: 'aujourdhui' }, autoplay: true }); toast(`${_t("Recueillement : un dernier tour pour « {0} »", [t.titre])}`); } return; }
-    const pa = b.closest('[data-pa]'); if (pa) { entourer(pa); setQueue(pistesPA(), { ctx: { label: fr(_t("Aujourd’hui · petites annonces")), world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
+    const d = b.closest('[data-dead]'); if (d) { const n = Object.values({ ...(J.charts?.noms || {}), ...(J.hist?.noms || {}) }).find(x => x[2] === d.dataset.dead), t = Object.values(J.charts.pays).flatMap(ch => ch.titres || []).find(x => x.uri === d.dataset.dead) || (n && { titre: n[0], artistes: [{ nom: n[1] }], uri: n[2] }); if (t) { setQueue([{ ...base.pisteClassement(t), world: 'aujourdhui', why: _t("Nécrologie · un dernier tour") }], { ctx: { label: fr("Aujourd’hui · un dernier tour"), world: 'aujourdhui' }, autoplay: true }); toast(`${_t("Recueillement : un dernier tour pour « {0} »", [t.titre])}`); } return; }
+    const pa = b.closest('[data-pa]'); if (pa) { entourer(pa); setQueue(pistesPA(), { ctx: { label: fr("Aujourd’hui · petites annonces"), world: 'aujourdhui' }, start: +pa.dataset.pa, autoplay: true }); return; }
     if (b.closest('.coupon')) { toast(_t("Découpé ! Sillons reste gratuit, et tes données restent chez toi.")); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
     const du = b.closest('.durees [data-d]'); if (du) { J.duree = +du.dataset.d; store.set('app.auj.duree', J.duree); $$('.durees [data-d]', J.view).forEach(x => x.setAttribute('aria-pressed', x === du)); majSorties(); encre($('.rCols', J.view)); if (J.duree > 60 && !J.dzRel) chargerDzRel().then(majSorties); return; }

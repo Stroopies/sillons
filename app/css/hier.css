@@ -60,6 +60,8 @@
 .h-bgs{position:absolute;inset:0;z-index:0;pointer-events:none}
 .h-bg{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .45s ease}
 .h-bg.on{opacity:1}
+/* sol du décor (carrelage 50, égaliseur 2020) : descend sous la ligne « titres prêts » quand la mise en page la rapproche (--fl, calculé par fit) */
+.h-bg .sol{transform:translateY(var(--fl,0px))}
 .h-bg svg.dec{position:absolute;left:calc(var(--bcx,195px) - 195px);top:calc(var(--bcy,330px) - 330px);width:390px;height:844px}
 .h-bg .band,.h-bg .band2{position:absolute;inset:0;-webkit-mask:linear-gradient(transparent 0 calc(var(--bcy,330px) - 125px),#000 calc(var(--bcy,330px) - 85px),#000 calc(var(--bcy,330px) + 140px),transparent calc(var(--bcy,330px) + 180px));mask:linear-gradient(transparent 0 calc(var(--bcy,330px) - 125px),#000 calc(var(--bcy,330px) - 85px),#000 calc(var(--bcy,330px) + 140px),transparent calc(var(--bcy,330px) + 180px))}
 .h-bg .tex{position:absolute;inset:0}
@@ -424,13 +426,13 @@ html.rm .hier .h-fd,html.rm .hier .h-fb i,html.rm .hier .h-pp{transition:none}
   .hier .h-bg svg.dec{-webkit-mask:linear-gradient(90deg,transparent,#000 46px,#000 344px,transparent);mask:linear-gradient(90deg,transparent,#000 46px,#000 344px,transparent)}
   .hier .h-bg .band svg.dec{-webkit-mask:none;mask:none;overflow:visible}
   /* années 50 : le store rayé et le carrelage du diner courent sur toute la largeur (mêmes motifs, en phase avec le dessin) */
-  .hier .h-bg.b0 .v50b>svg.dec>rect,.hier .h-bg.b0 .v50b>svg.dec>g[opacity],.hier .h-bg.b0 .v50b>svg.dec>path{display:none}
+  .hier .h-bg.b0 .v50b>svg.dec>g.sol,.hier .h-bg.b0 .v50b>svg.dec>rect,.hier .h-bg.b0 .v50b>svg.dec>g[opacity],.hier .h-bg.b0 .v50b>svg.dec>path{display:none}
   .hier .h-bg.b0 .v50b:before,.hier .h-bg.b0 .v50b:after{content:"";position:absolute;left:0;right:0}
   .hier .h-bg.b0 .v50b:before{top:calc(var(--bcy) - 330px);height:66px;
     background:radial-gradient(7.6px 6.5px at 7.5px 0,#E0202F 97%,transparent) calc(var(--bcx) - 195px) 54px/15px 7px repeat-x,
       linear-gradient(#E0202F,#E0202F) 0 50px/100% 4px no-repeat,
       repeating-linear-gradient(90deg,rgba(224,32,47,.9) 0 15px,transparent 15px 30px) calc(var(--bcx) - 195px) 0/30px 54px repeat-x}
-  .hier .h-bg.b0 .v50b:after{top:calc(var(--bcy) + 384px);height:68px;
+  .hier .h-bg.b0 .v50b:after{top:calc(var(--bcy) + 384px + var(--fl,0px));height:68px;
     background:linear-gradient(#B9C0C6 0 2px,#fff 2px 4px,#B9C0C6 4px 8px,transparent 8px) 0 0/100% 8px no-repeat,
       conic-gradient(#F6F0E6 25%,#1D1A19 0 50%,#F6F0E6 0 75%,#1D1A19 0) calc(var(--bcx) - 195px) 8px/52px 52px repeat-x,
       linear-gradient(#F6F0E6,#F6F0E6) 0 60px/100% 8px no-repeat}

@@ -8,18 +8,18 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { on } from '../events.js?v=2026.12.18-33';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-33';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-33';
-import { header } from '../ui/header.js?v=2026.12.18-33';
-import { toast } from '../ui/toast.js?v=2026.12.18-33';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-33';
-import { distances } from '../gouts.js?v=2026.12.18-33';
-import * as base from '../base.js?v=2026.12.18-33';
-import { VERSION } from '../version.js?v=2026.12.18-33';
-import { t as _t, fr, tl, LOC, LANGUE } from '../i18n.js?v=2026.12.18-33';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { on } from '../events.js?v=2026.12.18-36';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-36';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-36';
+import { header } from '../ui/header.js?v=2026.12.18-36';
+import { toast } from '../ui/toast.js?v=2026.12.18-36';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-36';
+import { distances } from '../gouts.js?v=2026.12.18-36';
+import * as base from '../base.js?v=2026.12.18-36';
+import { VERSION } from '../version.js?v=2026.12.18-36';
+import { t as _t, fr, tl, LOC, LANGUE } from '../i18n.js?v=2026.12.18-36';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -44,7 +44,8 @@ const DIST = [
 ];
 const SHORT = [`${_t("Comme<br>d’habitude")}`, `${_t("Un peu<br>à côté")}`, `${_t("Bien<br>loin")}`, `${_t("Inconnu<br>total")}`];
 const FQ = [[89.4, 94.8, 99.1, 104.2], [88.6, 93.3, 98.6, 103.5], [90.2, 94.2, 100.7, 105.9], [88.1, 91.3, 97.4, 102.8], [87.6, 92.7, 96.0, 106.6]];
-const ST = [[_t("Canal Lumière"), _t("Plein Phare"), _t("Grand Large"), _t("Ciel Ouvert")], [_t("Radio Passerelle"), _t("Néon Doux"), _t("Vitres Hautes"), _t("Fil d’Or")], [_t("Ondes du Large"), _t("Radio Brume"), _t("Lanterne"), _t("Écho du Soir")], [_t("Radio Lointaine"), _t("Basse Altitude"), _t("Station Polaire"), _t("Signal Est")], [_t("Ici Radio Fosse"), _t("Ici Radio Fosse"), _t("Ici Radio Fosse"), _t("Ici Radio Fosse")]];
+const ST_FR = [["Canal Lumière", "Plein Phare", "Grand Large", "Ciel Ouvert"], ["Radio Passerelle", "Néon Doux", "Vitres Hautes", "Fil d’Or"], ["Ondes du Large", "Radio Brume", "Lanterne", "Écho du Soir"], ["Radio Lointaine", "Basse Altitude", "Station Polaire", "Signal Est"], ["Ici Radio Fosse", "Ici Radio Fosse", "Ici Radio Fosse", "Ici Radio Fosse"]];
+const ST = ST_FR.map(r => r.map(x => _t(x)));
 const SUNC = [['#FFE066', '#FF9A3D', '#FF2A6D'], ['#FFB13D', '#FF6A3D', '#E0306E'], ['#FF8A5B', '#E2487F', '#9B3BFF'], ['#C26AD8', '#7A4BE0', '#3D6BE0'], ['#6A6AE8', '#3D4FC8', '#2DBFE6']];
 const LIT = [['#FFE066', '#FFB13D'], ['#FFB13D', '#FF6A3D'], ['#FF6A8A', '#FF2A6D'], ['#D6A8FF', '#A57BFF']];
 const F0 = 87.5, F1 = 108;
@@ -72,7 +73,7 @@ const D = {
 D.s = D.target = D.lvl;
 const vis = () => !!D.view?.isConnected && !D.view.hidden && D.view.classList.contains('dem');
 const key = () => `${D.lvl}-${D.slot}`;
-const stationNom = () => ST[D.lvl][D.slot];
+const stationNom = () => ST[D.lvl][D.slot], stationNomFr = () => ST_FR[D.lvl][D.slot];
 const freq = () => FQ[D.lvl][D.slot];
 const save = () => store.set('app.dem', { lvl: D.lvl, slot: D.slot });
 /** Pour l'accueil : la station réglée (nom, fréquence). */
@@ -590,7 +591,7 @@ function lancer(depuis) {
   const items = st.items.filter(it => !alreadyKnown(it));
   D.stations.delete(key());   // la prochaine fois, une nouvelle sélection
   const start = Math.max(0, depuis ? items.findIndex(x => x.key === depuis) : 0);
-  setQueue(items, { start, ctx: { label: `${fr(_t("Demain · {0} {1} FM"), [stationNom(), freq().toFixed(1)])}`, world: 'demain', station: key() }, autoplay: true });
+  setQueue(items, { start, ctx: { label: `${fr("Demain · {0} {1} FM", [stationNomFr(), freq().toFixed(1)])}`, world: 'demain', station: key() }, autoplay: true });
   retenir(items.slice(start, start + 1));
   paintRadio();
 }

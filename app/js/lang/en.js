@@ -1155,6 +1155,7 @@ export default {
 "<i>{0}</i> · {1}e du monde le {2}, sorti du classement depuis.": "<i>{0}</i> · #{1} in the world on {2}, out of the chart since.",
 "▶ Un dernier tour": "▶ One last spin",
 "<b>Un titre discret</b>": "<b>A low-key song</b>",
+"{0}e du monde le {1}, sorti du classement depuis.": "#{0} in the world on {1}, out of the chart since.",
 "{0}e du monde le {1}, parti sans laisser d’adresse.": "#{0} in the world on {1}, left without a forwarding address.",
 "Offres": "Offers",
 "{N}, {AB} abonnés, cherche oreilles curieuses pour longue relation.": "{N}, {AB} followers, seeks curious ears for a long relationship.",

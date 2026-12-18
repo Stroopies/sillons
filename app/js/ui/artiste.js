@@ -2,18 +2,18 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { emit, on } from '../events.js?v=2026.12.18-33';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-33';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-33';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-33';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-33';
-import { toast } from './toast.js?v=2026.12.18-33';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-33';
-import * as base from '../base.js?v=2026.12.18-33';
-import { VERSION } from '../version.js?v=2026.12.18-33';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-33';
+import { $, esc, norm } from '../util.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { emit, on } from '../events.js?v=2026.12.18-36';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-36';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-36';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-36';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-36';
+import { toast } from './toast.js?v=2026.12.18-36';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-36';
+import * as base from '../base.js?v=2026.12.18-36';
+import { VERSION } from '../version.js?v=2026.12.18-36';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-36';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -254,7 +254,7 @@ function jouer(liste, i, alea = false) {
   if (!L.length) return;
   // le titre touché d'abord, puis la suite de la liste, puis le début : toute la liste s'enchaîne
   L = alea ? L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L.slice(i).concat(L.slice(0, i));
-  setQueue(L, { ctx: { label: `${fr(_t("Artiste · {0}{1}"), [nom, alea ? (" " + _t("· aléatoire") + "") : ''])}`, world: 'artiste' }, start: 0, autoplay: true });
+  setQueue(L, { ctx: { label: `${fr("Artiste · {0}{1}", [nom, alea ? " · aléatoire" : ''])}`, world: 'artiste' }, start: 0, autoplay: true });
 }
 function enCours() {
   if (!sh || sh.hidden) return;

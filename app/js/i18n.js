@@ -11,7 +11,7 @@
 export const LANGUES = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português (Brasil)' };
 export const PRETES = ['fr', 'en'];   // langues proposées dans le réglage (les autres arrivent une par une)
 const LOCALE = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', xx: 'fr-FR' };
-const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-33') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
+const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-36') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
 
 const lire = k => { try { return JSON.parse(localStorage.getItem('sillons.' + k)); } catch { return null; } };
 function choisir() {
@@ -51,7 +51,7 @@ export function t(s, v) {
 export const fr = (s, v) => remplir(s, v);
 // formes connues des libellés enregistrés ; les morceaux variables sont traduits à leur tour (villes, pays…)
 const FORMES = ['Aujourd’hui · Top 50 {0}', 'Aujourd’hui · {0} · {1}', 'Aujourd’hui · {0}', 'Ailleurs · {0}', 'Artiste · {0} · aléatoire', 'Artiste · {0}',
-  'Playlist · {0} (aléatoire)', 'Tes notes · {0}', 'Hier · {0}', '{0}, {1}'];
+  'Playlist · {0} (aléatoire)', 'Tes notes · {0}', 'Hier · {0}', 'Demain · {0} {1} FM', '{0}, {1}'];
 let PAYS_FR = null;
 const morceau = x => {
   if (DICT[x] != null || PSEUDO) return t(x);

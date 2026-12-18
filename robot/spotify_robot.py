@@ -1236,7 +1236,23 @@ def ecrire_tout(R, journal, meta, conf):
                 t["ia"] = 1
             else:
                 t.pop("ia", None)
-    tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": gen, "pays": R["classements"], "viral": R["viraux"]})
+    # noms des titres passés par le top mondial ces derniers jours : la rubrique « Ils quittent le top » doit
+    # pouvoir nommer un titre sorti du classement, même sur un appareil qui ne l'avait pas vu (au plus 300, les plus récents)
+    noms = {}
+    def _note(t):
+        u = t.get("uri") or ""
+        if u.startswith("spotify:track:") and t.get("titre"):
+            ar = (t.get("artistes") or [{}])[0]
+            noms[u.split(":")[-1]] = [t["titre"], ar.get("nom", "") if isinstance(ar, dict) else "", u]
+    for i, v in (charts_prec.get("noms") or {}).items():
+        if isinstance(v, list) and len(v) >= 3:
+            noms[i] = v
+    for t in ((charts_prec.get("pays") or {}).get("global") or {}).get("titres") or []:
+        _note(t)
+    for t in ((R["classements"] or {}).get("global") or {}).get("titres") or []:
+        _note(t)
+    noms = dict(list(noms.items())[-300:])
+    tailles["charts.json"] = ecrire_json(SORTIE / "charts.json", {"genere_le": gen, "pays": R["classements"], "viral": R["viraux"], "noms": noms})
 
     # rang dans son pays (auditeurs/mois), pour chaque pays d'origine connu (Wikidata) : { iso: [rang, nombre d'artistes classés] }
     par_pays = {}

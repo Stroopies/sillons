@@ -4,25 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-33';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-33';
-import { on } from '../events.js?v=2026.12.18-33';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-33';
-import { getRate, R } from '../rates.js?v=2026.12.18-33';
-import { store } from '../store.js?v=2026.12.18-33';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-33';
-import { meLink } from './header.js?v=2026.12.18-33';
-import { love, nope } from './gestes.js?v=2026.12.18-33';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-33';
-import { entrerMonde } from './transition.js?v=2026.12.18-33';
-import { openGuide } from './guide.js?v=2026.12.18-33';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-33';
-import { cached } from '../surprise.js?v=2026.12.18-33';
-import { NAME } from '../archives.js?v=2026.12.18-33';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-33';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-36';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-36';
+import { on } from '../events.js?v=2026.12.18-36';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-36';
+import { getRate, R } from '../rates.js?v=2026.12.18-36';
+import { store } from '../store.js?v=2026.12.18-36';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-36';
+import { meLink } from './header.js?v=2026.12.18-36';
+import { love, nope } from './gestes.js?v=2026.12.18-36';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-36';
+import { entrerMonde } from './transition.js?v=2026.12.18-36';
+import { openGuide } from './guide.js?v=2026.12.18-36';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-36';
+import { cached } from '../surprise.js?v=2026.12.18-36';
+import { NAME } from '../archives.js?v=2026.12.18-36';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-36';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-33').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-36').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -209,7 +209,7 @@ const GL = {
   profil: '<path d="M12 19.5s-7-4.5-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.1-7 9.6-7 9.6z"/>',
 };
 const glyphe = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k] || GL.profil}</g></svg>`;
-const LIB = { jaime: fr(_t("Mes notes · J’aime (aléatoire)")), likes: fr(_t("Playlist · Titres likés (aléatoire)")) };
+const LIB = { jaime: fr("Mes notes · J’aime (aléatoire)"), likes: fr("Playlist · Titres likés (aléatoire)") };
 const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why });
 function listeJaime() { return Object.values(R.rates).filter(e => e.r === 'like').map(e => enItem(e, _t("Tes notes · J’aime"))); }
 function listeLikes() { return (R.likes || []).map(l => enItem({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }, _t("Ta playlist · Titres likés"))); }
@@ -294,7 +294,7 @@ function lancerRaccourci(b) {
 // ---------------- liaisons ----------------
 function relancerSurprise() {
   const c = cached();
-  if (c) setQueue(c, { ctx: { label: fr(_t("Surprends-moi")), world: 'accueil' }, autoplay: true });
+  if (c) setQueue(c, { ctx: { label: fr("Surprends-moi"), world: 'accueil' }, autoplay: true });
   else document.dispatchEvent(new CustomEvent('retry'));
 }
 function toucherDisque() {
