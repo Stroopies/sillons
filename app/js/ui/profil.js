@@ -3,28 +3,28 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-39';
-import { on, emit } from '../events.js?v=2026.12.18-39';
-import { store, session } from '../store.js?v=2026.12.18-39';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-39';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-39';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-39';
-import { lancements } from '../lancements.js?v=2026.12.18-39';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-39';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-39';
-import { header } from './header.js?v=2026.12.18-39';
-import { toast } from './toast.js?v=2026.12.18-39';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-39';
-import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-39';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-39';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-39';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-39';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-39';
-import { proposerArtistes } from './suggestions.js?v=2026.12.18-39';
-import { discHtml } from './lecteur.js?v=2026.12.18-39';
-import { cachedCount } from '../releases.js?v=2026.12.18-39';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-39';
-import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.18-39';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.18-46';
+import { on, emit } from '../events.js?v=2026.12.18-46';
+import { store, session } from '../store.js?v=2026.12.18-46';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.18-46';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.18-46';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.18-46';
+import { lancements } from '../lancements.js?v=2026.12.18-46';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.18-46';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.18-46';
+import { header } from './header.js?v=2026.12.18-46';
+import { toast } from './toast.js?v=2026.12.18-46';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-46';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.18-46';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.18-46';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.18-46';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.18-46';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.18-46';
+import { proposerArtistes } from './suggestions.js?v=2026.12.18-46';
+import { discHtml } from './lecteur.js?v=2026.12.18-46';
+import { cachedCount } from '../releases.js?v=2026.12.18-46';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.18-46';
+import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.18-46';
 
 const LAB = { like: _t("J’aime"), meh: _t("Mitigé"), dislike: _t("J’aime pas") };
 // les quatre mondes, aux couleurs du logo
@@ -162,7 +162,7 @@ function paysHtml() {
   const lignes = top.map(([iso, n], i) => GEO[iso]
     ? `<li><button type="button" data-pays="${esc(iso)}" aria-label="${_t("{0} : {1} titres aimés. Ouvrir sa station dans Ailleurs", [esc(nomPays(iso)), nfr(n)])}"><span>${esc(nomPays(iso))}</span><s>${barre(n, !i)}</s><em>${nfr(n)}</em></button></li>`
     : `<li><div class="pr"><span>${esc(nomPays(iso))}</span><s>${barre(n, !i)}</s><em>${nfr(n)}</em></div></li>`).join('');
-  return `<ul class="pays">${lignes}${nR ? `<li><div class="pr au"><span>${_t("{0} autre{1} pays", [reste.length, reste.length > 1 ? 's' : ''])}</span><s></s><em>${nfr(nR)}</em></div></li>` : ''}</ul>
+  return `<ul class="pays">${lignes}${nR ? `<li><div class="pr au"><span>${tn(reste.length, '{n} autre pays', '{n} autres pays')}</span><s></s><em>${nfr(nR)}</em></div></li>` : ''}</ul>
     <p class="pays-n">${_t("{0} titres situés sur {1}{2}{3}. Touche un pays pour sa station.", [nfr(connus), nfr(total), inconnus ? ` ${_t("· {0} sans pays connu (ignorés)", [nfr(inconnus)])}` : '', enAttente ? ` · <span role="status">${_t("{0} en cours d’analyse", [nfr(enAttente)])}</span>` : ''])}</p>`;
 }
 let NOMS = null;
@@ -219,7 +219,7 @@ function b2() {
   }
   const pls = plsTriees();
   const etat = ui.pls == null ? `<p class="muted" role="status">${_t("Chargement de tes playlists…")}</p>` : ui.pls.err ? `<p class="muted">${esc(ui.pls.err)}</p>` : !pls.length ? `<p class="hint">${_t("Aucune playlist sur ton compte Spotify.")}</p>` : '';
-  return `${pls.length ? `<ul class="pl-l">${pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i" ${safeImg(p.img) ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><span class="pl-t"><b>${esc(p.nom)}</b><small>${_t("{0} titre{1}{2}", [nfr(p.n), p.n > 1 ? 's' : '', p.vu ? ' · ' + quand(p.vu) : ''])}</small></span>${I('chev', 'cv')}</button></li>`).join('')}</ul>` : ''}${etat}`;
+  return `${pls.length ? `<ul class="pl-l">${pls.map((p, i) => `<li><button type="button" class="pl-b" data-pl="${i}"><span class="pl-i" ${safeImg(p.img) ? `style="background-image:url('${esc(p.img)}')"` : ''}></span><span class="pl-t"><b>${esc(p.nom)}</b><small>${tn(p.n, '{n} titre{0}', '{n} titres{0}', [p.vu ? ' · ' + quand(p.vu) : ''])}</small></span>${I('chev', 'cv')}</button></li>`).join('')}</ul>` : ''}${etat}`;
 }
 function b3() {
   const F = Object.entries(R.follows).sort((a, b) => a[1].name.localeCompare(b[1].name, 'fr'));
@@ -291,7 +291,7 @@ function reglages(me) {
       <p><a class="pill" href="../?labo">${_t("Ouvrir le Labo (ancienne app) {0}", [ic('ext')])}</a></p></div>`;
   return `<div class="reg">
     ${groupe('ecoute', 'speaker', _t("Écoute"), `${_t("{0} par défaut{1}{2}", [src === 'spotify' ? 'Spotify' : _t("Extraits 30 s"), spOn() ? (" " + _t("· J’aime") + " ") + (auto ? _t("envoyés") : _t("non envoyés")) + (" " + _t("à Spotify") + "") : '', profile.paused ? (" " + _t("· pour quelqu’un d’autre") + "") : ''])}`, ecoute)}
-    ${groupe('pas', 'nope', _t("Ce que je ne veux pas entendre"), ex.length || nIA ? `${_t("{0} exclusion{1} · {2} artiste{3} IA signalé{4}", [ex.length, ex.length > 1 ? 's' : '', nIA, nIA > 1 ? 's' : '', nIA > 1 ? 's' : ''])}` : _t("Rien d’écarté · la musique IA est toujours filtrée"), pas)}
+    ${groupe('pas', 'nope', _t("Ce que je ne veux pas entendre"), ex.length || nIA ? `${tn(ex.length, '{n} exclusion', '{n} exclusions')} · ${tn(nIA, '{n} artiste IA signalé', '{n} artistes IA signalés')}` : _t("Rien d’écarté · la musique IA est toujours filtrée"), pas)}
     ${groupe('auj', 'news', _t("Aujourd’hui"), `${_t("Sorties sur {0}{1}", [DUREES.find(d => d[0] === du)?.[1] || du + ' jours', cach ? (" " + _t("· titres notés cachés") + "") : ''])}`, auj)}
     ${groupe('appli', 'app', _t("Appli"), `${_t("Animations, installer, guide · v{0}", [esc(VERSION)])}`, appli)}
     ${dev() ? groupe('avance', 'code', _t("Avancé"), `${_t("Synchro GitHub{0}, diagnostic Spotify, le Labo", [ghOn() ? ' (active)' : ''])}`, avance) : ''}
@@ -361,7 +361,7 @@ function draw() {
     <section class="hero" data-z="hero" aria-labelledby="pfNom">
       <h1 class="sr" id="pfNom">${_t("Profil de {0}", [esc(nom || 'toi')])}</h1>
       ${disque(parts, nom, photo)}
-      <p class="cap">${_t("{0}{1} note{2}", [since ? `${_t("Pressé depuis {0} ·", [esc(since)])} ` : !c.total ? ("" + _t("Disque vierge ·") + " ") : '', nfr(c.total), c.total > 1 ? 's' : ''])}</p>
+      <p class="cap">${(since ? `${_t("Pressé depuis {0} ·", [esc(since)])} ` : !c.total ? ("" + _t("Disque vierge ·") + " ") : '') + tn(c.total, '{n} note', '{n} notes')}</p>
       ${parts ? `<ul class="leg" aria-label="${_t("Part de chaque monde dans ce que tu lances et écoutes")}">${parts.map(p => `<li><a href="#/${p.k}"><i style="background:${p.col}"></i>${p.nom} <b>${p.pc} %</b></a></li>`).join('')}</ul>
         <p class="leg-n">${_t("La part de chaque monde dans ce que tu lances et écoutes dans Sillons.")}</p>`
       : `<p class="leg-v">${_t("Écoute dans les quatre mondes : ton disque prendra leurs couleurs.")}</p>`}
@@ -372,9 +372,9 @@ function draw() {
     <div class="fbl" role="group" aria-labelledby="fbH">
       ${rangee('b1', 'B1', `<span class="cvl">${ic('heartFull')}</span>`, _t("Titres likés"), nLk ? `${tn(nLk, '{n} titre', '{n} titres')}` : `<span class="hint">${_t("Touche ♥ dans le lecteur pour remplir ta face B.")}</span>`, b1,
         nLk ? `<button type="button" class="go2 p" id="likesPlay" aria-label="${_t("Lecture aléatoire de tes titres likés")}">${I('shuffle')}</button>${chevB('b1', _t("tes titres likés"))}` : '')}
-      ${rangee('b2', 'B2', spOn() && Array.isArray(ui.pls) && ui.pls.some(p => safeImg(p.img)) ? `<span class="stack">${plsTriees().filter(p => safeImg(p.img)).slice(0, 3).map(p => `<span class="cv" style="background-image:url('${esc(p.img)}')"></span>`).join('')}</span>` : `<span class="cvn">${I('list')}</span>`, _t("Mes playlists"), spOn() ? (nPl != null ? `${_t("{0} playlist{1} Spotify", [nfr(nPl), nPl > 1 ? 's' : ''])}` : _t("Tes playlists Spotify")) : `<span class="hint">${_t("Relie Spotify pour les retrouver ici.")}</span>`, b2)}
-      ${rangee('b3', 'B3', faces.length ? `<span class="faces">${faces.map((f, i) => `<i style="${safeImg(f.pic) ? `background-image:url('${esc(f.pic)}')` : `background:${['#E9DAC2', '#FF8A5C', '#D9B45A'][i]}`}">${safeImg(f.pic) ? '' : esc((f.name || '?')[0].toUpperCase())}</i>`).join('')}</span>` : `<span class="cvn">${I('user')}</span>`, _t("Artistes suivis"), nF ? `${tn(nF, '{n} suivi', '{n} suivis')}${nRel ? ` ${_t("· {0} sortie{1} neuve{2}", [nRel, nRel > 1 ? 's' : '', nRel > 1 ? 's' : ''])}` : ''}` : `<span class="hint">${_t("« Suivre » un artiste : ses sorties arrivent dans le journal.")}</span>`, b3)}
-      ${rangee('b4', 'B4', `<span class="cvn">${I('notes')}</span>`, _t("Mes notes"), c.total ? `${_t("{0} J’aime · {1} mitigé{2} · {3} J’aime pas", [nfr(c.like), nfr(c.meh), c.meh > 1 ? 's' : '', nfr(c.dislike)])}` : `<span class="hint">${_t("J’aime, Mitigé ou J’aime pas : tout ce que tu notes.")}</span>`, () => b4(c),
+      ${rangee('b2', 'B2', spOn() && Array.isArray(ui.pls) && ui.pls.some(p => safeImg(p.img)) ? `<span class="stack">${plsTriees().filter(p => safeImg(p.img)).slice(0, 3).map(p => `<span class="cv" style="background-image:url('${esc(p.img)}')"></span>`).join('')}</span>` : `<span class="cvn">${I('list')}</span>`, _t("Mes playlists"), spOn() ? (nPl != null ? `${tn(nPl, '{n} playlist Spotify', '{n} playlists Spotify')}` : _t("Tes playlists Spotify")) : `<span class="hint">${_t("Relie Spotify pour les retrouver ici.")}</span>`, b2)}
+      ${rangee('b3', 'B3', faces.length ? `<span class="faces">${faces.map((f, i) => `<i style="${safeImg(f.pic) ? `background-image:url('${esc(f.pic)}')` : `background:${['#E9DAC2', '#FF8A5C', '#D9B45A'][i]}`}">${safeImg(f.pic) ? '' : esc((f.name || '?')[0].toUpperCase())}</i>`).join('')}</span>` : `<span class="cvn">${I('user')}</span>`, _t("Artistes suivis"), nF ? `${tn(nF, '{n} suivi', '{n} suivis')}${nRel ? ` ${tn(nRel, '· {n} sortie neuve', '· {n} sorties neuves')}` : ''}` : `<span class="hint">${_t("« Suivre » un artiste : ses sorties arrivent dans le journal.")}</span>`, b3)}
+      ${rangee('b4', 'B4', `<span class="cvn">${I('notes')}</span>`, _t("Mes notes"), c.total ? `${_t("{0} J’aime", [nfr(c.like)])} · ${tn(c.meh, '{n} mitigé', '{n} mitigés')} · ${_t("{0} J’aime pas", [nfr(c.dislike)])}` : `<span class="hint">${_t("J’aime, Mitigé ou J’aime pas : tout ce que tu notes.")}</span>`, () => b4(c),
         c.total ? `<button type="button" class="go2 p" id="notesShuffle" aria-label="${_t("Lecture aléatoire de mes notes {0}", [LAB[ui.tab]])}">${I('shuffle')}</button>${chevB('b4', 'mes notes')}` : '')}
     </div>
 
@@ -436,7 +436,7 @@ async function ouvrirPlaylist(i) {
 /** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
 function ouvrirPays(iso) {
   if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso });
-  import('../mondes/ailleurs.js?v=2026.12.18-39').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
+  import('../mondes/ailleurs.js?v=2026.12.18-46').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 

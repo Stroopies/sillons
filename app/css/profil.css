@@ -325,4 +325,7 @@ html.rm dialog.sugg,html.rm .sugg *{animation:none!important;transition:none!imp
 @media (max-width:360px){.P .li{flex-wrap:wrap}.P .li>.pill{margin-left:auto}}
 .P .lien-x{all:unset;cursor:pointer;font-size:13px;color:#E8A08A;text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:32px}
 .P .lien-x:focus-visible{outline:2px solid #E9C9A0;outline-offset:2px}
-.P .sw2.lng{flex-wrap:wrap;height:auto;min-height:40px}
+/* langues : une grille de pastilles séparées (six choix ne tiennent pas dans un interrupteur) */
+.P .sw2.lng{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;height:auto;border:0;border-radius:0;background:none;overflow:visible;padding:0;width:100%}
+.P .sw2.lng button{border:1.5px solid rgba(255,226,190,.45);border-radius:999px;padding:0 12px;white-space:nowrap;min-width:0}
+.P .sw2.lng button[aria-pressed="true"]{border-color:#F5EBDD}

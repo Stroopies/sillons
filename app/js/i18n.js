@@ -8,10 +8,10 @@
 //  - « ?lang=xx » : pseudo-langue de contrôle (textes rallongés de 40 % et encadrés de ⟦ ⟧) pour repérer les
 //    débordements et les textes oubliés avant toute traduction.
 // Changer de langue recharge l'appli (tout est recalculé d'un coup, rien ne reste à moitié traduit).
-export const LANGUES = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português (Brasil)' };
-export const PRETES = ['fr', 'en'];   // langues proposées dans le réglage (les autres arrivent une par une)
+export const LANGUES = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português (BR)' };
+export const PRETES = ['fr', 'en', 'es', 'de', 'pt'];   // langues proposées dans le réglage
 const LOCALE = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', xx: 'fr-FR' };
-const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-39') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
+const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-46'), es: () => import('./lang/es.js?v=2026.12.18-46'), de: () => import('./lang/de.js?v=2026.12.18-46'), pt: () => import('./lang/pt.js?v=2026.12.18-46') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
 
 const lire = k => { try { return JSON.parse(localStorage.getItem('sillons.' + k)); } catch { return null; } };
 function choisir() {
@@ -42,7 +42,10 @@ if (LANGUE !== 'fr' && typeof document.createTreeWalker === 'function') {
 
 const remplir = (s, v) => v == null ? s : s.replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m));
 /** Texte de l'interface dans la langue choisie. s : le texte français ; v : variables ({0}, {1}… ou {nom}). */
+// textes demandés mais absents du dictionnaire (contrôle : window.__sillonsManque dans la console)
+const MANQUE = new Set(); if (LANGUE !== 'fr') globalThis.__sillonsManque = MANQUE;
 export function t(s, v) {
+  if (LANGUE !== 'fr' && !PSEUDO && DICT[s] == null && /[A-Za-zÀ-ÿ]{2}/.test(s)) MANQUE.add(s);
   const r = PSEUDO ? pseudo(s) : DICT[s] ?? s;
   return remplir(r, v);
 }
@@ -77,6 +80,7 @@ const PR = new Intl.PluralRules(LOC);
 /** Pluriel : tn(3, '{n} titre', '{n} titres') ; le dictionnaire peut donner d'autres formes ({ one, other, few… }). */
 export function tn(n, un, plusieurs, v) {
   const cle = un + '|' + plusieurs, d = DICT[cle], f = PR.select(n);
+  if (LANGUE !== 'fr' && !PSEUDO && !d) MANQUE.add(cle);
   let s = PSEUDO ? pseudo(n === 1 ? un : plusieurs) : d ? (d[f] ?? d.other ?? plusieurs) : (n === 1 || (n === 0 && LANGUE === 'fr') ? un : plusieurs);
   return remplir(s, { n: nombre(n), ...(v || {}) });
 }

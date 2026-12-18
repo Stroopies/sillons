@@ -9,21 +9,21 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { on } from '../events.js?v=2026.12.18-39';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-39';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-39';
-import { header } from '../ui/header.js?v=2026.12.18-39';
-import { toast } from '../ui/toast.js?v=2026.12.18-39';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-39';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-39';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-39';
-import { distances } from '../gouts.js?v=2026.12.18-39';
-import * as base from '../base.js?v=2026.12.18-39';
-import { VERSION } from '../version.js?v=2026.12.18-39';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-39';
-import { t as _t, fr, tl, LOC, pays } from '../i18n.js?v=2026.12.18-39';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { on } from '../events.js?v=2026.12.18-46';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-46';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-46';
+import { header } from '../ui/header.js?v=2026.12.18-46';
+import { toast } from '../ui/toast.js?v=2026.12.18-46';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-46';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-46';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-46';
+import { distances } from '../gouts.js?v=2026.12.18-46';
+import * as base from '../base.js?v=2026.12.18-46';
+import { VERSION } from '../version.js?v=2026.12.18-46';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-46';
+import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-46';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -214,7 +214,7 @@ function dessiner() {
     <div class="unebox">
       <div class="top" ${plie ? 'role="button" tabindex="0" aria-label="Déplier le journal"' : ''}>
         <div class="mhead">
-          <div class="ear"><small>${_t("Météo des charts")}</small><b>${meteo[0] ? meteo[0].temp + '°' : '–'}</b><i>${meteo[0] ? esc(meteo[0].nom) + (" " + _t("au beau fixe") + "") : 'en attente'}</i></div>
+          <div class="ear"><small>${_t("Météo des charts")}</small><b>${meteo[0] ? meteo[0].temp + '°' : '–'}</b><i>${meteo[0] ? esc(meteo[0].nom) + (" " + _t("au beau fixe") + "") : _t("en attente")}</i></div>
           <div class="mt"><small>${_t("Le Quotidien")}</small><span class="name ink">${_t("SILLONS")}</span></div>
           <div class="ear"><small>${_t("Prix")}</small>${_t("<b>30 s</b><i>d’écoute, pas un sou</i>")}</div>
         </div>
@@ -456,7 +456,7 @@ function sansEclair(root) {
 function ouvrirToutes(from) {
   const w = surcouche('allr', `<div class="ov allr" role="dialog" aria-modal="true" aria-label="${_t("Toutes les sorties")}"><div class="dim"></div><div class="fond" aria-hidden="true"></div><div class="scroll"><div class="sheetx">
     <div style="text-align:center;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">${_t("Page spéciale")}</div><h2>${_t("Toutes les sorties")}</h2>
-    <div class="sub">${J.S.mines.length ? `${_t("{0} nouveautés de tes artistes, {1}, de la plus proche de tes goûts à la moins proche", [J.S.toutes.length, (DUREES.find(d => d[0] === J.duree)?.[1] || '').replace(/^/, 'sur ')])}` : `${_t("{0} nouveautés d’artistes des classements", [J.S.toutes.length])}`}</div>
+    <div class="sub">${J.S.mines.length ? `${_t("{0} nouveautés de tes artistes, {1}, de la plus proche de tes goûts à la moins proche", [J.S.toutes.length, _t("sur {0}", [DUREES.find(d => d[0] === J.duree)?.[1] || ''])])}` : `${_t("{0} nouveautés d’artistes des classements", [J.S.toutes.length])}`}</div>
     <div class="rcols">${J.S.toutes.map((r, i) => carteSortie(r, i === 0)).join('')}</div></div></div>
     <div class="remo" aria-hidden="true"><i class="op"></i></div><div class="feuille" aria-hidden="true"><i class="fs"></i></div><button type="button" class="x" aria-label="${_t("Fermer la page des sorties")}">✕</button></div>`);
   // la page spéciale a la largeur de la page du journal qu'elle remplace : la page tourne sur une page de même taille
@@ -545,7 +545,7 @@ async function ouvrirSortie(uri, from) {
   if (enTop.length) body.push(`${_t("La sortie est déjà dans le Top 50 {0}{1}.", [enTop.slice(0, 4).map(nomC).join(', '), enTop.length > 4 ? (" " + _t("et d’autres") + "") : ''])}`);
   else if (r.tops?.length) body.push(`${_t("On retrouve {0} aujourd’hui dans le Top 50 {1}.", [r.an, r.tops.map(nomC).join(', ')])}`);
   else if (J.charts?.pays) body.push(`${_t("{0} n’est dans aucun Top 50 du jour : à toi de juger.", [r.an])}`);
-  if (S0.trouve) body.push(r.type === 'single' ? _t("Le titre est à écouter ci-dessous.") : `${_t("{0} titre{1}, dans l’ordre {2}.", [L.length, L.length > 1 ? 's' : '', r.type === 'ep' ? _t("de l’EP") : _t("de l’album")])}`);
+  if (S0.trouve) body.push(r.type === 'single' ? _t("Le titre est à écouter ci-dessous.") : `${r.type === 'ep' ? tn(L.length, '{n} titre, dans l’ordre de l’EP.', '{n} titres, dans l’ordre de l’EP.') : tn(L.length, '{n} titre, dans l’ordre de l’album.', '{n} titres, dans l’ordre de l’album.')}`);
   else body.push(_t("Cette sortie n’est pas encore en écoute ici."));
   const mm = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
   const spAlb = spLien(r.uri), sp = P.src === 'spotify';

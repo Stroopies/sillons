@@ -9,27 +9,27 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-39';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-39';
-import { on as surEvt } from '../events.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { canon } from '../synchro.js?v=2026.12.18-39';
-import { on } from '../events.js?v=2026.12.18-39';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-39';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-39';
-import { header } from '../ui/header.js?v=2026.12.18-39';
-import { toast } from '../ui/toast.js?v=2026.12.18-39';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-39';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-39';
-import * as base from '../base.js?v=2026.12.18-39';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-39';
-import { distances } from '../gouts.js?v=2026.12.18-39';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-39';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-39';
-import { NU } from '../nuage.js?v=2026.12.18-39';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-39';
-import { VERSION } from '../version.js?v=2026.12.18-39';
-import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-39';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-46';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-46';
+import { on as surEvt } from '../events.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { canon } from '../synchro.js?v=2026.12.18-46';
+import { on } from '../events.js?v=2026.12.18-46';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-46';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-46';
+import { header } from '../ui/header.js?v=2026.12.18-46';
+import { toast } from '../ui/toast.js?v=2026.12.18-46';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-46';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-46';
+import * as base from '../base.js?v=2026.12.18-46';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-46';
+import { distances } from '../gouts.js?v=2026.12.18-46';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-46';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-46';
+import { NU } from '../nuage.js?v=2026.12.18-46';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-46';
+import { VERSION } from '../version.js?v=2026.12.18-46';
+import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-46';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -999,7 +999,7 @@ function paginer() {
   for (const v of B.views) for (const el of v) { const a = n, b = B.mode === 'd' && v.length === 1 ? n + 1 : n; n = b + 1; el._no = [a, b]; }
   B.tot = n - 1;
   for (const v of B.views) for (const el of v) { const [a, b] = el._no;
-    el.setAttribute('aria-label', `${_t("{0}{1}, {2} sur {3}", [el.dataset.t, +el.dataset.k ? ' (suite)' : '', a === b ? `page ${a}` : `${_t("pages {0} et {1}", [a, b])}`, B.tot])}`);
+    el.setAttribute('aria-label', `${_t("{0}{1}, {2} sur {3}", [el.dataset.t, +el.dataset.k ? ` (${_t("suite")})` : '', a === b ? _t("page {0}", [a]) : `${_t("pages {0} et {1}", [a, b])}`, B.tot])}`);
     $('.pp-no', el).textContent = a === b ? `— ${a} —` : `— ${a} · ${b} —`; }
   // on reste sur la même page (ou la dernière de la même rubrique)
   let vi = 0;

@@ -142,6 +142,8 @@ html.rm .h-bg.b6 .halo{animation:none}
 .h-strip{position:absolute;left:50%;top:15px;display:flex;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .h-strip button{width:112px;height:40px;border:0;background:none;color:var(--dl-ink);font:var(--dl-w) var(--dl-fs)/1.1 var(--dl-f);letter-spacing:.06em;text-transform:uppercase;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap;overflow:hidden}
 .h-strip button.lg{font-size:max(12px,calc(var(--dl-fs) * .86));letter-spacing:.02em}
+/* noms très longs (Vereinigte Staaten, Reino Unido…) : sur deux lignes plutôt que coupés */
+.h-strip button.xl{white-space:normal;line-height:1.02;font-size:12px;letter-spacing:.01em;text-align:center;padding:0 4px}
 .h-strip button small{font:500 12px/1 var(--f-ui);letter-spacing:.03em;text-transform:none;opacity:.9;margin-top:3px}
 .h-strip button[aria-pressed="true"]{color:var(--dl-on)}
 .hier[data-e="2"] .h-strip button[aria-pressed="true"]{text-shadow:0 0 10px rgba(255,180,80,.7)}

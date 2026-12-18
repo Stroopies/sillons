@@ -2,18 +2,18 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { emit, on } from '../events.js?v=2026.12.18-39';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-39';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-39';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-39';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-39';
-import { toast } from './toast.js?v=2026.12.18-39';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-39';
-import * as base from '../base.js?v=2026.12.18-39';
-import { VERSION } from '../version.js?v=2026.12.18-39';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-39';
+import { $, esc, norm } from '../util.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { emit, on } from '../events.js?v=2026.12.18-46';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-46';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-46';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-46';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-46';
+import { toast } from './toast.js?v=2026.12.18-46';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-46';
+import * as base from '../base.js?v=2026.12.18-46';
+import { VERSION } from '../version.js?v=2026.12.18-46';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-46';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -377,7 +377,7 @@ function ligne(t, i, attr) {
 function toiHtml(o) {
   const N = notesDe(o.nom), c = { like: 0, meh: 0, dislike: 0 }; for (const e of N) if (c[e.r] != null) c[e.r]++;
   const k = suivi({ nom: o.nom, dzId: o.fiche?.deezer_artiste }), f = k ? R.follows[k] : null;
-  const bits = [c.like ? `<span class="like">♥ ${pl(c.like, _t("titre aimé"), _t("titres aimés"))}</span>` : '', c.meh ? `<span>≈ ${pl(c.meh, _t("mitigé"), _t("mitigés"))}</span>` : '', c.dislike ? `<span>✕ ${pl(c.dislike, _t("pas aimé"), _t("pas aimés"))}</span>` : '',
+  const bits = [c.like ? `<span class="like">♥ ${pl(c.like, 'titre aimé', 'titres aimés')}</span>` : '', c.meh ? `<span>≈ ${pl(c.meh, 'mitigé', 'mitigés')}</span>` : '', c.dislike ? `<span>✕ ${pl(c.dislike, 'pas aimé', 'pas aimés')}</span>` : '',
     f?.at ? `<span>${_t("suivi depuis {0}", [moisAn(f.at)])}</span>` : ''].filter(Boolean);
   return bits.length ? `<p class="a-toi">${_t("<b>Toi &amp; {0}</b>{1}", [esc(o.nom), bits.join('')])}</p>` : '<p class="a-toi vide" hidden></p>';
 }

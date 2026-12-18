@@ -3,17 +3,17 @@
 // tes écoutes dans Sillons (app.listens) et tes artistes les plus écoutés sur Spotify (court et moyen terme) ;
 // tes abonnements Spotify n'entrent pas en compte. Ceux que tu suis déjà dans Sillons sont cochés ; les suggestions
 // ne le sont pas. Valider suit les cases cochées et ne suit plus les cases décochées (dans Sillons seulement).
-import { esc, norm, safeImg } from '../util.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { teinteBarre } from './couches.js?v=2026.12.18-39';
-import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-39';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-39';
-import { titresAimes } from '../origines.js?v=2026.12.18-39';
-import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-39';
-import { idParNom, artistes as fichesArtistes } from '../base.js?v=2026.12.18-39';
-import { dz } from '../deezer.js?v=2026.12.18-39';
-import { toast } from './toast.js?v=2026.12.18-39';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-39';
+import { esc, norm, safeImg } from '../util.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { teinteBarre } from './couches.js?v=2026.12.18-46';
+import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-46';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-46';
+import { titresAimes } from '../origines.js?v=2026.12.18-46';
+import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-46';
+import { idParNom, artistes as fichesArtistes } from '../base.js?v=2026.12.18-46';
+import { dz } from '../deezer.js?v=2026.12.18-46';
+import { toast } from './toast.js?v=2026.12.18-46';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-46';
 
 const FAIT = 'app.suggestionsVues', MAX = 36;
 const pl = (n, s) => tn(n, `{n} ${s}`, `{n} ${s}s`);
@@ -100,7 +100,7 @@ export async function proposerArtistes({ auto = false } = {}) {
       const plus = await suivreEnLot(L.filter(a => !a.cle && a.coche).map(a => ({ nom: a.nom, spId: a.spId })));
       dlg.close();
       const voulu = L.filter(a => !a.cle && a.coche).length;
-      toast([plus && `${_t("Tu suis {0} de plus", [pl(plus, 'artiste')])}`, moins && `${_t("{0} retiré{1}", [pl(moins, 'artiste'), moins > 1 ? 's' : ''])}`].filter(Boolean).join(' · ') + (plus < voulu ? ` ${_t("({0} introuvable{1})", [voulu - plus, voulu - plus > 1 ? 's' : ''])}` : '') || _t("Rien n’a changé."), { err: voulu > 0 && !plus });
+      toast([plus && `${_t("Tu suis {0} de plus", [pl(plus, 'artiste')])}`, moins && `${tn(moins, '{n} artiste retiré', '{n} artistes retirés')}`].filter(Boolean).join(' · ') + (plus < voulu ? ` ${tn(voulu - plus, '({n} introuvable)', '({n} introuvables)')}` : '') || _t("Rien n’a changé."), { err: voulu > 0 && !plus });
     }
   });
   dlg.addEventListener('close', () => dlg?.remove());

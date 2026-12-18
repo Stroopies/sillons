@@ -3,21 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-39';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-39';
-import { on as surEvt } from '../events.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { on } from '../events.js?v=2026.12.18-39';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-39';
-import { header } from '../ui/header.js?v=2026.12.18-39';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-39';
-import { toast } from '../ui/toast.js?v=2026.12.18-39';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-39';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-39';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-39';
-import * as base from '../base.js?v=2026.12.18-39';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-39';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-39';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-46';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-46';
+import { on as surEvt } from '../events.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { on } from '../events.js?v=2026.12.18-46';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-46';
+import { header } from '../ui/header.js?v=2026.12.18-46';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-46';
+import { toast } from '../ui/toast.js?v=2026.12.18-46';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-46';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-46';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-46';
+import * as base from '../base.js?v=2026.12.18-46';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-46';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-46';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -119,7 +119,7 @@ function partagerHier() {
 
 function buildStrip() {
   const st = $('#hStrip'); if (!st) return;
-  st.innerHTML = DIAL.map((q, i) => `<button type="button" data-i="${i}" class="${NAME[q].length > 10 ? 'lg' : ''}">${esc(NAME[q])}</button>`).join('');
+  st.innerHTML = DIAL.map((q, i) => `<button type="button" data-i="${i}" class="${NAME[q].length > 14 ? 'lg xl' : NAME[q].length > 10 ? 'lg' : ''}">${esc(NAME[q])}</button>`).join('');
 }
 
 /**
@@ -218,7 +218,9 @@ function render() {
   $('#hEra').textContent = ERAS[H.era].short;
   const hd = $('#hHd'); hd.innerHTML = `<span><em>${esc(name)}</em>, ${H.year}</span>`;
   const L = name.length; hd.style.setProperty('--kk', L > 12 ? .62 : L > 9 ? .74 : L > 7 ? .84 : L > 5 ? .94 : 1);
-  $('#hGoTx').textContent = H.busy ? `${_t("On cherche {0}, {1}…", [name, H.year])}` : `${_t("Écouter {0}, {1}", [name, H.year])}`;
+  const gt = $('#hGoTx'); gt.textContent = H.busy ? `${_t("On cherche {0}, {1}…", [name, H.year])}` : `${_t("Écouter {0}, {1}", [name, H.year])}`;
+  // nom de pays long (Vereinigte Staaten…) : le bouton garde le pays et l'année, sans le verbe (le ▶ le dit déjà)
+  if (!H.busy && gt.scrollWidth > gt.clientWidth + 1) gt.textContent = `${name}, ${H.year}`;
   $('#hGo').classList.toggle('busy', !!H.busy); $('#hGo').setAttribute('aria-busy', !!H.busy);
   $('#hRange').value = H.year;
   const hit = $('#hHit'); hit.setAttribute('aria-valuenow', H.year); hit.setAttribute('aria-valuetext', `${H.year}, ${ERAS[H.era].short}`);

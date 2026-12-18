@@ -1,4 +1,4 @@
-import { t as _t, LOC } from './i18n.js?v=2026.12.18-39';
+import { t as _t, LOC } from './i18n.js?v=2026.12.18-46';
 // Outils partagés : sélecteurs, échappement HTML, normalisation des noms, icônes, préférences de mouvement.
 
 export const $ = (s, r = document) => r.querySelector(s);

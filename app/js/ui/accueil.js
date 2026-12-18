@@ -4,25 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-39';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-39';
-import { on } from '../events.js?v=2026.12.18-39';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-39';
-import { getRate, R } from '../rates.js?v=2026.12.18-39';
-import { store } from '../store.js?v=2026.12.18-39';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-39';
-import { meLink } from './header.js?v=2026.12.18-39';
-import { love, nope } from './gestes.js?v=2026.12.18-39';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-39';
-import { entrerMonde } from './transition.js?v=2026.12.18-39';
-import { openGuide } from './guide.js?v=2026.12.18-39';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-39';
-import { cached } from '../surprise.js?v=2026.12.18-39';
-import { NAME } from '../archives.js?v=2026.12.18-39';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-39';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-46';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-46';
+import { on } from '../events.js?v=2026.12.18-46';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-46';
+import { getRate, R } from '../rates.js?v=2026.12.18-46';
+import { store } from '../store.js?v=2026.12.18-46';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-46';
+import { meLink } from './header.js?v=2026.12.18-46';
+import { love, nope } from './gestes.js?v=2026.12.18-46';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-46';
+import { entrerMonde } from './transition.js?v=2026.12.18-46';
+import { openGuide } from './guide.js?v=2026.12.18-46';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-46';
+import { cached } from '../surprise.js?v=2026.12.18-46';
+import { NAME } from '../archives.js?v=2026.12.18-46';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-46';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-39').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-46').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -177,9 +177,9 @@ function etiquettes() {
   const h = store.get('app.hier', null), dh = der('hier');
   const hier = h && NAME[h.c] ? { t: `${NAME[h.c]}, ${h.y}`, s: dh ? _t("ta dernière radio") : _t("réglée sur") } : { t: _t("Un pays, une année"), s: _t("ses tubes à la radio") };
   const pp = Object.keys(store.get('app.passeport', {}) || {}).length, da = der('ailleurs');
-  const ail = da ? { t: nomDe(da).t, s: `${_t("dernière escale{0}", [pp ? ` ${_t("· {0} tampon{1}", [pp, pp > 1 ? 's' : ''])}` : ''])}` } : pp ? { t: `${tn(pp, '{n} tampon', '{n} tampons')}`, s: _t("sur ton passeport") } : { t: _t("Passeport vierge"), s: _t("pars où tu veux") };
+  const ail = da ? { t: nomDe(da).t, s: `${_t("dernière escale{0}", [pp ? ` ${tn(pp, '· {n} tampon', '· {n} tampons')}` : ''])}` } : pp ? { t: `${tn(pp, '{n} tampon', '{n} tampons')}`, s: _t("sur ton passeport") } : { t: _t("Passeport vierge"), s: _t("pars où tu veux") };
   const une = store.get('app.auj.une', null), auj0 = new Date().toISOString().slice(0, 10);
-  const auj = home.rel ? { t: `${_t("{0} sortie{1} pour toi", [home.rel, home.rel > 1 ? 's' : ''])}`, s: _t("chez tes artistes") }
+  const auj = home.rel ? { t: `${tn(home.rel, '{n} sortie pour toi', '{n} sorties pour toi')}`, s: _t("chez tes artistes") }
     : une?.jour === auj0 && une.une?.hl ? { t: une.une.hl, s: _t("à la une") } : { t: _t("L’édition du jour"), s: _t("les Top 50 du monde") };
   let dem = { t: _t("Radio Passerelle"), s: _t("tes futurs coups de cœur") };
   try { const d = demainResume(); dem = { t: `${d.nom}`, s: `${_t("{0} FM · ta station", [d.fq.toFixed(1).replace('.', ',')])}` }; } catch { }
