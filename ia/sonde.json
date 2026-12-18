@@ -1,0 +1,638 @@
+{
+ "genere_le": "2026-12-18T00:36:27+00:00",
+ "artistes": {
+  "The Velvet Sundown": {
+   "spotify": {
+    "id": "2GRtyAXWUiisGYub5SGMrb",
+    "bio_extrait": "The Velvet Sundown is a synthetic music project guided by human creative direction, and composed, voiced, and visualized with the support of artificial intelligence.\n\nThis isn’t a trick - it’s a mirror. An ongoing artistic provocation designed to challenge the boundaries of authorship, identity, and",
+    "bio_ia": "forte",
+    "verifie": false,
+    "artiste_marqueurs": [
+     [
+      "onPlatformReputationTrait",
+      "ObjectDict({'verification': ObjectDict({'aiPersona': 'LIKELY', 'isRegistered': True, 'isVerified': False})})"
+     ],
+     [
+      "onPlatformReputationTrait.verification.aiPersona",
+      "LIKELY"
+     ],
+     [
+      "profile.biography.text",
+      "The Velvet Sundown is a synthetic music project guided by human creative direction, and composed, voiced, and visualized with the support of artificial intellig"
+     ],
+     [
+      "relatedContent.discoveredOnV2.items[19].data.name",
+      "AI Blues & Rock Covers"
+     ]
+    ],
+    "credits_marqueurs": [
+     [
+      "trackUnion.creditsTrait",
+      "ObjectDict({'contributors': ObjectDict({'items': [ObjectDict({'aiAttribution': ObjectDict({'hasAiAttribution': False}), "
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution.hasAiAttribution",
+      "False"
+     ]
+    ],
+    "credits_roles": [
+     "Artiste-interprète",
+     "Composition",
+     "Guitare basse (tous types)",
+     "Paroles",
+     "Production exécutive"
+    ],
+    "album_marqueurs": []
+   },
+   "deezer": {
+    "id": 329137451,
+    "artiste_cles": [
+     "id",
+     "link",
+     "name",
+     "nb_album",
+     "nb_fan",
+     "picture",
+     "picture_big",
+     "picture_medium",
+     "picture_small",
+     "picture_xl",
+     "radio",
+     "share",
+     "tracklist",
+     "type"
+    ],
+    "artiste_marqueurs": [],
+    "album_cles": [
+     "artist",
+     "available",
+     "contributors",
+     "cover",
+     "cover_big",
+     "cover_medium",
+     "cover_small",
+     "cover_xl",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "fans",
+     "genre_id",
+     "genres",
+     "id",
+     "label",
+     "link",
+     "md5_image",
+     "nb_tracks",
+     "record_type",
+     "release_date",
+     "share",
+     "title",
+     "tracklist",
+     "tracks",
+     "type",
+     "upc"
+    ],
+    "albums_marqueurs": [
+     [
+      784783191,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ],
+     [
+      774152711,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ]
+    ],
+    "piste_cles": [
+     "album",
+     "artist",
+     "available_countries",
+     "bpm",
+     "contributors",
+     "disk_number",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "gain",
+     "id",
+     "isrc",
+     "link",
+     "md5_image",
+     "preview",
+     "rank",
+     "readable",
+     "release_date",
+     "share",
+     "title",
+     "title_short",
+     "title_version",
+     "track_position",
+     "track_token",
+     "type"
+    ],
+    "pistes_marqueurs": [
+     [
+      3450215811,
+      [
+       [
+        "gain",
+        "-10.6"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ],
+     [
+      3419417451,
+      [
+       [
+        "gain",
+        "-10.9"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  "Breaking Rust": {
+   "spotify": {
+    "id": "3h9rLaviiFj1TeEhdIRpP5",
+    "bio_extrait": "",
+    "bio_ia": null,
+    "verifie": null,
+    "artiste_marqueurs": [
+     [
+      "profile.pinnedItem.thumbnailImage",
+      "ObjectDict({'data': ObjectDict({'sources': [ObjectDict({'url': 'https://image-cdn-ak.spotifycdn.com/image/ab67616d000075"
+     ],
+     [
+      "relatedContent.discoveredOnV2.items[14].data.name",
+      "AI Generated  Blues"
+     ]
+    ],
+    "credits_marqueurs": [
+     [
+      "trackUnion.creditsTrait",
+      "ObjectDict({'contributors': ObjectDict({'items': [ObjectDict({'aiAttribution': ObjectDict({'hasAiAttribution': False}), "
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[5].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[5].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[6].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[6].aiAttribution.hasAiAttribution",
+      "False"
+     ]
+    ],
+    "credits_roles": [
+     "Artiste-interprète",
+     "Autre instrument",
+     "Co-production exécutive",
+     "Composition",
+     "Paroles"
+    ],
+    "album_marqueurs": []
+   },
+   "deezer": {
+    "id": 192289,
+    "artiste_cles": [
+     "id",
+     "link",
+     "name",
+     "nb_album",
+     "nb_fan",
+     "picture",
+     "picture_big",
+     "picture_medium",
+     "picture_small",
+     "picture_xl",
+     "radio",
+     "share",
+     "tracklist",
+     "type"
+    ],
+    "artiste_marqueurs": [],
+    "album_cles": [
+     "artist",
+     "available",
+     "contributors",
+     "cover",
+     "cover_big",
+     "cover_medium",
+     "cover_small",
+     "cover_xl",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "fans",
+     "genre_id",
+     "genres",
+     "id",
+     "label",
+     "link",
+     "md5_image",
+     "nb_tracks",
+     "record_type",
+     "release_date",
+     "share",
+     "title",
+     "tracklist",
+     "tracks",
+     "type",
+     "upc"
+    ],
+    "albums_marqueurs": [
+     [
+      983031321,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ],
+     [
+      618400731,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ]
+    ],
+    "piste_cles": [
+     "album",
+     "artist",
+     "available_countries",
+     "bpm",
+     "contributors",
+     "disk_number",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "gain",
+     "id",
+     "isrc",
+     "link",
+     "md5_image",
+     "preview",
+     "rank",
+     "readable",
+     "release_date",
+     "share",
+     "title",
+     "title_short",
+     "title_version",
+     "track_position",
+     "track_token",
+     "type"
+    ],
+    "pistes_marqueurs": [
+     [
+      4022393701,
+      [
+       [
+        "gain",
+        "-7.8"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ],
+     [
+      2901335101,
+      [
+       [
+        "gain",
+        "-8.4"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  "Xania Monet": {
+   "spotify": {
+    "id": "0YIEJNJUCsjzeWwj8Xh2LD",
+    "bio_extrait": "",
+    "bio_ia": null,
+    "verifie": null,
+    "artiste_marqueurs": [],
+    "credits_marqueurs": [
+     [
+      "trackUnion.creditsTrait",
+      "ObjectDict({'contributors': ObjectDict({'items': [ObjectDict({'aiAttribution': ObjectDict({'hasAiAttribution': False}), "
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[0].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[1].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[2].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[3].aiAttribution.hasAiAttribution",
+      "False"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution",
+      "ObjectDict({'hasAiAttribution': False})"
+     ],
+     [
+      "trackUnion.creditsTrait.contributors.items[4].aiAttribution.hasAiAttribution",
+      "False"
+     ]
+    ],
+    "credits_roles": [
+     "Artiste-interprète",
+     "Auteur·rice",
+     "Composition",
+     "Paroles",
+     "Production"
+    ],
+    "album_marqueurs": []
+   },
+   "deezer": {
+    "id": 336858601,
+    "artiste_cles": [
+     "id",
+     "link",
+     "name",
+     "nb_album",
+     "nb_fan",
+     "picture",
+     "picture_big",
+     "picture_medium",
+     "picture_small",
+     "picture_xl",
+     "radio",
+     "share",
+     "tracklist",
+     "type"
+    ],
+    "artiste_marqueurs": [],
+    "album_cles": [
+     "artist",
+     "available",
+     "contributors",
+     "cover",
+     "cover_big",
+     "cover_medium",
+     "cover_small",
+     "cover_xl",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "fans",
+     "genre_id",
+     "genres",
+     "id",
+     "label",
+     "link",
+     "md5_image",
+     "nb_tracks",
+     "record_type",
+     "release_date",
+     "share",
+     "title",
+     "tracklist",
+     "tracks",
+     "type",
+     "upc"
+    ],
+    "albums_marqueurs": [
+     [
+      1154034381,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ],
+     [
+      1144170091,
+      [
+       [
+        "available",
+        "True"
+       ]
+      ]
+     ]
+    ],
+    "piste_cles": [
+     "album",
+     "artist",
+     "available_countries",
+     "bpm",
+     "contributors",
+     "disk_number",
+     "duration",
+     "explicit_content_cover",
+     "explicit_content_lyrics",
+     "explicit_lyrics",
+     "gain",
+     "id",
+     "isrc",
+     "link",
+     "md5_image",
+     "preview",
+     "rank",
+     "readable",
+     "release_date",
+     "share",
+     "title",
+     "title_short",
+     "title_version",
+     "track_position",
+     "track_token",
+     "type"
+    ],
+    "pistes_marqueurs": [
+     [
+      4434895701,
+      [
+       [
+        "gain",
+        "-11"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ],
+     [
+      4407227751,
+      [
+       [
+        "gain",
+        "-14.5"
+       ],
+       [
+        "available_countries",
+        "['AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH',"
+       ],
+       [
+        "available_countries[3]",
+        "AI"
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ }
+}
