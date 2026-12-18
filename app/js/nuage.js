@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-18';
-import { store, surEcriture } from './store.js?v=2026.12.18-18';
-import { on, emit } from './events.js?v=2026.12.18-18';
-import { R, IA, flush } from './rates.js?v=2026.12.18-18';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-18';
-import { graines } from './gouts.js?v=2026.12.18-18';
-import { toast } from './ui/toast.js?v=2026.12.18-18';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-19';
+import { store, surEcriture } from './store.js?v=2026.12.18-19';
+import { on, emit } from './events.js?v=2026.12.18-19';
+import { R, IA, flush } from './rates.js?v=2026.12.18-19';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-19';
+import { graines } from './gouts.js?v=2026.12.18-19';
+import { toast } from './ui/toast.js?v=2026.12.18-19';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -169,7 +169,7 @@ async function demarrer(u) {
       const ch = []; for (const c of s.docChanges()) {
         if (c.doc.metadata.hasPendingWrites || c.type === 'removed') continue;
         const d = c.doc.data(), id = c.doc.id; if (!d || norme(d) === norme(distant.get(id))) continue;   // déjà vu (1er instantané, écho)
-        distant.set(id, d); ch.push([id, d]);
+        distant.set(id, d); recu.set(id, d); repris.add(id); ch.push([id, d]);
       }
       if (ch.length) { appliquer(ch); planifier(400); NU.at = Date.now(); if (NU.etat !== 'erreur') NU.etat = 'ok'; signal(); }
     }, e => { NU.etat = 'erreur'; NU.err = message(e); signal(); relancer(u, e); });
@@ -278,7 +278,7 @@ function pousser() {
       const vide = /^n\d\d$/.test(id) && !Object.keys(d.rates).length && !Object.keys(d.dels).length;
       if (vide && !distant.has(id)) continue;
       if (norme(d) === norme(distant.get(id))) continue;   // rien de neuf : surtout ne pas renvoyer ce qu'on vient de recevoir
-      b.set(fs.doc(col, id), d); avant.set(id, distant.get(id)); distant.set(id, d);
+      b.set(fs.doc(col, id), d); avant.set(id, distant.get(id)); distant.set(id, d); surveiller(id, d);
     }
     if (!avant.size) return;
     NU.envoi = avant.size; signal();
@@ -288,7 +288,34 @@ function pousser() {
   });
   return envoi;
 }
-const planifier = (ms = 1500) => { if (!col) return; clearTimeout(envoiT); envoiT = setTimeout(pousser, ms); };
+const planifier = (ms = 1500) => { if (!col) return; clearTimeout(envoiT); envoiT = setTimeout(pousser, Date.now() < frein ? Math.max(ms, 30e3) : ms); };
+
+// ---------------- garde-fou : deux appareils qui se renvoient sans fin le même document ----------------
+// La même correction renvoyée 4 fois en une minute juste après avoir reçu le document d'un autre appareil (ping-pong) : on note ce qui change entre ce
+// qu'on a reçu et ce qu'on renvoie (app.nuage.boucle, sur cet appareil seulement, pour comprendre la cause), et on
+// ralentit les envois à un toutes les 30 s pendant 10 min (sinon le quota d'écritures du jour fond pour tout le monde).
+const recu = new Map(), envois = new Map(), repris = new Set(); let frein = 0;   // repris : reçu depuis notre dernier envoi
+const lisJson = x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch { return x; } };
+function ecarts(a, b, pre = '', n = 0, out = []) {
+  a = lisJson(a); b = lisJson(b);
+  if (out.length >= 6 || canon(a ?? null) === canon(b ?? null)) return out;
+  if (n < 3 && a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) ecarts(a[k], b[k], pre ? pre + '.' + k : k, n + 1, out);
+  } else out.push({ champ: pre || '(tout)', recu: JSON.stringify(a ?? null).slice(0, 160), envoye: JSON.stringify(b ?? null).slice(0, 160) });
+  return out;
+}
+function surveiller(id, d) {
+  if (!repris.delete(id)) return;   // seuls comptent les renvois d'un document qu'un autre appareil vient d'envoyer
+  // même correction renvoyée encore et encore (mêmes champs, mêmes valeurs, dates à part) : c'est un ping-pong ;
+  // deux appareils qui changent chacun autre chose donnent des corrections différentes et ne comptent pas
+  const ec = ecarts(recu.get(id), d), sig = id + JSON.stringify(ec.filter(e => !/(^|\.)at$/.test(e.champ)));
+  const t = Date.now(), L = (envois.get(sig) || []).filter(x => t - x < 60e3); L.push(t); envois.set(sig, L);
+  if (L.length < 4 || t < frein) return;
+  frein = t + 10 * 60e3;
+  const diag = { at: t, doc: id, ecarts: ec };
+  store.set('app.nuage.boucle', diag); console.warn('Sillons · boucle de synchro', diag);
+  toast(`Synchro : deux appareils se renvoient « ${id}${diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : ''} ». Envois ralentis ; envoie une capture au créateur.`, { err: true, ms: 12000 });
+}
 on('rates', () => { if (!applique) planifier(); });
 on('follows', () => { if (!applique) planifier(); });
 surEcriture(k => { if (!applique && SUIVIES.has(k)) planifier(); });
