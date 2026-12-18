@@ -1,8 +1,8 @@
 // En-tête commun : retour, libellé, les 4 petits disques des mondes, et « ton disque » (accès au Profil).
-import { esc, ic, safeImg } from '../util.js?v=2026.12.18-22';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-22';
-import { store } from '../store.js?v=2026.12.18-22';
-import { spOn } from '../spotify.js?v=2026.12.18-22';
+import { esc, ic, safeImg } from '../util.js?v=2026.12.18-23';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-23';
+import { store } from '../store.js?v=2026.12.18-23';
+import { spOn } from '../spotify.js?v=2026.12.18-23';
 
 /** Les 4 petits disques (liens vers les mondes). cur = monde affiché. */
 export const discNav = cur => `<nav class="mnav" aria-label="Mondes">${MONDES.map(m =>
@@ -21,7 +21,7 @@ export function header({ titre, monde = '', profil = false }) {
   return `<header class="mbar">
     <a class="back" href="#/" aria-label="Retour à l'accueil">${ic('back')}</a>
     <span class="ttl">${esc(titre)}</span>
-    ${monde ? `<button type="button" class="aide" data-aide="${esc(monde)}" aria-label="Revoir le guide de ${esc(titre)}" title="Revoir le guide">?</button>` : ''}
+    ${monde ? `<button type="button" class="aide" data-aide="${esc(monde)}" aria-label="Revoir le guide ${/^[AEIOUaeiou]/.test(titre) ? 'd’' : 'de '}${esc(titre)}" title="Revoir le guide">?</button>` : ''}
     ${discNav(monde)}
     ${meLink(profil)}
   </header>`;

@@ -40,7 +40,7 @@
 .qj .mt{text-align:center;min-width:0}
 .qj .mt small{display:block;font:italic 400 15px/1 var(--f-old);letter-spacing:.02em}
 .qj .mt small:before,.qj .mt small:after{content:"✦";font-style:normal;font-size:12px;vertical-align:3px;margin:0 7px;color:var(--red)}
-.qj .mt .name{display:block;font:400 52px/1 var(--f-mast);letter-spacing:.015em;white-space:nowrap;margin-top:1px}
+.qj .mt .name{display:block;font:400 clamp(32px,calc((100vw - 180px) / 4),52px)/1 var(--f-mast);letter-spacing:.015em;white-space:nowrap;margin-top:1px}
 .qj .dline{display:flex;justify-content:space-between;gap:6px;margin-top:6px;border-top:3px double #1B1714;border-bottom:1px solid #1B1714;padding:4px 0 3px;font:700 12px/1.1 var(--f-type);letter-spacing:.02em;text-transform:uppercase}
 .qj .dline span:nth-child(2){color:var(--red)}
 .qj .devise{font:italic 400 12px/1.2 var(--f-old);text-align:center;padding:3px 0 4px;border-bottom:1px solid #1B1714;color:#3B342C}

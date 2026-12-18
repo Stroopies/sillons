@@ -2,9 +2,9 @@
 // sillons.rates = { <clé>: {key,title,artists,year,cover,preview,link,dz,isrc,spArtist,spUri,r,at,src} }
 // sillons.dels  = { <clé>: date de suppression } (pour la fusion entre appareils de l'ancienne app)
 // Exclusions précisées (artiste, genre) : propres à la nouvelle app, dans sillons.app.excl.
-import { store } from './store.js?v=2026.12.18-22';
-import { norm, keysOf } from './util.js?v=2026.12.18-22';
-import { emit } from './events.js?v=2026.12.18-22';
+import { store } from './store.js?v=2026.12.18-23';
+import { norm, keysOf } from './util.js?v=2026.12.18-23';
+import { emit } from './events.js?v=2026.12.18-23';
 
 export const R = {
   rates: store.get('rates', null) || (() => { const r = {}; for (const [k, v] of Object.entries(store.get('favs', {}))) r[k] = { ...v, r: 'like', at: v.added || Date.now() }; return r; })(),

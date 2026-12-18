@@ -160,3 +160,6 @@ dialog.fen::backdrop{background:var(--fen-voile)}
 /* écran d'erreur d'un monde (réseau) : même ton et même bouton « Réessayer » partout */
 .m-err{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:32px 24px;text-align:center;color:var(--fen-fg)}
 .m-err p{margin:0;max-width:32ch;font:500 16px/1.45 var(--f-ui)}
+/* cible tactile : le « ? » des mondes garde son dessin de 30 px mais se touche sur 44 px */
+.mbar .aide{position:relative}
+.mbar .aide:after{content:"";position:absolute;inset:-7px}
