@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-23';
-import { store, surEcriture } from './store.js?v=2026.12.18-23';
-import { on, emit } from './events.js?v=2026.12.18-23';
-import { R, IA, flush } from './rates.js?v=2026.12.18-23';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-23';
-import { graines } from './gouts.js?v=2026.12.18-23';
-import { toast } from './ui/toast.js?v=2026.12.18-23';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-28';
+import { store, surEcriture } from './store.js?v=2026.12.18-28';
+import { on, emit } from './events.js?v=2026.12.18-28';
+import { R, IA, flush } from './rates.js?v=2026.12.18-28';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-28';
+import { graines } from './gouts.js?v=2026.12.18-28';
+import { toast } from './ui/toast.js?v=2026.12.18-28';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };

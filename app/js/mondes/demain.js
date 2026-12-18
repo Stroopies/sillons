@@ -8,17 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-23';
-import { store } from '../store.js?v=2026.12.18-23';
-import { on } from '../events.js?v=2026.12.18-23';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-23';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-23';
-import { header } from '../ui/header.js?v=2026.12.18-23';
-import { toast } from '../ui/toast.js?v=2026.12.18-23';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-23';
-import { distances } from '../gouts.js?v=2026.12.18-23';
-import * as base from '../base.js?v=2026.12.18-23';
-import { VERSION } from '../version.js?v=2026.12.18-23';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-28';
+import { store } from '../store.js?v=2026.12.18-28';
+import { on } from '../events.js?v=2026.12.18-28';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-28';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-28';
+import { header } from '../ui/header.js?v=2026.12.18-28';
+import { toast } from '../ui/toast.js?v=2026.12.18-28';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-28';
+import { distances } from '../gouts.js?v=2026.12.18-28';
+import * as base from '../base.js?v=2026.12.18-28';
+import { VERSION } from '../version.js?v=2026.12.18-28';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {

@@ -2,17 +2,17 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-23';
-import { store } from '../store.js?v=2026.12.18-23';
-import { emit, on } from '../events.js?v=2026.12.18-23';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-23';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-23';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-23';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-23';
-import { toast } from './toast.js?v=2026.12.18-23';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-23';
-import * as base from '../base.js?v=2026.12.18-23';
-import { VERSION } from '../version.js?v=2026.12.18-23';
+import { $, esc, norm } from '../util.js?v=2026.12.18-28';
+import { store } from '../store.js?v=2026.12.18-28';
+import { emit, on } from '../events.js?v=2026.12.18-28';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-28';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-28';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-28';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-28';
+import { toast } from './toast.js?v=2026.12.18-28';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-28';
+import * as base from '../base.js?v=2026.12.18-28';
+import { VERSION } from '../version.js?v=2026.12.18-28';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -354,11 +354,26 @@ function aller(monde) {
 }
 /** Proches sans photo : celles des fiches déjà chargées (aucun fichier en plus). */
 async function photosProches(o, g) {
-  const ids = (o.proches || []).filter(p => !p.img && p.id).map(p => p.id); if (!ids.length) return;
-  const deja = ids.filter(id => base.peek(`artistes/${base.seau(id)}.json`));
-  const m = deja.length ? await base.artistes(deja, { maxSeaux: 3 }).catch(() => null) : null;
-  if (!m || cur?.g !== g) return;
-  for (const p of o.proches) { const f = m.get(p.id); if (!f?.image) continue; p.img = f.image; const b = sh.querySelector(`[data-proche="${CSS.escape(p.nom)}"] .a-av`); if (b) b.outerHTML = avatar(p.nom, p.img); }
+  // règle : toujours une photo. 1) base d'artistes du robot (tous les seaux utiles), 2) Spotify si relié, 3) Deezer par le nom
+  const L = o.proches || [], poser = p => { const b = sh?.querySelector(`[data-proche="${CSS.escape(p.nom)}"] .a-av`); if (b) b.outerHTML = avatar(p.nom, p.img); };
+  const ids = L.filter(p => !p.img && p.id).map(p => p.id);
+  if (ids.length) {
+    const m = await base.artistes(ids, { maxSeaux: 16 }).catch(() => null);
+    if (cur?.g !== g) return;
+    for (const p of L) { const f = m?.get(p.id); if (!p.img && f?.image) { p.img = f.image; poser(p); } }
+  }
+  const sp = L.filter(p => !p.img && p.id && /^[0-9A-Za-z]{22}$/.test(p.id));
+  if (sp.length && spOn()) for (let i = 0; i < sp.length; i += 50) {
+    const j = await spApi('/artists?ids=' + sp.slice(i, i + 50).map(p => p.id).join(',')).catch(() => null);
+    if (cur?.g !== g) return;
+    for (const x of j?.artists || []) { const p = x && sp.find(q => q.id === x.id), u = x?.images?.at(-2)?.url || x?.images?.[0]?.url; if (p && u) { p.img = u; poser(p); } }
+  }
+  const reste = L.filter(p => !p.img);
+  for (let i = 0; i < reste.length; i += 6) await Promise.all(reste.slice(i, i + 6).map(async p => {
+    const r = await dz('/search/artist?limit=5&q=' + encodeURIComponent(p.nom)).catch(() => null);
+    const x = (r?.data || []).find(d => norm(d.name) === norm(p.nom)), u = x?.picture_medium;
+    if (u && !/\/artist\/\/|images\/artist\/\//.test(u) && cur?.g === g) { p.img = u; poser(p); }
+  }));
 }
 /** Spotify connecté : photo manquante et discographie (albums et singles, les plus récents d'abord). */
 async function spotify(o, g) {

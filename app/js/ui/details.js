@@ -3,8 +3,8 @@
 //  - disques qu'on lance du doigt (accueil, profil) et qu'on freine en posant le doigt (lecteur) ;
 //  - gerbe de cœurs sur J'aime, rayure sur le disque pour J'aime pas ;
 //  - bulles des années 2000 qui éclatent (Hier), tampon EXCLUSIF qui s'abat sur la une (Aujourd'hui).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-23';
-import { store } from '../store.js?v=2026.12.18-23';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-28';
+import { store } from '../store.js?v=2026.12.18-28';
 
 const reduit = () => motion.reduced;
 const route = () => document.body.dataset.route || 'accueil';
