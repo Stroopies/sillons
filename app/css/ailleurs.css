@@ -28,7 +28,6 @@
 .ail .ticket .chg{margin-top:8px;min-height:44px;padding:0 14px;border-radius:99px;border:0;background:#14315C;color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
 .ail .ticket .chg svg{width:16px;height:16px;color:#FFC857}
 .ail .ticket .chgs{display:flex;align-items:center;gap:8px}
-@media (max-width:560px){ .ail .ticket .chgs:has(.shr) .chg .lo{display:none}.ail .ticket .chgs:has(.shr) .chg .sh{display:inline} }
 .ail .ticket .chg.shr{width:44px;padding:0;justify-content:center;flex:none}
 .ail .ticket .chg.shr svg{width:18px;height:18px;display:block}
 .ail .ticket .stub{background:#14315C;color:#fff;padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
@@ -56,6 +55,13 @@
 .ail .hub .glare{position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.35) 0 12%,transparent 22%)}
 .ail .vinfo{min-width:0}
 .ail .vinfo b{display:block;font:800 19px/1 var(--f-trip);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* téléphone : Partager se met à côté de « Station X » (le billet garde « Changer de destination » en entier) */
+.ail .vst{display:flex;align-items:center;gap:4px;min-width:0}
+.ail .vst b{min-width:0}
+.ail .vshr{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:40px;margin:-8px 0;border-radius:50%;display:grid;place-items:center;color:#14315C}
+.ail .vshr svg{width:19px;height:19px}
+.ail .vshr:focus-visible{outline:2px solid #14315C;outline-offset:1px}
+@media (max-width:899px){ .ail .ticket .chg.shr{display:none} }
 .ail .vinfo .lt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:5px;font-size:13.5px;color:#3D5476;}
 .ail .vinfo .clk{font:700 16px/1 var(--f-stamp);color:#14315C;background:#14315C;color:#FFD27A;padding:3px 5px;border-radius:4px;letter-spacing:.04em}
 .ail .vinfo .clk i{font-style:normal;animation:blink 1s steps(1) infinite}
@@ -665,6 +671,8 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
   .ail .ticket .codes svg{width:.8em;height:.8em}
   .ail .ticket .det{grid-area:det;margin-top:4px;font-size:clamp(12.5px,1.45cqh,16px)}
   .ail .ticket .chgs{grid-area:chg;align-self:end;justify-self:end;flex-wrap:nowrap}
+  /* billet étroit : avec le bouton Partager, « Changer » tout court (sinon le groupe déborde sur CDG → JNB) */
+  @container atk (max-width:700px){ .ail .ticket .chgs:has(.shr) .chg .lo{display:none}.ail .ticket .chgs:has(.shr) .chg .sh{display:inline} }
   .ail .ticket .chg{grid-area:chg;margin:0;align-self:end;font-size:clamp(13.5px,1.5cqh,16px);padding:0 16px}
   .ail .ticket .tstamp{left:50%;right:auto;top:6px;bottom:auto;width:58px;height:58px;opacity:.6}
   .ail .ticket .stub{justify-content:center;gap:clamp(3px,.7cqh,8px);padding:8px 6px}
@@ -886,3 +894,13 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
 .ail .tag.pendu:after{pointer-events:none}
 /* très petits téléphones (320 px) : les trois boutons tiennent sur la ligne */
 @media (max-width:360px){.ail .acts{gap:6px}.ail .acts button{padding:0 11px;font-size:13.5px;gap:5px}}
+/* ordinateur avec lecteur latéral mais fenêtre moyenne (1100–1399 px) : trois colonnes écrasaient la station (carte de
+   150 px à 1100 px). On retire la colonne de gauche (passeport, visas) : le passeport s'ouvre depuis le talon du billet. */
+@media (min-width:1100px) and (max-width:1399px){
+  .ail .a-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"body carnet";--tk:156px}   /* billet étroit : ses boutons passent sous CDG → XXX, il lui faut cette hauteur */
+  .ail .a-cote{display:none}
+  .ail .a-grid>*{--ail-w:min(1180px,
+      calc(100cqw - var(--side) - var(--cg) - 2 * (var(--ring) + var(--ph)) - 2 * var(--pd) - 8px),
+      calc((100cqh - 2 * var(--pd) - 2 * var(--ring) - 2 * var(--pv) - var(--tk) - 4 * var(--gp) - 62px - var(--ac) - var(--fl) - var(--gr)) * 1.41))}
+  .ail .ticket .stub #aPassBtn{display:block}
+}
