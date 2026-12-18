@@ -1,8 +1,10 @@
 {
- "genere_le": "2026-12-18T11:15:03+00:00",
+ "genere_le": "2026-12-18T11:25:34+00:00",
  "spotapi": "2.1.3",
  "ok": true,
- "erreurs": [],
+ "erreurs": [
+  "Écriture : NameError: name 'charts_prec' is not defined"
+ ],
  "classements": [
   {
    "cle": "global",
@@ -138,7 +140,7 @@
     {
      "rang": 10,
      "titre": "Feliz Navidad",
-     "uri": "spotify:track:0oPdaY4dXtc3ZsaG17V972",
+     "uri": "spotify:track:5rgStA2VSw8K6jragj6yBx",
      "artistes": [
       {
        "nom": "José Feliciano",
@@ -146,7 +148,7 @@
       }
      ],
      "ecoutes": 1076143593,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ddf52275ffabcc1151c65cae"
+     "pochette": "https://i.scdn.co/image/ab67616d000048512ac93e41d74e138cf5740b9e"
     },
     {
      "rang": 11,
@@ -322,8 +324,8 @@
     },
     {
      "rang": 23,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -331,7 +333,7 @@
       }
      ],
      "ecoutes": 825435272,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 24,
@@ -383,7 +385,7 @@
     {
      "rang": 27,
      "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -391,7 +393,7 @@
       }
      ],
      "ecoutes": 1639743390,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
      "rang": 28,
@@ -422,7 +424,7 @@
     {
      "rang": 30,
      "titre": "Iris",
-     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
+     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -430,7 +432,7 @@
       }
      ],
      "ecoutes": 3942570529,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
     },
     {
      "rang": 31,
@@ -1595,7 +1597,7 @@
     {
      "rang": 7,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -1603,7 +1605,7 @@
       }
      ],
      "ecoutes": 1141925755,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 8,
@@ -2214,7 +2216,7 @@
     {
      "rang": 50,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -2222,7 +2224,7 @@
       }
      ],
      "ecoutes": 1639743390,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     }
    ]
   },
@@ -3290,7 +3292,7 @@
     {
      "rang": 26,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3298,12 +3300,12 @@
       }
      ],
      "ecoutes": 1165794387,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 27,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -3311,7 +3313,7 @@
       }
      ],
      "ecoutes": 1639743390,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     },
     {
      "rang": 28,
@@ -6309,6 +6311,6 @@
    ]
   }
  ],
- "duree_s": 79.4,
+ "duree_s": 56.4,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
