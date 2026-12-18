@@ -9,20 +9,20 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-9';
-import { store } from '../store.js?v=2026.12.18-9';
-import { on } from '../events.js?v=2026.12.18-9';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-9';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-9';
-import { header } from '../ui/header.js?v=2026.12.18-9';
-import { toast } from '../ui/toast.js?v=2026.12.18-9';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-9';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-9';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-9';
-import { distances } from '../gouts.js?v=2026.12.18-9';
-import * as base from '../base.js?v=2026.12.18-9';
-import { VERSION } from '../version.js?v=2026.12.18-9';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-9';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-10';
+import { store } from '../store.js?v=2026.12.18-10';
+import { on } from '../events.js?v=2026.12.18-10';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-10';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-10';
+import { header } from '../ui/header.js?v=2026.12.18-10';
+import { toast } from '../ui/toast.js?v=2026.12.18-10';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-10';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-10';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-10';
+import { distances } from '../gouts.js?v=2026.12.18-10';
+import * as base from '../base.js?v=2026.12.18-10';
+import { VERSION } from '../version.js?v=2026.12.18-10';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-10';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {

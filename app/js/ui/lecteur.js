@@ -1,18 +1,18 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-9';
-import { on } from '../events.js?v=2026.12.18-9';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-9';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-9';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-9';
-import { session } from '../store.js?v=2026.12.18-9';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-9';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-9';
-import { toast } from './toast.js?v=2026.12.18-9';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-9';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-9';
-import { on as on2 } from '../events.js?v=2026.12.18-9';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-9';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-10';
+import { on } from '../events.js?v=2026.12.18-10';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-10';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-10';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-10';
+import { session } from '../store.js?v=2026.12.18-10';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-10';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-10';
+import { toast } from './toast.js?v=2026.12.18-10';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-10';
+import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-10';
+import { on as on2 } from '../events.js?v=2026.12.18-10';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-10';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 /** Pochette Spotify en 300 px pour l'étiquette du disque (le robot garde la vignette 64 px). */
@@ -157,6 +157,7 @@ export function initLecteur() {
     else if (b.dataset.r) rate(b.dataset.r);
     else if (b.id === 'fWith') openSource(b);
     else if (b.id === 'fQueue' || b.id === 'fQBtn') openLayer($('#shQ'), b);
+    else if (b.id === 'fShare') { partager(current()); return; }
     else if (b.id === 'fOther') { profile.paused = !profile.paused; session.set('other', profile.paused); toast(profile.paused ? 'Pour quelqu’un d’autre : rien n’est appris pendant cette session.' : 'Ton profil apprend de nouveau.'); paint(); }
     else if (b.dataset.src) setSource(b.dataset.src, false);
     else if (b.id === 'fBig') setBig();
@@ -180,6 +181,19 @@ export function initLecteur() {
   document.body.appendChild(rappel);
   on('player', paint); on('rates', paint); on('pochettes', paint); on2('follows', paint); on('spotify', paint); on('progress', paintProgress);
   paint();
+}
+/** Partager le titre en cours : la feuille de partage du téléphone, sinon le lien copié. Le lien ouvre le titre chez
+ *  Spotify (ou Deezer) ; le message invite à découvrir Sillons. */
+export async function partager(it) {
+  if (!it) return;
+  const sp = it.spUri?.startsWith('spotify:track:') ? 'https://open.spotify.com/track/' + it.spUri.split(':')[2] : '';
+  const dz = it.dz ? 'https://www.deezer.com/track/' + it.dz : (it.link || '');
+  const lien = sp || dz || 'https://stroopies.github.io/sillons/';
+  const texte = `« ${it.title} » de ${(it.artists || []).join(', ')}, découvert sur Sillons (stroopies.github.io/sillons)`;
+  try {
+    if (navigator.share) { await navigator.share({ title: it.title, text: texte, url: lien }); return; }
+    await navigator.clipboard.writeText(texte + ' ' + lien); toast('Lien copié : colle-le où tu veux.');
+  } catch (e) { if (e?.name !== 'AbortError') toast('Partage impossible ici.', { err: true }); }
 }
 /** « Ce titre est fait par IA » : l'artiste est exclu partout (mémorisé), le titre passe ; on peut annuler. */
 export function iaSignaler(it) {

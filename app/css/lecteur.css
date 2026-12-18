@@ -101,7 +101,7 @@ body[data-route="accueil"] .pop{bottom:calc(20px + var(--safe-b))}
 .full .seg button[aria-pressed="true"]{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
 
 /* actions secondaires : légères, icône + petit libellé */
-.frow{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.frow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
 .frow button{min-height:48px;border:0;border-radius:12px;background:transparent;font:600 11.5px/1.15 var(--f-ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;text-align:center;color:var(--mut)}
 .frow button svg{width:19px;height:19px;flex:none;color:var(--fg)}
 .frow button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

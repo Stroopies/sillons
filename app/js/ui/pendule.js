@@ -2,7 +2,7 @@
 // se balancent pour de vrai. Un pendule amorti, poussé par une petite brise ; on le lance du doigt (on l'attrape, on le
 // lâche avec son élan) ; sur téléphone il reste d'aplomb quand on incline l'écran et sursaute quand on le secoue.
 // Un seul observateur trouve les pendentifs dès qu'ils apparaissent : les mondes n'ont rien à appeler.
-import { motion } from '../util.js?v=2026.12.18-9';
+import { motion } from '../util.js?v=2026.12.18-10';
 
 const CIBLES = '.ail .tag, .dem .fresh';
 const vus = new WeakSet(), actifs = new Set();

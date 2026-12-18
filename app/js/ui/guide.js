@@ -2,15 +2,15 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-9';
-import { store } from '../store.js?v=2026.12.18-9';
-import { on } from '../events.js?v=2026.12.18-9';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-9';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-9';
-import { ouvrirCle } from './cle.js?v=2026.12.18-9';
-import { spOn } from '../spotify.js?v=2026.12.18-9';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.18-9';
-const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.18-9').then(m => m.replierJournal());
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-10';
+import { store } from '../store.js?v=2026.12.18-10';
+import { on } from '../events.js?v=2026.12.18-10';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-10';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-10';
+import { ouvrirCle } from './cle.js?v=2026.12.18-10';
+import { spOn } from '../spotify.js?v=2026.12.18-10';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.18-10';
+const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.18-10').then(m => m.replierJournal());
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -144,7 +144,7 @@ export function openGuide() {
   lancer(ACCUEIL, () => store.set('app.guideVu', Date.now()));
 }
 /** Guide d'un monde, s'il n'a jamais été vu (ou force). Attend que l'écran soit prêt, abandonne si on en sort. */
-export function guideMonde(k, force) {
+export function guideMonde(k, force, delai = 900) {
   const M = MONDE[k]; if (!M || (!force && vusMondes()[k]) || actif()) return;
   let n = 0;
   const essai = () => {
@@ -152,7 +152,7 @@ export function guideMonde(k, force) {
     if (!M.pret()) { if (++n < 400) setTimeout(essai, 700); return; }   // Ailleurs : on attend que la destination soit choisie
     lancer(M.etapes, () => store.set('app.guideMondes', { ...vusMondes(), [k]: Date.now() }));
   };
-  setTimeout(essai, 900);
+  setTimeout(essai, delai);
 }
 export const revoirMondes = () => store.set('app.guideMondes', {});
 
@@ -168,5 +168,8 @@ export function initGuide() {
   on('spotify', () => { if (G?.etapes[G.i]?.fin) show(); });
   on('route', k => { if (actif() && G.etapes[G.i]?.faire) close(false); if (k && MONDE[k] && guideSeen()) guideMonde(k); });   // on est parti ailleurs pendant une étape à faire
   addEventListener('resize', () => { if (G) placer(); });
+  // « ? » de la barre d'un monde : son guide, tout de suite
+  document.addEventListener('click', e => { const b = e.target.closest('[data-aide]'); if (b) guideMonde(b.dataset.aide, true, 0); });
+  $('#railAide')?.addEventListener('click', () => { const r = document.body.dataset.route; if (MONDE[r]) guideMonde(r, true, 0); else openGuide(); });
 }
 export const guideSeen = () => !!store.get('app.guideVu', 0);
