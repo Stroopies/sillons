@@ -2,10 +2,11 @@
 // d'Hier, glisser la bande des pays, glisser l'aiguille de Demain, lancer le disque de l'accueil, attraper l'étiquette
 // d'Ailleurs), avec une phrase courte. Une seule invitation par visite d'écran, trois fois au plus par geste, et plus
 // jamais une fois le geste fait (app.invites, synchronisé : même mémoire sur le téléphone et l'ordinateur).
-// Rien si « réduire les animations », si un guide est ouvert, ou si l'utilisateur touche déjà l'écran.
-import { store } from '../store.js?v=2026.12.18-16';
-import { on } from '../events.js?v=2026.12.18-16';
-import { motion } from '../util.js?v=2026.12.18-16';
+// Rien si « réduire les animations », tant que le tuto de l'écran n'a pas été vu, pendant un tuto (il efface l'invitation
+// en s'ouvrant), ou si l'utilisateur touche déjà l'écran.
+import { store } from '../store.js?v=2026.12.18-18';
+import { on } from '../events.js?v=2026.12.18-18';
+import { motion } from '../util.js?v=2026.12.18-18';
 
 const CLE = 'app.invites', MAX = 3, ATTENTE = 2600;
 const INVITES = [
@@ -20,6 +21,8 @@ const etat = () => store.get(CLE, {}) || {};
 const noter = (k, v) => store.set(CLE, { ...etat(), [k]: v });
 const vu = k => { const v = etat()[k]; return v === -1 || v >= MAX; };
 const guideOuvert = () => !!document.querySelector('#guide.on') || !!document.querySelector('dialog[open]');
+// jamais avant d'avoir vu le guide de l'écran : la première visite appartient au tuto
+const guideVu = route => route === '' ? !!store.get('app.guideVu', 0) : !!(store.get('app.guideMondes', {}) || {})[route];
 const visible = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 30 && r.height > 20 && r.top >= 40 && r.bottom <= innerHeight - 40 ? r : null; };
 
 let timer = 0, enCours = null, touche = 0;
@@ -38,7 +41,7 @@ function chemin(geste, r) {
 
 function montrer(inv, el, r) {
   enCours?.remove();
-  const box = document.createElement('div'); box.className = 'invite'; box.setAttribute('aria-hidden', 'true');
+  const box = document.createElement('div'); box.className = 'gst-inv'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = `<i class="iv-doigt"></i><span class="iv-txt"><b>${inv.txt}</b></span>`;
   document.body.appendChild(box); enCours = box;
   const doigt = box.firstElementChild, txt = box.lastElementChild, pts = chemin(inv.geste, r);
@@ -59,7 +62,7 @@ function planifier(route) {
   if (motion.reduced) return;
   const t0 = performance.now();
   timer = setTimeout(() => {
-    if (touche > t0 || guideOuvert() || (document.body.dataset.route || 'accueil') !== (route || 'accueil')) return;
+    if (touche > t0 || guideOuvert() || !guideVu(route) || (document.body.dataset.route || 'accueil') !== (route || 'accueil')) return;
     for (const inv of INVITES) {
       if (inv.route !== route || vu(inv.k)) continue;
       const el = document.querySelector(inv.sel), r = visible(el);
@@ -76,6 +79,9 @@ export function initInvites() {
     for (const inv of INVITES) if (etat()[inv.k] !== -1 && e.target.closest?.(inv.sel)) noter(inv.k, -1);
   }, { capture: true, passive: true });
   addEventListener('scroll', () => { if (enCours) { enCours.remove(); enCours = null; } }, { passive: true });
+  // un tuto qui s'ouvre (ou qu'on relance avec « ? ») efface aussitôt l'invitation, et annule celle en attente
+  const g = document.getElementById('guide');
+  if (g) new MutationObserver(() => { if (!g.classList.contains('on')) return; clearTimeout(timer); if (enCours) { enCours.remove(); enCours = null; } }).observe(g, { attributes: true, attributeFilter: ['class'] });
   on('route', k => { if (k === '') planifier(''); else clearTimeout(timer); });
   on('monde-pret', k => planifier(k));
   if ((document.body.dataset.route || 'accueil') === 'accueil') planifier('');
