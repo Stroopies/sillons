@@ -11,7 +11,7 @@
 export const LANGUES = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português (BR)' };
 export const PRETES = ['fr', 'en', 'es', 'de', 'pt'];   // langues proposées dans le réglage
 const LOCALE = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', xx: 'fr-FR' };
-const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-58'), es: () => import('./lang/es.js?v=2026.12.18-58'), de: () => import('./lang/de.js?v=2026.12.18-58'), pt: () => import('./lang/pt.js?v=2026.12.18-58') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
+const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-61'), es: () => import('./lang/es.js?v=2026.12.18-61'), de: () => import('./lang/de.js?v=2026.12.18-61'), pt: () => import('./lang/pt.js?v=2026.12.18-61') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
 
 const lire = k => { try { return JSON.parse(localStorage.getItem('sillons.' + k)); } catch { return null; } };
 function choisir() {

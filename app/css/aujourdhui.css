@@ -589,3 +589,10 @@
 .qj .cOpts{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
 .qj .cAlea{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid #1B1714;border-radius:999px;background:none;font:700 12.5px/1 var(--f-ui);color:#1B1714;cursor:pointer}
 .qj .cAlea i{font-style:normal;font-size:15px}
+
+/* « Autres pays… » : liste native lisible (thème clair, même sur Windows en mode sombre) */
+.qj .ctabs select{color-scheme:light}
+.qj .ctabs select option{color:#1B1714;background:#F6F0E4;text-transform:none;font:500 15px/1.4 var(--f-ui)}
+/* page spéciale météo */
+.qj .meteoP .mmap{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.qj .meteoP .mleg{max-width:680px;margin:8px auto 14px;text-align:center}

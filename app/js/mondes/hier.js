@@ -3,21 +3,22 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-58';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-58';
-import { on as surEvt } from '../events.js?v=2026.12.18-58';
-import { store } from '../store.js?v=2026.12.18-58';
-import { on } from '../events.js?v=2026.12.18-58';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-58';
-import { header } from '../ui/header.js?v=2026.12.18-58';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-58';
-import { toast } from '../ui/toast.js?v=2026.12.18-58';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-58';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-58';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-58';
-import * as base from '../base.js?v=2026.12.18-58';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-58';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-58';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-61';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-61';
+import { on as surEvt } from '../events.js?v=2026.12.18-61';
+import { store } from '../store.js?v=2026.12.18-61';
+import { on } from '../events.js?v=2026.12.18-61';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-61';
+import { header } from '../ui/header.js?v=2026.12.18-61';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-61';
+import { toast } from '../ui/toast.js?v=2026.12.18-61';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-61';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-61';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-61';
+import * as base from '../base.js?v=2026.12.18-61';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-61';
+import { niveauTempo } from '../tempo.js?v=2026.12.18-61';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-61';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -360,7 +361,13 @@ function bind(v) {
   g.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) { e.preventDefault(); stepCountry(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
   $('#hGo', v).onclick = () => ecouter(); $('#hShare', v).onclick = partagerHier;
   // grand écran : l'annuaire est déjà ouvert à côté de la radio, la loupe y place le curseur
-  $('#hFind', v).onclick = e => { const q = $('#hAQ', v); if (q && q.offsetParent) { q.focus(); q.select(); } else openDir(e.currentTarget); };
+  // ordinateur : les panneaux (frise, annuaire) se replient ; la loupe les rouvre, champ de recherche prêt
+  const plier = ferme => { v.classList.toggle('cote-ferme', ferme); store.set('app.hier.cote', ferme ? 'ferme' : 'ouvert'); requestAnimationFrame(() => { dispatchEvent(new Event('resize')); side(true); }); };
+  v.classList.toggle('cote-ferme', store.get('app.hier.cote', 'ouvert') === 'ferme');
+  v.addEventListener('click', e => { if (e.target.closest('[data-pli]')) { plier(true); $('#hFind', v)?.focus(); } });
+  $('#hFind', v).onclick = e => {
+    if (MQ_F.matches && v.classList.contains('cote-ferme')) { plier(false); setTimeout(() => { const q = $('#hAQ', v); q?.focus(); q?.select(); }, 60); return; }
+    const q = $('#hAQ', v); if (q && q.offsetParent) { q.focus(); q.select(); } else openDir(e.currentTarget); };
   $('#hMeta', v).addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     if (b.dataset.act === 'widen') ecouter({ from: +b.dataset.w });
@@ -503,7 +510,7 @@ const vu = el => !!(el && el.offsetParent);
 const MQ_F = matchMedia('(min-width:1280px)'), MQ_P = matchMedia('(min-width:1600px)');
 function sideAnnHTML() {
   return `<section class="h-ann h-pan" aria-labelledby="hAH">
-    <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">${_t("Annuaire des stations")}</h2></header>
+    <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">${_t("Annuaire des stations")}</h2><button type="button" class="h-pli" data-pli aria-label="${_t("Replier les panneaux (la loupe les rouvre)")}" title="${_t("Replier les panneaux (la loupe les rouvre)")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></header>
     <label class="h-avit"><span class="vh">${_t("Chercher une station (pays ou code)")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <input id="hAQ" type="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="${_t("Régler sur… Maroc, JP")}"></label>
     <nav class="h-aband" aria-label="${_t("Bandes (continents)")}">${BANDES.map(b => `<button type="button" data-ab="${b.id}">${b.court}</button>`).join('')}</nav>
@@ -513,7 +520,7 @@ function sideAnnHTML() {
 }
 function sideAsideHTML() {
   return `<aside class="h-aside" aria-label="${_t("Autour de la station")}">
-    <section class="h-frise h-pan" aria-labelledby="hFH"><header class="h-ph"><p class="h-pe" id="hFSub"></p><h2 id="hFH">${_t("La frise des décennies")}</h2></header>
+    <section class="h-frise h-pan" aria-labelledby="hFH"><header class="h-ph"><p class="h-pe" id="hFSub"></p><h2 id="hFH">${_t("La frise des décennies")}</h2><button type="button" class="h-pli" data-pli aria-label="${_t("Replier les panneaux (la loupe les rouvre)")}" title="${_t("Replier les panneaux (la loupe les rouvre)")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></header>
       <div class="h-fl" id="hFList" role="group" aria-labelledby="hFH">${DECS.map(d => { const e = eraOf(Math.min(Y_MAX, d + 5));
         return `<button type="button" class="h-fd hier-vars" data-c="${e}" data-e="${e}" data-d="${d}"><b>${String(d).slice(2)}</b><small>${SUPS[DECS.indexOf(d)]}</small><span class="h-fb" aria-hidden="true"><i></i></span><em></em></button>`; }).join('')}</div></section>
     <section class="h-prog h-pan" aria-labelledby="hPH"><header class="h-ph"><p class="h-pe" id="hPSub"></p><h2 id="hPH">${_t("Au programme")}</h2></header>
@@ -727,7 +734,7 @@ function loop() {
     if (!hvis() || H.view.hidden) return;
     if (H.shown === 6 && !document.hidden) {
       if (motion.reduced) { if (!still) { drawViz(cv, 3, false); still = true; } }
-      else { still = false; const it = current(), playing = P.playing && !!it && P.src === 'preview', lv = playing ? audioLevel() : null; drawViz(cv, ts / 1000, P.playing && !!it, lv); H.view.classList.toggle('live', lv != null); }
+      else { still = false; const it = current(), playing = P.playing && !!it && P.src === 'preview', mes = playing ? audioLevel() : null, lv = mes ?? (P.playing && it ? niveauTempo(it) : null); drawViz(cv, ts / 1000, P.playing && !!it, lv); H.view.classList.toggle('live', mes != null); }
     }
     raf = requestAnimationFrame(tick);
   };

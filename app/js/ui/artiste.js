@@ -2,18 +2,18 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-58';
-import { store } from '../store.js?v=2026.12.18-58';
-import { emit, on } from '../events.js?v=2026.12.18-58';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-58';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-58';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-58';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-58';
-import { toast } from './toast.js?v=2026.12.18-58';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-58';
-import * as base from '../base.js?v=2026.12.18-58';
-import { VERSION } from '../version.js?v=2026.12.18-58';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-58';
+import { $, esc, norm } from '../util.js?v=2026.12.18-61';
+import { store } from '../store.js?v=2026.12.18-61';
+import { emit, on } from '../events.js?v=2026.12.18-61';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-61';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-61';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-61';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-61';
+import { toast } from './toast.js?v=2026.12.18-61';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-61';
+import * as base from '../base.js?v=2026.12.18-61';
+import { VERSION } from '../version.js?v=2026.12.18-61';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-61';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -232,10 +232,16 @@ async function ouvrirRecent(i) {
 const rangPays = o => { const R = o.rangPays; if (!R) return null; const P0 = (o.pays || [])[0];
   const iso = P0 && R[P0] ? P0 : Object.keys(R).sort((a, b) => R[a][0] - R[b][0])[0]; if (!iso) return null;
   return ['n° ' + R[iso][0], `${drapeau(iso)} ${paysNom(iso)}`, iso]; };
-// ordre des albums et de la discographie (synchronisé) : populaires, récents d'abord, anciens d'abord
-const ORDRE = { al: 'pop', so: 'rec', ...(store.get('app.fiche.ordre', {}) || {}) };
-const ordreHtml = (q, L) => `<div class="a-ord" role="group" aria-label="${_t("Ordre")}">${L.map(([v, l]) => `<button type="button" data-ordre="${q}:${v}" aria-pressed="${ORDRE[q] === v}">${l}</button>`).join('')}</div>`;
-const trier = (L, v) => { const d = x => String(x.date || ''); return v === 'pop' ? [...L].sort((a, b) => (b.fans ?? 0) - (a.fans ?? 0)) : v === 'anc' ? [...L].sort((a, b) => d(a).localeCompare(d(b))) : [...L].sort((a, b) => d(b).localeCompare(d(a))); };
+// discographie (Deezer) façon Spotify : « Sorties populaires », « Albums », « Singles et EP » ; « Tout afficher » ouvre la liste complète
+const DISC = { f: 'pop' };
+const parDate = L => [...L].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+function discFiltre(cat, f) {
+  if (f === 'album') return parDate(cat.filter(a => a.type === 'album'));
+  if (f === 'single') return parDate(cat.filter(a => a.type === 'single' || a.type === 'ep'));
+  return [...cat].filter(a => a.type !== 'compile').sort((a, b) => (b.fans ?? 0) - (a.fans ?? 0)).slice(0, 20);
+}
+const discChips = (f, cat) => `<div class="a-ord" role="group" aria-label="${_t("Discographie")}">${[['pop', _t("Sorties populaires")], ['album', _t("Albums")], ['single', _t("Singles et EP")]]
+  .filter(([k]) => k === 'pop' || discFiltre(cat, k).length).map(([k, l]) => `<button type="button" data-disc="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>`;
 const duree = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 /** Tes titres aimés de cet artiste : tes notes « J'aime » et tes titres likés sur Spotify (sans doublon). */
 function likesDe(nom) {
@@ -248,7 +254,8 @@ function likesDe(nom) {
 const likesBtn = o => o.likes?.length ? `<div class="a-lkw"><button type="button" class="a-lk" data-lkall><i aria-hidden="true">♥</i><span>${tn(o.likes.length, 'Écouter ton titre liké', 'Écouter tes {n} titres likés')}</span></button></div>` : '<div class="a-lkw" hidden></div>';
 const topsHtml = o => { const N = o.top?.length || 0; return N ? `<ol class="a-tops${plus || N <= 5 ? ' tous' : ''}">${o.top.map((t, i) => ligne(t, i, 'data-t')).join('')}</ol>${N > 5 ? `<button type="button" class="a-more" data-plus aria-expanded="${plus}">${plus ? _t("Moins de titres") : `${_t("Voir les {0} titres", [N])}`}</button>` : ''}`
   : `<p class="a-vide">${_t("Aucun titre jouable pour l’instant.{0}", [o.horsLigne ? (" " + _t("Le réseau ne répond pas.") + "") : ''])}</p>`; };
-const albumsHtml = L => L.map(a => `<li><button type="button" data-ralbum="${esc(a.id)}" data-anom="${esc(a.nom)}" aria-label="${_t("{0} ({1}), voir l’album", [esc(a.nom), TYPE_S[a.type] || _t("Album")])}"><span class="cv" style="--h:${teinte(a.nom)}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><b>${esc(a.nom)}</b><small>${esc([TYPE_S[a.type] || '', (a.date || '').slice(0, 4)].filter(Boolean).join(' · '))}</small></button></li>`).join('');
+const albumsHtml = L => { const now = Date.now(); return L.map(a => { const neuf = a.date && now - new Date(a.date) < 45 * 864e5;
+  return `<li><button type="button" data-ralbum="${esc(a.id)}" data-anom="${esc(a.nom)}" aria-label="${_t("{0} ({1}), voir l’album", [esc(a.nom), TYPE_S[a.type] || _t("Album")])}"><span class="cv" style="--h:${teinte(a.nom)}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${neuf ? `${_t("<em>Nouveau</em>")}` : ''}</span><b>${esc(a.nom)}</b><small>${esc([(a.date || '').slice(0, 4), TYPE_S[a.type] || ''].filter(Boolean).join(' · '))}</small></button></li>`; }).join(''); };
 const drapeau = iso => /^[a-z]{2}$/i.test(iso || '') ? String.fromCodePoint(...[...iso.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '';
 let DN = null;
 const paysNom = iso => { try { DN ||= new Intl.DisplayNames([LOC], { type: 'region' }); return DN.of(iso.toUpperCase()) || iso.toUpperCase(); } catch { return iso.toUpperCase(); } };
@@ -302,13 +309,11 @@ function couche() {
     if (b.dataset.n != null) return jouer('notes', +b.dataset.n);
     if (b.hasAttribute('data-tout')) return jouer('top', 0);
     if (b.hasAttribute('data-alea')) return jouer('top', 0, true);
-    if (b.dataset.ordre) { const [q, v] = b.dataset.ordre.split(':'); ORDRE[q] = v; store.set('app.fiche.ordre', ORDRE);
-      b.closest('.a-ord').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      const d = cur?.data; if (!d) return;
-      if (q === 'al') { const u = sh.querySelector('.a-alb'); if (u && d.albums) u.innerHTML = albumsHtml(trier(d.albums, v)); }
-      else { const u = sh.querySelector('.a-disco ul'); if (u && d.sorties) u.innerHTML = sortiesHtml(trier(d.sorties, v)); }
-      return; }
-    if (b.hasAttribute('data-albplus')) { const u = sh.querySelector('.a-alb'), on = !u.classList.contains('tous'); u.classList.toggle('tous', on); b.setAttribute('aria-expanded', on); b.textContent = on ? _t("Moins d’albums") : _t("Voir les {0} albums", [cur.data.albums.length]); return; }
+    if (b.dataset.disc) { DISC.f = b.dataset.disc; return peindreDisco(cur?.data || {}); }
+    if (b.hasAttribute('data-toutdisco')) return ouvrirDisco(cur?.data);
+    if (b.dataset.ddf) { DT.f = b.dataset.ddf; sh.querySelectorAll('[data-ddf]').forEach(x => x.setAttribute('aria-pressed', x === b)); const c = sh.querySelector('.dd-c'); if (c) { c.innerHTML = discoBlocs(cur.data.cat); observerDisco(sh, cur.g); } return; }
+    if (b.dataset.dplay) return jouerDisco(b.dataset.dplay);
+    if (b.dataset.dt) { const [id, i] = b.dataset.dt.split(':'); return jouerDisco(id, +i); }
     if (b.hasAttribute('data-plus')) { plus = !plus; sh.querySelector('.a-tops')?.classList.toggle('tous', plus); b.setAttribute('aria-expanded', plus); b.textContent = plus ? _t("Moins de titres") : `${_t("Voir les {0} titres", [cur.data.top.length])}`; return; }
     if (b.dataset.aller) return aller(b.dataset.aller);
     const p = b.closest('[data-proche]'); if (p) return ouvrir({ nom: p.dataset.proche, spId: p.dataset.sp || null });
@@ -419,9 +424,9 @@ function html(o) {
   </div>
   <div class="a-main">
     <section class="a-sec a-tsec" aria-labelledby="artT"><h3 id="artT">${_t("Titres populaires")}</h3>${topsHtml(o)}</section>
-    <section class="a-sec a-albs" aria-labelledby="artA" hidden><div class="a-sh"><h3 id="artA">${_t("Albums")}</h3>${ordreHtml('al', [['pop', _t("Populaires")], ['rec', _t("Récents")], ['anc', _t("Anciens")]])}</div><ul class="a-rail a-srt a-alb"></ul></section>
     ${autres.length ? `<section class="a-sec" aria-labelledby="artN"><h3 id="artN">${_t("Aussi dans tes notes")}</h3><ol class="a-tops tous a-nts">${autres.map((t, i) => ligne(t, i, 'data-n')).join('')}</ol></section>` : ''}
-    <section class="a-sec a-disco" aria-labelledby="artS" ${o.sorties?.length ? '' : 'hidden'}><div class="a-sh"><h3 id="artS">${_t("Dernières sorties")}</h3>${ordreHtml('so', [['rec', _t("Récents")], ['anc', _t("Anciens")]])}</div><ul class="a-rail a-srt">${sortiesHtml(trier(o.sorties || [], ORDRE.so))}</ul></section>
+    <section class="a-sec a-disco" aria-labelledby="artS" ${o.sorties?.length ? '' : 'hidden'}><div class="a-sh"><h3 id="artS">${_t("Discographie")}</h3><button type="button" class="a-tout" data-toutdisco hidden>${_t("Tout afficher")}</button></div>
+      <div class="a-dch"></div><ul class="a-rail a-srt a-alb">${sortiesHtml(o.sorties || [])}</ul></section>
     <section class="a-sec a-orig" aria-labelledby="artO" hidden><h3 id="artO">${_t("D’où vient {0}", [esc(nom)])}</h3><div class="a-dest"></div>${o.villes?.length ? `<p class="a-vil">${_t("Écouté surtout à {0}{1}.", [o.villes.slice(0, 3).map(v => `<b>${esc(v[0])}</b>`).join(', '), o.classements?.length ? ` ${_t("· dans le Top 50 du jour de {0}", [pl(o.classements.length, 'pays')])}` : ''])}</p>` : ''}</section>
     ${o.proches?.length ? `<section class="a-sec" aria-labelledby="artP"><h3 id="artP">${_t("Artistes proches")}</h3><ul class="a-rail a-prc">${o.proches.map(p => `<li><button type="button" data-proche="${esc(p.nom)}" ${p.id ? `data-sp="${esc(p.id)}"` : ''} aria-label="${_t("Fiche de {0}", [esc(p.nom)])}">${avatar(p.nom, p.img)}<span>${esc(p.nom)}</span></button></li>`).join('')}</ul></section>` : ''}
     <footer class="a-ft"><span>${_t("Source : {0}{1}.", [o.src === 'base' ? _t("base Spotify de Sillons") : o.src === 'compact' ? _t("réseau d’artistes de Sillons") : o.src === 'deezer' ? _t("catalogue d’écoute") : '—', o.spDisco ? (" " + _t("· discographie Spotify") + "") : ''])}</span><button type="button" class="ia-a" data-ia-a aria-pressed="${ia}">${ia ? _t("Marqué IA · annuler") : _t("Musique générée par IA ?")}</button></footer>
@@ -492,7 +497,7 @@ async function spotify(o, g) {
   const L = (al?.items || []).map(x => ({ nom: x.name, type: x.album_type, date: x.release_date, pochette: x.images?.[1]?.url || x.images?.[0]?.url, uri: x.uri }));
   if (L.length) {
     const vu = new Set(); o.sorties = L.sort((a, b) => String(b.date).localeCompare(String(a.date))).filter(x => { const k = norm(x.nom); if (vu.has(k)) return false; vu.add(k); return true; }).slice(0, 12); o.spDisco = true;
-    const s = sh.querySelector('.a-disco'); if (s) { s.querySelector('h3').textContent = _t("Discographie"); s.querySelector('ul').innerHTML = sortiesHtml(trier(o.sorties, ORDRE.so)); s.hidden = false; }
+    const s = sh.querySelector('.a-disco'); if (s && !o.cat?.length) { s.querySelector('ul').innerHTML = sortiesHtml(o.sorties); s.hidden = false; }
   }
 }
 /** Ouvre le profil d'un artiste : { nom, spId?, dzTrack? }. */
@@ -540,12 +545,66 @@ async function deezerPlus(o, g) {
     o.top = (o.top || []).concat(plusT).slice(0, 50);
     const sec = sh.querySelector('.a-tsec'); if (sec) { sec.innerHTML = `<h3 id="artT">${_t("Titres populaires")}</h3>${topsHtml(o)}`; enCours(); }
   }
-  const vuA = new Set();
-  o.albums = (al?.data || []).filter(a => a.record_type !== 'single' && a.record_type !== 'compile')
-    .map((a, i) => ({ id: String(a.id), nom: a.title, img: a.cover_medium || '', type: a.record_type === 'ep' ? 'ep' : 'album', date: a.release_date || '', fans: a.fans ?? -i, artiste: o.nom }))
-    .sort((a, b) => b.fans - a.fans).filter(a => { const k = norm(a.nom.replace(/\s*[\(\[].*$/, '')); if (vuA.has(k)) return false; vuA.add(k); return true; }).slice(0, 20);
-  const s = sh.querySelector('.a-albs'); if (s && o.albums.length) { s.querySelector('ul').innerHTML = albumsHtml(trier(o.albums, ORDRE.al)); s.hidden = false;
-    s.querySelector('[data-albplus]')?.remove(); if (o.albums.length > 6) s.insertAdjacentHTML('beforeend', `<button type="button" class="a-more" data-albplus aria-expanded="false">${_t("Voir les {0} albums", [o.albums.length])}</button>`); }
+  // catalogue complet (albums, EP, singles, compilations) ; un même titre en plusieurs éditions : on garde la plus écoutée
+  const best = new Map();
+  (al?.data || []).forEach((a, i) => {
+    const x = { id: String(a.id), nom: a.title, img: a.cover_medium || '', type: ['album', 'ep', 'single', 'compile'].includes(a.record_type) ? a.record_type : 'album', date: a.release_date || '', fans: a.fans ?? -i, artiste: o.nom };
+    const k = x.type + '|' + norm(x.nom.replace(/\s*[\(\[].*$/, '')), y = best.get(k); if (!y || (x.fans ?? 0) > (y.fans ?? 0)) best.set(k, x);
+  });
+  o.cat = parDate([...best.values()]);
+  peindreDisco(o);
+}
+function peindreDisco(o) {
+  const s = sh?.querySelector('.a-disco'); if (!s || !o.cat?.length) return;
+  if (!discFiltre(o.cat, DISC.f).length) DISC.f = 'pop';
+  s.querySelector('.a-dch').innerHTML = discChips(DISC.f, o.cat);
+  s.querySelector('ul').innerHTML = albumsHtml(discFiltre(o.cat, DISC.f));
+  s.querySelector('[data-toutdisco]').hidden = false; s.hidden = false;
+}
+
+// ---------------- discographie complète (« Tout afficher ») ----------------
+const DT = { f: 'tout' };
+function discoBlocs(cat) {
+  const L = DT.f === 'album' ? cat.filter(a => a.type === 'album') : DT.f === 'single' ? cat.filter(a => a.type === 'single' || a.type === 'ep') : cat;
+  return parDate(L).map(a => `<section class="dd-b" data-dalb="${esc(a.id)}"><header><span class="cv" style="--h:${teinte(a.nom)}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+    <div><h3><button type="button" class="dd-t" data-ralbum="${esc(a.id)}" data-anom="${esc(a.nom)}">${esc(a.nom)}</button></h3><p>${esc([TYPE_S[a.type] || _t("Album"), (a.date || '').slice(0, 4)].filter(Boolean).join(' · '))}<span class="dd-n"></span></p>
+    <button type="button" class="a-play dd-p" data-dplay="${esc(a.id)}" aria-label="${_t("Écouter {0}", [esc(a.nom)])}">${PL}</button></div></header>
+    <ol class="a-tops tous dd-l" aria-busy="true"><li class="a-sk row"></li><li class="a-sk row"></li></ol></section>`).join('') || `<p class="a-vide">${_t("Rien dans cette catégorie.")}</p>`;
+}
+/** Liste complète, de la plus récente à la plus ancienne, chaque sortie avec ses titres (chargés en arrivant à l'écran). */
+export function ouvrirDisco(d) {
+  if (!d?.cat?.length) return;
+  const s = couche(), g = Symbol(), titre = _t("Discographie · {0}", [d.nom]);
+  cur = { vue: 'disco', nom: d.nom, g, data: { nom: d.nom, cat: d.cat, pistes: {} } }; pile.push({ vue: 'disco', nom: d.nom, cat: d.cat }); if (pile.length > 12) pile.shift();
+  s.dataset.etat = 'ok'; s.classList.remove('scrolled'); s.scrollTop = 0;
+  const F = [['tout', _t("Tout")], ['album', _t("Albums")], ['single', _t("Singles et EP")]];
+  s.innerHTML = `${barre(titre)}<div class="a-ddv"><p class="a-k">${_t("Discographie")}</p><h2 id="artH">${esc(d.nom)}</h2>
+    <div class="a-ord dd-f" role="group" aria-label="${_t("Filtrer")}">${F.map(([k, l]) => `<button type="button" data-ddf="${k}" aria-pressed="${DT.f === k}">${l}</button>`).join('')}<span class="dd-o">${_t("Date de sortie")} ↓</span></div>
+    <div class="dd-c">${discoBlocs(d.cat)}</div></div>`;
+  s.querySelector('[data-close]')?.focus({ preventScroll: true });
+  observerDisco(s, g);
+}
+function observerDisco(s, g) {
+  const io = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); chargerPistes(e.target, g); }), { root: s, rootMargin: '400px 0px' });
+  s.querySelectorAll('.dd-b').forEach(b => io.observe(b));
+}
+async function pistesAlbum(id) {
+  if (cur?.data?.pistes?.[id]) return cur.data.pistes[id];
+  const d = await dz('/album/' + id).catch(() => null); if (!d?.id) return [];
+  const T = (d.tracks?.data || []).map(t => ({ ...fromDz({ ...t, album: { id: d.id, cover_medium: d.cover_medium } }), artists: [t.artist?.name || d.artist?.name || ''], duree: t.duration || 0, albNom: d.title }));
+  if (cur?.data?.pistes) cur.data.pistes[id] = T; return T;
+}
+async function chargerPistes(b, g) {
+  const id = b.dataset.dalb, T = await pistesAlbum(id); if (cur?.g !== g) return;
+  const ol = b.querySelector('.dd-l'); ol.removeAttribute('aria-busy');
+  ol.innerHTML = T.length ? T.map((t, i) => ligne(t, i, `data-dt="${id}:${i}" data-al`).replace(' data-al="' + i + '"', '')).join('') : `<li class="a-vide">${_t("Aucun titre jouable.")}</li>`;
+  const n = b.querySelector('.dd-n'); if (n && T.length) n.textContent = ' · ' + tn(T.length, '{n} titre', '{n} titres');
+  enCours();
+}
+async function jouerDisco(id, i = 0) {
+  const T = await pistesAlbum(id); if (!T.length) return toast(_t("Aucun titre jouable."), { err: true });
+  const a = cur?.data?.cat?.find(x => x.id === id);
+  setQueue(T.slice(i).map(t => ({ ...t, world: 'artiste', why: `${_t("{0} · l’album", [a?.nom || t.albNom])}` })), { ctx: { label: fr("Album · {0}", [a?.nom || T[0].albNom]), world: 'artiste' }, start: 0, autoplay: true });
 }
 
 // ---------------- vue album ----------------
@@ -601,7 +660,7 @@ async function ouvrirClassement(cle, moi = cur?.data ? { id: cur.data.spId, nom:
   const m = s.querySelector('.cl-l .moi'); if (m) requestAnimationFrame(() => m.scrollIntoView({ block: 'center' }));
 }
 /** Revenir à une vue de la pile (fiche, album, classement). */
-function rouvrir(p) { if (!p) return; if (p.vue === 'recherche') return ouvrirRecherche(null, true); if (p.vue === 'album') return ouvrirAlbum(p); if (p.vue === 'classement') return ouvrirClassement(p.cle, p.moi); return ouvrir(p); }
+function rouvrir(p) { if (!p) return; if (p.vue === 'disco') return ouvrirDisco(p); if (p.vue === 'recherche') return ouvrirRecherche(null, true); if (p.vue === 'album') return ouvrirAlbum(p); if (p.vue === 'classement') return ouvrirClassement(p.cle, p.moi); return ouvrir(p); }
 on('follows', () => { if (sh && !sh.hidden && cur?.data) { const b = sh.querySelector('[data-suivre]'); if (b) b.outerHTML = boutonSuivre(cur, 'big'); const h = sh.querySelector('.a-fh'); if (h) h.textContent = suivi(cur) ? _t("Ses sorties arrivent dans Aujourd’hui.") : _t("Suis-le pour recevoir ses sorties dans Aujourd’hui."); notesMaj(); } });
 on('rates', notesMaj);
 on('player', enCours);

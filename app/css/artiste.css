@@ -291,3 +291,29 @@ html.rm .art-sh .a-tr .eq b,html.rm .art-sh .a-sk{animation:none!important}
 .art-sh .a-ord button{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #4A4252;background:none;color:#E2DAEA;font:600 12.5px/1 var(--f-ui);cursor:pointer;position:relative}
 .art-sh .a-ord button:after{content:"";position:absolute;inset:-6px -2px}
 .art-sh .a-ord button[aria-pressed="true"]{background:#F3ECDF;border-color:#F3ECDF;color:#1B171F}
+/* discographie façon Spotify */
+.art-sh .a-tout{min-height:44px;padding:0 4px;border:0;background:none;color:var(--mut);font:700 13.5px/1 var(--f-ui);cursor:pointer}
+.art-sh .a-tout:hover{color:#F3ECDF;text-decoration:underline}
+.art-sh .a-dch{margin:0 0 10px}
+.art-sh .a-dch .a-ord{flex-wrap:wrap}
+.art-sh .a-dch .a-ord button{min-height:36px;padding:0 14px;font-size:13.5px}
+.art-sh .a-alb .cv{position:relative}
+.art-sh .a-alb .cv em{position:absolute;left:6px;top:6px;padding:3px 6px;border-radius:4px;background:#FF4F5E;color:#fff;font:700 11px/1 var(--f-ui);font-style:normal;text-transform:uppercase;letter-spacing:.04em}
+/* page « Tout afficher » */
+.art-sh .a-ddv{padding:4px 20px calc(28px + var(--safe-b))}
+.art-sh .a-ddv>.a-k{margin:4px 0;font:600 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#FFB59C}
+.art-sh .a-ddv>h2{margin:0 0 10px;font:600 28px/1.15 var(--f-serif)}
+.art-sh .dd-f{flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.art-sh .dd-f button{min-height:36px;padding:0 14px;font-size:13.5px}
+.art-sh .dd-o{margin-left:auto;color:var(--mut);font:600 13px/1 var(--f-ui)}
+.art-sh .dd-b{padding:18px 0 6px;border-top:1px solid rgba(255,255,255,.08)}
+.art-sh .dd-b header{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:end;margin-bottom:8px}
+.art-sh .dd-b>header .cv{display:block;width:96px;height:96px;border-radius:6px;overflow:hidden;background:linear-gradient(140deg,hsl(var(--h,260) 35% 36%),hsl(calc(var(--h,260) + 40) 35% 20%))}
+.art-sh .dd-b>header .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.art-sh .dd-b h3{margin:0;font:600 20px/1.2 var(--f-serif)}
+.art-sh .dd-t{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.art-sh .dd-t:hover{text-decoration:underline}
+.art-sh .dd-b p{margin:4px 0 8px;color:var(--mut);font-size:13.5px}
+.art-sh .dd-p{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.art-sh .dd-p svg{width:18px;height:18px}
+@media (min-width:700px){.art-sh .dd-b header{grid-template-columns:140px 1fr}.art-sh .dd-b>header .cv{width:140px;height:140px}}

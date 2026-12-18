@@ -906,3 +906,11 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
       calc((100cqh - 2 * var(--pd) - 2 * var(--ring) - 2 * var(--pv) - var(--tk) - 4 * var(--gp) - 62px - var(--ac) - var(--fl) - var(--gr)) * 1.41))}
   .ail .ticket .stub #aPassBtn{display:block}
 }
+
+/* carte des départs zoomable */
+.ail-sheet .a-term .wall{touch-action:none;cursor:grab}
+.ail-sheet .a-term .wall:active{cursor:grabbing}
+.ail-sheet .a-term .wall .pt{cursor:pointer}
+.ail-sheet .a-term .wall .zm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.ail-sheet .a-term .wall .zm button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(233,223,199,.35);background:rgba(14,19,24,.72);color:#E9DFC7;font:600 18px/1 var(--f-mono);cursor:pointer;display:grid;place-items:center}
+.ail-sheet .a-term .wall .zm button:hover{background:rgba(30,40,48,.9)}

@@ -9,21 +9,21 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-58';
-import { store } from '../store.js?v=2026.12.18-58';
-import { on } from '../events.js?v=2026.12.18-58';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-58';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-58';
-import { header } from '../ui/header.js?v=2026.12.18-58';
-import { toast } from '../ui/toast.js?v=2026.12.18-58';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-58';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-58';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-58';
-import { distances } from '../gouts.js?v=2026.12.18-58';
-import * as base from '../base.js?v=2026.12.18-58';
-import { VERSION } from '../version.js?v=2026.12.18-58';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-58';
-import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-58';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-61';
+import { store } from '../store.js?v=2026.12.18-61';
+import { on } from '../events.js?v=2026.12.18-61';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-61';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-61';
+import { header } from '../ui/header.js?v=2026.12.18-61';
+import { toast } from '../ui/toast.js?v=2026.12.18-61';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-61';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-61';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-61';
+import { distances } from '../gouts.js?v=2026.12.18-61';
+import * as base from '../base.js?v=2026.12.18-61';
+import { VERSION } from '../version.js?v=2026.12.18-61';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-61';
+import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-61';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -252,9 +252,9 @@ function dessiner() {
       <button type="button" class="morel openAll">${_t("Toutes les sorties ({0}) <em>›</em>", [S.toutes.length])}</button></section>
       <section class="qp qp4" aria-label="${_t("Page 4, météo et carnet")}"><div class="folio p4">${_t("Page 4 · Météo des charts · Carnet")}</div>
       <div class="meteo"><div class="sh">${_t("Météo des charts")} <small>${_t("le monde, pays par pays")}</small></div>
-        <p class="mleg">${_t("La température d’un pays, c’est la part de son top 50 qu’on retrouve dans le top mondial. <b>☀ Chaud</b> : il écoute comme le reste du monde. <b>❄ Froid</b> : il a ses propres tubes, sa scène locale. Touche un pays pour écouter son top.")}</p>
+        <p class="mleg">${_t("La température d’un pays, c’est la part de son top 50 qu’on retrouve dans le top mondial. <b>☀ Chaud</b> : il écoute comme le reste du monde. <b>❄ Froid</b> : il a ses propres tubes, sa scène locale. Touche un pays pour voir son classement.")}</p>
         <div class="mmap">${mmap(meteoCharts(9), meteo)}</div>
-        ${meteoCharts(999, true).length > 9 ? `<button type="button" class="mTous" aria-expanded="false">${_t("Voir la météo des {0} pays", [meteoCharts(999, true).length])}</button>` : ''}
+        ${meteoCharts(999, true).length > 9 ? `<button type="button" class="mTous">${_t("Voir la météo des {0} pays", [meteoCharts(999, true).length])} ›</button>` : ''}
         <p>${_t("<b>Bulletin :</b> {0}", [esc(bulletin(meteo))])}</p></div>
       <div class="necro"><div class="cr" aria-hidden="true">✝ ✝ ✝</div><h3>${_t("Ils quittent le top")}</h3><div class="intro">${_t("Leurs auditeurs ont la douleur de vous faire part de leur sortie du classement mondial.")}</div><div class="nList">${necro()}</div></div></section>
       <section class="qp qp5" aria-label="${_t("Page 5, petites annonces")}"><div class="folio p5">${_t("Page 5 · Petites annonces")}</div>
@@ -416,12 +416,25 @@ function ouvrir(w, from) {
   entree(ov);
 }
 function fermer(w, vite) { if (vite) w._vite = true; closeLayer(w); if (vite) sortie(w); }
+/** Page spéciale : la météo de tous les pays, du plus chaud au plus froid ; un pays ouvre son classement dans le supplément. */
+function ouvrirMeteo(from) {
+  const L = meteoCharts(999, true).sort((a, b) => b.temp - a.temp);
+  const w = surcouche('meteo', `<div class="ov allr meteoP" role="dialog" aria-modal="true" aria-label="${_t("Météo des charts")}"><div class="dim"></div><div class="scroll"><div class="sheetx">
+    <div class="kicker" style="text-align:center;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">${_t("Page spéciale")}</div>
+    <h2>${_t("Météo des charts")}</h2><div class="sub">${_t("{0} pays, du plus chaud au plus froid", [L.length])}</div>
+    <p class="mleg">${_t("La température d’un pays, c’est la part de son top 50 qu’on retrouve dans le top mondial. <b>☀ Chaud</b> : il écoute comme le reste du monde. <b>❄ Froid</b> : il a ses propres tubes, sa scène locale. Touche un pays pour voir son classement.")}</p>
+    <div class="meteo"><div class="mmap tous">${mmap(L)}</div></div></div></div>
+    <button type="button" class="x" aria-label="${_t("Fermer")}">✕</button></div>`);
+  ouvrir(w, from);
+  w.onclick = e => { const mp = e.target.closest('[data-mp]'); if (mp) { J.sCtry = mp.dataset.mp; memoire(J.charts); ouvrirSupp(mp); } };
+}
 function ouvrirSupp(from) {
   const w = surcouche('supp', `<div class="ov supp" role="dialog" aria-modal="true" aria-label="${_t("La cote complète, top 50")}"><div class="dim"></div><div class="scroll"><div class="sheetx">
     <div class="kicker" style="text-align:center;color:#5a4334;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">${_t("Supplément · pages saumon")}</div>
     <h2>${_t("La Cote des Titres")}</h2><div class="sub">${_t("Les 50 valeurs du jour, {0}{1}", [esc(nomC(J.sCtry)), J.charts.pays[J.sCtry]?.maj ? (" " + _t("· Spotify,") + " ") + esc(J.charts.pays[J.sCtry].maj) : ''])}</div>
     <div class="ctabs sTabs" role="group" aria-label="${_t("Pays")}">${ongletsPays(J.sCtry)}</div>
-    <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true">${_t("</i>Cacher les titres que j’ai déjà notés")}</button>
+    <div class="cOpts"><button type="button" class="cAlea"><i aria-hidden="true">⤮</i> ${_t("Écouter ce top au hasard")}</button>
+    <button type="button" class="cacher" role="switch" aria-checked="${J.cacher}"><i aria-hidden="true">${_t("</i>Cacher les titres que j’ai déjà notés")}</button></div>
     <ol class="rows sRows">${(J.charts.pays[J.sCtry]?.titres || []).map((t, i) => estIA(pisteDe(J.sCtry, t)) || (J.cacher && getRate(pisteDe(J.sCtry, t))) ? '' : ligne(J.sCtry, t, i, true)).join('')}</ol></div></div>
     <button type="button" class="x" aria-label="${_t("Fermer le supplément")}">✕</button></div>`);
   if (!w.hidden && w.classList.contains('on')) { $('.x', w).onclick = () => fermer(w); $('.dim', w).onclick = () => fermer(w); $('.ov', w).classList.add('on'); }
@@ -629,7 +642,7 @@ function ouvrirUne(from) {
 }
 
 // p. 4 : météo des charts (honnête : part du top de chaque pays qu'on retrouve dans le top mondial)
-const mmap = (L, meteo = []) => L.map(m => ({ ...m, plus: !meteo.some(x => x.c === m.c) })).map(m => `<button type="button" data-mp="${m.c}" class="${m.temp >= 25 ? 'hot' : m.temp <= 10 ? 'cold' : ''}${m.plus ? ' plus' : ''}" aria-label="${_t("{0}, {1} degrés : écouter son top 50", [esc(m.nom), m.temp])}">${_t("<i>{0}&#xFE0E;</i><b>{1}</b>", [m.icon, esc(m.nom)])}<span>${m.temp}°</span></button>`).join('');
+const mmap = (L, meteo = []) => L.map(m => ({ ...m, plus: !meteo.some(x => x.c === m.c) })).map(m => `<button type="button" data-mp="${m.c}" class="${m.temp >= 25 ? 'hot' : m.temp <= 10 ? 'cold' : ''}${m.plus ? ' plus' : ''}" aria-label="${_t("{0}, {1} degrés : voir son top 50", [esc(m.nom), m.temp])}">${_t("<i>{0}&#xFE0E;</i><b>{1}</b>", [m.icon, esc(m.nom)])}<span>${m.temp}°</span></button>`).join('');
 function meteoCharts(nb = 6, tous = false) {
   const g = J.charts?.pays || {}, Wids = new Set((g.global?.titres || []).map(t => idOf(t.uri)));
   const L = [];
@@ -938,6 +951,7 @@ function page(ov, retour) {
   const x0 = Math.max(pr.left, or.left) - or.left, x1 = Math.min(pr.right, or.right) - or.left, y0 = Math.max(pr.top, or.top) - or.top, y1 = Math.min(pr.bottom, or.bottom) - or.top;
   const W = x1 - x0, H = y1 - y0; if (W < 80 || H < 80) return null;
   const fond = $('.fond', ov), sc = $('.scroll', ov), remo = $('.remo', ov), feuille = $('.feuille', ov);
+  if (!fond || !feuille) return null;
   const rect = [[0, 0], [W, 0], [W, H], [0, H]], N = 40, D = retour ? 700 : 960;
   const poly = P => { P = P.length ? P.slice() : [[W, H]]; while (P.length < 6) P.push(P[P.length - 1]); return 'polygon(' + P.map(p => px(p[0] + x0) + ' ' + px(p[1] + y0)).join(',') + ')'; };
   const geo = p => {
@@ -1030,8 +1044,8 @@ function bind() {
     if (b.closest('.coupon')) { toast(_t("Découpé ! Sillons reste gratuit, et tes données restent chez toi.")); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
     if (b.closest('.cAlea')) return jouerTopAleatoire(J.ctry);
-    const mp = b.closest('[data-mp]'); if (mp) return jouerTopAleatoire(mp.dataset.mp);
-    const mt = b.closest('.mTous'); if (mt) { const on = mt.getAttribute('aria-expanded') !== 'true', W = meteoCharts(); $('.mmap', v).innerHTML = mmap(on ? meteoCharts(999, true) : meteoCharts(9), W); $('.mmap', v).classList.toggle('tous', on); mt.setAttribute('aria-expanded', on); mt.textContent = on ? _t("Moins de pays") : _t("Voir la météo des {0} pays", [meteoCharts(999, true).length]); return; }
+    const mp = b.closest('[data-mp]'); if (mp) { J.sCtry = mp.dataset.mp; memoire(J.charts); return ouvrirSupp(mp); }
+    const mt = b.closest('.mTous'); if (mt) return ouvrirMeteo(mt);
     const du = b.closest('.durees [data-d]'); if (du) return changerDuree(+du.dataset.d);
     if (b.closest('.cTabs, .cRows, .cxRows')) clicCote(e, false);
   };

@@ -163,11 +163,12 @@ dialog.fen::backdrop{background:var(--fen-voile)}
 /* cible tactile : le « ? » des mondes garde son dessin de 30 px mais se touche sur 44 px */
 .mbar .aide{position:relative}
 .mbar .aide:after{content:"";position:absolute;inset:-7px}
-/* indicateur « encore du contenu plus bas » (js/ui/defile.js) */
-.d-ind{position:sticky;bottom:0;display:flex;align-items:flex-end;justify-content:center;flex:none;height:44px;margin-top:-44px;padding-bottom:2px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(to bottom,transparent,var(--d-bg,rgba(18,16,22,.95)) 85%);color:inherit;z-index:3}
-.d-ind svg{width:22px;height:22px;opacity:.75;animation:d-ind 1.8s ease-in-out infinite}
-.d-plus>.d-ind{opacity:1}
-@keyframes d-ind{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+/* indicateur « encore du contenu plus bas » (js/ui/defile.js) : fondu + pastille « Plus bas » qui fait défiler */
+.d-ind{position:sticky;bottom:0;display:flex;align-items:flex-end;justify-content:center;flex:none;height:52px;margin-top:-52px;padding-bottom:6px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(to bottom,transparent,var(--d-bg,rgba(18,16,22,.92)) 80%);z-index:3}
+.d-ind button{pointer-events:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 12px 0 8px;border:0;border-radius:999px;background:rgba(10,8,12,.78);color:#fff;font:600 12.5px/1 var(--f-ui,system-ui);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.d-ind svg{width:18px;height:18px;animation:d-ind 1.8s ease-in-out infinite}
+.d-plus>.d-ind{opacity:1}.d-plus>.d-ind button{pointer-events:auto}
+@keyframes d-ind{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @media (prefers-reduced-motion:reduce){.d-ind svg{animation:none}}
 /* texte pour lecteurs d'écran seulement (aussi défini dans ailleurs.css, chargé plus tard) */
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}

@@ -141,3 +141,10 @@
 .mini .mvolp[hidden]{display:none}
 .mini .mvolp input{width:150px;accent-color:var(--ac);min-height:32px;cursor:pointer}
 .mini .mvolp span{font:500 12px/1 var(--f-mono);min-width:3ch;text-align:right}
+
+.plat-ouvrir{display:none}
+@media (min-width:1100px){
+  body.sans-platine .plat-ouvrir{display:inline-flex;align-items:center;gap:6px;position:fixed;top:12px;right:14px;z-index:60;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bar);color:var(--barfg);font:600 13px/1 var(--f-ui);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .plat-ouvrir svg{width:20px;height:20px}
+  .plat-ouvrir:hover{filter:brightness(1.15)}
+}
