@@ -3,21 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-37';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-37';
-import { on as surEvt } from '../events.js?v=2026.12.18-37';
-import { store } from '../store.js?v=2026.12.18-37';
-import { on } from '../events.js?v=2026.12.18-37';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-37';
-import { header } from '../ui/header.js?v=2026.12.18-37';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-37';
-import { toast } from '../ui/toast.js?v=2026.12.18-37';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-37';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-37';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-37';
-import * as base from '../base.js?v=2026.12.18-37';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-37';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-37';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-38';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-38';
+import { on as surEvt } from '../events.js?v=2026.12.18-38';
+import { store } from '../store.js?v=2026.12.18-38';
+import { on } from '../events.js?v=2026.12.18-38';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-38';
+import { header } from '../ui/header.js?v=2026.12.18-38';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-38';
+import { toast } from '../ui/toast.js?v=2026.12.18-38';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-38';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-38';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-38';
+import * as base from '../base.js?v=2026.12.18-38';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-38';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-38';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');

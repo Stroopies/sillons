@@ -11,7 +11,7 @@
 export const LANGUES = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português (Brasil)' };
 export const PRETES = ['fr', 'en'];   // langues proposées dans le réglage (les autres arrivent une par une)
 const LOCALE = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', xx: 'fr-FR' };
-const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-37') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
+const CHARGE = { en: () => import('./lang/en.js?v=2026.12.18-38') };   // dictionnaires (chemins écrits en clair pour l'empaquetage)
 
 const lire = k => { try { return JSON.parse(localStorage.getItem('sillons.' + k)); } catch { return null; } };
 function choisir() {
@@ -68,7 +68,7 @@ export function tl(s) {
   s = String(s ?? ''); if (LANGUE === 'fr' || !s) return s;
   if (DICT[s] != null || PSEUDO && !/\d/.test(s)) return t(s);
   for (const f of FORMES) {
-    const re = new RegExp('^' + f.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\d)\}/g, '(.+?)') + '$'); const m = re.exec(s);
+    const re = new RegExp('^' + f.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\} FM$/, '([\\d.,]+) FM').replace(/\{(\d)\}/g, '(.+?)') + '$'); const m = re.exec(s);
     if (m) return t(f, m.slice(1).map(morceau));
   }
   return s;
