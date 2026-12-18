@@ -1269,6 +1269,19 @@ def ecrire_tout(R, journal, meta, conf):
             fiches[aid].setdefault("rang_pays", {})[iso] = [i + 1, len(L)]
     meta["rang_pays"] = {"pays": len(par_pays), "artistes": sum(len(L) for L in par_pays.values())}
 
+    # listes de classement (fiche artiste : toucher son rang) : monde = rang Spotify, pays = auditeurs/mois ; 100 premiers par pays
+    def _ligne(aid, rang):
+        f = fiches[aid]
+        return [aid, f.get("nom", ""), f.get("image") or "", f.get("auditeurs"), rang]
+    monde = sorted(((f["rang_mondial"], aid) for aid, f in fiches.items() if aid not in exclus and f.get("rang_mondial")))
+    tailles["artistes/classements/monde.json"] = ecrire_json(SORTIE / "artistes" / "classements" / "monde.json",
+        {"genere_le": gen, "total": len(monde), "artistes": [_ligne(aid, r) for r, aid in monde[:500]]})
+    for iso, L in par_pays.items():
+        if len(L) < 3 or not re.fullmatch(r"[a-z]{2}", str(iso)):
+            continue
+        tailles[f"artistes/classements/{iso}.json"] = ecrire_json(SORTIE / "artistes" / "classements" / f"{iso}.json",
+            {"genere_le": gen, "iso": iso, "total": len(L), "artistes": [_ligne(aid, i + 1) for i, (_, aid) in enumerate(L[:100])]})
+
     # fiches d'artistes, par seau (id → seau)
     par_seau, noms = {}, {}
     for aid, f in fiches.items():
