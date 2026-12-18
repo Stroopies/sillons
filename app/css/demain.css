@@ -196,3 +196,5 @@ html.rm .dem .dm-go svg,html.rm .dem .dm-go:before{transition:none}
 .dem .fresh.pendu{pointer-events:auto;cursor:grab;touch-action:none;will-change:transform}
 .dem .fresh.pendu:active{cursor:grabbing}
 .dem .fresh.pendu:before{content:"";position:absolute;left:-16px;right:-16px;top:12px;bottom:-14px}
+/* téléphone en paysage : de la place sous la radio pour le mini-lecteur */
+@media (max-width:1099px) and (orientation:landscape){.dem{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}

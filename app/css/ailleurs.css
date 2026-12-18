@@ -879,3 +879,5 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
 .ail .tag.pendu{cursor:grab;touch-action:none;will-change:transform}
 .ail .tag.pendu:active{cursor:grabbing}
 .ail .tag.pendu:after{pointer-events:none}
+/* très petits téléphones (320 px) : les trois boutons tiennent sur la ligne */
+@media (max-width:360px){.ail .acts{gap:6px}.ail .acts button{padding:0 11px;font-size:13.5px;gap:5px}}

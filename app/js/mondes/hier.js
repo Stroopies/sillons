@@ -3,18 +3,18 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-4';
-import { store } from '../store.js?v=2026.12.18-4';
-import { on } from '../events.js?v=2026.12.18-4';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-4';
-import { header } from '../ui/header.js?v=2026.12.18-4';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-4';
-import { toast } from '../ui/toast.js?v=2026.12.18-4';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-4';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-4';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-4';
-import * as base from '../base.js?v=2026.12.18-4';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-4';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-5';
+import { store } from '../store.js?v=2026.12.18-5';
+import { on } from '../events.js?v=2026.12.18-5';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-5';
+import { header } from '../ui/header.js?v=2026.12.18-5';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-5';
+import { toast } from '../ui/toast.js?v=2026.12.18-5';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-5';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-5';
+import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-5';
+import * as base from '../base.js?v=2026.12.18-5';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-5';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');

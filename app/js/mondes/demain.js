@@ -8,17 +8,17 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-4';
-import { store } from '../store.js?v=2026.12.18-4';
-import { on } from '../events.js?v=2026.12.18-4';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-4';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-4';
-import { header } from '../ui/header.js?v=2026.12.18-4';
-import { toast } from '../ui/toast.js?v=2026.12.18-4';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-4';
-import { distances } from '../gouts.js?v=2026.12.18-4';
-import * as base from '../base.js?v=2026.12.18-4';
-import { VERSION } from '../version.js?v=2026.12.18-4';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-5';
+import { store } from '../store.js?v=2026.12.18-5';
+import { on } from '../events.js?v=2026.12.18-5';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-5';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-5';
+import { header } from '../ui/header.js?v=2026.12.18-5';
+import { toast } from '../ui/toast.js?v=2026.12.18-5';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-5';
+import { distances } from '../gouts.js?v=2026.12.18-5';
+import * as base from '../base.js?v=2026.12.18-5';
+import { VERSION } from '../version.js?v=2026.12.18-5';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -147,7 +147,7 @@ function raison(art, x, demarrage) {
 export function renderDemain(view) {
   D.view = view; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e;
   view.className = 'view dem w-dem';
-  view.innerHTML = `${header({ titre: 'Demain', monde: 'demain' })}
+  view.innerHTML = `${header({ titre: 'Demain', monde: 'demain' })}<h1 class="vh">Demain, la radio de tes futurs coups de cœur</h1>
   <div class="dm-w"><div class="dm-st">
     <canvas class="scene" role="slider" tabindex="0" aria-label="Soleil : plus il est bas, plus les artistes sont confidentiels" aria-valuemin="0" aria-valuemax="4"></canvas>
     <svg class="cabin" aria-hidden="true"></svg>
@@ -157,7 +157,7 @@ export function renderDemain(view) {
     <svg class="wheel" viewBox="0 0 250 250" aria-hidden="true"><defs><linearGradient id="dmLea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3440"/><stop offset=".4" stop-color="#1a171f"/><stop offset="1" stop-color="#0a090c"/></linearGradient></defs>
       <circle cx="125" cy="125" r="108" fill="none" stroke="#050407" stroke-width="26"/><circle cx="125" cy="125" r="108" fill="none" stroke="url(#dmLea)" stroke-width="22"/>
       <circle cx="125" cy="125" r="108" fill="none" stroke="#6a6274" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/><path d="M40 58A108 108 0 0 1 180 32" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/><path d="M111 17.9A108 108 0 0 1 139 17.9" stroke="#FF5A1F" stroke-width="4" fill="none"/></svg>
-  </div>    <div class="d-rail" role="group" aria-label="Hauteur du soleil : qui on entend">${LV.map((L, i) => `<button type="button" data-l="${i}" aria-label="${L.nom}, ${esc(L.f.replace('Artistes : ', ''))}" aria-pressed="false"><span>${esc(L.k)}</span></button>`).join('')}<div class="bead"></div></div>
+  </div>    <div class="d-rail" role="group" aria-label="Hauteur du soleil : qui on entend">${LV.map((L, i) => `<button type="button" data-l="${i}" aria-label="${esc(L.k)} : ${L.nom}, ${esc(L.f.replace('Artistes : ', ''))}" aria-pressed="false"><span>${esc(L.k)}</span></button>`).join('')}<div class="bead"></div></div>
     <div class="dm-cons">
     <section class="dm-carnet" aria-label="Carnet de route"><div class="dm-in"></div></section>
     <div class="radio">

@@ -9,23 +9,23 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-4';
-import { store } from '../store.js?v=2026.12.18-4';
-import { on } from '../events.js?v=2026.12.18-4';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-4';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-4';
-import { header } from '../ui/header.js?v=2026.12.18-4';
-import { toast } from '../ui/toast.js?v=2026.12.18-4';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-4';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-4';
-import * as base from '../base.js?v=2026.12.18-4';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-4';
-import { distances } from '../gouts.js?v=2026.12.18-4';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-4';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-4';
-import { NU } from '../nuage.js?v=2026.12.18-4';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-4';
-import { VERSION } from '../version.js?v=2026.12.18-4';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-5';
+import { store } from '../store.js?v=2026.12.18-5';
+import { on } from '../events.js?v=2026.12.18-5';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-5';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-5';
+import { header } from '../ui/header.js?v=2026.12.18-5';
+import { toast } from '../ui/toast.js?v=2026.12.18-5';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-5';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-5';
+import * as base from '../base.js?v=2026.12.18-5';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-5';
+import { distances } from '../gouts.js?v=2026.12.18-5';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-5';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-5';
+import { NU } from '../nuage.js?v=2026.12.18-5';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-5';
+import { VERSION } from '../version.js?v=2026.12.18-5';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -205,7 +205,7 @@ export function renderAilleurs(view) {
     <aside class="a-cote" id="aCote" aria-label="Passeport et prochaines escales"></aside>
   </div>`;
   bind(view);
-  const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', 'Avancement du titre : glisser l’avion'); seekable(rt);
+  const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', 'Avancement du titre : glisser l’avion'); rt.setAttribute('aria-valuemin', '0'); rt.setAttribute('aria-valuemax', '100'); rt.setAttribute('aria-valuenow', '0'); seekable(rt);
   (async () => {
     A.ix = await base.ailleursIndex();
     if (!vis()) return;
@@ -601,7 +601,7 @@ function termHTML() {
 }
 function rowsHTML() {
   const q = norm(filtre), L = ordreDest().filter(i => !q || norm(ville(i)).includes(q) || norm(nomPays(i)).includes(q));
-  return L.length ? L.map(i => `<button type="button" class="brow" data-iso="${i}" aria-pressed="${i === A.pick}" aria-label="${esc(ville(i))}, ${esc(nomPays(i))}, vol ${GEO[i][3]}, porte ${porte(i)}${passeport()[i] ? ', déjà visité' : ''}">${cells(pad(ville(i), 11), 'dst')}${cells(pad(GEO[i][3], 3), 'era')}${cells(pad(porte(i), 2), 'gt')}</button>`).join('')
+  return L.length ? L.map(i => `<button type="button" class="brow" data-iso="${i}" aria-pressed="${i === A.pick}" aria-label="${esc(ville(i))}, ${esc(nomPays(i))}, vol ${GEO[i][3]}, porte ${porte(i)}${passeport()[i] ? ', déjà visité' : ''}"><span aria-hidden="true">${cells(pad(ville(i), 11), 'dst')}${cells(pad(GEO[i][3], 3), 'era')}${cells(pad(porte(i), 2), 'gt')}</span></button>`).join('')
     : '<p class="none">Aucune destination à ce nom.</p>';
 }
 function paintBoard() {

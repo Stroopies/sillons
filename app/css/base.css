@@ -127,3 +127,8 @@ html.rm .passage{display:none!important}
 .det-goutte{position:fixed;z-index:200;width:7px;height:7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,rgba(160,220,255,.7) 60%,rgba(120,190,255,.2));box-shadow:0 0 4px rgba(170,225,255,.8)}
 
 .h-bg circle.bub{transform-box:fill-box;transform-origin:center}
+/* rappel « Pour quelqu'un d'autre » (lecteur.js) */
+.pour-autre{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
+  padding:5px 6px 5px 14px;border-radius:999px;background:#2B2236;color:#F3ECDF;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+.pour-autre[hidden]{display:none}
+.pour-autre button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#F3ECDF;color:#121016;font-weight:700;font-size:13px}

@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.18-4';
-import { store, surEcriture } from './store.js?v=2026.12.18-4';
-import { on, emit } from './events.js?v=2026.12.18-4';
-import { R, IA, flush } from './rates.js?v=2026.12.18-4';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-4';
-import { graines } from './gouts.js?v=2026.12.18-4';
-import { toast } from './ui/toast.js?v=2026.12.18-4';
+import { firebaseConfig, SDK } from './firebase-config.js?v=2026.12.18-5';
+import { store, surEcriture } from './store.js?v=2026.12.18-5';
+import { on, emit } from './events.js?v=2026.12.18-5';
+import { R, IA, flush } from './rates.js?v=2026.12.18-5';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-5';
+import { graines } from './gouts.js?v=2026.12.18-5';
+import { toast } from './ui/toast.js?v=2026.12.18-5';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -88,6 +88,36 @@ export async function deconnecter() {
   try { const { auth, au } = await charger(); await au.signOut(auth); } catch { }
   store.set('app.nuage.connecte', null); arreter(); NU.user = null; NU.etat = 'hors'; signal();
 }
+/** Supprimer mon compte Sillons : efface tout ce qui est en ligne (notes, réglages, profil de goûts) puis le compte
+ *  lui-même. Les notes gardées sur cet appareil restent (l'appelant propose de les effacer aussi). */
+export async function supprimerCompte() {
+  if (!NU.user) throw new Error('Tu n’es pas connecté.');
+  const { auth, au, db, fs } = await charger(), uid = NU.user.uid;
+  arreter();   // plus aucun envoi : rien ne doit réécrire ce qu'on efface
+  const docs = await fs.getDocs(fs.collection(db, 'utilisateurs', uid, 'paquets'));
+  for (let i = 0; i < docs.docs.length; i += 400) { const b = fs.writeBatch(db); docs.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+  await fs.deleteDoc(fs.doc(db, 'utilisateurs', uid, 'gouts', 'resume')).catch(() => { });
+  const u = auth.currentUser;
+  try { await u?.delete(); }
+  catch (e) {   // Google exige une connexion récente pour supprimer un compte : on la redemande, une fois
+    if (e.code !== 'auth/requires-recent-login') throw e;
+    await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider()); await u.delete();
+  }
+  store.set('app.nuage.connecte', null); store.set('app.nuage.miroir', null); store.set('app.nuage.supp', null); store.set('app.nuage.reg', null);
+  NU.user = null; NU.etat = 'hors'; signal();
+}
+/** Télécharger mes données : un fichier JSON de tout ce que Sillons garde sur cet appareil (sans jetons ni caches). */
+export function exporterDonnees() {
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i); if (!k?.startsWith('sillons.')) continue;
+    if (/spTok|spVer|ghTok|token|cache|\.nuage\./i.test(k)) continue;   // jetons et caches recalculables : jamais exportés
+    try { o[k.slice(8)] = JSON.parse(localStorage.getItem(k)); } catch { o[k.slice(8)] = localStorage.getItem(k); }
+  }
+  const b = new Blob([JSON.stringify({ app: 'Sillons', exporte: new Date().toISOString(), donnees: o }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sillons-mes-donnees.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 /** Au démarrage : on ne charge Firebase que si l'utilisateur s'est déjà connecté (ou revient d'une redirection). */
 export async function initNuage() {
   if (!store.get('app.nuage.connecte', null) && !store.get('app.nuage.redirect', null)) { inviter(); return; }
@@ -103,7 +133,7 @@ function inviter() {
   setTimeout(() => {
     if (NU.user || Object.keys(R.rates).length < 5 || !store.get('app.guideVu', null)) return;
     store.set('app.nuage.invite', n + 1);
-    toast('Connecte-toi pour retrouver tes notes sur tous tes appareils.', { ms: 9000, actions: [{ label: 'Continuer avec Google', u: true, fn: () => connecter() }, { label: 'Plus tard', fn: () => store.set('app.nuage.invite', 2) }] });
+    toast('Tes notes ne sont gardées que sur cet appareil. Connecte-toi pour les sauvegarder et les retrouver partout.', { ms: 9000, actions: [{ label: 'Continuer avec Google', u: true, fn: () => connecter() }, { label: 'Plus tard', fn: () => store.set('app.nuage.invite', 2) }] });
   }, 20000);
 }
 
