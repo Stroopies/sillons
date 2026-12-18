@@ -9,21 +9,21 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-47';
-import { store } from '../store.js?v=2026.12.18-47';
-import { on } from '../events.js?v=2026.12.18-47';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-47';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-47';
-import { header } from '../ui/header.js?v=2026.12.18-47';
-import { toast } from '../ui/toast.js?v=2026.12.18-47';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-47';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-47';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-47';
-import { distances } from '../gouts.js?v=2026.12.18-47';
-import * as base from '../base.js?v=2026.12.18-47';
-import { VERSION } from '../version.js?v=2026.12.18-47';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-47';
-import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-47';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-49';
+import { store } from '../store.js?v=2026.12.18-49';
+import { on } from '../events.js?v=2026.12.18-49';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-49';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-49';
+import { header } from '../ui/header.js?v=2026.12.18-49';
+import { toast } from '../ui/toast.js?v=2026.12.18-49';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-49';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-49';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-49';
+import { distances } from '../gouts.js?v=2026.12.18-49';
+import * as base from '../base.js?v=2026.12.18-49';
+import { VERSION } from '../version.js?v=2026.12.18-49';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-49';
+import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-49';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -156,16 +156,16 @@ const BANK = {
 function composerUne(S) {
   // la une est fixée pour toute la journée : noter ses titres ne la fait ni disparaître ni changer
   const jour = iso10(new Date()), sv = store.get('app.auj.une', null);
-  if (sv?.jour === jour && sv.une?.hl) return sv.une;
+  if (sv?.jour === jour && sv.une?.g) return habiller(sv.une);
   const day = Math.floor(Date.now() / 864e5), g = J.charts?.pays || {};
   const W = g.global;
   let une = null;
   const s0 = S.mines.find(x => x.tes && (Date.parse(iso10(new Date())) - Date.parse(x.date)) / 864e5 <= 2);
-  if (s0) une = { g: 'sortie', v: { A: s0.an, T: s0.nom, Q: quand(s0.date) }, rel: s0 };
+  if (s0) une = { g: 'sortie', v: { A: s0.an, T: s0.nom, Qd: s0.date }, rel: s0 };
   if (!une) { // plus forte montée (Monde, puis ton pays)
     let best = null;
     for (const code of ['global', pays0]) for (const t of g[code]?.titres || []) { const m = mouvement(code, t); if (m[0] === '▲' && +m.slice(1) > 5 && (!best || +m.slice(1) > best.n)) best = { n: +m.slice(1), t, code }; }
-    if (best) une = { g: 'montee', v: { A: best.t.artistes?.[0]?.nom, T: best.t.titre, N: best.n, P: best.code === 'global' ? _t("dans le monde") : _t('en {0}', [g[best.code]?.nom]) }, t: best.t, code: best.code };
+    if (best) une = { g: 'montee', v: { A: best.t.artistes?.[0]?.nom, T: best.t.titre, N: best.n, Pc: best.code }, t: best.t, code: best.code };
   }
   if (!une && W?.titres?.[0]) {
     const a = avant('global'), t1 = W.titres[0];
@@ -173,13 +173,23 @@ function composerUne(S) {
   }
   if (!une) une = { g: 'calme', v: {} };
   if (une.v.T) une.v.T = base.titreLisible(une.v.T);
-  const b = BANK[une.g], fill = f => f.replace(/\{(\w)\}/g, (_, k) => une.v[k] ?? '');
   // titre du jour tiré de la banque ; trop long pour une manchette (titres à rallonge) : la variante la plus courte
-  const H = b.h.map(fill); let hl = H[day % H.length];
-  if (hl.length > 58) hl = H.reduce((a, x) => x.length < a.length ? x : a);
-  une.kick = fill(b.kick); une.hl = hl;
+  const H = BANK[une.g].h.map(f => remplirUne(f, une.v)); let hi = day % H.length;
+  if (H[hi].length > 58) hi = H.reduce((m, x, i) => x.length < H[m].length ? i : m, 0);
+  une.hi = hi; delete une.kick; delete une.hl;
+  // on garde les ingrédients (genre, n° de titre, artistes, date, pays), jamais le texte : chaque appareil l'écrit dans sa langue
   store.set('app.auj.une', { jour, une, t: Date.now() }); // t : heure du choix (synchro : la une choisie la première dans la journée l’emporte)
-  return une;
+  return habiller(une);
+}
+const remplirUne = (f, v) => f.replace(/\{(\w)\}/g, (_, k) => v[k] ?? '');
+/** Textes de la une dans la langue choisie, à partir de ses ingrédients (aussi pour une une enregistrée par une version plus ancienne). */
+function habiller(u) {
+  const b = BANK[u.g] || BANK.calme, v = { ...(u.v || {}) };
+  const qd = v.Qd || u.rel?.date; if (qd) v.Q = quand(qd);
+  const pc = v.Pc || u.code; if (u.g === 'montee' && pc) v.P = pc === 'global' ? _t("dans le monde") : _t('en {0}', [nomC(pc)]);
+  const H = b.h.map(f => remplirUne(f, v)); let hi = u.hi;
+  if (hi == null || !H[hi]) { hi = Math.floor(Date.now() / 864e5) % H.length; if (H[hi].length > 58) hi = H.reduce((m, x, i) => x.length < H[m].length ? i : m, 0); }
+  return { ...u, v, kick: remplirUne(b.kick, v), hl: H[hi] };
 }
 function tourDuMonde() {
   const g = J.charts?.pays || {};
