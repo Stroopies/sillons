@@ -24,7 +24,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sillons">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.18-52">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.18-58">
 <link rel="icon" type="image/svg+xml" href="../icon.svg?v=logo4">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png?v=logo4">
 <link rel="apple-touch-icon" href="../icon-180.png?v=logo4">
@@ -33,9 +33,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,0..100;1,9..144,400..900,0..100&family=Instrument+Sans:wght@400..700&family=Orbitron:wght@600..800&display=swap">
 <!-- sillons:charge -->
-<link rel="stylesheet" href="css/app.min.css?v=2026.12.18-52">
-<link rel="modulepreload" href="js/min/main.js?v=2026.12.18-52">
-<script type="module">import(new URLSearchParams(location.search).has('src') ? './js/main.js?v=2026.12.18-52' : './js/min/main.js?v=2026.12.18-52');</script>
+<link rel="stylesheet" href="css/app.min.css?v=2026.12.18-58">
+<link rel="modulepreload" href="js/min/main.js?v=2026.12.18-58">
+<script type="module">import(new URLSearchParams(location.search).has('src') ? './js/main.js?v=2026.12.18-58' : './js/min/main.js?v=2026.12.18-58');</script>
 <!-- /sillons:charge -->
 <script>
 /* Secours au démarrage : si l'appli n'a pas démarré au bout de 6 s, on affiche pourquoi (sans rien effacer). */
@@ -166,7 +166,7 @@ document.getElementById('secoursRaz').onclick=function(){Object.keys(localStorag
   <div class="hole" id="gHole"></div>
   <div class="tap" id="gTap" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l5.2.9a2 2 0 0 1 1.6 2.3l-1 5.3A2 2 0 0 1 15.8 20H11a2 2 0 0 1-1.6-.8L5.6 14a1.4 1.4 0 0 1 2-2z"/></svg></div>
   <div class="bub" id="gBub"><small id="gK">1 / 3</small><h2 id="gH"></h2><div id="gB"></div>
-    <div class="row"><button type="button" class="skip-b" id="gSkip">Passer</button><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="nx" id="gNext" data-autofocus>Suivant ›</button></div></div>
+    <div class="row"><button type="button" class="skip-b" id="gSkip">Passer</button><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="nxg"><button type="button" class="pv" id="gPrev" aria-label="Étape précédente" title="Étape précédente" hidden>‹</button><button type="button" class="nx" id="gNext" data-autofocus>Suivant ›</button></span></div></div>
 </div>
 
 <div id="trans" class="trans" aria-hidden="true" hidden>

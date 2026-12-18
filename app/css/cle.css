@@ -58,3 +58,7 @@ dialog.cle .cl-lien:hover{color:#E9C9A0}
   dialog.cle .cl-b{flex-direction:column-reverse}
   dialog.cle .cl-b .cl-btn{width:100%}
 }
+/* champ Website : à laisser vide (même allure qu'un champ à copier, en pointillés) */
+dialog.cle .cl-vide{display:flex;flex-direction:column;gap:3px;margin:8px 0 0;padding:10px 14px;border-radius:12px;border:1.5px dashed rgba(255,226,190,.35)}
+dialog.cle .cl-vide b{font:500 12px/1.2 var(--f-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#E9C9A0}
+dialog.cle .cl-vide span{font-size:14px;color:#F5EBDD}

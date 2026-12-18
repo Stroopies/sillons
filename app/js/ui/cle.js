@@ -2,14 +2,14 @@
 // dans Sillons. Pas à pas, un écran par étape, tout ce qui doit être recopié a son bouton « Copier ».
 // Ouvert à la fin du guide du premier lancement, et par « Relier Spotify » quand aucune clé n'est enregistrée.
 // La clé (spCid) n'est pas un secret : elle suit le compte Sillons sur tous les appareils (REGLAGES de nuage.js).
-import { esc } from '../util.js?v=2026.12.18-52';
-import { store } from '../store.js?v=2026.12.18-52';
-import { teinteBarre } from './couches.js?v=2026.12.18-52';
-import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-52';
-import { NU } from '../nuage.js?v=2026.12.18-52';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-52';
-import { toast } from './toast.js?v=2026.12.18-52';
-import { t as _t } from '../i18n.js?v=2026.12.18-52';
+import { esc } from '../util.js?v=2026.12.18-58';
+import { store } from '../store.js?v=2026.12.18-58';
+import { teinteBarre } from './couches.js?v=2026.12.18-58';
+import { REDIRECT, spLogin, spLogout, spOn, canSpotify } from '../spotify.js?v=2026.12.18-58';
+import { NU } from '../nuage.js?v=2026.12.18-58';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.18-58';
+import { toast } from './toast.js?v=2026.12.18-58';
+import { t as _t } from '../i18n.js?v=2026.12.18-58';
 
 const DASH = 'https://developer.spotify.com/dashboard';
 const VUE = 'app.cleVue';
@@ -61,8 +61,9 @@ const ECRANS = {
     ${copier(_t("Mon accès à Sillons"), _t("App description"))}
     ${copier(REDIRECT, _t("Redirect URIs"))}
     <p class="cl-n">${_t("Pour <b>Redirect URIs</b>, colle l’adresse puis clique sur <b>Add</b>. Elle doit être identique au caractère près, barre finale comprise.")}</p>
+    <p class="cl-vide"><b>Website</b><span>${_t("n’écris rien : laisse ce champ vide")}</span></p>
     <ol class="cl-ol"><li>${_t("Si Spotify demande quelles API tu utilises, coche <b>Web API</b> et <b>Web Playback SDK</b>.")}</li><li>${_t("Coche la case des conditions, puis clique sur <b>Save</b>.")}</li></ol>
-    ${aide([`${_t("Laisse le champ <b>Website</b> vide, il est facultatif.")}`, `${_t("Tu as déjà une appli ? Tu peux t’en servir : ouvre-la, clique sur <b>Edit</b>, et ajoute juste l’adresse dans <b>Redirect URIs</b>.")}`])}
+    ${aide([`${_t("Tu as déjà une appli ? Tu peux t’en servir : ouvre-la, clique sur <b>Edit</b>, et ajoute juste l’adresse dans <b>Redirect URIs</b>.")}`])}
     <div class="cl-b"><button type="button" class="cl-btn" data-va="dash">${_t("‹ Retour")}</button><button type="button" class="cl-btn go" data-va="cle">${_t("C’est enregistré")}</button></div>`,
 
   cle: () => `${pas(3)}<h2 id="clH">${_t("Copie ta clé")}</h2>

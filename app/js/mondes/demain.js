@@ -8,18 +8,18 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-52';
-import { store } from '../store.js?v=2026.12.18-52';
-import { on } from '../events.js?v=2026.12.18-52';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-52';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-52';
-import { header } from '../ui/header.js?v=2026.12.18-52';
-import { toast } from '../ui/toast.js?v=2026.12.18-52';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-52';
-import { distances } from '../gouts.js?v=2026.12.18-52';
-import * as base from '../base.js?v=2026.12.18-52';
-import { VERSION } from '../version.js?v=2026.12.18-52';
-import { t as _t, fr, tl, LOC, LANGUE } from '../i18n.js?v=2026.12.18-52';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-58';
+import { store } from '../store.js?v=2026.12.18-58';
+import { on } from '../events.js?v=2026.12.18-58';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-58';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-58';
+import { header } from '../ui/header.js?v=2026.12.18-58';
+import { toast } from '../ui/toast.js?v=2026.12.18-58';
+import { lienArtiste, avecLiens } from '../ui/artiste.js?v=2026.12.18-58';
+import { distances } from '../gouts.js?v=2026.12.18-58';
+import * as base from '../base.js?v=2026.12.18-58';
+import { VERSION } from '../version.js?v=2026.12.18-58';
+import { t as _t, fr, tl, LOC, LANGUE } from '../i18n.js?v=2026.12.18-58';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -129,6 +129,7 @@ async function construire(lvl, slot, { exclure = new Set(), sansArtistes = new S
       if (exclure.has(it.key) || alreadyKnown(it) || getRate(it)?.r === 'dislike') continue;
       if (art.image && !it.cover) it.cover = art.image;
       it.why = raison(art, info(r), DS.demarrage);
+      { const x = info(r); if (x?.via && x.d <= 2) it.whyArt = [x.via]; }
       it.demain = { id: art.id, lvl, slot };
       out.push(it); noms.add(r[2]); break;
     }
@@ -274,12 +275,12 @@ function draw(t) {
   const dark = s / 4, sy = SY0 + s * STEP, RW = 6 - s * 1.0, a = { W, H, cx, s, dark, sy, RW, proj };
   ctx.setTransform(D.dpr, 0, 0, D.dpr, 0, 0);
   const still = !D.dragging && Math.abs(D.target - D.s) < .001;
-  const key = still ? `${W}|${D.dpr}|${s}` : '';
+  const key = still ? `${W}|${D.dpr}|${s}|${D.lx || 0}|${D.ly || 0}` : '';
   if (still && CQ.key !== key) { calque('A', fondCiel, W, D.dpr, a); calque('B', fondSol, W, D.dpr, a); calque('C', capot, W, D.dpr, a); CQ.key = key; D.paints = (D.paints || 0) + 1; }
   if (still) blit(ctx, 'A', W); else fondCiel(ctx, a);
   // étoiles (scintillent)
-  const sa = clamp((s - 1.3) / 1.8, 0, 1), mx = cx - 99, ma = clamp(s - 2.6, 0, 1);
-  if (sa > 0) { ctx.fillStyle = '#fff'; STARS.forEach(([x, y, r, k]) => { const X = x * W; if (ma > 0 && Math.abs(X - mx) < 16 && Math.abs(y - 196) < 16) return; ctx.globalAlpha = sa * (red ? .8 : .55 + .45 * Math.sin(t / 600 + k)); ctx.fillRect(X, y, r, r); }); ctx.globalAlpha = 1; }
+  const sa = clamp((s - 1.3) / 1.8, 0, 1), mx = cx - 99 + (D.lx || 0), my = 196 + (D.ly || 0), ma = clamp(s - 2.6, 0, 1);
+  if (sa > 0) { ctx.fillStyle = '#fff'; STARS.forEach(([x, y, r, k]) => { const X = x * W; if (ma > 0 && Math.abs(X - mx) < 16 && Math.abs(y - my) < 16) return; ctx.globalAlpha = sa * (red ? .8 : .55 + .45 * Math.sin(t / 600 + k)); ctx.fillRect(X, y, r, r); }); ctx.globalAlpha = 1; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HY); ctx.clip();
   const cA = 1 - clamp((s - 2.5) / 1.5, 0, .75), drift = red ? 0 : (t / 120) % W;
   const cc = palAt(s, 4).replace('rgb', 'rgba');
@@ -346,10 +347,10 @@ function draw(t) {
 function fondCiel(ctx, { W, cx, s, dark, sy }) {
   let g = ctx.createLinearGradient(0, 100, 0, HY); g.addColorStop(0, palAt(s, 0)); g.addColorStop(.55, palAt(s, 1)); g.addColorStop(1, palAt(s, 2));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY);
-  const ma = clamp(s - 2.6, 0, 1), mx = cx - 99;
+  const ma = clamp(s - 2.6, 0, 1), mx = cx - 99 + (D.lx || 0), my = 196 + (D.ly || 0);
   if (ma > 0) {
-    ctx.save(); ctx.globalAlpha = ma; ctx.beginPath(); ctx.arc(mx, 196, 14, 0, 7); ctx.clip(); ctx.fillStyle = '#E8ECFF'; ctx.fillRect(mx - 16, 180, 32, 32); ctx.beginPath(); ctx.arc(mx + 7, 191, 13, 0, 7); ctx.fillStyle = palAt(s, 0); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.globalAlpha = ma; const mg = ctx.createRadialGradient(mx, 196, 13, mx, 196, 50); mg.addColorStop(0, 'rgba(200,210,255,.14)'); mg.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - 56, 140, 112, 112); ctx.restore();
+    ctx.save(); ctx.globalAlpha = ma; ctx.beginPath(); ctx.arc(mx, my, 14, 0, 7); ctx.clip(); ctx.fillStyle = '#E8ECFF'; ctx.fillRect(mx - 16, my - 16, 32, 32); ctx.beginPath(); ctx.arc(mx + 7, my - 5, 13, 0, 7); ctx.fillStyle = palAt(s, 0); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = ma; const mg = ctx.createRadialGradient(mx, my, 13, mx, my, 50); mg.addColorStop(0, 'rgba(200,210,255,.14)'); mg.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - 56, my - 56, 112, 112); ctx.restore();
   }
   const R2 = SR * 2.6, halo = ctx.createRadialGradient(cx, sy, SR * .5, cx, sy, R2); halo.addColorStop(0, `rgba(255,150,80,${.45 * (1 - dark * .7)})`); halo.addColorStop(.5, `rgba(255,60,140,${.18 * (1 - dark * .7)})`); halo.addColorStop(1, 'rgba(255,60,140,0)');
   ctx.fillStyle = halo; ctx.fillRect(cx - R2, Math.max(0, sy - R2), R2 * 2, Math.min(HY, sy + R2) - Math.max(0, sy - R2));
@@ -521,14 +522,14 @@ function paintRadio() {
   if (D.busy) now.textContent = _t("La radio cherche la station…");
   else if (st && !st.items.length) now.textContent = _t("Rien à capter ici pour l’instant : essaie un autre niveau ou un autre soleil.");
   else if (D.panne) now.textContent = _t("La radio ne capte rien : le réseau d’artistes ne répond pas (réseau ?). Touche ▶ pour réessayer.");
-  else if (on && cur) now.innerHTML = `${_t("À l’antenne : {0}, {1}. {2}", [esc(cur.title), lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' }), esc(cur.why || '')])}`;
+  else if (on && cur) now.innerHTML = `${_t("À l’antenne : {0}, {1}. {2}", [esc(cur.title), lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' }), avecLiens(cur.why || '', cur.whyArt)])}`;
   else now.textContent = `${_t("{0} : {1}. Touche ▶ pour écouter.", [DIST[D.slot][0], DIST[D.slot][1]])}`;
   panneaux();
 }
 
 // ---------------- grand écran : carnet de route (à gauche) et prochains arrêts (à droite) ----------------
 // Visibles seulement quand la place le permet (requêtes de conteneur dans demain.css) ; rien n'est stocké de plus.
-const raisonCourte = w => esc(String(w || '').split(' · ')[0]);
+const raisonCourte = (w, it) => avecLiens(String(w || '').split(' · ')[0], it?.whyArt);
 function croises() {   // artistes de Demain passés à l'antenne pendant ce trajet (les plus récents d'abord)
   const vus = new Set(), out = [];
   for (let i = Math.min(P.i, P.queue.length - 1); i >= 0 && out.length < 4; i--) {
@@ -560,7 +561,7 @@ function panneaux() {
   const titre = on ? _t("Prochains arrêts") : `${_t("Au programme · {0}", [esc(stationNom())])}`;
   const corps = items.length ? `<ol class="dm-list">${items.map(it => `<li data-k="${esc(it.key)}">
       <button type="button" class="dm-go" aria-label="${_t("Écouter {0}, {1}", [esc(it.title), esc(it.artists[0])])}">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy">` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
-      <span class="dm-tx"><b>${esc(it.title)}</b><span>${lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })}</span><small>${raisonCourte(it.why)}</small></span></li>`).join('')}</ol>`
+      <span class="dm-tx"><b>${esc(it.title)}</b><span>${lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })}</span><small>${raisonCourte(it.why, it)}</small></span></li>`).join('')}</ol>`
     : `<p class="dm-vide">${D.busy ? _t("La radio cherche la station…") : st && !st.items.length ? _t("Rien à capter ici pour l’instant.") : D.panne ? _t("Le réseau d’artistes ne répond pas.") : _t("Touche ▶ pour capter la station.")}</p>`;
   const h2 = `<header class="dm-ph"><h2>${titre}</h2><span>${_t("{0} FM", [freq().toFixed(1)])}</span></header>${corps}`;
   if (a.dataset.h !== h2) { a.dataset.h = h2; a.innerHTML = h2; rangees(); }
@@ -640,9 +641,20 @@ function bind() {
   };
   rail.addEventListener('pointerup', railUp); rail.addEventListener('pointercancel', e => { if (railY === null) return; railY = null; D.dragging = false; setSun(D.s); railMoved = false; });
   let y0 = 0, s0 = 0;
-  cv.addEventListener('pointerdown', e => { D.dragging = true; y0 = e.clientY; s0 = D.s; cv.setPointerCapture(e.pointerId); vu(); kick(); });
-  cv.addEventListener('pointermove', e => { if (!D.dragging) return; D.s = clamp(s0 + (e.clientY - y0) / D.k / STEP, 0, 4); D.target = D.s; kick(); });
-  const up = () => { if (!D.dragging) return; D.dragging = false; setSun(D.s); };
+  // la lune (soleil couché) se prend au doigt et se pose où l'on veut dans le ciel ; ailleurs, on fait glisser le soleil
+  const versCiel = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / D.k, (e.clientY - r.top) / D.k]; };
+  let lune = null;
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = versCiel(e), mx = D.W / 2 - 99 + (D.lx || 0), my = 196 + (D.ly || 0);
+    if (D.s > 2.7 && Math.hypot(x - mx, y - my) < 30) { lune = { x, y, lx: D.lx || 0, ly: D.ly || 0 }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; return; }
+    D.dragging = true; y0 = e.clientY; s0 = D.s; cv.setPointerCapture(e.pointerId); vu(); kick();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (lune) { const [x, y] = versCiel(e); D.lx = clamp(lune.lx + x - lune.x, 20 - (D.W / 2 - 99), D.W - 20 - (D.W / 2 - 99)); D.ly = clamp(lune.ly + y - lune.y, 120 - 196, HY - 40 - 196); kick(); return; }
+    if (!D.dragging) { const [x, y] = versCiel(e); cv.style.cursor = D.s > 2.7 && Math.hypot(x - (D.W / 2 - 99 + (D.lx || 0)), y - (196 + (D.ly || 0))) < 30 ? 'grab' : ''; return; }
+    D.s = clamp(s0 + (e.clientY - y0) / D.k / STEP, 0, 4); D.target = D.s; kick();
+  });
+  const up = () => { if (lune) { lune = null; cv.style.cursor = ''; kick(); return; } if (!D.dragging) return; D.dragging = false; setSun(D.s); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('keydown', e => { const m = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (m) { e.preventDefault(); setSun(D.target + m); } });
   let wl = 0;

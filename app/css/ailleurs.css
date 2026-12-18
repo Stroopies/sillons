@@ -167,6 +167,8 @@ html.rm .ail-sheet .a-term .wall .ping:before{animation:none;opacity:.6}
 .ail-sheet .board .bh b{color:#FFD34D;font-weight:500}
 .ail-sheet .brow{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:none;padding:0 4px;border-radius:6px;cursor:pointer}
 .ail-sheet .brow[aria-pressed="true"]{background:#232A31;box-shadow:inset 0 0 0 1.5px #FFC24B}
+/* l'enveloppe aria-hidden ne doit pas casser la ligne (sinon destination, vol et porte s'empilent) */
+.ail-sheet .brow>span{display:contents}
 .ail-sheet .brow .cells{display:flex;gap:2px}
 .ail-sheet .brow .cells.dst{flex:1}
 .ail-sheet .brow .c{width:14px;height:24px;border-radius:2px;background:linear-gradient(#22272D 0 50%,#1B1F24 50%);box-shadow:inset 0 0 0 .5px #0b0d10;color:#FFD34D;font:500 15px/24px var(--f-mono);text-align:center;position:relative;overflow:hidden}
@@ -814,7 +816,7 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
   .ail .a-grid{--side:clamp(176px,19cqw,260px)}
 }
 @media (min-width:1100px){
-  .a-sheet.ail-sheet{left:88px;right:360px}
+  .a-sheet.ail-sheet{left:88px;right:var(--platw)}
   .ail{padding-bottom:0}
   .ail>.mbar{display:none}
 }

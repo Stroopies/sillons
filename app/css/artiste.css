@@ -181,9 +181,9 @@ html.rm .art-sh .a-tr .eq b,html.rm .art-sh .a-sk{animation:none!important}
   /* pas de flou d'arrière-plan sur ordinateur : recalculé à chaque image du défilement sur un grand panneau */
   .art-sh.scrolled .a-bar,.art-sh[data-etat="recherche"] .a-bar{background:rgba(27,23,31,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
   .art-sh .ax{background:rgba(18,15,21,.82);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .art-sh{left:calc(88px + 20px);right:calc(360px + 20px);top:20px;bottom:20px;max-width:none;margin:0;border-radius:22px;opacity:0;transform:translateY(18px) scale(.985);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .22s;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+  .art-sh{left:calc(88px + 20px);right:calc(var(--platw) + 20px);top:20px;bottom:20px;max-width:none;margin:0;border-radius:22px;opacity:0;transform:translateY(18px) scale(.985);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .22s;box-shadow:0 24px 70px rgba(0,0,0,.55)}
   .art-sh.on{opacity:1;transform:none}
-  body:has(.art-sh.on[data-lateral="1"]) .scrim{left:88px;right:360px}
+  body:has(.art-sh.on[data-lateral="1"]) .scrim{left:88px;right:var(--platw)}
   .art-sh .a-bar .grab{display:none}
   .art-sh .a-bar{padding:12px 16px 0}
   .art-sh .a-hero{height:340px;border-radius:22px 22px 0 0}
@@ -284,3 +284,10 @@ html.rm .art-sh .a-tr .eq b,html.rm .art-sh .a-sk{animation:none!important}
 .art-sh .cl-l .moi .cr{color:#FFB59C}
 .art-sh .cl-l .sep{padding:4px 0 4px 40px;color:var(--mut);letter-spacing:.3em}
 .art-sh .a-num dt{white-space:normal;overflow:visible;text-overflow:clip}
+/* en-tête de rubrique avec choix de l'ordre (albums, discographie) */
+.art-sh .a-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.art-sh .a-sh h3{margin:0}
+.art-sh .a-ord{display:flex;gap:4px}
+.art-sh .a-ord button{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #4A4252;background:none;color:#E2DAEA;font:600 12.5px/1 var(--f-ui);cursor:pointer;position:relative}
+.art-sh .a-ord button:after{content:"";position:absolute;inset:-6px -2px}
+.art-sh .a-ord button[aria-pressed="true"]{background:#F3ECDF;border-color:#F3ECDF;color:#1B171F}

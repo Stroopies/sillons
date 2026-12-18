@@ -4,10 +4,10 @@
 // Calcul paresseux, par lots de seaux (les artistes qui portent le plus de titres d'abord), lancé seulement depuis le
 // profil ; résultat mis en cache local dans sillons.app.cache.origines (recalculable, JAMAIS synchronisé :
 // clé hors de nuage.js). Format : { v: 1, a: { <id Spotify ou « n:nom normalisé »>: [iso | '', date] } }.
-import * as base from './base.js?v=2026.12.18-52';
-import { store } from './store.js?v=2026.12.18-52';
-import { R } from './rates.js?v=2026.12.18-52';
-import { emit, on } from './events.js?v=2026.12.18-52';
+import * as base from './base.js?v=2026.12.18-58';
+import { store } from './store.js?v=2026.12.18-58';
+import { R } from './rates.js?v=2026.12.18-58';
+import { emit, on } from './events.js?v=2026.12.18-58';
 
 const KEY = 'app.cache.origines', V = 1, LOT = 12, PASSES_MAX = 6, REESSAI = 30 * 864e5;
 let C = null, ver = 0, memo = null;

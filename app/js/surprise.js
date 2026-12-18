@@ -9,19 +9,19 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.18-52';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-52';
-import { R, alreadyKnown } from './rates.js?v=2026.12.18-52';
-import { norm, keysOf } from './util.js?v=2026.12.18-52';
-import * as base from './base.js?v=2026.12.18-52';
-import { t as _t, LANGUE, LOC } from './i18n.js?v=2026.12.18-52';
+import { store } from './store.js?v=2026.12.18-58';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-58';
+import { R, alreadyKnown } from './rates.js?v=2026.12.18-58';
+import { norm, keysOf } from './util.js?v=2026.12.18-58';
+import * as base from './base.js?v=2026.12.18-58';
+import { t as _t, LANGUE, LOC } from './i18n.js?v=2026.12.18-58';
 
 const CACHE = 'app.surprise';
 // « A et B » dans la langue choisie (Intl.ListFormat), utilisé comme reduce sur la liste des noms
 const LF = (() => { try { return new Intl.ListFormat(LOC, { type: 'conjunction' }); } catch { return null; } })();
 const et = (acc, x, i, L) => i < L.length - 1 ? acc : (LF ? LF.format(L) : L.join(', '));
 const FRESH = 3 * 864e5;
-const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, link: it.link, isrc: it.isrc, spUri: it.spUri, spArtist: it.spArtist, ecoutes: it.ecoutes, year: it.year, why: it.why, world: 'accueil' });
+const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, link: it.link, isrc: it.isrc, spUri: it.spUri, spArtist: it.spArtist, ecoutes: it.ecoutes, year: it.year, why: it.why, whyArt: it.whyArt, world: 'accueil' });
 
 /** Tri pondéré au hasard : les mieux notés restent devant le plus souvent, mais l'ordre change à chaque lancement. */
 const ALEA = new WeakMap();
@@ -106,7 +106,7 @@ async function buildBase({ onPartial } = {}) {
     for (const o of list) {
       const f = F.get(o.id); if (!f) continue;
       [...(f.top || [])].sort((a, b) => (b.ecoutes || 0) - (a.ecoutes || 0)).slice(0, 3)
-        .forEach((t, i) => { const it = { ...base.pisteTop(f, t), why: why(o), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+        .forEach((t, i) => { const it = { ...base.pisteTop(f, t), why: why(o), whyArt: [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
     }
   };
   // 1er lot : les proches dont la fiche est dans un seau déjà lu → titres tout de suite
@@ -153,7 +153,7 @@ async function buildCompact({ onPartial, seeds, score, known }) {
     const a = base.compactArtiste(x.row, ids, ix);
     if ((score.get(norm(a.nom)) || 0) < 0) continue;
     const w = o.score * (known(a.nom) ? .25 : 1), why = ("" + _t("Parce que tu aimes") + " ") + [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]).reduce(et, '');
-    (T.get(x.t)?.get(o.k) || []).forEach((tt, i) => { const it = { ...base.pisteCompact(tt, a), why, fy: w * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+    (T.get(x.t)?.get(o.k) || []).forEach((tt, i) => { const it = { ...base.pisteCompact(tt, a), why, whyArt: [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]), fy: w * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
   }
   const L = spread(out.sort(parHasard('fy')));
   if (L.length) { saveCache(L); onPartial?.(L); }
@@ -183,7 +183,7 @@ async function buildDeezer({ onPartial, prio = 0 } = {}) {
     try {
       const d = await dz(`/artist/${o.id}/top?limit=5`, { prio: p });
       const bec = [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
-      (d.data || []).forEach((t, i) => { const it = { ...fromDz(t), why: ("" + _t("Parce que tu aimes") + " ") + bec.reduce(et, ''), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+      (d.data || []).forEach((t, i) => { const it = { ...fromDz(t), why: ("" + _t("Parce que tu aimes") + " ") + bec.reduce(et, ''), whyArt: bec, fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
       if (!emitted && out.length >= 6 && onPartial) { emitted = true; onPartial(spread(out.slice().sort(parHasard('fy')))); }
     } catch { }
   };

@@ -4,10 +4,10 @@
 // (pour chaque entrée, la plus récente gagne : note ou suppression datée). Les champs dont la nouvelle appli ne se
 // sert pas (ccov, stars, ren) sont relus et réécrits tels quels ; les liens d'extraits (preview) ne sont jamais écrits.
 // La clé n'est envoyée qu'à api.github.com, jamais affichée ni écrite dans la console.
-import { store } from './store.js?v=2026.12.18-52';
-import { on, emit } from './events.js?v=2026.12.18-52';
-import { R, reindex, flush } from './rates.js?v=2026.12.18-52';
-import { t as _t } from './i18n.js?v=2026.12.18-52';
+import { store } from './store.js?v=2026.12.18-58';
+import { on, emit } from './events.js?v=2026.12.18-58';
+import { R, reindex, flush } from './rates.js?v=2026.12.18-58';
+import { t as _t } from './i18n.js?v=2026.12.18-58';
 
 export const gh = { repo: store.get('ghRepo', ''), token: store.get('ghToken', ''), sha: null };
 export const S = { ok: false, err: '', at: 0, busy: false };

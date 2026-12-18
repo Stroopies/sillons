@@ -1,4 +1,4 @@
-import { t as _t } from '../i18n.js?v=2026.12.18-52';
+import { t as _t } from '../i18n.js?v=2026.12.18-58';
 // Les quatre mondes : nom, ligne d'explication, disque, couleurs (classe w-*), touche clavier, transition d'entrée.
 // Les écrans eux-mêmes seront construits aux étapes suivantes (voir mondes/bientot.js pour l'écran provisoire).
 
@@ -8,13 +8,13 @@ const hhmm = v => { v = Math.round(v); return Math.floor(v / 60) + 'h' + String(
 export const MONDES = [
   {
     k: 'hier', nom: _t("Hier"), ligne: _t("Les tubes d’une autre époque"), cap: _t("Un pays, une année : ce qui passait à la radio."),
-    dk: 'dk-hier', theme: 'w-hier', key: 'h', guide: _t("remonter le temps, pays par pays"),
+    dk: 'dk-hier', theme: 'w-hier', key: 'h', guide: _t("la radio d’une époque : les tubes qui passaient dans un pays, une année"),
     bientot: [_t("Sept époques, de 1950 à aujourd’hui, sur un même disque qu’on tourne."), _t("Un cadran pour l’année, un annuaire pour le pays."), _t("Les tubes qui passaient à la radio, prêts à écouter.")],
     trans: { from: () => YEAR, to: () => 1950, fmt: v => String(Math.round(v)), sub: _t("Remonter le temps. La musique continue pendant le voyage.") },
   },
   {
     k: 'ailleurs', nom: _t("Ailleurs"), ligne: _t("La musique d’un autre pays"), cap: _t("Une destination, ses titres en cartes postales."),
-    dk: 'dk-air', theme: 'w-ail', key: 'a', guide: _t("voyager : la musique d’un autre pays"),
+    dk: 'dk-air', theme: 'w-ail', key: 'a', guide: _t("voyager : les artistes d’un pays, sa scène d’hier et d’aujourd’hui"),
     bientot: [_t("Un tableau des départs et une carte pour choisir ta destination."), _t("Une station continue de cartes postales à retourner."), _t("L’heure et le ciel de là-bas, pendant que ça joue.")],
     trans: { from: () => 0, to: () => 100, fmt: v => ("" + _t("Embarquement") + " ") + Math.round(v) + '\u00a0%', sub: _t("La station tourne, les cartes arrivent bientôt.") },
   },

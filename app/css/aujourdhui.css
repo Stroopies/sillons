@@ -132,7 +132,7 @@
 .qj .meteo .sh{font-size:25px}
 .qj .meteo{border:1.5px solid #1B1714;padding:8px 10px 10px;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0))}
 .qj .mmap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 8px}
-.qj .mmap div{border:1px solid #1B1714;padding:5px 4px;text-align:center;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qj .mmap>button{width:100%;background:none;color:inherit;font:inherit;cursor:pointer;border:1px solid #1B1714;padding:5px 4px;text-align:center;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qj .mmap i{font-style:normal;font-size:24px;line-height:1;font-family:'DejaVu Sans',sans-serif}
 .qj .mmap b{font:700 12px/1.1 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
 .qj .mmap span{font:400 16px/1 var(--f-shout)}
@@ -228,6 +228,7 @@
 .qj .paper{max-width:640px;margin:0 auto}
 .qj .hint{position:fixed;bottom:calc(var(--bar-h) + 40px + var(--safe-b));z-index:30}
 .qj .ctabs{align-items:center}
+.qj .ctabs .cAutre{flex:none;display:flex}
 .qj .ctabs select{flex:none;min-height:40px;border:1.5px solid #1B1714;background:none;font:700 12.5px/1 var(--f-ui);letter-spacing:.04em;text-transform:uppercase;padding:0 6px;color:#1B1714}
 .qj .rows li{background:none}
 .qj .rows li:focus-visible{outline:3px solid var(--or);outline-offset:-2px}
@@ -241,7 +242,7 @@
 .qj .uvis .pic img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover}
 .qj .tram img{filter:grayscale(.2) contrast(1.1)}
 .qj .empty{font:italic 400 14px/1.4 var(--f-old);color:#3B342C;padding:8px 0}
-.qj .meteo .mmap div{min-height:76px}
+.qj .meteo .mmap>button{min-height:76px}
 .qj .meteo .mmap small{font:400 12px/1.15 var(--f-body);color:#3B342C}
 .qj .loadp{font:italic 400 14px/1.4 var(--f-old);text-align:center;padding:30px 0;color:#3B342C}
 /* surcouches : une enveloppe .qj.q-wrap (sans boîte) ajoutée au <body>, l'.ov à l'intérieur est fixe */
@@ -263,7 +264,7 @@
   .qj .uvis{grid-template-columns:260px 1fr}
   .qj .uvis .pic{height:240px}
   .qj .hint{bottom:30px}
-  .qj .ov{left:88px;right:360px}
+  .qj .ov{left:88px;right:var(--platw)}
   .qj .ov .scroll{padding-bottom:40px}
   .qj .ov .scroll>*{max-width:760px}
   .qj .ov .x{right:374px}
@@ -577,3 +578,14 @@
 .qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,760px),100%)}
 @media (max-width:1099px){.qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,640px),100%)}}
 @media (max-width:360px){.qj .flap{margin:0 -6px;padding:0 6px}}
+
+/* météo : légende, pays cliquables (top au hasard), tous les pays */
+.qj .meteo .mleg{margin:4px 0 6px;font:400 13px/1.4 var(--f-old,serif);color:#3B332C}
+.qj .mmap>button:hover{background:rgba(27,23,20,.07)}
+.qj .mmap>button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.qj .mmap.tous .plus{display:flex!important}
+.qj .mTous{display:block;width:100%;min-height:44px;margin:0 0 8px;border:1.5px solid #1B1714;background:none;font:700 12.5px/1 var(--f-ui);letter-spacing:.04em;text-transform:uppercase;color:#1B1714;cursor:pointer}
+/* p. 2 : « au hasard » et « cacher les notés » côte à côte */
+.qj .cOpts{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+.qj .cAlea{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid #1B1714;border-radius:999px;background:none;font:700 12.5px/1 var(--f-ui);color:#1B1714;cursor:pointer}
+.qj .cAlea i{font-style:normal;font-size:15px}

@@ -2,16 +2,16 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-52';
-import { store } from '../store.js?v=2026.12.18-52';
-import { on } from '../events.js?v=2026.12.18-52';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-52';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-52';
-import { ouvrirCle } from './cle.js?v=2026.12.18-52';
-import { spOn } from '../spotify.js?v=2026.12.18-52';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.18-52';
-import { t as _t } from '../i18n.js?v=2026.12.18-52';
-const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.18-52').then(m => m.replierJournal());
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-58';
+import { store } from '../store.js?v=2026.12.18-58';
+import { on } from '../events.js?v=2026.12.18-58';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-58';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-58';
+import { ouvrirCle } from './cle.js?v=2026.12.18-58';
+import { spOn } from '../spotify.js?v=2026.12.18-58';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.18-58';
+import { t as _t } from '../i18n.js?v=2026.12.18-58';
+const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.18-58').then(m => m.replierJournal());
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -25,28 +25,28 @@ const ACCUEIL = [
   { el: () => null, k: _t('Bienvenue'), h: _t("Bienvenue dans Sillons."), b: `<p>${_t("Sillons te fait découvrir la musique autrement : par époque, par pays, par l’actualité du jour, et vers des artistes que tu ne connais pas encore.")}</p><p style="margin-top:8px">${_t("Tout est réel : de vrais titres, de vrais classements, mis à jour chaque jour.")}</p>` },
   { el: () => vis('#hMondes'), k: _t('Quatre mondes'), h: _t("Quatre façons de découvrir."), b: () => '<ul>' + MONDES.map(m => `<li><i class="dk ${m.dk}"></i><span><b>${esc(m.nom)}</b> · ${esc(m.guide)}</span></li>`).join('') + `</ul><p style="margin-top:8px">${_t("Touche un monde pour y entrer : un guide t’y attend la première fois.")}</p>` },
   { el: () => vis('#hHub'), k: _t('Surprends-moi'), h: _t("Et si tu ne sais pas quoi écouter…"), b: `<p>${_t("Le disque au centre, c’est <b>Surprends-moi</b> : un peu des quatre mondes, choisi pour toi. Touche-le pour lancer ou mettre en pause.")}</p>`, tap: true },
-  { el: () => vis('#hNow .ctl', '#hNow', '#mini'), k: _t('Tes goûts'), h: _t("Garde, écarte."), b: `<p>${_t("<b>♥</b> garde un titre dans tes J’aime, <b>⊘</b> l’écarte pour de bon. Chaque geste affine ce que Sillons te propose, dans les quatre mondes.")}</p>` },
+  { el: () => vis('#hNow .ctl', '#hNow', '#mini'), k: _t('Tes goûts'), h: _t("Garde, écarte."), b: `<p class="g-chs">${_t('<span class="g-ch"><i>♥</i> J’aime</span> garde le titre dans tes J’aime.')}</p><p class="g-chs">${_t('<span class="g-ch"><i>⊘</i> J’aime pas</span> l’écarte pour de bon : il ne reviendra plus.')}</p><p style="margin-top:8px">${_t("Chaque geste affine ce que Sillons te propose, dans les quatre mondes.")}</p>` },
   { el: () => vis('#hRac'), k: _t('Tes sillons'), h: _t("Tes sources, en un geste."), b: `<p>${_t("Ce que tu lances le plus (une radio d’Hier, un pays, un Top 50, une playlist) se grave ici. « Reprendre » repart du titre où tu t’étais arrêté.")}</p>` },
   { el: () => vis('#railMe', '.H a.me-btn', 'a.me-btn'), k: _t('Ton profil'), h: _t("Ta face B."), b: `<p>${_t("Tes J’aime, tes artistes suivis, tes playlists, et tous les réglages. Les guides se revoient aussi d’ici.")}</p>` },
-  { el: () => null, k: _t('Ton compte'), h: _t("Dernier réglage."), fin: true, nx: _t("Aller à mon profil"), b: `<p>${_t("On passe dans ton profil pour préparer ton compte :")}</p><ul class="g-ul"><li>${_t("<b>Google</b> : tes J’aime et tes réglages sur ton téléphone et ton ordinateur.")}</li><li>${_t("<b>Spotify</b> : les titres en entier, et tes likes pour construire ton profil.")}</li></ul><p style="margin-top:8px">${_t("Les deux sont facultatifs.")}</p>`,
+  { el: () => null, k: _t('Ton compte'), h: _t("Dernier réglage."), fin: true, nx: _t("Aller à mon profil"), b: `<p>${_t("On passe dans ton profil pour préparer ton compte :")}</p><ul class="g-ul"><li>${_t("<b>Google</b> : sans compte, tout reste sur cet appareil (change de téléphone ou vide ton navigateur, et tes J’aime disparaissent). Avec, tout est sauvegardé et identique sur ton téléphone et ton ordinateur.")}</li><li>${_t("<b>Spotify</b> : les titres en entier, et tes likes pour construire ton profil.")}</li></ul><p style="margin-top:8px">${_t("Les deux sont facultatifs.")}</p>`,
     apres: () => { location.hash = '#/profil'; setTimeout(() => lancer(PROFIL), 900); } },
 ];
 const PROFIL = [
-  { el: () => vis('#nuIn', '#accG'), k: _t('Ton compte'), h: _t("Synchro Google."), fin: true, b: () => `<p>${_t("Connecte-toi avec Google : tes J’aime, tes artistes, tes réglages et ta progression te suivent sur tous tes appareils, sans rien perdre.")}</p>${optG()}` },
+  { el: () => vis('#nuIn', '#accG'), k: _t('Ton compte'), h: _t("Synchro Google."), fin: true, b: () => `<p>${_t("Sans compte, tes J’aime, tes artistes suivis et ta progression ne vivent que sur cet appareil : un nouveau téléphone ou un navigateur vidé, et tout est perdu.")}</p><p style="margin-top:8px">${_t("Avec Google, tout est <b>sauvegardé</b> et <b>synchronisé</b> : commence sur ton téléphone, continue sur ton ordinateur. Sillons ne lit que ton nom et ta photo.")}</p>${optG()}` },
   { el: () => vis('#spIn', '#accS'), k: _t('Ton compte'), h: _t("Spotify."), fin: true, nx: _t("Terminé"), b: () => `<p>${_t("Relie ton compte Spotify pour écouter les titres en entier et importer tes likes. Ensuite, Sillons te propose des artistes à suivre.")}</p>${optS()}` },
 ];
 
 // Mondes : pret() dit quand l'écran est prêt à être expliqué (ex. Ailleurs : une fois le tableau des départs refermé).
 const MONDE = {
   hier: { pret: () => !!vis('#hStage'), etapes: [
-    { el: () => null, k: _t('Hier'), h: _t("Une radio qui remonte le temps."), b: `<p>${_t("Choisis une année et un pays : Sillons te passe les tubes qui tournaient à la radio là-bas, à ce moment-là. De 1950 à aujourd’hui, chaque époque a son disque, son décor et sa typo.")}</p>` },
+    { el: () => null, k: _t('Hier'), h: _t("Une radio qui remonte le temps."), b: `<p>${_t("Choisis une année et un pays : Sillons te passe les tubes qui tournaient à la radio là-bas, à ce moment-là. De 1950 à aujourd’hui, chaque époque a son disque, son décor et sa typo.")}</p><p style="margin-top:8px">${_t("C’est la radio de l’époque : des artistes du pays, mais aussi les tubes étrangers qui y passaient. Pour découvrir les artistes d’un pays, va plutôt dans <b>Ailleurs</b>.")}</p>` },
     { el: () => vis('#hStage'), k: _t('Hier'), h: _t("Choisis l’année."), b: `<p>${_t("Fais tourner le disque, ou glisse sur la frise juste en dessous. Les flèches avancent d’un an.")}</p>` },
     { el: () => vis('#hGlass'), k: _t('Hier'), h: _t("Puis le pays."), b: `<p>${_t("Les flèches changent de station. La <b>loupe</b> ouvre l’annuaire : tous les pays par continent, et tes dernières stations.")}</p>` },
     { el: () => vis('#hGo'), k: _t('Hier'), h: _t("Et écoute."), b: `<p>${_t("La radio de ce pays, cette année-là. Le programme défile tout seul ; ce que tu lances se grave dans Tes sillons, sur l’accueil.")}</p>` },
-    { el: () => grand() ? vis('#full', '#fRate') : vis('#mini', '#fBar'), k: _t('Hier'), h: _t("Comme partout."), b: () => grand() ? `<p>${_t("À droite, la platine : <b>J’aime</b> garde un titre, <b>J’aime pas</b> l’écarte. En dessous, la file d’attente ; touche l’artiste pour ouvrir sa fiche.")}</p>` : `<p>${_t("<b>♥</b> garde un titre, <b>⊘</b> l’écarte. Touche le lecteur pour l’ouvrir en grand : file d’attente et fiche de l’artiste.")}</p>` },
+    { el: () => grand() ? vis('#full', '#fRate') : vis('#mini', '#fBar'), k: _t('Hier'), h: _t("Comme partout."), b: () => grand() ? `<p>${_t("À droite, la platine : <b>J’aime</b> garde un titre, <b>J’aime pas</b> l’écarte. En dessous, la file d’attente ; touche l’artiste pour ouvrir sa fiche.")}</p>` : `<p class="g-chs">${_t('<span class="g-ch"><i>♥</i> J’aime</span> garde un titre, <span class="g-ch"><i>⊘</i> J’aime pas</span> l’écarte.')}</p><p style="margin-top:8px">${_t("Touche le lecteur pour l’ouvrir en grand : file d’attente et fiche de l’artiste.")}</p>` },
   ] },
   ailleurs: { pret: () => !$('.ail-sheet.on') && !!vis('#aDeck .pc'), etapes: [
-    { el: () => null, k: _t('Ailleurs'), h: _t("Un voyage en musique."), b: `<p>${_t("Choisis une destination : la station du pays joue sans fin, avec l’heure et la météo de là-bas. De quoi découvrir les artistes de chaque pays.")}</p>` },
+    { el: () => null, k: _t('Ailleurs'), h: _t("Un voyage en musique."), b: `<p>${_t("Choisis une destination : la station du pays joue sans fin, avec l’heure et le temps qu’il fait là-bas.")}</p><p style="margin-top:8px">${_t("À la différence d’<b>Hier</b>, qui rejoue la radio d’une époque (tubes étrangers compris), ici ne passent que des <b>artistes du pays</b>, d’hier et d’aujourd’hui : de quoi découvrir sa scène.")}</p>` },
     { el: () => vis('#aDeck'), k: _t('Ailleurs'), h: _t("Une carte postale par titre."), b: `<p>${_t("<b>Retourner</b> montre le verso de la carte, <b>Passer</b> va à la carte suivante.")}</p>` },
     { el: () => vis('#aKeep'), k: _t('Ailleurs'), h: _t("Garde tes préférées."), b: `<p>${_t("<b>Garder</b> ajoute le titre à tes J’aime.")}</p>` },
     { el: () => vis('#aOpen'), k: _t('Ailleurs'), h: _t("Change de destination."), b: `<p>${_t("Le tableau des départs : cherche un pays ou laisse-toi tenter par un vol au hasard.")}</p>` },
@@ -118,6 +118,8 @@ function show() {
   $('#guide .dots').innerHTML = Array.from({ length: n }, (_, j) => `<i class="${j === G.i ? 'on' : ''}"></i>`).join('');
   $('#gNext').textContent = st.nx || (G.i === n - 1 ? _t("C’est parti") : _t("Suivant ›"));
   $('#gSkip').textContent = st.fin ? _t("Plus tard") : _t("Passer");
+  // retour : pas vers une étape « à faire soi-même » (le geste est déjà fait) ni à la première
+  const pv = $('#gPrev'); if (pv) pv.hidden = G.i === 0 || !!G.etapes[G.i - 1]?.faire;
   $('#gBub').classList.toggle('fin', !!st.fin);
   const r = placer(); suivre();
   // étape à faire soi-même : le projecteur laisse passer le doigt, on continue tout seul une fois le geste fait
@@ -160,6 +162,7 @@ export const revoirMondes = () => store.set('app.guideMondes', {});
 export function initGuide() {
   $('#gNext').onclick = () => { if (!G) return; if (G.i < G.etapes.length - 1) { G.i++; show(); } else close(true); };
   $('#gSkip').onclick = () => close(false);
+  $('#gPrev').onclick = () => { if (!G || G.i === 0) return; clearInterval(G.attente); G.i--; show(); };
   $('#gB').addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b || b.disabled) return;
     if (b.dataset.g === 'sp') { close(); setTimeout(() => ouvrirCle({ depuis: 'guide' }), 380); }

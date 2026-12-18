@@ -2,13 +2,13 @@
 // ♥ = J'aime ; un 2e toucher sur un ♥ plein → Mitigé (avec « Nuancer › ») ; sur Mitigé → la feuille de nuance.
 // ⊘ = J'aime pas : le titre passe aussitôt, et un bandeau propose de préciser (ce titre, l'artiste, le genre) ou d'annuler.
 // Passer (⏭) n'est jamais une note.
-import { $, esc, ic } from '../util.js?v=2026.12.18-52';
-import { getRate, setRate, exclude, profile } from '../rates.js?v=2026.12.18-52';
-import { genreOf } from '../deezer.js?v=2026.12.18-52';
-import { P, next, play, current } from '../player.js?v=2026.12.18-52';
-import { toast, hide } from './toast.js?v=2026.12.18-52';
-import { themeOf } from '../mondes/index.js?v=2026.12.18-52';
-import { t as _t } from '../i18n.js?v=2026.12.18-52';
+import { $, esc, ic } from '../util.js?v=2026.12.18-58';
+import { getRate, setRate, exclude, profile } from '../rates.js?v=2026.12.18-58';
+import { genreOf } from '../deezer.js?v=2026.12.18-58';
+import { P, next, play, current } from '../player.js?v=2026.12.18-58';
+import { toast, hide } from './toast.js?v=2026.12.18-58';
+import { themeOf } from '../mondes/index.js?v=2026.12.18-58';
+import { t as _t } from '../i18n.js?v=2026.12.18-58';
 
 const LAB = { like: _t("J’aime"), meh: _t("Mitigé"), dislike: _t("J’aime pas") };
 const paused = () => { if (profile.paused) { toast(_t("Profil en pause (pour quelqu’un d’autre) : rien n’est noté.")); return true; } return false; };

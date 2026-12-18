@@ -368,6 +368,13 @@
 .guide .row button{min-height:44px;padding:0 18px;border-radius:var(--btn-r);font-weight:var(--btn-fw);font-size:var(--btn-fs);border:0}
 .guide .skip-b{background:none;color:#5B544B}
 .guide .nx{background:#121016;color:#F3ECDF}.guide{display:block}
+.guide .nxg{display:flex;gap:6px;align-items:center}
+.guide .row .pv{width:44px;padding:0;background:rgba(18,16,22,.08);color:#121016;font-size:22px;line-height:1}
+.guide .row .pv[hidden]{display:none}
+/* boutons J'aime / J'aime pas montrés tels qu'à l'écran */
+.guide .g-ch{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;margin:1px 2px 1px 0;border-radius:999px;border:1.5px solid rgba(18,16,22,.3);background:#fff;font-weight:700;font-size:.92em;white-space:nowrap;vertical-align:baseline}
+.guide .g-ch i{font-style:normal;font-size:1.05em}
+.guide .g-chs+.g-chs{margin-top:6px}
 .guide .bub{right:auto;max-width:380px}
 .guide .bub .dk{width:30px;height:30px}
 .guide .tap{position:fixed}

@@ -1,19 +1,19 @@
 // Barre du bas (mini-lecteur) et lecteur plein écran (qui devient la « platine » sur ordinateur).
 // La barre suit le titre, pas l'écran : elle prend la matière du monde du titre en cours.
-import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-52';
-import { on } from '../events.js?v=2026.12.18-52';
-import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-52';
-import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-52';
-import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-52';
-import { session } from '../store.js?v=2026.12.18-52';
-import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-52';
-import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-52';
-import { toast } from './toast.js?v=2026.12.18-52';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-52';
-import { lienArtiste, boutonSuivre, basculerSuivi } from './artiste.js?v=2026.12.18-52';
-import { on as on2 } from '../events.js?v=2026.12.18-52';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-52';
-import { t as _t, fr, tl } from '../i18n.js?v=2026.12.18-52';
+import { $, $$, esc, ic, mmss, safeImg } from '../util.js?v=2026.12.18-58';
+import { on } from '../events.js?v=2026.12.18-58';
+import { P, current, upcoming, toggle, next, prev, play, setSource, audioEl, seekable, setVolume, volume } from '../player.js?v=2026.12.18-58';
+import { getRate, profile, signalerIA } from '../rates.js?v=2026.12.18-58';
+import { spOn, spDevices, spErrMsg } from '../spotify.js?v=2026.12.18-58';
+import { session } from '../store.js?v=2026.12.18-58';
+import { themeOf, MONDE } from '../mondes/index.js?v=2026.12.18-58';
+import { love, nope, rate, openNuance } from './gestes.js?v=2026.12.18-58';
+import { toast } from './toast.js?v=2026.12.18-58';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-58';
+import { lienArtiste, boutonSuivre, basculerSuivi, avecLiens } from './artiste.js?v=2026.12.18-58';
+import { on as on2 } from '../events.js?v=2026.12.18-58';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-58';
+import { t as _t, fr, tl } from '../i18n.js?v=2026.12.18-58';
 
 /** Pose le disque seulement s'il change : recréer l'élément relancerait l'animation (saut de rotation). */
 /** Pochette Spotify en 300 px pour l'étiquette du disque (le robot garde la vignette 64 px). */
@@ -88,7 +88,7 @@ function paintFull(it) {
   $('#fFolRow').innerHTML = it.artists[0] ? boutonSuivre({ nom: it.artists[0] }) : '';
   const fol = $('#fFolRow [data-suivre]'); if (fol) fol.setAttribute('aria-label', (fol.getAttribute('aria-pressed') === 'true' ? ("" + _t("Tu suis") + " ") : ("" + _t("Suivre") + " ")) + it.artists[0]);
   const ia = $('#fIA'); ia.hidden = !it.artists[0]; ia.setAttribute('aria-label', `${_t("Ce titre est fait par IA : ne plus jamais proposer {0}", [it.artists[0] || ''])}`);
-  const w = pourquoi(it); $('#fWhy').textContent = w; $('#fWhy').title = it.why || '';
+  const w = pourquoi(it); $('#fWhy').innerHTML = avecLiens(w, it.whyArt); $('#fWhy').title = it.why || '';
   $('#fSrc').textContent = longSrc();
   const pl = $('#fPlay'); pl.innerHTML = ic(P.playing ? 'pause' : 'play'); pl.setAttribute('aria-label', P.playing ? _t("Pause") : _t("Lecture"));
   const r = getRate(it)?.r;

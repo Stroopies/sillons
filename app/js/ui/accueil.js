@@ -4,25 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-52';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-52';
-import { on } from '../events.js?v=2026.12.18-52';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-52';
-import { getRate, R } from '../rates.js?v=2026.12.18-52';
-import { store } from '../store.js?v=2026.12.18-52';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-52';
-import { meLink } from './header.js?v=2026.12.18-52';
-import { love, nope } from './gestes.js?v=2026.12.18-52';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-52';
-import { entrerMonde } from './transition.js?v=2026.12.18-52';
-import { openGuide } from './guide.js?v=2026.12.18-52';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-52';
-import { cached } from '../surprise.js?v=2026.12.18-52';
-import { NAME } from '../archives.js?v=2026.12.18-52';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-52';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-58';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-58';
+import { on } from '../events.js?v=2026.12.18-58';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-58';
+import { getRate, R } from '../rates.js?v=2026.12.18-58';
+import { store } from '../store.js?v=2026.12.18-58';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-58';
+import { meLink } from './header.js?v=2026.12.18-58';
+import { love, nope } from './gestes.js?v=2026.12.18-58';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-58';
+import { entrerMonde } from './transition.js?v=2026.12.18-58';
+import { openGuide } from './guide.js?v=2026.12.18-58';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-58';
+import { cached } from '../surprise.js?v=2026.12.18-58';
+import { NAME } from '../archives.js?v=2026.12.18-58';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-58';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-52').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-58').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -156,7 +156,7 @@ export function paintNow() {
   const autre = P.ctx?.world !== 'accueil'; H.classList.toggle('autre', autre);
   eb.textContent = (P.playing ? _t("Ça joue") : P.loading ? _t("Chargement") : _t("Prêt")) + ' · ' + (autre ? (tl(P.ctx?.label) || _t("ta file")) : _t("Surprends-moi"));
   poser($('#hDisc'), { key: 'accueil', cover: null });   // le disque du carrefour garde toujours le logo des quatre mondes
-  t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
+  t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';   // dans le bouton « ouvrir le lecteur » : pas de lien ici (bouton dans un bouton)
   pp.innerHTML = autre ? DE : ic(P.playing ? 'pause' : 'play');
   { const l = autre ? _t("Revenir à Surprends-moi") : P.playing ? _t("Pause (Surprends-moi)") : _t("Lecture (Surprends-moi)"); hub.setAttribute('aria-label', l); hub.title = l; }
   hub.classList.toggle('invite', !autre && !P.playing && !P.loading);
@@ -221,7 +221,7 @@ function suggestions(dejaK) {
   if ((R.likes || []).length >= 3) S.push({ sug: 'likes', k: cleDe({ label: LIB.likes }), t: _t("Titres likés"), s: `${_t("Spotify · {0} titres", [R.likes.length])}`, world: 'spotify', f: 0 });
   return S.filter(x => !dejaK.has(x.k));
 }
-const fois = n => n > 1 ? `${_t("{0} écoutes", [n])}` : n === 1 ? _t("1 écoute") : _t("à graver");
+const fois = n => n > 1 ? `${_t("{0} écoutes", [n])}` : n === 1 ? _t("1 écoute") : _t("nouveau");
 function piste(x, n, { big = false, now = false } = {}) {
   const tk = TEINTE[x.world] || 'profil', num = 'A' + n;
   const pos = big && x.tot ? `${_t("titre {0} sur {1}", [x.pos + 1, x.tot])}` : '';
@@ -266,7 +266,7 @@ function paintRaccourcis() {
   if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">${_t("Disque vierge · face A")}</span>${_t("<b>Tes sillons se graveront ici.</b> Chaque radio que tu lances devient une piste, à reprendre d’un toucher.")}</p></div>`;
   g.innerHTML = `<span class="lead" aria-hidden="true"></span>${html}<span class="rim" aria-hidden="true"></span>`;
   g.classList.toggle('vierge', !L.length);
-  $('#hRacS').textContent = L.length ? _t("face A · tes plus relancés") : _t("face A · à graver");
+  $('#hRacS').textContent = L.length ? _t("face A · tes plus relancés") : _t("face A · encore vierge");
 }
 // Grands écrans : la place sous « Tes sillons » montre tes derniers J'aime (masqué sur téléphone, cf. accueil.css).
 let recL = [];
