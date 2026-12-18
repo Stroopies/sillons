@@ -7,13 +7,13 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-20';
-import { store, surEcriture } from './store.js?v=2026.12.18-20';
-import { on, emit } from './events.js?v=2026.12.18-20';
-import { R, IA, flush } from './rates.js?v=2026.12.18-20';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-20';
-import { graines } from './gouts.js?v=2026.12.18-20';
-import { toast } from './ui/toast.js?v=2026.12.18-20';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-21';
+import { store, surEcriture } from './store.js?v=2026.12.18-21';
+import { on, emit } from './events.js?v=2026.12.18-21';
+import { R, IA, flush } from './rates.js?v=2026.12.18-21';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-21';
+import { graines } from './gouts.js?v=2026.12.18-21';
+import { toast } from './ui/toast.js?v=2026.12.18-21';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -45,6 +45,7 @@ const SUIVIES = new Set(['rates', 'dels', 'follows', 'fdels', 'ccov', 'stars', '
 
 // etat : hors | connexion | synchro (réception du compte) | ok | erreur ; envoi : nombre de documents en cours d'envoi
 export const NU = { user: null, etat: 'hors', err: '', at: 0, envoi: 0 };
+let ailleursLocal = false;
 let fb = null, col = null, stop = null, distant = new Map(), envoiT = 0, applique = false, envoi = Promise.resolve(), vu = '';
 /** Prévient l'interface seulement si ce qu'elle affiche change (état, erreur, envoi, minute de « À jour à »). */
 const signal = () => { const v = [NU.etat, NU.err, !!NU.envoi, NU.user?.uid, Math.floor(NU.at / 6e4)].join('|'); if (v === vu) return; vu = v; emit('nuage', NU); };
@@ -218,7 +219,7 @@ function perso() {
   const reg = store.get('app.nuage.reg', {});
   for (const k of REGLAGES) { const v = store.get(k, null); if (canon(v) !== canon(reg[k]?.v ?? null)) reg[k] = { v, at: k === 'app.auj.une' ? datUne(v, now) : now }; }
   store.set('app.nuage.miroir', miroir); store.set('app.nuage.supp', supp); store.set('app.nuage.reg', reg);
-  out.reglages = Object.fromEntries(Object.entries(reg).map(([k, e]) => [k, { j: enJ(e.v), at: e.at || 0 }])); out.supp = supp; out.ailleurs = enJ(store.get('app.ailleurs', null));
+  out.reglages = Object.fromEntries(Object.entries(reg).map(([k, e]) => [k, { j: enJ(e.v), at: e.at || 0 }])); out.supp = supp; out.ailleurs = !ailleursLocal && distant.get('perso')?.ailleurs !== undefined ? distant.get('perso').ailleurs : enJ(store.get('app.ailleurs', null));   // station d'Ailleurs : renvoyée seulement si elle a changé ici (sinon on garde celle du compte : pas de ping-pong, même si les horloges diffèrent)
   return out;
 }
 
@@ -282,7 +283,7 @@ function pousser() {
     }
     if (!avant.size) return;
     NU.envoi = avant.size; signal();
-    try { await b.commit(); NU.at = Date.now(); if (NU.etat !== 'synchro') NU.etat = 'ok'; NU.err = ''; }
+    try { await b.commit(); if (avant.has('perso')) ailleursLocal = false; NU.at = Date.now(); if (NU.etat !== 'synchro') NU.etat = 'ok'; NU.err = ''; }
     catch (e) { NU.etat = 'erreur'; NU.err = message(e); for (const [id, d] of avant) if (d === undefined) distant.delete(id); else distant.set(id, d); }   // réessai : ces documents seulement
     NU.envoi = 0; signal();
   });
@@ -294,7 +295,7 @@ const planifier = (ms = 1500) => { if (!col) return; clearTimeout(envoiT); envoi
 // La même correction renvoyée 4 fois en une minute juste après avoir reçu le document d'un autre appareil (ping-pong) : on note ce qui change entre ce
 // qu'on a reçu et ce qu'on renvoie (app.nuage.boucle, sur cet appareil seulement, pour comprendre la cause), et on
 // ralentit les envois à un toutes les 30 s pendant 10 min (sinon le quota d'écritures du jour fond pour tout le monde).
-const recu = new Map(), envois = new Map(), repris = new Set(); let frein = 0;   // repris : reçu depuis notre dernier envoi
+const recu = new Map(), envois = new Map(), repris = new Set(), traces = []; let frein = 0;   // repris : reçu depuis notre dernier envoi
 const lisJson = x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch { return x; } };
 function ecarts(a, b, pre = '', n = 0, out = []) {
   a = lisJson(a); b = lisJson(b);
@@ -312,13 +313,21 @@ function surveiller(id, d) {
   const t = Date.now(), L = (envois.get(sig) || []).filter(x => t - x < 60e3); L.push(t); envois.set(sig, L);
   if (L.length < 4 || t < frein) return;
   frein = t + 10 * 60e3;
-  const diag = { at: t, doc: id, ecarts: ec };
+  // qui écrit sur cet appareil ? les données suivies écrites localement depuis une minute (hors réception)
+  const ecr = {}; for (const [k, x] of traces) if (t - x < 60e3) ecr[k] = (ecr[k] || 0) + 1;
+  const top = Object.entries(ecr).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const diag = { at: t, doc: id, ecarts: ec, ecritures: Object.fromEntries(top) };
   store.set('app.nuage.boucle', diag); console.warn('Sillons · boucle de synchro', diag);
-  toast(`Synchro : deux appareils se renvoient « ${id}${diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : ''} ». Envois ralentis ; envoie une capture au créateur.`, { err: true, ms: 12000 });
+  toast(`Synchro : deux appareils se renvoient « ${id}${diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : ''} ». Écrit ici en 1 min : ${top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'}. Envois ralentis ; envoie une capture au créateur.`, { err: true, ms: 15000 });
 }
 on('rates', () => { if (!applique) planifier(); });
 on('follows', () => { if (!applique) planifier(); });
-surEcriture(k => { if (!applique && SUIVIES.has(k)) planifier(); });
+surEcriture(k => {
+  if (applique || !SUIVIES.has(k)) return;
+  traces.push([k, Date.now()]); if (traces.length > 400) traces.splice(0, 100);
+  if (k === 'app.ailleurs') ailleursLocal = true;
+  planifier();
+});
 addEventListener('pagehide', () => { if (col) { clearTimeout(envoiT); pousser(); } });
 
 // ---------------- profil de goûts anonyme (pour le robot) ----------------

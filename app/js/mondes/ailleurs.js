@@ -9,26 +9,26 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-20';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-20';
-import { on as surEvt } from '../events.js?v=2026.12.18-20';
-import { store } from '../store.js?v=2026.12.18-20';
-import { canon } from '../synchro.js?v=2026.12.18-20';
-import { on } from '../events.js?v=2026.12.18-20';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-20';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-20';
-import { header } from '../ui/header.js?v=2026.12.18-20';
-import { toast } from '../ui/toast.js?v=2026.12.18-20';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-20';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-20';
-import * as base from '../base.js?v=2026.12.18-20';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-20';
-import { distances } from '../gouts.js?v=2026.12.18-20';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-20';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-20';
-import { NU } from '../nuage.js?v=2026.12.18-20';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-20';
-import { VERSION } from '../version.js?v=2026.12.18-20';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-21';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-21';
+import { on as surEvt } from '../events.js?v=2026.12.18-21';
+import { store } from '../store.js?v=2026.12.18-21';
+import { canon } from '../synchro.js?v=2026.12.18-21';
+import { on } from '../events.js?v=2026.12.18-21';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-21';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-21';
+import { header } from '../ui/header.js?v=2026.12.18-21';
+import { toast } from '../ui/toast.js?v=2026.12.18-21';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-21';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-21';
+import * as base from '../base.js?v=2026.12.18-21';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-21';
+import { distances } from '../gouts.js?v=2026.12.18-21';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-21';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-21';
+import { NU } from '../nuage.js?v=2026.12.18-21';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-21';
+import { VERSION } from '../version.js?v=2026.12.18-21';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {

@@ -3,7 +3,7 @@
 // segment (le monde) ; le monde lit le second à son affichage avec prendreArg(), qui le retire aussitôt de l'adresse
 // (un rechargement ne force donc pas la station une deuxième fois). Rien n'est envoyé nulle part : le lien ne
 // contient que le monde et la station.
-import { toast } from './ui/toast.js?v=2026.12.18-20';
+import { toast } from './ui/toast.js?v=2026.12.18-21';
 
 const BASE = 'https://stroopies.github.io/sillons/app/';
 
