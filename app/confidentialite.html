@@ -21,7 +21,7 @@ b{color:#F5EBDD}
 </style>
 </head>
 <body>
-<main>
+<main lang="fr" id="fr">
 <a class="retour" href="./#/profil">‹ Retour à Sillons</a>
 <h1>Confidentialité</h1>
 <p class="maj">Mise à jour le 18 décembre 2026</p>
@@ -69,5 +69,63 @@ b{color:#F5EBDD}
 <li>Tu peux aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</li>
 </ul>
 </main>
+<main lang="en" id="en" hidden>
+<a class="retour" href="./#/profil">‹ Back to Sillons</a>
+<h1>Privacy</h1>
+<p class="maj">Updated 18 December 2026</p>
+
+<p class="resume"><b>In short:</b> Sillons is a free personal project, with no ads and no audience tracking. Your ratings stay on your device, unless you choose to sign in with Google to find them everywhere. You can download or erase everything at any time.</p>
+
+<h2>What stays on your device</h2>
+<ul>
+<li>Your ratings (Like, Dislike, So-so), the artists you follow, your settings and what you listen to in Sillons.</li>
+<li>Everything is saved in your browser’s storage. Nothing is sent until you sign in.</li>
+<li>Clearing your browser data erases this information.</li>
+</ul>
+
+<h2>If you sign in with Google (optional)</h2>
+<ul>
+<li>Sign-in goes through Firebase, a Google service. Sillons receives your Google name, email address and profile picture.</li>
+<li>Your ratings, followed artists and settings are copied to Firebase’s servers so they stay in sync across your devices. Only you can read them.</li>
+<li>An <b>anonymous taste profile</b> (artists and their weight, with no name or email) is used to compute overall statistics, such as how many people like an artist. Only totals are published, never an individual profile.</li>
+</ul>
+
+<h2>If you link Spotify (optional)</h2>
+<ul>
+<li>The connection is made directly between your browser and Spotify, with your own key. Sillons never sees your password.</li>
+<li>The access token stays in your browser; it is sent nowhere else, not even to the Google sync.</li>
+<li>Sillons reads your liked songs, your playlists, your recent plays and your top artists, and controls playback when you ask it to.</li>
+</ul>
+
+<h2>Services that make the app work</h2>
+<ul>
+<li><b>Deezer</b>: 30-second previews and some covers come from Deezer. Your browser connects to it directly.</li>
+<li><b>Google Fonts</b>: typefaces are loaded from Google’s servers.</li>
+<li><b>GitHub Pages</b> hosts the app (GitHub, Inc., 88 Colin P Kelly Jr Street, San Francisco, CA 94107, United States).</li>
+</ul>
+<p>As with any website, these services see your device’s IP address when it connects to them.</p>
+
+<h2>How long</h2>
+<p>Your data stays until you erase it. An unused Google account is not deleted automatically: you can delete it yourself at any time.</p>
+
+<h2>Your rights</h2>
+<ul>
+<li><b>Download your data</b>: Profile › Settings › App › Download my data.</li>
+<li><b>Erase everything online</b>: Profile › Google sync › Delete my Sillons account. Your ratings, artists, settings and taste profile are erased, along with the account.</li>
+<li><b>Erase everything on your device</b>: clear the site’s data in your browser settings.</li>
+<li>For any question, or to exercise your rights of access, correction or erasure: <a href="https://github.com/Stroopies/sillons/issues">write to us on the project page</a>.</li>
+<li>You can also file a complaint with the <a href="https://www.cnil.fr/en/complaints">CNIL</a> (the French data protection authority).</li>
+</ul>
+</main>
+<script>
+// même règle que l'appli : langue choisie dans Profil › Appli, sinon celle de l'appareil, sinon l'anglais
+(function () {
+  var l = null; try { l = JSON.parse(localStorage.getItem('sillons.app.langue')); } catch (e) {}
+  if (l !== 'fr' && l !== 'en') l = (navigator.languages || [navigator.language]).map(function (x) { return (x || '').slice(0, 2).toLowerCase(); }).filter(function (x) { return x === 'fr' || x === 'en'; })[0] || 'en';
+  var m = /[?&]lang=(fr|en)\b/.exec(location.search); if (m) l = m[1];
+  document.documentElement.lang = l; document.getElementById('fr').hidden = l !== 'fr'; document.getElementById('en').hidden = l !== 'en';
+  if (l === 'en') document.title = 'Privacy · Sillons';
+})();
+</script>
 </body>
 </html>
