@@ -9,27 +9,27 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-49';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-49';
-import { on as surEvt } from '../events.js?v=2026.12.18-49';
-import { store } from '../store.js?v=2026.12.18-49';
-import { canon } from '../synchro.js?v=2026.12.18-49';
-import { on } from '../events.js?v=2026.12.18-49';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-49';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-49';
-import { header } from '../ui/header.js?v=2026.12.18-49';
-import { toast } from '../ui/toast.js?v=2026.12.18-49';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-49';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-49';
-import * as base from '../base.js?v=2026.12.18-49';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-49';
-import { distances } from '../gouts.js?v=2026.12.18-49';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-49';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-49';
-import { NU } from '../nuage.js?v=2026.12.18-49';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-49';
-import { VERSION } from '../version.js?v=2026.12.18-49';
-import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-49';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-51';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-51';
+import { on as surEvt } from '../events.js?v=2026.12.18-51';
+import { store } from '../store.js?v=2026.12.18-51';
+import { canon } from '../synchro.js?v=2026.12.18-51';
+import { on } from '../events.js?v=2026.12.18-51';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-51';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-51';
+import { header } from '../ui/header.js?v=2026.12.18-51';
+import { toast } from '../ui/toast.js?v=2026.12.18-51';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-51';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-51';
+import * as base from '../base.js?v=2026.12.18-51';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-51';
+import { distances } from '../gouts.js?v=2026.12.18-51';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-51';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-51';
+import { NU } from '../nuage.js?v=2026.12.18-51';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-51';
+import { VERSION } from '../version.js?v=2026.12.18-51';
+import { t as _t, fr, tl, pays, LOC, tn, LANGUE } from '../i18n.js?v=2026.12.18-51';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -145,7 +145,9 @@ async function charger(iso, reprise = true) {
   // la station reprend où on l'avait laissée (carte courante et cartes suivantes), même après un rechargement
   const sv = store.get('app.ailleurs', null);
   if (reprise && sv?.iso === iso && sv.file?.length) {
-    const file = sv.file.filter(x => x && x.key && getRate(x)?.r !== 'dislike').map(x => ({ ...x, preview: '', world: 'ailleurs', iso }));
+    // raisons écrites dans la langue de l'appareil qui a enregistré la file : reprises seulement dans la même langue
+    const ml = (sv.lg || 'fr') === LANGUE;
+    const file = sv.file.filter(x => x && x.key && getRate(x)?.r !== 'dislike').map(x => ({ ...x, preview: '', world: 'ailleurs', iso, ...(ml ? {} : { why: undefined }) }));
     const k = new Set(file.map(x => x.key)); A.pool = file.concat(A.pool.filter(x => !k.has(x.key))); A.num = sv.num || 1; A.reprise = file.length;
   }
   return A.pool.length > 0;
@@ -1363,10 +1365,10 @@ function sauver() {
   const sig = A.iso + '|' + A.num + '|' + (P.queue[P.i]?.key || ''); if (sig === dejaSauve) return; dejaSauve = sig;
   clearTimeout(saveT); saveT = setTimeout(() => {
     const sv = store.get('app.ailleurs', null) || {};
-    const nv = { iso: A.iso, num: A.num, file: P.queue.slice(P.i, P.i + 30).filter(x => x.iso === A.iso).map(slim), gardees: (sv.iso === A.iso ? sv.gardees || [] : []) };
+    const nv = { iso: A.iso, num: A.num, lg: LANGUE, file: P.queue.slice(P.i, P.i + 30).filter(x => x.iso === A.iso).map(slim), gardees: (sv.iso === A.iso ? sv.gardees || [] : []) };
     // rien de changé (le lecteur prévient à chaque seconde de lecture) : on n'écrit pas, sinon la date seule change,
     // la synchro renvoie tout et deux appareils ouverts se renvoient la station sans fin
-    const { at: _a, ...ancien } = sv; if (canon(ancien) === canon(JSON.parse(JSON.stringify(nv)))) return;
+    const { at: _a, lg: _l, ...ancien } = sv, { lg: _m, ...nv0 } = nv; if (canon(ancien) === canon(JSON.parse(JSON.stringify(nv0)))) return;
     store.set('app.ailleurs', { ...nv, at: Date.now() });
   }, 400);
 }

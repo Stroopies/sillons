@@ -2,18 +2,18 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-49';
-import { store } from '../store.js?v=2026.12.18-49';
-import { emit, on } from '../events.js?v=2026.12.18-49';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-49';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-49';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-49';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-49';
-import { toast } from './toast.js?v=2026.12.18-49';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-49';
-import * as base from '../base.js?v=2026.12.18-49';
-import { VERSION } from '../version.js?v=2026.12.18-49';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-49';
+import { $, esc, norm } from '../util.js?v=2026.12.18-51';
+import { store } from '../store.js?v=2026.12.18-51';
+import { emit, on } from '../events.js?v=2026.12.18-51';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-51';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-51';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-51';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-51';
+import { toast } from './toast.js?v=2026.12.18-51';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-51';
+import * as base from '../base.js?v=2026.12.18-51';
+import { VERSION } from '../version.js?v=2026.12.18-51';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-51';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -298,6 +298,7 @@ function couche() {
     if (b.dataset.n != null) return jouer('notes', +b.dataset.n);
     if (b.hasAttribute('data-tout')) return jouer('top', 0);
     if (b.hasAttribute('data-alea')) return jouer('top', 0, true);
+    if (b.hasAttribute('data-albplus')) { const u = sh.querySelector('.a-alb'), on = !u.classList.contains('tous'); u.classList.toggle('tous', on); b.setAttribute('aria-expanded', on); b.textContent = on ? _t("Moins d’albums") : _t("Voir les {0} albums", [cur.data.albums.length]); return; }
     if (b.hasAttribute('data-plus')) { plus = !plus; sh.querySelector('.a-tops')?.classList.toggle('tous', plus); b.setAttribute('aria-expanded', plus); b.textContent = plus ? _t("Moins de titres") : `${_t("Voir les {0} titres", [cur.data.top.length])}`; return; }
     if (b.dataset.aller) return aller(b.dataset.aller);
     const p = b.closest('[data-proche]'); if (p) return ouvrir({ nom: p.dataset.proche, spId: p.dataset.sp || null });
@@ -533,7 +534,8 @@ async function deezerPlus(o, g) {
   o.albums = (al?.data || []).filter(a => a.record_type !== 'single' && a.record_type !== 'compile')
     .map((a, i) => ({ id: String(a.id), nom: a.title, img: a.cover_medium || '', type: a.record_type === 'ep' ? 'ep' : 'album', date: a.release_date || '', fans: a.fans ?? -i, artiste: o.nom }))
     .sort((a, b) => b.fans - a.fans).filter(a => { const k = norm(a.nom.replace(/\s*[\(\[].*$/, '')); if (vuA.has(k)) return false; vuA.add(k); return true; }).slice(0, 20);
-  const s = sh.querySelector('.a-albs'); if (s && o.albums.length) { s.querySelector('ul').innerHTML = albumsHtml(o.albums); s.hidden = false; }
+  const s = sh.querySelector('.a-albs'); if (s && o.albums.length) { s.querySelector('ul').innerHTML = albumsHtml(o.albums); s.hidden = false;
+    s.querySelector('[data-albplus]')?.remove(); if (o.albums.length > 6) s.insertAdjacentHTML('beforeend', `<button type="button" class="a-more" data-albplus aria-expanded="false">${_t("Voir les {0} albums", [o.albums.length])}</button>`); }
 }
 
 // ---------------- vue album ----------------

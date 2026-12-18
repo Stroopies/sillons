@@ -218,9 +218,10 @@ html.rm .art-sh .a-tr .eq b,html.rm .art-sh .a-sk{animation:none!important}
   .art-sh .a-main .a-sec:first-child{margin-top:0}
   .art-sh .a-main .a-sec[hidden]{display:none}
   .art-sh .a-main .a-ft{column-span:all}
-  .art-sh .a-tops:not(.tous) li:nth-child(n+6){display:list-item}
-  .art-sh .a-more[data-plus]{display:none}
   .art-sh .a-rail{flex-wrap:wrap;overflow:visible;row-gap:16px}
+  /* albums sur plusieurs rangées : les 6 plus écoutés, puis un bouton (comme les titres populaires) */
+  .art-sh .a-alb:not(.tous) li:nth-child(n+7){display:none}
+  .art-sh .a-albs .a-more[data-albplus]{display:inline-flex;align-items:center}
   .art-sh .a-dest{grid-template-columns:1fr}
 }
 @container fiche (min-width:1800px){
@@ -252,6 +253,7 @@ html.rm .art-sh .a-tr .eq b,html.rm .art-sh .a-sk{animation:none!important}
 .art-sh .a-lk{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #FFB3C4;background:rgba(255,179,196,.08);color:#FFD3DD;display:inline-flex;align-items:center;gap:8px;font:650 14px/1.2 var(--f-ui);cursor:pointer;text-align:left}
 .art-sh .a-lk i{font-style:normal;color:#FF8FA8}
 .art-sh .a-alb li{width:136px}
+.art-sh .a-albs .a-more[data-albplus]{display:none}
 .art-sh .a-alb button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:10px;font:inherit}
 .art-sh .a-alb button:hover b{text-decoration:underline}
 

@@ -1638,4 +1638,6 @@ export default {
 "Accra": "Acra",
 "Kingston": "Kingston",
 "San Juan": "San Juan",
+"Voir les {0} albums": "Ver os {0} álbuns",
+"Moins d’albums": "Menos álbuns",
 };

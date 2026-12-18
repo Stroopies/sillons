@@ -9,14 +9,17 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.18-49';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-49';
-import { R, alreadyKnown } from './rates.js?v=2026.12.18-49';
-import { norm, keysOf } from './util.js?v=2026.12.18-49';
-import * as base from './base.js?v=2026.12.18-49';
-import { t as _t } from './i18n.js?v=2026.12.18-49';
+import { store } from './store.js?v=2026.12.18-51';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-51';
+import { R, alreadyKnown } from './rates.js?v=2026.12.18-51';
+import { norm, keysOf } from './util.js?v=2026.12.18-51';
+import * as base from './base.js?v=2026.12.18-51';
+import { t as _t, LANGUE, LOC } from './i18n.js?v=2026.12.18-51';
 
 const CACHE = 'app.surprise';
+// « A et B » dans la langue choisie (Intl.ListFormat), utilisé comme reduce sur la liste des noms
+const LF = (() => { try { return new Intl.ListFormat(LOC, { type: 'conjunction' }); } catch { return null; } })();
+const et = (acc, x, i, L) => i < L.length - 1 ? acc : (LF ? LF.format(L) : L.join(', '));
 const FRESH = 3 * 864e5;
 const slimIt = it => ({ key: it.key, dz: it.dz, aid: it.aid, alb: it.alb, title: it.title, artists: it.artists, cover: it.cover, link: it.link, isrc: it.isrc, spUri: it.spUri, spArtist: it.spArtist, ecoutes: it.ecoutes, year: it.year, why: it.why, world: 'accueil' });
 
@@ -29,11 +32,12 @@ const melanger = L => L.map((x, i) => [x, (i + 3) * (.3 + Math.random() * 1.4)])
 /** File gardée de la visite précédente (sans les titres notés depuis). */
 export function cached() {
   const c = store.get(CACHE, null);
-  if (!c || !Array.isArray(c.items) || Date.now() - c.at > FRESH) return null;
+  // file préparée dans une autre langue : ses raisons (« Parce que tu aimes… ») ne seraient pas traduites, on en refait une
+  if (!c || !Array.isArray(c.items) || Date.now() - c.at > FRESH || (c.lg || 'fr') !== LANGUE) return null;
   const L = melanger(c.items.filter(it => !alreadyKnown(it))).map(it => ({ ...it, preview: '' })); // les liens d'extraits expirent : on les redemandera
   return L.length >= 3 ? L : null;
 }
-export function saveCache(items) { store.set(CACHE, { at: Date.now(), items: items.slice(0, 60).map(slimIt) }); }
+export function saveCache(items) { store.set(CACHE, { at: Date.now(), lg: LANGUE, items: items.slice(0, 60).map(slimIt) }); }
 
 /** Poids des artistes d'après tes notes (repris de buildForYou). */
 function seedsFromRates() {
@@ -97,7 +101,7 @@ async function buildBase({ onPartial } = {}) {
     });
   }
   const top = [...rec.values()].sort(parHasard('score')).slice(0, 30);
-  const out = [], why = o => ("" + _t("Parce que tu aimes") + " ") + [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' et ');
+  const out = [], why = o => ("" + _t("Parce que tu aimes") + " ") + [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).reduce(et, '');
   const take = (F, list) => {
     for (const o of list) {
       const f = F.get(o.id); if (!f) continue;
@@ -148,7 +152,7 @@ async function buildCompact({ onPartial, seeds, score, known }) {
     const x = rows.get(o.k); if (!x) continue;
     const a = base.compactArtiste(x.row, ids, ix);
     if ((score.get(norm(a.nom)) || 0) < 0) continue;
-    const w = o.score * (known(a.nom) ? .25 : 1), why = ("" + _t("Parce que tu aimes") + " ") + [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]).join(' et ');
+    const w = o.score * (known(a.nom) ? .25 : 1), why = ("" + _t("Parce que tu aimes") + " ") + [...o.because].sort((p, q) => q[1] - p[1]).slice(0, 2).map(z => z[0]).reduce(et, '');
     (T.get(x.t)?.get(o.k) || []).forEach((tt, i) => { const it = { ...base.pisteCompact(tt, a), why, fy: w * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
   }
   const L = spread(out.sort(parHasard('fy')));
@@ -179,7 +183,7 @@ async function buildDeezer({ onPartial, prio = 0 } = {}) {
     try {
       const d = await dz(`/artist/${o.id}/top?limit=5`, { prio: p });
       const bec = [...o.because].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
-      (d.data || []).forEach((t, i) => { const it = { ...fromDz(t), why: ("" + _t("Parce que tu aimes") + " ") + bec.join(' et '), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
+      (d.data || []).forEach((t, i) => { const it = { ...fromDz(t), why: ("" + _t("Parce que tu aimes") + " ") + bec.reduce(et, ''), fy: o.score * (1 - i * .12), world: 'accueil' }; if (!alreadyKnown(it)) out.push(it); });
       if (!emitted && out.length >= 6 && onPartial) { emitted = true; onPartial(spread(out.slice().sort(parHasard('fy')))); }
     } catch { }
   };
