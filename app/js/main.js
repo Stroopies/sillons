@@ -1,47 +1,47 @@
 // Démarrage de Sillons (nouvelle app) : premier écran immédiat, puis données en arrière-plan.
 // Ordre : réglages → accueil dessiné (sans attendre le réseau) → file Surprends-moi (cache local d'abord) →
 // connexion Spotify (retour de connexion, profil, likes) → nouvelles sorties → préchauffage de la prochaine file.
-import { $, $$, idle, motion, esc } from './util.js?v=2026.12.18-31';
-import { on, emit } from './events.js?v=2026.12.18-31';
-import { store } from './store.js?v=2026.12.18-31';
-import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.18-31';
-import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.18-31';
-import { proposerArtistes } from './ui/suggestions.js?v=2026.12.18-31';
-import { initNuage } from './nuage.js?v=2026.12.18-31';
-import { initSynchro } from './synchro.js?v=2026.12.18-31';
-import { chargerIA } from './ia.js?v=2026.12.18-31';
-import './suite.js?v=2026.12.18-31';
-import './pochettes.js?v=2026.12.18-31';
-import { cached, build } from './surprise.js?v=2026.12.18-31';
-import { cachedCount, countReleases } from './releases.js?v=2026.12.18-31';
-import { MONDES, MONDE } from './mondes/index.js?v=2026.12.18-31';
-import { renderMonde } from './mondes/bientot.js?v=2026.12.18-31';
-import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.18-31';
-import { renderProfil } from './ui/profil.js?v=2026.12.18-31';
-import { initArtiste } from './ui/artiste.js?v=2026.12.18-31';
-import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.18-31';
-import { initNuance, rate } from './ui/gestes.js?v=2026.12.18-31';
-import { initCouches, openLayer, closeLayer, anyLayer, baseBarre } from './ui/couches.js?v=2026.12.18-31';
-import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.18-31';
-import { initPendules } from './ui/pendule.js?v=2026.12.18-31';
-import { initDetails } from './ui/details.js?v=2026.12.18-31';
-import { initInvites } from './ui/invites.js?v=2026.12.18-31';
-import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.18-31';
-import { toast } from './ui/toast.js?v=2026.12.18-31';
-import { meDisc } from './ui/header.js?v=2026.12.18-31';
-import { flush } from './rates.js?v=2026.12.18-31';
-import { checkUpdate } from './ui/maj.js?v=2026.12.18-31';
-import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-31';
+import { $, $$, idle, motion, esc } from './util.js?v=2026.12.18-33';
+import { on, emit } from './events.js?v=2026.12.18-33';
+import { store } from './store.js?v=2026.12.18-33';
+import { P, setQueue, extend, next, prev, toggle, upcoming, setSource } from './player.js?v=2026.12.18-33';
+import { spOn, meRefresh, syncLikes } from './spotify.js?v=2026.12.18-33';
+import { proposerArtistes } from './ui/suggestions.js?v=2026.12.18-33';
+import { initNuage } from './nuage.js?v=2026.12.18-33';
+import { initSynchro } from './synchro.js?v=2026.12.18-33';
+import { chargerIA } from './ia.js?v=2026.12.18-33';
+import './suite.js?v=2026.12.18-33';
+import './pochettes.js?v=2026.12.18-33';
+import { cached, build } from './surprise.js?v=2026.12.18-33';
+import { cachedCount, countReleases } from './releases.js?v=2026.12.18-33';
+import { MONDES, MONDE } from './mondes/index.js?v=2026.12.18-33';
+import { renderMonde } from './mondes/bientot.js?v=2026.12.18-33';
+import { renderAccueil, paintNow, paintSticker, home } from './ui/accueil.js?v=2026.12.18-33';
+import { renderProfil } from './ui/profil.js?v=2026.12.18-33';
+import { initArtiste } from './ui/artiste.js?v=2026.12.18-33';
+import { initLecteur, openFull, setBig } from './ui/lecteur.js?v=2026.12.18-33';
+import { initNuance, rate } from './ui/gestes.js?v=2026.12.18-33';
+import { initCouches, openLayer, closeLayer, anyLayer, baseBarre } from './ui/couches.js?v=2026.12.18-33';
+import { initGuide, openGuide, guideSeen } from './ui/guide.js?v=2026.12.18-33';
+import { initPendules } from './ui/pendule.js?v=2026.12.18-33';
+import { initDetails } from './ui/details.js?v=2026.12.18-33';
+import { initInvites } from './ui/invites.js?v=2026.12.18-33';
+import { stopTransition, passage, enEntree } from './ui/transition.js?v=2026.12.18-33';
+import { toast } from './ui/toast.js?v=2026.12.18-33';
+import { meDisc } from './ui/header.js?v=2026.12.18-33';
+import { flush } from './rates.js?v=2026.12.18-33';
+import { checkUpdate } from './ui/maj.js?v=2026.12.18-33';
+import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-33';
 
 motion.apply(store.get('app.reduceMotion', false));
 const desk = matchMedia('(min-width:1100px)');
 
 // ---------------- les mondes, chargés à la demande (l'accueil s'affiche sans attendre leur code) ----------------
 const CHARGE = {
-  hier: () => import('./mondes/hier.js?v=2026.12.18-31').then(m => ({ render: m.renderHier, touche: m.hierKey })),
-  ailleurs: () => import('./mondes/ailleurs.js?v=2026.12.18-31').then(m => ({ render: m.renderAilleurs, touche: m.ailleursKey })),
-  aujourdhui: () => import('./mondes/aujourdhui.js?v=2026.12.18-31').then(m => ({ render: m.renderAujourdhui })),
-  demain: () => import('./mondes/demain.js?v=2026.12.18-31').then(m => ({ render: m.renderDemain, touche: m.demainKey })),
+  hier: () => import('./mondes/hier.js?v=2026.12.18-33').then(m => ({ render: m.renderHier, touche: m.hierKey })),
+  ailleurs: () => import('./mondes/ailleurs.js?v=2026.12.18-33').then(m => ({ render: m.renderAilleurs, touche: m.ailleursKey })),
+  aujourdhui: () => import('./mondes/aujourdhui.js?v=2026.12.18-33').then(m => ({ render: m.renderAujourdhui })),
+  demain: () => import('./mondes/demain.js?v=2026.12.18-33').then(m => ({ render: m.renderDemain, touche: m.demainKey })),
 };
 const MOD = {}, EN_COURS = {};
 const monde = k => EN_COURS[k] ??= CHARGE[k]().then(m => (MOD[k] = m));

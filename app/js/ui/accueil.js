@@ -4,25 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-31';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-31';
-import { on } from '../events.js?v=2026.12.18-31';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-31';
-import { getRate, R } from '../rates.js?v=2026.12.18-31';
-import { store } from '../store.js?v=2026.12.18-31';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-31';
-import { meLink } from './header.js?v=2026.12.18-31';
-import { love, nope } from './gestes.js?v=2026.12.18-31';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-31';
-import { entrerMonde } from './transition.js?v=2026.12.18-31';
-import { openGuide } from './guide.js?v=2026.12.18-31';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-31';
-import { cached } from '../surprise.js?v=2026.12.18-31';
-import { NAME } from '../archives.js?v=2026.12.18-31';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-31';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-33';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-33';
+import { on } from '../events.js?v=2026.12.18-33';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-33';
+import { getRate, R } from '../rates.js?v=2026.12.18-33';
+import { store } from '../store.js?v=2026.12.18-33';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-33';
+import { meLink } from './header.js?v=2026.12.18-33';
+import { love, nope } from './gestes.js?v=2026.12.18-33';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-33';
+import { entrerMonde } from './transition.js?v=2026.12.18-33';
+import { openGuide } from './guide.js?v=2026.12.18-33';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-33';
+import { cached } from '../surprise.js?v=2026.12.18-33';
+import { NAME } from '../archives.js?v=2026.12.18-33';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-33';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-31').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-33').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
