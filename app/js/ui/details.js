@@ -3,8 +3,9 @@
 //  - disques qu'on lance du doigt (accueil, profil) et qu'on freine en posant le doigt (lecteur) ;
 //  - gerbe de cœurs sur J'aime, rayure sur le disque pour J'aime pas ;
 //  - bulles des années 2000 qui éclatent (Hier), tampon EXCLUSIF qui s'abat sur la une (Aujourd'hui).
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { t as _t } from '../i18n.js?v=2026.12.18-30';
 
 const reduit = () => motion.reduced;
 const route = () => document.body.dataset.route || 'accueil';
@@ -86,7 +87,7 @@ function rayure(b) {
   const p = svg.firstChild;
   p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 180, easing: 'ease-in', fill: 'both' });
   svg.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).finished.then(() => svg.remove(), () => svg.remove());
-  d.animate([{ translate: '0 0' }, { translate: '-2px 1px' }, { translate: '2px -1px' }, { translate: '0 0' }], { duration: 160 });
+  d.animate([{ translate: '0 0' }, { translate: "-2px 1px" }, { translate: "2px -1px" }, { translate: '0 0' }], { duration: 160 });
 }
 
 // ---------------- Hier : vibration à chaque année, bulles qui éclatent ----------------

@@ -6,13 +6,17 @@
 //  3) pour un artiste à plusieurs pays, le « pays principal » est calculé par points (œuvres, nationalité, formation…).
 // Mêmes requêtes et mêmes clés de cache que l'ancienne app (sillons.wd.*, 7 jours), donc caches partagés.
 // En plus : le résultat final d'une combinaison pays × fenêtre est gardé (sillons.app.hier.<Q>.<de>.<à>, 7 jours).
-import { dz, fromDz } from './deezer.js?v=2026.12.18-28';
-import { norm, sleep } from './util.js?v=2026.12.18-28';
-import { store } from './store.js?v=2026.12.18-28';
+import { pays } from './i18n.js?v=2026.12.18-30';
+import { dz, fromDz } from './deezer.js?v=2026.12.18-30';
+import { norm, sleep } from './util.js?v=2026.12.18-30';
+import { store } from './store.js?v=2026.12.18-30';
 
 // Pays de l'ancienne app (identifiant Wikidata, nom français)
 export const COUNTRIES = [['Q142', 'France'], ['Q31', 'Belgique'], ['Q39', 'Suisse'], ['Q16', 'Canada'], ['Q30', 'États-Unis'], ['Q145', 'Royaume-Uni'], ['Q27', 'Irlande'], ['Q183', 'Allemagne'], ['Q40', 'Autriche'], ['Q55', 'Pays-Bas'], ['Q38', 'Italie'], ['Q29', 'Espagne'], ['Q45', 'Portugal'], ['Q41', 'Grèce'], ['Q34', 'Suède'], ['Q20', 'Norvège'], ['Q35', 'Danemark'], ['Q33', 'Finlande'], ['Q189', 'Islande'], ['Q36', 'Pologne'], ['Q213', 'Tchéquie'], ['Q218', 'Roumanie'], ['Q212', 'Ukraine'], ['Q159', 'Russie'], ['Q43', 'Turquie'], ['Q801', 'Israël'], ['Q822', 'Liban'], ['Q262', 'Algérie'], ['Q1028', 'Maroc'], ['Q948', 'Tunisie'], ['Q79', 'Égypte'], ['Q1041', 'Sénégal'], ['Q1008', 'Côte d\'Ivoire'], ['Q1009', 'Cameroun'], ['Q974', 'RD Congo'], ['Q1033', 'Nigeria'], ['Q117', 'Ghana'], ['Q258', 'Afrique du Sud'], ['Q766', 'Jamaïque'], ['Q241', 'Cuba'], ['Q1183', 'Porto Rico'], ['Q96', 'Mexique'], ['Q739', 'Colombie'], ['Q717', 'Venezuela'], ['Q419', 'Pérou'], ['Q298', 'Chili'], ['Q414', 'Argentine'], ['Q155', 'Brésil'], ['Q668', 'Inde'], ['Q148', 'Chine'], ['Q17', 'Japon'], ['Q884', 'Corée du Sud'], ['Q408', 'Australie'], ['Q664', 'Nouvelle-Zélande']];
-export const NAME = Object.fromEntries(COUNTRIES);
+/** Code ISO de chaque pays (pour son nom dans la langue choisie). */
+export const ISO = {"Q142": "fr", "Q31": "be", "Q39": "ch", "Q16": "ca", "Q30": "us", "Q145": "gb", "Q27": "ie", "Q183": "de", "Q40": "at", "Q55": "nl", "Q38": "it", "Q29": "es", "Q45": "pt", "Q41": "gr", "Q34": "se", "Q20": "no", "Q35": "dk", "Q33": "fi", "Q189": "is", "Q36": "pl", "Q213": "cz", "Q218": "ro", "Q212": "ua", "Q159": "ru", "Q43": "tr", "Q801": "il", "Q822": "lb", "Q262": "dz", "Q1028": "ma", "Q948": "tn", "Q79": "eg", "Q1041": "sn", "Q1008": "ci", "Q1009": "cm", "Q974": "cd", "Q1033": "ng", "Q117": "gh", "Q258": "za", "Q766": "jm", "Q241": "cu", "Q1183": "pr", "Q96": "mx", "Q739": "co", "Q717": "ve", "Q419": "pe", "Q298": "cl", "Q414": "ar", "Q155": "br", "Q668": "in", "Q148": "cn", "Q17": "jp", "Q884": "kr", "Q408": "au", "Q664": "nz"};
+export const NAME_FR = Object.fromEntries(COUNTRIES);   // en français : pour les libellés enregistrés
+export const NAME = Object.fromEntries(COUNTRIES.map(([q, n]) => [q, pays(ISO[q], n)]));
 /** Pays a priori les plus fournis dans Wikidata (pour pré-remplir le cadran). */
 export const RICH = ['Q142', 'Q30', 'Q145', 'Q183', 'Q38', 'Q17', 'Q155', 'Q29', 'Q16', 'Q34', 'Q766', 'Q1033', 'Q241', 'Q96', 'Q79', 'Q414'];
 export const Y_MIN = 1950, Y_MAX = new Date().getFullYear();

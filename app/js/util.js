@@ -1,3 +1,4 @@
+import { t as _t, LOC } from './i18n.js?v=2026.12.18-30';
 // Outils partagés : sélecteurs, échappement HTML, normalisation des noms, icônes, préférences de mouvement.
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -19,8 +20,8 @@ export const norm = s => {
 export const keysOf = it => { const t = norm(it.title); if (!t) return []; return (it.artists || []).map(a => norm(a)).filter(Boolean).map(a => t + '|' + a); };
 
 /** Nombre de fans lisible (« 12 k fans »). */
-export const fans = n => n == null ? '' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' M fans' : n >= 1e3 ? Math.round(n / 1e3) + ' k fans' : n + ' fans';
-export const nfr = n => Number(n || 0).toLocaleString('fr-FR');
+export const fans = n => n == null ? '' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + (" " + _t("M fans") + "") : n >= 1e3 ? Math.round(n / 1e3) + ' k fans' : n + ' fans';
+export const nfr = n => Number(n || 0).toLocaleString(LOC);
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Adresse d'image sûre (https, sans caractères qui casseraient un url("…") CSS). */
 export const safeImg = u => typeof u === 'string' && /^https:\/\/[^"'\s()\\]+$/.test(u) ? u : '';
@@ -59,3 +60,13 @@ export const motion = {
   apply(setting) { document.documentElement.classList.toggle('rm', !!setting || mq.matches); },
 };
 mq.addEventListener?.('change', () => motion.apply(localStorage.getItem('sillons.app.reduceMotion') === 'true'));
+
+/** Texte d'une ligne qui doit tenir dans son cadre, quelle que soit la langue (« Yesterday », « Gestern »…) :
+ *  la police rétrécit pas à pas jusqu'à ce que le texte tienne (jamais sous « min » px). */
+export function ajuster(el, cadre = el.parentElement, min = 12) {
+  if (!el || !cadre) return;
+  el.style.fontSize = '';
+  let f = parseFloat(getComputedStyle(el).fontSize), i = 0;
+  const large = () => el.scrollWidth > cadre.clientWidth + 1 || el.getBoundingClientRect().width > cadre.getBoundingClientRect().width + 1;
+  while (large() && f > min && i++ < 40) { f -= 1; el.style.fontSize = f + 'px'; }
+}

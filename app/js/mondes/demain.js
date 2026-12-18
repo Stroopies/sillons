@@ -8,17 +8,18 @@
 //  - le brouillage ne vient qu'en changeant de station.
 // Données : réseau d'artistes du robot (compact/, une tranche à la fois) + tes notes, J'aime et artistes suivis.
 // Le décor (stations, fréquences) est inventé ; les artistes et les titres sont réels, la raison aussi.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
-import { on } from '../events.js?v=2026.12.18-28';
-import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-28';
-import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-28';
-import { header } from '../ui/header.js?v=2026.12.18-28';
-import { toast } from '../ui/toast.js?v=2026.12.18-28';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-28';
-import { distances } from '../gouts.js?v=2026.12.18-28';
-import * as base from '../base.js?v=2026.12.18-28';
-import { VERSION } from '../version.js?v=2026.12.18-28';
+import { $, $$, esc, motion } from '../util.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { on } from '../events.js?v=2026.12.18-30';
+import { P, current, upcoming, setQueue, next, play, source } from '../player.js?v=2026.12.18-30';
+import { R, getRate, alreadyKnown, isExcludedArtist } from '../rates.js?v=2026.12.18-30';
+import { header } from '../ui/header.js?v=2026.12.18-30';
+import { toast } from '../ui/toast.js?v=2026.12.18-30';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-30';
+import { distances } from '../gouts.js?v=2026.12.18-30';
+import * as base from '../base.js?v=2026.12.18-30';
+import { VERSION } from '../version.js?v=2026.12.18-30';
+import { t as _t, fr, tl, LOC, LANGUE } from '../i18n.js?v=2026.12.18-30';
 
 for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Mono:wght@500&family=Orbitron:wght@700&display=swap']) {
@@ -28,22 +29,22 @@ for (const href of [new URL('../../css/demain.css?v=' + VERSION, import.meta.url
 // ---------------- réglages ----------------
 // Le soleil : 5 crans = les 5 tranches d'abonnés Spotify de la base (on ne charge que la tranche du cran).
 const LV = [
-  { t: 'e', k: '1M+', f: 'Artistes : 1 M d’abonnés et plus', nom: 'Plein soleil', amb: '#FF8A4C' },
-  { t: 'd', k: '150k', f: 'Artistes : 150 000 à 1 M d’abonnés', nom: 'Heure dorée', amb: '#FF5C6D' },
-  { t: 'c', k: '30k', f: 'Artistes : 30 000 à 150 000 abonnés', nom: 'Crépuscule', amb: '#C23C8A' },
-  { t: 'b', k: '5k', f: 'Artistes : 5 000 à 30 000 abonnés', nom: 'Heure bleue', amb: '#6A4AC0' },
-  { t: 'a', k: '<5k', f: 'Artistes : moins de 5 000 abonnés', nom: 'Nuit noire', amb: '#3A5AA0' },
+  { t: 'e', k: '1M+', f: _t('Artistes : 1 M d’abonnés et plus'), nom: _t("Plein soleil"), amb: '#FF8A4C' },
+  { t: 'd', k: '150k', f: _t('Artistes : 150 000 à 1 M d’abonnés'), nom: _t("Heure dorée"), amb: '#FF5C6D' },
+  { t: 'c', k: '30k', f: _t('Artistes : 30 000 à 150 000 abonnés'), nom: _t("Crépuscule"), amb: '#C23C8A' },
+  { t: 'b', k: '5k', f: _t('Artistes : 5 000 à 30 000 abonnés'), nom: _t("Heure bleue"), amb: '#6A4AC0' },
+  { t: 'a', k: '<5k', f: _t('Artistes : moins de 5 000 abonnés'), nom: _t("Nuit noire"), amb: '#3A5AA0' },
 ];
 // Les 4 niveaux : distance dans le graphe des « artistes proches » (Spotify), comptée depuis tes artistes.
 const DIST = [
-  ['Comme d’habitude', 'des voisins directs de tes artistes'],
-  ['Un peu à côté', 'à deux pas de tes artistes'],
-  ['Bien loin', 'à trois pas ou plus de tes goûts'],
-  ['Inconnu total', 'aucun lien connu avec tes écoutes'],
+  [_t("Comme d’habitude"), _t("des voisins directs de tes artistes")],
+  [_t("Un peu à côté"), _t("à deux pas de tes artistes")],
+  [_t("Bien loin"), _t("à trois pas ou plus de tes goûts")],
+  [_t("Inconnu total"), _t("aucun lien connu avec tes écoutes")],
 ];
-const SHORT = ['Comme<br>d’habitude', 'Un peu<br>à côté', 'Bien<br>loin', 'Inconnu<br>total'];
+const SHORT = [`${_t("Comme<br>d’habitude")}`, `${_t("Un peu<br>à côté")}`, `${_t("Bien<br>loin")}`, `${_t("Inconnu<br>total")}`];
 const FQ = [[89.4, 94.8, 99.1, 104.2], [88.6, 93.3, 98.6, 103.5], [90.2, 94.2, 100.7, 105.9], [88.1, 91.3, 97.4, 102.8], [87.6, 92.7, 96.0, 106.6]];
-const ST = [['Canal Lumière', 'Plein Phare', 'Grand Large', 'Ciel Ouvert'], ['Radio Passerelle', 'Néon Doux', 'Vitres Hautes', 'Fil d’Or'], ['Ondes du Large', 'Radio Brume', 'Lanterne', 'Écho du Soir'], ['Radio Lointaine', 'Basse Altitude', 'Station Polaire', 'Signal Est'], ['Ici Radio Fosse', 'Ici Radio Fosse', 'Ici Radio Fosse', 'Ici Radio Fosse']];
+const ST = [[_t("Canal Lumière"), _t("Plein Phare"), _t("Grand Large"), _t("Ciel Ouvert")], [_t("Radio Passerelle"), _t("Néon Doux"), _t("Vitres Hautes"), _t("Fil d’Or")], [_t("Ondes du Large"), _t("Radio Brume"), _t("Lanterne"), _t("Écho du Soir")], [_t("Radio Lointaine"), _t("Basse Altitude"), _t("Station Polaire"), _t("Signal Est")], [_t("Ici Radio Fosse"), _t("Ici Radio Fosse"), _t("Ici Radio Fosse"), _t("Ici Radio Fosse")]];
 const SUNC = [['#FFE066', '#FF9A3D', '#FF2A6D'], ['#FFB13D', '#FF6A3D', '#E0306E'], ['#FF8A5B', '#E2487F', '#9B3BFF'], ['#C26AD8', '#7A4BE0', '#3D6BE0'], ['#6A6AE8', '#3D4FC8', '#2DBFE6']];
 const LIT = [['#FFE066', '#FFB13D'], ['#FFB13D', '#FF6A3D'], ['#FF6A8A', '#FF2A6D'], ['#D6A8FF', '#A57BFF']];
 const F0 = 87.5, F1 = 108;
@@ -56,8 +57,8 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixA = (a, b, t) => { const A = hex(a), B = hex(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); };
 const mix = (a, b, t) => `rgb(${mixA(a, b, t).join(',')})`;
 const rgba = (a, b, t, al) => `rgba(${mixA(a, b, t).join(',')},${al})`;
-const deNom = n => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? 'd’' : 'de ') + n;   // « proche d’Angèle », « proche de Stromae »
-const nfr = n => Number(n || 0).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+const deNom = n => LANGUE !== 'fr' ? n : (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? 'd’' : 'de ') + n;   // élision : en français seulement   // « proche d’Angèle », « proche de Stromae »
+const nfr = n => Number(n || 0).toLocaleString(LOC).replace(/\u202f/g, '\u00a0');
 const court = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' k' : nfr(n);
 
 // ---------------- état ----------------
@@ -135,11 +136,11 @@ async function construire(lvl, slot, { exclure = new Set(), sansArtistes = new S
 }
 function raison(art, x, demarrage) {
   let a;
-  if (!x) a = 'Hors de ton réseau : aucun lien connu avec tes goûts';
-  else if (x.d <= 1) a = demarrage ? `Proche ${deNom(x.via)}, ${x.why}` : `Proche ${deNom(x.via)}, ${x.why}`;
-  else if (x.d === 2) a = `À deux pas ${deNom(x.via)}${x.par ? ', via ' + x.par : ''}`;
-  else a = `À ${x.d} pas ${demarrage ? 'des Top 50 du jour' : 'de tes goûts'}${x.par ? ', via ' + x.par : ''}`;
-  const f = [`${nfr(art.abonnes || 0)} abonnés`, `${court(art.auditeurs || 0)} auditeurs par mois${art.tendance === 1 ? ', en hausse' : ''}`];
+  if (!x) a = _t("Hors de ton réseau : aucun lien connu avec tes goûts");
+  else if (x.d <= 1) a = demarrage ? `${_t("Proche {0}, {1}", [deNom(x.via), x.why])}` : `${_t("Proche {0}, {1}", [deNom(x.via), x.why])}`;
+  else if (x.d === 2) a = `${_t("À deux pas {0}{1}", [deNom(x.via), x.par ? ("" + _t(", via") + " ") + x.par : ''])}`;
+  else a = `${_t("À {0} pas {1}{2}", [x.d, demarrage ? _t("des Top 50 du jour") : _t("de tes goûts"), x.par ? ("" + _t(", via") + " ") + x.par : ''])}`;
+  const f = [`${_t("{0} abonnés", [nfr(art.abonnes || 0)])}`, `${_t("{0} auditeurs par mois{1}", [court(art.auditeurs || 0), art.tendance === 1 ? _t(", en hausse") : ''])}`];
   return a + ' · ' + f.join(' · ');
 }
 
@@ -147,30 +148,30 @@ function raison(art, x, demarrage) {
 export function renderDemain(view) {
   D.view = view; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e;
   view.className = 'view dem w-dem';
-  view.innerHTML = `${header({ titre: 'Demain', monde: 'demain' })}<h1 class="vh">Demain, la radio de tes futurs coups de cœur</h1>
+  view.innerHTML = `${header({ titre: _t("Demain"), monde: 'demain' })}<h1 class="vh">${_t("Demain, la radio de tes futurs coups de cœur")}</h1>
   <div class="dm-w"><div class="dm-st">
-    <canvas class="scene" role="slider" tabindex="0" aria-label="Soleil : plus il est bas, plus les artistes sont confidentiels" aria-valuemin="0" aria-valuemax="4"></canvas>
+    <canvas class="scene" role="slider" tabindex="0" aria-label="${_t("Soleil : plus il est bas, plus les artistes sont confidentiels")}" aria-valuemin="0" aria-valuemax="4"></canvas>
     <svg class="cabin" aria-hidden="true"></svg>
     <div class="fresh" aria-hidden="true"><i></i><b></b></div>
-    <div class="hint" aria-hidden="true"><i></i>Couche le soleil</div>
+    <div class="hint" aria-hidden="true">${_t("<i></i>Couche le soleil")}</div>
     <svg class="dash" aria-hidden="true"></svg>
     <svg class="wheel" viewBox="0 0 250 250" aria-hidden="true"><defs><linearGradient id="dmLea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3440"/><stop offset=".4" stop-color="#1a171f"/><stop offset="1" stop-color="#0a090c"/></linearGradient></defs>
       <circle cx="125" cy="125" r="108" fill="none" stroke="#050407" stroke-width="26"/><circle cx="125" cy="125" r="108" fill="none" stroke="url(#dmLea)" stroke-width="22"/>
       <circle cx="125" cy="125" r="108" fill="none" stroke="#6a6274" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/><path d="M40 58A108 108 0 0 1 180 32" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/><path d="M111 17.9A108 108 0 0 1 139 17.9" stroke="#FF5A1F" stroke-width="4" fill="none"/></svg>
-  </div>    <div class="d-rail" role="group" aria-label="Hauteur du soleil : qui on entend">${LV.map((L, i) => `<button type="button" data-l="${i}" aria-label="${esc(L.k)} : ${L.nom}, ${esc(L.f.replace('Artistes : ', ''))}" aria-pressed="false"><span>${esc(L.k)}</span></button>`).join('')}<div class="bead"></div></div>
+  </div>    <div class="d-rail" role="group" aria-label="${_t("Hauteur du soleil : qui on entend")}">${LV.map((L, i) => `<button type="button" data-l="${i}" aria-label="${esc(L.k)} : ${L.nom}, ${esc(L.f.replace('Artistes : ', ''))}" aria-pressed="false"><span>${esc(L.k)}</span></button>`).join('')}<div class="bead"></div></div>
     <div class="dm-cons">
-    <section class="dm-carnet" aria-label="Carnet de route"><div class="dm-in"></div></section>
+    <section class="dm-carnet" aria-label="${_t("Carnet de route")}"><div class="dm-in"></div></section>
     <div class="radio">
-      <span class="wink" aria-hidden="true">ondes interdites</span>
-      <div class="ra"><div class="st"><b class="stn"></b><span class="what"></span></div><span class="eq" aria-hidden="true"><i style="--d:.42s"></i><i style="--d:.31s"></i><i style="--d:.55s"></i><i style="--d:.37s"></i><i style="--d:.48s"></i></span><span class="fq"><span class="fqv"></span><small>FM</small></span><button type="button" class="seek"></button></div>
-      <div class="dial" role="slider" tabindex="0" aria-label="Fréquence : glisser l’aiguille pour changer de station" aria-valuemin="87.5" aria-valuemax="108">
+      <span class="wink" aria-hidden="true">${_t("ondes interdites")}</span>
+      <div class="ra"><div class="st"><b class="stn"></b><span class="what"></span></div><span class="eq" aria-hidden="true"><i style="--d:.42s"></i><i style="--d:.31s"></i><i style="--d:.55s"></i><i style="--d:.37s"></i><i style="--d:.48s"></i></span><span class="fq"><span class="fqv"></span><small>${_t("FM")}</small></span><button type="button" class="seek"></button></div>
+      <div class="dial" role="slider" tabindex="0" aria-label="${_t("Fréquence : glisser l’aiguille pour changer de station")}" aria-valuemin="87.5" aria-valuemax="108">
         <div class="win"><div class="trail"></div><div class="tk"></div><div class="nums">${[88, 92, 96, 100, 104, 108].map(v => `<span style="left:${(v - F0) / (F1 - F0) * 100}%">${v}</span>`).join('')}</div><i class="mark"></i><i class="mark"></i><i class="mark"></i><i class="mark"></i><div class="needle"><i></i></div></div><div class="snow"></div>
       </div>
-      <div class="pre-h" aria-hidden="true"><span>Tes goûts</span><i></i><span>L’inconnu</span></div>
-      <div class="pre" role="group" aria-label="Jusqu’où s’éloigner de tes goûts"><i class="lit" aria-hidden="true"></i>${DIST.map(([n, d], i) => `<button type="button" data-p="${i}" aria-pressed="false" aria-label="${n} : ${d}">${SHORT[i]}</button>`).join('')}</div>
+      <div class="pre-h" aria-hidden="true"><span>${_t("Tes goûts")}</span><i></i><span>${_t("L’inconnu")}</span></div>
+      <div class="pre" role="group" aria-label="${_t("Jusqu’où s’éloigner de tes goûts")}"><i class="lit" aria-hidden="true"></i>${DIST.map(([n, d], i) => `<button type="button" data-p="${i}" aria-pressed="false" aria-label="${n} : ${d}">${SHORT[i]}</button>`).join('')}</div>
       <p class="dm-now" aria-live="polite"></p>
     </div>
-    <section class="dm-arrets" aria-label="Prochains titres"><div class="dm-in"></div></section>
+    <section class="dm-arrets" aria-label="${_t("Prochains titres")}"><div class="dm-in"></div></section>
     </div>
 </div>`;
   if (store.get('app.dem.vu', false)) $('.hint', view).classList.add('off');
@@ -507,20 +508,20 @@ function paintRadio() {
   SUNC[D.lvl].forEach((c, i) => rd.style.setProperty(`--g${i + 1}`, c));
   $('.stn', v).textContent = stationNom();
   const st = D.stations.get(key());
-  $('.what', v).textContent = LV[D.lvl].f + (st?.faible ? ' · signal faible, réglage élargi' : '');
+  $('.what', v).textContent = LV[D.lvl].f + (st?.faible ? (" " + _t("· signal faible, réglage élargi") + "") : '');
   FQ[D.lvl].forEach((f, i) => { const m = $$('.mark', v)[i]; m.style.left = radio.pct(f) * 100 + '%'; m.classList.toggle('cur', i === D.slot); });
   $$('.pre button', v).forEach((b, i) => b.setAttribute('aria-pressed', i === D.slot));
   const lit = $('.pre .lit', v); lit.style.transform = `translateX(calc(${D.slot * 100}% + ${D.slot * 6}px))`; lit.style.setProperty('--lc1', LIT[D.slot][0]); lit.style.setProperty('--lc2', LIT[D.slot][1]);
-  const dial = $('.dial', v); dial.setAttribute('aria-valuenow', freq()); dial.setAttribute('aria-valuetext', `${freq().toFixed(1)} FM, ${stationNom()}, ${DIST[D.slot][0]}`);
+  const dial = $('.dial', v); dial.setAttribute('aria-valuenow', freq()); dial.setAttribute('aria-valuetext', `${_t("{0} FM, {1}, {2}", [freq().toFixed(1), stationNom(), DIST[D.slot][0]])}`);
   const sk = $('.seek', v), on = ecoute();
-  sk.innerHTML = on ? SKIP : PLAY; sk.setAttribute('aria-label', on ? 'Titre suivant sur cette station' : `Écouter ${stationNom()}`);
+  sk.innerHTML = on ? SKIP : PLAY; sk.setAttribute('aria-label', on ? _t("Titre suivant sur cette station") : `${_t("Écouter {0}", [stationNom()])}`);
   rd.classList.toggle('off', !on || !P.playing);
   const cur = current(), now = $('.dm-now', v);
-  if (D.busy) now.textContent = 'La radio cherche la station…';
-  else if (st && !st.items.length) now.textContent = 'Rien à capter ici pour l’instant : essaie un autre niveau ou un autre soleil.';
-  else if (D.panne) now.textContent = 'La radio ne capte rien : le réseau d’artistes ne répond pas (réseau ?). Touche ▶ pour réessayer.';
-  else if (on && cur) now.innerHTML = `À l’antenne : ${esc(cur.title)}, ${lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' })}. ${esc(cur.why || '')}`;
-  else now.textContent = `${DIST[D.slot][0]} : ${DIST[D.slot][1]}. Touche ▶ pour écouter.`;
+  if (D.busy) now.textContent = _t("La radio cherche la station…");
+  else if (st && !st.items.length) now.textContent = _t("Rien à capter ici pour l’instant : essaie un autre niveau ou un autre soleil.");
+  else if (D.panne) now.textContent = _t("La radio ne capte rien : le réseau d’artistes ne répond pas (réseau ?). Touche ▶ pour réessayer.");
+  else if (on && cur) now.innerHTML = `${_t("À l’antenne : {0}, {1}. {2}", [esc(cur.title), lienArtiste(cur.artists[0], { sp: cur.spArtist || '', dz: cur.dz || '' }), esc(cur.why || '')])}`;
+  else now.textContent = `${_t("{0} : {1}. Touche ▶ pour écouter.", [DIST[D.slot][0], DIST[D.slot][1]])}`;
   panneaux();
 }
 
@@ -543,24 +544,24 @@ function odo() {
 function panneaux() {
   const v = D.view, c = v && $('.dm-carnet .dm-in', v), a = v && $('.dm-arrets .dm-in', v); if (!c || !a) return;
   const st = D.stations.get(key()), on = ecoute(), L = LV[D.lvl], nb = store.get('app.dem.vus', []).length, cr = croises();
-  const html = `<header class="dm-ph"><h2>Carnet de route</h2><span class="dm-odo" title="Distance parcourue pendant ce trajet"><b>0,0</b> km</span></header>
+  const html = `<header class="dm-ph"><h2>${_t("Carnet de route")}</h2><span class="dm-odo" title="${_t("Distance parcourue pendant ce trajet")}">${_t("<b>0,0</b> km")}</span></header>
     <dl class="dm-kv">
-      <div><dt><i class="dm-sw" style="--c1:${SUNC[D.lvl][0]};--c2:${SUNC[D.lvl][2]}" aria-hidden="true"></i>Soleil</dt><dd><b>${esc(L.nom)}</b><span>${esc(L.f.replace('Artistes : ', ''))}</span></dd></div>
-      <div><dt><i class="dm-sw" style="--c1:${LIT[D.slot][0]};--c2:${LIT[D.slot][1]}" aria-hidden="true"></i>Cap</dt><dd><b>${esc(DIST[D.slot][0])}</b><span>${esc(DIST[D.slot][1])}${st?.faible ? ' · signal faible, réglage élargi' : ''}</span></dd></div>
+      <div><dt><i class="dm-sw" style="--c1:${SUNC[D.lvl][0]};--c2:${SUNC[D.lvl][2]}" aria-hidden="true">${_t("</i>Soleil")}</dt><dd><b>${esc(L.nom)}</b><span>${esc(L.f.replace('Artistes : ', ''))}</span></dd></div>
+      <div><dt><i class="dm-sw" style="--c1:${LIT[D.slot][0]};--c2:${LIT[D.slot][1]}" aria-hidden="true">${_t("</i>Cap")}</dt><dd><b>${esc(DIST[D.slot][0])}</b><span>${esc(DIST[D.slot][1])}${st?.faible ? (" " + _t("· signal faible, réglage élargi") + "") : ''}</span></dd></div>
     </dl>
-    ${D.lvl < 4 ? `<button type="button" class="dm-next" data-l="${D.lvl + 1}"><i aria-hidden="true">↓</i><span>Plus confidentiel : <b>${esc(LV[D.lvl + 1].nom)}</b> · ${esc(LV[D.lvl + 1].f.replace('Artistes : ', ''))}</span></button>`
-      : `<button type="button" class="dm-next" data-l="3"><i aria-hidden="true">↑</i><span>Un peu plus connu : <b>${esc(LV[3].nom)}</b> · ${esc(LV[3].f.replace('Artistes : ', ''))}</span></button>`}
-    <div class="dm-cr"><h3>Croisés en route <small>${nb >= 120 ? '120 +' : nb} au compteur</small></h3>
-    <p>${cr.length ? cr.map(it => lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })).join('<span aria-hidden="true"> · </span>') : 'Personne encore : touche ▶ pour prendre la route.'}</p></div>`;
+    ${D.lvl < 4 ? `<button type="button" class="dm-next" data-l="${D.lvl + 1}"><i aria-hidden="true">↓</i><span>${_t("Plus confidentiel : <b>{0}</b> · {1}", [esc(LV[D.lvl + 1].nom), esc(LV[D.lvl + 1].f.replace('Artistes : ', ''))])}</span></button>`
+      : `<button type="button" class="dm-next" data-l="3"><i aria-hidden="true">↑</i><span>${_t("Un peu plus connu : <b>{0}</b> · {1}", [esc(LV[3].nom), esc(LV[3].f.replace('Artistes : ', ''))])}</span></button>`}
+    <div class="dm-cr"><h3>${_t("Croisés en route")} <small>${_t("{0} au compteur", [nb >= 120 ? '120 +' : nb])}</small></h3>
+    <p>${cr.length ? cr.map(it => lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })).join('<span aria-hidden="true"> · </span>') : _t("Personne encore : touche ▶ pour prendre la route.")}</p></div>`;
   if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; odo(); }
   // à droite : la suite de la file si on écoute cette station, sinon un aperçu de la station réglée
   const items = on ? upcoming(8).filter(x => x.world === 'demain') : (st?.items || []).slice(0, 8);
-  const titre = on ? 'Prochains arrêts' : `Au programme · ${esc(stationNom())}`;
+  const titre = on ? _t("Prochains arrêts") : `${_t("Au programme · {0}", [esc(stationNom())])}`;
   const corps = items.length ? `<ol class="dm-list">${items.map(it => `<li data-k="${esc(it.key)}">
-      <button type="button" class="dm-go" aria-label="Écouter ${esc(it.title)}, ${esc(it.artists[0])}">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy">` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+      <button type="button" class="dm-go" aria-label="${_t("Écouter {0}, {1}", [esc(it.title), esc(it.artists[0])])}">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy">` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
       <span class="dm-tx"><b>${esc(it.title)}</b><span>${lienArtiste(it.artists[0], { sp: it.spArtist || '', dz: it.dz || '' })}</span><small>${raisonCourte(it.why)}</small></span></li>`).join('')}</ol>`
-    : `<p class="dm-vide">${D.busy ? 'La radio cherche la station…' : st && !st.items.length ? 'Rien à capter ici pour l’instant.' : D.panne ? 'Le réseau d’artistes ne répond pas.' : 'Touche ▶ pour capter la station.'}</p>`;
-  const h2 = `<header class="dm-ph"><h2>${titre}</h2><span>${freq().toFixed(1)} FM</span></header>${corps}`;
+    : `<p class="dm-vide">${D.busy ? _t("La radio cherche la station…") : st && !st.items.length ? _t("Rien à capter ici pour l’instant.") : D.panne ? _t("Le réseau d’artistes ne répond pas.") : _t("Touche ▶ pour capter la station.")}</p>`;
+  const h2 = `<header class="dm-ph"><h2>${titre}</h2><span>${_t("{0} FM", [freq().toFixed(1)])}</span></header>${corps}`;
   if (a.dataset.h !== h2) { a.dataset.h = h2; a.innerHTML = h2; rangees(); }
 }
 /** N'affiche que les lignes entières (le panneau a la hauteur de la radio). */
@@ -579,7 +580,7 @@ async function preparer(jouer) {
     const st = await construire(D.lvl, D.slot).catch(e => { console.warn('[demain]', e); return null; });
     D.busy--; D.panne = !st; if (st) D.stations.set(k, st);
     if (g !== D.gen) { paintRadio(); return; }
-    if (!st) { paintRadio(); if (jouer) toast('La radio ne capte rien : le réseau d’artistes est injoignable.', { err: true }); return; }
+    if (!st) { paintRadio(); if (jouer) toast(_t("La radio ne capte rien : le réseau d’artistes est injoignable."), { err: true }); return; }
   }
   paintRadio();
   if (jouer) lancer();
@@ -589,7 +590,7 @@ function lancer(depuis) {
   const items = st.items.filter(it => !alreadyKnown(it));
   D.stations.delete(key());   // la prochaine fois, une nouvelle sélection
   const start = Math.max(0, depuis ? items.findIndex(x => x.key === depuis) : 0);
-  setQueue(items, { start, ctx: { label: `Demain · ${stationNom()} ${freq().toFixed(1)} FM`, world: 'demain', station: key() }, autoplay: true });
+  setQueue(items, { start, ctx: { label: `${fr(_t("Demain · {0} {1} FM"), [stationNom(), freq().toFixed(1)])}`, world: 'demain', station: key() }, autoplay: true });
   retenir(items.slice(start, start + 1));
   paintRadio();
 }

@@ -3,20 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-28';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-28';
-import { on as surEvt } from '../events.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
-import { on } from '../events.js?v=2026.12.18-28';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-28';
-import { header } from '../ui/header.js?v=2026.12.18-28';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-28';
-import { toast } from '../ui/toast.js?v=2026.12.18-28';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-28';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-28';
-import { COUNTRIES, NAME, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-28';
-import * as base from '../base.js?v=2026.12.18-28';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-28';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-30';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-30';
+import { on as surEvt } from '../events.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { on } from '../events.js?v=2026.12.18-30';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-30';
+import { header } from '../ui/header.js?v=2026.12.18-30';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.18-30';
+import { toast } from '../ui/toast.js?v=2026.12.18-30';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-30';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-30';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-30';
+import * as base from '../base.js?v=2026.12.18-30';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-30';
+import { t as _t, tn } from '../i18n.js?v=2026.12.18-30';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -59,7 +60,7 @@ export function renderHier(view) {
     // jamais d'écran vide : on dit ce qui se passe et on propose de recharger
     console.error('Hier', e);
     view.className = 'view hier w-hier'; view.dataset.c = 2; view.dataset.e = 2;
-    view.innerHTML = `${header({ titre: 'Hier', monde: 'hier' })}<div class="h-err"><h1>Hier n’a pas pu s’afficher</h1><p>${esc(e.message || e)}</p><button type="button" onclick="localStorage.removeItem('sillons.app.hier');location.reload()">Réinitialiser Hier et recharger</button></div>`;
+    view.innerHTML = `${header({ titre: _t("Hier"), monde: 'hier' })}<div class="h-err"><h1>${_t("Hier n’a pas pu s’afficher")}</h1><p>${esc(e.message || e)}</p><button type="button" onclick="localStorage.removeItem('sillons.app.hier');location.reload()">${_t("Réinitialiser Hier et recharger")}</button></div>`;
   }
 }
 function drawHier(view) {
@@ -69,26 +70,26 @@ function drawHier(view) {
   view.dataset.c = H.era; view.dataset.e = H.shown;
   view.innerHTML = `<div class="h-lay">${sideAnnHTML()}<div class="hs-w"><div class="hs" id="hs">
     <div class="h-bgs" aria-hidden="true">${BG.map((h, i) => `<div class="h-bg b${i}${i === H.shown ? ' on' : ''}">${i === 2 ? '' : '<div class="tex"></div>'}${h}${i === 5 ? BULLES : ''}${i === 2 || i === 0 ? '' : i === 6 ? `<div class="band"><svg class="dec" viewBox="0 0 390 844">${topo()}</svg></div>` : '<div class="band"></div><div class="band2"></div>'}</div>`).join('')}</div>
-    ${header({ titre: 'Hier', monde: 'hier' }).replace('<span class="ttl">Hier</span>', '<span class="ttl"><b>Hier</b> · <span id="hEra"></span></span>')}
-    <div class="h-ttop"><div class="h-eyb">Remonter le temps</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
+    ${header({ titre: _t("Hier"), monde: 'hier' }).replace(`<span class="ttl">${_t("Hier")}</span>`, `<span class="ttl"><b>${_t("Hier")}</b> · <span id="hEra"></span></span>`)}
+    <div class="h-ttop"><div class="h-eyb">${_t("Remonter le temps")}</div><div class="h-hdw" id="hHdw"><h1 class="h-hd" id="hHd"></h1></div></div>
     <div class="h-stage" id="hStage">
       <div class="h-bezel"></div>
       <div class="h-disc" id="hSups">${ERAS.map((_, i) => supHTML(i)).join('')}</div>
       <div class="h-ring" id="hRing"><div class="tk"></div></div>
       <div class="h-idx" id="hIdx" aria-hidden="true"></div>
-      <div class="h-hit" id="hHit" role="slider" tabindex="0" aria-label="Année : tourne le disque (flèches, Page précédente / suivante)" aria-valuemin="${Y_MIN}" aria-valuemax="${Y_MAX}"></div>
+      <div class="h-hit" id="hHit" role="slider" tabindex="0" aria-label="${_t("Année : tourne le disque (flèches, Page précédente / suivante)")}" aria-valuemin="${Y_MIN}" aria-valuemax="${Y_MAX}"></div>
     </div>
     <div class="h-cap" id="hCap"></div>
-    <div class="h-yr"><button type="button" id="hPrev" aria-label="Année précédente">‹</button>
-      <div class="h-fr"><input type="range" id="hRange" min="${Y_MIN}" max="${Y_MAX}" value="${H.year}" aria-label="Année (frise des époques)"><div class="h-dl" aria-hidden="true">${[1960, 1970, 1980, 1990, 2000, 2010, 2020].filter(y => y <= Y_MAX).map(y => `<span style="left:${((y - Y_MIN) / (Y_MAX - Y_MIN) * 100).toFixed(2)}%">'${String(y).slice(2)}</span>`).join('')}</div></div>
-      <button type="button" id="hNext" aria-label="Année suivante">›</button></div>
+    <div class="h-yr"><button type="button" id="hPrev" aria-label="${_t("Année précédente")}">‹</button>
+      <div class="h-fr"><input type="range" id="hRange" min="${Y_MIN}" max="${Y_MAX}" value="${H.year}" aria-label="${_t("Année (frise des époques)")}"><div class="h-dl" aria-hidden="true">${[1960, 1970, 1980, 1990, 2000, 2010, 2020].filter(y => y <= Y_MAX).map(y => `<span style="left:${((y - Y_MIN) / (Y_MAX - Y_MIN) * 100).toFixed(2)}%">'${String(y).slice(2)}</span>`).join('')}</div></div>
+      <button type="button" id="hNext" aria-label="${_t("Année suivante")}">›</button></div>
     <div class="h-dial">
-      <button type="button" id="hCPrev" aria-label="Pays précédent">‹</button>
-      <div class="h-glass" id="hGlass"><div class="h-needle"></div><div class="fade"></div><div class="h-strip" id="hStrip" role="group" aria-label="Pays"></div></div>
-      <button type="button" id="hCNext" aria-label="Pays suivant">›</button>
-      <button type="button" class="h-find" id="hFind" aria-label="Chercher un pays (annuaire des stations)" title="Chercher un pays"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button type="button" id="hCPrev" aria-label="${_t("Pays précédent")}">‹</button>
+      <div class="h-glass" id="hGlass"><div class="h-needle"></div><div class="fade"></div><div class="h-strip" id="hStrip" role="group" aria-label="${_t("Pays")}"></div></div>
+      <button type="button" id="hCNext" aria-label="${_t("Pays suivant")}">›</button>
+      <button type="button" class="h-find" id="hFind" aria-label="${_t("Chercher un pays (annuaire des stations)")}" title="${_t("Chercher un pays")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </div>
-    <button type="button" class="h-share" id="hShare" aria-label="Partager cette station" title="Partager cette station">${ICONE_PARTAGE}</button>
+    <button type="button" class="h-share" id="hShare" aria-label="${_t("Partager cette station")}" title="${_t("Partager cette station")}">${ICONE_PARTAGE}</button>
     <button type="button" class="h-go" id="hGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="hGoTx"></span></button>
     <div class="h-meta" id="hMeta" aria-live="polite"></div>
   </div></div>${sideAsideHTML()}</div>`;
@@ -108,12 +109,12 @@ function drawHier(view) {
 function appliquerLien() {
   const m = /^(Q\d+)-(\d{4})$/.exec(prendreArg('hier')); if (!m || !NAME[m[1]]) return;
   H.cAuto = false; setCountry(m[1], { pushRecent: true }); setYear(+m[2]);
-  toast(`Station partagée : ${NAME[m[1]]}, ${m[2]}. Touche « Écouter » pour la lancer.`);
+  toast(`${_t("Station partagée : {0}, {1}. Touche « Écouter » pour la lancer.", [NAME[m[1]], m[2]])}`);
 }
 surEvt('lien-station', k => { if (k === 'hier' && H.view?.isConnected) appliquerLien(); });
 function partagerHier() {
-  const nom = NAME[H.c], txt = `Écoute la radio de ${nom} en ${H.year} sur Sillons`;
-  partagerStation({ titre: `${nom}, ${H.year} · Sillons`, texte: txt, url: lienStation('hier', `${H.c}-${H.year}`) });
+  const nom = NAME[H.c], txt = `${_t("Écoute la radio de {0} en {1} sur Sillons", [nom, H.year])}`;
+  partagerStation({ titre: `${_t("{0}, {1} · Sillons", [nom, H.year])}`, texte: txt, url: lienStation('hier', `${H.c}-${H.year}`) });
 }
 
 function buildStrip() {
@@ -205,7 +206,7 @@ function render() {
   $('#hEra').textContent = ERAS[H.era].short;
   const hd = $('#hHd'); hd.innerHTML = `<span><em>${esc(name)}</em>, ${H.year}</span>`;
   const L = name.length; hd.style.setProperty('--kk', L > 12 ? .62 : L > 9 ? .74 : L > 7 ? .84 : L > 5 ? .94 : 1);
-  $('#hGoTx').textContent = H.busy ? `On cherche ${name}, ${H.year}…` : `Écouter ${name}, ${H.year}`;
+  $('#hGoTx').textContent = H.busy ? `${_t("On cherche {0}, {1}…", [name, H.year])}` : `${_t("Écouter {0}, {1}", [name, H.year])}`;
   $('#hGo').classList.toggle('busy', !!H.busy); $('#hGo').setAttribute('aria-busy', !!H.busy);
   $('#hRange').value = H.year;
   const hit = $('#hHit'); hit.setAttribute('aria-valuenow', H.year); hit.setAttribute('aria-valuetext', `${H.year}, ${ERAS[H.era].short}`);
@@ -221,8 +222,8 @@ function renderMeta() {
   const name = NAME[H.c];
   if (H.meta && H.meta.c === H.c && H.meta.y === H.year) { m.innerHTML = H.meta.html; return; }
   const [f, t] = windows(H.year)[0], hit = cachedTitles(H.c, f, t), dm = decOf(H.year), nb = base.caseConnue(H.c, dm);
-  if (nb >= 12) { m.textContent = `${nb} titres prêts · ${name}, années ${dm >= 2000 ? dm : String(dm).slice(2)}`; return; }
-  m.textContent = hit ? `${hit.length} titres prêts · ${name}, ${f}–${t}` : `Les titres connus de ${name}, de ${f} à ${t}`;
+  if (nb >= 12) { m.textContent = `${_t("{0} titres prêts · {1}, années {2}", [nb, name, dm >= 2000 ? dm : String(dm).slice(2)])}`; return; }
+  m.textContent = hit ? `${_t("{0} titres prêts · {1}, {2}–{3}", [hit.length, name, f, t])}` : `${_t("Les titres connus de {0}, de {1} à {2}", [name, f, t])}`;
 }
 const setMeta = html => { H.meta = { c: H.c, y: H.year, html }; renderMeta(); };
 
@@ -359,14 +360,14 @@ function bind(v) {
 // Clavier : ↑ ↓ (Début / Fin, Page) parcourent, Entrée règle, Échap ferme (couches.js).
 const ISO = { Q142: 'FR', Q31: 'BE', Q39: 'CH', Q16: 'CA', Q30: 'US', Q145: 'GB', Q27: 'IE', Q183: 'DE', Q40: 'AT', Q55: 'NL', Q38: 'IT', Q29: 'ES', Q45: 'PT', Q41: 'GR', Q34: 'SE', Q20: 'NO', Q35: 'DK', Q33: 'FI', Q189: 'IS', Q36: 'PL', Q213: 'CZ', Q218: 'RO', Q212: 'UA', Q159: 'RU', Q43: 'TR', Q801: 'IL', Q822: 'LB', Q262: 'DZ', Q1028: 'MA', Q948: 'TN', Q79: 'EG', Q1041: 'SN', Q1008: 'CI', Q1009: 'CM', Q974: 'CD', Q1033: 'NG', Q117: 'GH', Q258: 'ZA', Q766: 'JM', Q241: 'CU', Q1183: 'PR', Q96: 'MX', Q739: 'CO', Q717: 'VE', Q419: 'PE', Q298: 'CL', Q414: 'AR', Q155: 'BR', Q668: 'IN', Q148: 'CN', Q17: 'JP', Q884: 'KR', Q408: 'AU', Q664: 'NZ' };
 const BANDES = [
-  ['eu', 'Europe', 'Europe', 'Q142 Q31 Q39 Q145 Q27 Q183 Q40 Q55 Q38 Q29 Q45 Q41 Q34 Q20 Q35 Q33 Q189 Q36 Q213 Q218 Q212 Q159 Q43'],
-  ['af', 'Afrique', 'Afrique & Moyen-Orient', 'Q801 Q822 Q262 Q1028 Q948 Q79 Q1041 Q1008 Q1009 Q974 Q1033 Q117 Q258'],
-  ['am', 'Amériques', 'Amériques', 'Q16 Q30 Q766 Q241 Q1183 Q96 Q739 Q717 Q419 Q298 Q414 Q155'],
-  ['as', 'Asie', 'Asie & Océanie', 'Q668 Q148 Q17 Q884 Q408 Q664'],
+  ['eu', _t("Europe"), _t("Europe"), 'Q142 Q31 Q39 Q145 Q27 Q183 Q40 Q55 Q38 Q29 Q45 Q41 Q34 Q20 Q35 Q33 Q189 Q36 Q213 Q218 Q212 Q159 Q43'],
+  ['af', _t("Afrique"), _t("Afrique & Moyen-Orient"), 'Q801 Q822 Q262 Q1028 Q948 Q79 Q1041 Q1008 Q1009 Q974 Q1033 Q117 Q258'],
+  ['am', _t("Amériques"), _t("Amériques"), 'Q16 Q30 Q766 Q241 Q1183 Q96 Q739 Q717 Q419 Q298 Q414 Q155'],
+  ['as', _t("Asie"), _t("Asie & Océanie"), 'Q668 Q148 Q17 Q884 Q408 Q664'],
 ].map(([id, court, nom, L]) => ({ id, court, nom, L: L.split(' ') }));
 for (const [q] of COUNTRIES) if (!BANDES.some(b => b.L.includes(q))) BANDES[0].L.push(q); // un pays ajouté plus tard ne disparaît pas
 let dir = null, dirOpts = [], dirAct = -1;
-const decTx = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
+const decTx = d => _t("années {0}", [d >= 2000 ? d : String(d).slice(2)]);
 function nbTitres(q) {
   const dm = decOf(H.year), nb = base.caseConnue(q, dm); if (nb >= 12) return nb;
   const [f, t] = windows(H.year)[0], hit = cachedTitles(q, f, t); return hit?.length || nb || 0;
@@ -383,14 +384,14 @@ function openDir(from) {
     dir.setAttribute('role', 'dialog'); dir.setAttribute('aria-modal', 'true'); dir.setAttribute('aria-labelledby', 'hDirH');
     dir.innerHTML = `<div class="bd" data-close aria-hidden="true"></div>
       <div class="card">
-        <header><p class="eyb" id="hDirSub"></p><h2 id="hDirH">Annuaire des stations</h2>
-          <button type="button" class="x" data-close aria-label="Fermer l’annuaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+        <header><p class="eyb" id="hDirSub"></p><h2 id="hDirH">${_t("Annuaire des stations")}</h2>
+          <button type="button" class="x" data-close aria-label="${_t("Fermer l’annuaire")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
         <label class="vitre"><span class="needle" aria-hidden="true"></span><svg class="lp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input id="hQ" type="text" inputmode="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="Régler sur… Maroc, JP" role="combobox" aria-expanded="true" aria-controls="hList" aria-autocomplete="list" aria-label="Chercher une station (pays ou code)" data-autofocus>
-          <button type="button" class="clr" aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
-        <nav class="bandes" aria-label="Bandes (continents)">${BANDES.map(b => `<button type="button" data-b="${b.id}" aria-pressed="false">${b.court}</button>`).join('')}</nav>
-        <div class="liste" id="hList" role="listbox" aria-label="Stations"></div>
-        <p class="aide" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> parcourir · <kbd>Entrée</kbd> régler · <kbd>Échap</kbd> fermer</p>
+          <input id="hQ" type="text" inputmode="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="${_t("Régler sur… Maroc, JP")}" role="combobox" aria-expanded="true" aria-controls="hList" aria-autocomplete="list" aria-label="${_t("Chercher une station (pays ou code)")}" data-autofocus>
+          <button type="button" class="clr" aria-label="${_t("Effacer la recherche")}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
+        <nav class="bandes" aria-label="${_t("Bandes (continents)")}">${BANDES.map(b => `<button type="button" data-b="${b.id}" aria-pressed="false">${b.court}</button>`).join('')}</nav>
+        <div class="liste" id="hList" role="listbox" aria-label="${_t("Stations")}"></div>
+        <p class="aide" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> ${_t("parcourir ·")} <kbd>${_t("Entrée")}</kbd> ${_t("régler ·")} <kbd>${_t("Échap")}</kbd> ${_t("fermer")}</p>
         <p class="vh" id="hDirLive" aria-live="polite"></p>
       </div>`;
     document.body.appendChild(dir);
@@ -417,7 +418,7 @@ function openDir(from) {
     });
   }
   dir.dataset.c = H.era; dir.dataset.e = H.shown;
-  $('#hDirSub', dir).textContent = `${H.year} · titres prêts, ${decTx(decOf(H.year))}`;
+  $('#hDirSub', dir).textContent = `${_t("{0} · titres prêts, {1}", [H.year, decTx(decOf(H.year))])}`;
   $('#hQ', dir).value = ''; placeDir(); dirList();
   $('#hList', dir).scrollTop = 0;
   openLayer(dir, from); dirBande(); // la carte est visible : les positions des bandes sont justes
@@ -426,7 +427,7 @@ function dirPick(q) {
   if (!NAME[q]) return;
   closeLayer(dir); const changed = q !== H.c;
   setCountry(q, { pushRecent: true });
-  if (changed) toast(`Station réglée : ${NAME[q]}`);
+  if (changed) toast(`${_t("Station réglée : {0}", [NAME[q]])}`);
 }
 function dirActive(i, scroll = true) {
   dirAct = i; const q = $('#hQ', dir);
@@ -448,11 +449,11 @@ function dirList() {
   const rank = n => { if (!q) return 1; const x = nf(NAME[n]), c = ISO[n]?.toLowerCase(); return c === q ? 3 : x.startsWith(q) || x.split(/[\s'-]/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 1 : 0; };
   const row = (n, pre) => {
     const nb = nbTitres(n), on = n === H.c;
-    return `<div role="option" id="hO-${pre}${n}" data-q="${n}" aria-selected="${on}" class="${on ? 'on' : ''}"><span class="ind">${ISO[n] || '··'}</span><span class="nm">${esc(NAME[n])}</span><span class="pt" aria-hidden="true"></span>${on ? '<span class="ant">à l’antenne</span>' : nb ? `<span class="nb"><b>${nb}</b> titres</span>` : '<span class="nb nb0" aria-label="titres à chercher en ligne">—</span>'}</div>`;
+    return `<div role="option" id="hO-${pre}${n}" data-q="${n}" aria-selected="${on}" class="${on ? 'on' : ''}"><span class="ind">${ISO[n] || '··'}</span><span class="nm">${esc(NAME[n])}</span><span class="pt" aria-hidden="true"></span>${on ? `<span class="ant">${_t("à l’antenne")}</span>` : nb ? `<span class="nb">${_t("<b>{0}</b> titres", [nb])}</span>` : `<span class="nb nb0" aria-label="${_t("titres à chercher en ligne")}">—</span>`}</div>`;
   };
   let html = '', tot = 0;
   const rec = H.recent.filter(n => NAME[n]).slice(0, 4);
-  if (!q && rec.length) html += `<div class="grp rec" role="group" aria-labelledby="hG-recH"><p class="gh" id="hG-recH" role="presentation"><span>Dernières stations</span></p>${rec.map(n => row(n, 'r')).join('')}</div>`;
+  if (!q && rec.length) html += `<div class="grp rec" role="group" aria-labelledby="hG-recH"><p class="gh" id="hG-recH" role="presentation"><span>${_t("Dernières stations")}</span></p>${rec.map(n => row(n, 'r')).join('')}</div>`;
   // en recherche, la bande qui contient la meilleure station passe devant (Entrée règle la première)
   const best = b => Math.max(0, ...b.L.filter(n => NAME[n]).map(rank));
   for (const b of q ? [...BANDES].sort((x, y) => best(y) - best(x)) : BANDES) {
@@ -464,7 +465,7 @@ function dirList() {
   if (!tot) {
     const sug = RICH.filter(n => n !== H.c).slice(0, 3);
     html = `<div class="vide" role="presentation"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 20h14l3-9 4 18 3-14 3 10 3-6 3 3h8l2-12 3 22 3-16 2 8 3-4h10l3-6 3 9 2-4h40"/></svg>
-      <p class="t">Aucune station sur «&nbsp;${esc(qv)}&nbsp;»</p><p>Essaie le nom en français («&nbsp;Allemagne&nbsp;», «&nbsp;Japon&nbsp;») ou son code (DE, JP).</p>
+      <p class="t">${_t("Aucune station sur «&nbsp;{0}&nbsp;»", [esc(qv)])}</p><p>${_t("Essaie le nom en français («&nbsp;Allemagne&nbsp;», «&nbsp;Japon&nbsp;») ou son code (DE, JP).")}</p>
       <div class="sug">${sug.map(n => `<button type="button" data-s="${n}"><span class="ind">${ISO[n]}</span>${esc(NAME[n])}</button>`).join('')}</div></div>`;
   }
   ls.innerHTML = html;
@@ -474,7 +475,7 @@ function dirList() {
   dirActive(q && dirOpts.length ? 0 : -1, false);
   if (q) ls.scrollTop = 0;
   dirBande();
-  $('#hDirLive', dir).textContent = q ? (tot ? `${tot} station${tot > 1 ? 's' : ''}` : 'Aucune station') : '';
+  $('#hDirLive', dir).textContent = q ? (tot ? `${tn(tot, '{n} station', '{n} stations')}` : _t("Aucune station")) : '';
 }
 
 
@@ -482,26 +483,26 @@ function dirList() {
 // Ordinateur ≥ 1280 px : annuaire + frise à droite de la radio ; ≥ 1600 px : annuaire à gauche, frise + programme à droite.
 // Rien de tout ça n'existe pour un téléphone (masqué en CSS, jamais rempli tant qu'invisible).
 const DECS = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
-const SUPS = ['45 tours', '33 tours', 'hi-fi', 'picture disc', 'CD', 'CD gravé', 'MP3, streaming', 'streaming'];
+const SUPS = [_t("45 tours"), _t("33 tours"), 'hi-fi', 'picture disc', 'CD', _t("CD gravé"), _t("MP3, streaming"), 'streaming'];
 const vu = el => !!(el && el.offsetParent);
 // panneaux d'ordinateur : visibles selon la largeur (sans lire la mise en page à chaque cran)
 const MQ_F = matchMedia('(min-width:1280px)'), MQ_P = matchMedia('(min-width:1600px)');
 function sideAnnHTML() {
   return `<section class="h-ann h-pan" aria-labelledby="hAH">
-    <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">Annuaire des stations</h2></header>
-    <label class="h-avit"><span class="vh">Chercher une station (pays ou code)</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-      <input id="hAQ" type="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="Régler sur… Maroc, JP"></label>
-    <nav class="h-aband" aria-label="Bandes (continents)">${BANDES.map(b => `<button type="button" data-ab="${b.id}">${b.court}</button>`).join('')}</nav>
+    <header class="h-ph"><p class="h-pe" id="hASub"></p><h2 id="hAH">${_t("Annuaire des stations")}</h2></header>
+    <label class="h-avit"><span class="vh">${_t("Chercher une station (pays ou code)")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="hAQ" type="search" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="${_t("Régler sur… Maroc, JP")}"></label>
+    <nav class="h-aband" aria-label="${_t("Bandes (continents)")}">${BANDES.map(b => `<button type="button" data-ab="${b.id}">${b.court}</button>`).join('')}</nav>
     <div class="h-alist" id="hAList"></div>
     <p class="vh" id="hALive" aria-live="polite"></p>
   </section>`;
 }
 function sideAsideHTML() {
-  return `<aside class="h-aside" aria-label="Autour de la station">
-    <section class="h-frise h-pan" aria-labelledby="hFH"><header class="h-ph"><p class="h-pe" id="hFSub"></p><h2 id="hFH">La frise des décennies</h2></header>
+  return `<aside class="h-aside" aria-label="${_t("Autour de la station")}">
+    <section class="h-frise h-pan" aria-labelledby="hFH"><header class="h-ph"><p class="h-pe" id="hFSub"></p><h2 id="hFH">${_t("La frise des décennies")}</h2></header>
       <div class="h-fl" id="hFList" role="group" aria-labelledby="hFH">${DECS.map(d => { const e = eraOf(Math.min(Y_MAX, d + 5));
         return `<button type="button" class="h-fd hier-vars" data-c="${e}" data-e="${e}" data-d="${d}"><b>${String(d).slice(2)}</b><small>${SUPS[DECS.indexOf(d)]}</small><span class="h-fb" aria-hidden="true"><i></i></span><em></em></button>`; }).join('')}</div></section>
-    <section class="h-prog h-pan" aria-labelledby="hPH"><header class="h-ph"><p class="h-pe" id="hPSub"></p><h2 id="hPH">Au programme</h2></header>
+    <section class="h-prog h-pan" aria-labelledby="hPH"><header class="h-ph"><p class="h-pe" id="hPSub"></p><h2 id="hPH">${_t("Au programme")}</h2></header>
       <ol class="h-pl" id="hPList"></ol></section>
   </aside>`;
 }
@@ -514,17 +515,17 @@ function side(force = false) {
   const nbs = fr && MQ_F.matches ? DECS.map(d => base.caseConnue(H.c, d) || 0) : null, fk = nbs && H.c + '|' + dm + '|' + nbs.join();
   if (nbs && (force || fk !== S.fk)) {
     S.fk = fk;
-    $('#hFSub', v).textContent = `Titres prêts · ${name}`;
+    $('#hFSub', v).textContent = `${_t("Titres prêts · {0}", [name])}`;
     const mx = Math.max(1, ...nbs);
     $$('.h-fd', v).forEach((b, i) => {
       const d = DECS[i], on = d === dm, n = nbs[i];
       b.setAttribute('aria-pressed', on); b.disabled = d > Y_MAX;
       b.style.setProperty('--f', (n / mx).toFixed(3));
-      b.querySelector('em').innerHTML = n ? `${n}<span> titres</span>` : 'en ligne';
-      b.setAttribute('aria-label', `Années ${d >= 2000 ? d : String(d).slice(2)} : ${n ? n + ' titres prêts' : 'titres à chercher en ligne'}`);
+      b.querySelector('em').innerHTML = n ? `${n}<span> ${_t("titres")}</span>` : 'en ligne';
+      b.setAttribute('aria-label', `${_t("Années {0} : {1}", [d >= 2000 ? d : String(d).slice(2), n ? n + (" " + _t("titres prêts") + "") : _t("titres à chercher en ligne")])}`);
     });
   }
-  if (ann && MQ_F.matches) { $('#hASub', v).textContent = `${H.year} · titres prêts, ${decTx(dm)}`; if (force || k !== S.k) annList(); }
+  if (ann && MQ_F.matches) { $('#hASub', v).textContent = `${_t("{0} · titres prêts, {1}", [H.year, decTx(dm)])}`; if (force || k !== S.k) annList(); }
   if (ann && MQ_F.matches) S.k = k;
   if (pr && MQ_P.matches && (force || k !== S.pk)) { S.pk = k; clearTimeout(S.pt); S.pt = setTimeout(progLoad, 220); }
 }
@@ -532,10 +533,10 @@ function annList() {
   const v = H.view, qv = $('#hAQ', v).value.trim(), q = nf(qv), ls = $('#hAList', v);
   const rank = n => { if (!q) return 1; const x = nf(NAME[n]), c = ISO[n]?.toLowerCase(); return c === q ? 3 : x.startsWith(q) || x.split(/[\s'-]/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 1 : 0; };
   const row = n => { const nb = nbTitres(n), on = n === H.c;
-    return `<button type="button" class="h-ast${on ? ' on' : ''}" data-aq="${n}" aria-pressed="${on}"><span class="h-aind">${ISO[n] || '··'}</span><span class="h-anm">${esc(NAME[n])}</span><span class="h-apt" aria-hidden="true"></span>${on ? '<span class="h-aant">à l’antenne</span>' : nb ? `<span class="h-anb"><b>${nb}</b> titres</span>` : '<span class="h-anb" title="titres à chercher en ligne">—</span>'}</button>`; };
+    return `<button type="button" class="h-ast${on ? ' on' : ''}" data-aq="${n}" aria-pressed="${on}"><span class="h-aind">${ISO[n] || '··'}</span><span class="h-anm">${esc(NAME[n])}</span><span class="h-apt" aria-hidden="true"></span>${on ? `<span class="h-aant">${_t("à l’antenne")}</span>` : nb ? `<span class="h-anb">${_t("<b>{0}</b> titres", [nb])}</span>` : `<span class="h-anb" title="${_t("titres à chercher en ligne")}">—</span>`}</button>`; };
   let html = '', tot = 0;
   const rec = H.recent.filter(n => NAME[n]).slice(0, 4);
-  if (!q && rec.length) html += `<div class="h-ag" role="group" aria-label="Dernières stations"><p class="h-agh" aria-hidden="true"><span>Dernières stations</span></p>${rec.map(row).join('')}</div>`;
+  if (!q && rec.length) html += `<div class="h-ag" role="group" aria-label="${_t("Dernières stations")}"><p class="h-agh" aria-hidden="true"><span>${_t("Dernières stations")}</span></p>${rec.map(row).join('')}</div>`;
   const best = b => Math.max(0, ...b.L.filter(n => NAME[n]).map(rank));
   for (const b of q ? [...BANDES].sort((x, y) => best(y) - best(x)) : BANDES) {
     const L = b.L.filter(n => NAME[n] && rank(n)).sort((x, y) => rank(y) - rank(x) || NAME[x].localeCompare(NAME[y], 'fr'));
@@ -543,22 +544,22 @@ function annList() {
     if (!L.length) continue; tot += L.length;
     html += `<div class="h-ag" role="group" id="hAG-${b.id}" aria-label="${b.nom}"><p class="h-agh" aria-hidden="true"><span>${b.nom}</span><i>${L.length}</i></p>${L.map(row).join('')}</div>`;
   }
-  if (!tot) html = `<p class="h-avide">Aucune station sur «&nbsp;${esc(qv)}&nbsp;». Essaie le nom en français ou son code (DE, JP).</p>`;
+  if (!tot) html = `<p class="h-avide">${_t("Aucune station sur «&nbsp;{0}&nbsp;». Essaie le nom en français ou son code (DE, JP).", [esc(qv)])}</p>`;
   const st = ls.scrollTop; ls.innerHTML = html; if (!q) ls.scrollTop = st; else ls.scrollTop = 0;
-  $('#hALive', v).textContent = q ? (tot ? `${tot} station${tot > 1 ? 's' : ''}` : 'Aucune station') : '';
+  $('#hALive', v).textContent = q ? (tot ? `${tn(tot, '{n} station', '{n} stations')}` : _t("Aucune station")) : '';
 }
 async function progLoad() {
   const v = H.view, ol = $('#hPList', v); if (!ol || !vu(ol)) return;
   const c = H.c, y = H.year, dm = decOf(y), name = NAME[c] || '';
-  $('#hPSub', v).textContent = `Les plus écoutés · ${name}, ${decTx(dm)}`;
+  $('#hPSub', v).textContent = `${_t("Les plus écoutés · {0}, {1}", [name, decTx(dm)])}`;
   let L = [];
   try { const iso = await base.isoDe(c); L = iso ? await base.hierCase(iso, dm) : []; } catch { L = []; }
   if (H.c !== c || decOf(H.year) !== dm) return;
   S.prog = { c, y, dm, L: L.slice(0, 60) };
-  if (!L.length) { ol.innerHTML = `<li class="h-pvide">Pas encore de titres prêts pour ${esc(name)}, ${decTx(dm)}. « Écouter » les cherchera en ligne.</li>`; return; }
+  if (!L.length) { ol.innerHTML = `<li class="h-pvide">${_t("Pas encore de titres prêts pour {0}, {1}. « Écouter » les cherchera en ligne.", [esc(name), decTx(dm)])}</li>`; return; }
   const cur = current()?.key;
   ol.innerHTML = L.slice(0, 40).map((x, i) => { const it = base.piste(x), an = x.annee || '';
-    return `<li><button type="button" class="h-pt${it.key === cur ? ' on' : ''}" data-pi="${i}" data-k="${esc(it.key)}" aria-label="Écouter la station à partir de « ${esc(it.title)} », ${esc(it.artists.join(', '))}">
+    return `<li><button type="button" class="h-pt${it.key === cur ? ' on' : ''}" data-pi="${i}" data-k="${esc(it.key)}" aria-label="${_t("Écouter la station à partir de « {0} », {1}", [esc(it.title), esc(it.artists.join(', '))])}">
       <span class="h-pn" aria-hidden="true">${i + 1}</span><span class="h-pc" aria-hidden="true">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
       <span class="h-ptx"><b>${esc(it.title)}</b><small>${esc(it.artists.join(', '))}${an ? ' · ' + an : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) : ''}</small></span>
       <svg class="h-pp" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`; }).join('');
@@ -572,9 +573,9 @@ function progPlay(i) {
   const first = L[i]; if (!first) return;
   const items = toItems([first, ...radio(L.filter((_, j) => j !== i), it => it)], name, y);
   H.ac?.abort();
-  setQueue(items, { ctx: { label: `${name}, ${y}`, world: 'hier', c: P0.c, y }, autoplay: true });
+  setQueue(items, { ctx: { label: `${NAME_FR[P0.c] || name}, ${y}`, world: 'hier', c: P0.c, y }, autoplay: true });   // libellé enregistré : en français
   toast(`${ERAS[eraOf(y)].go} : ${first.title}`);
-  setMeta(`${items.length} titres · ${esc(name)}, ${decTx(P0.dm)} · comme à la radio`);
+  setMeta(`${_t("{0} titres · {1}, {2} · comme à la radio", [items.length, esc(name), decTx(P0.dm)])}`);
 }
 function bindSide(v) {
   const q = $('#hAQ', v); if (!q) return;
@@ -584,7 +585,7 @@ function bindSide(v) {
     else if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; annList(); }
   });
   $('.h-ann', v).addEventListener('click', e => {
-    const s = e.target.closest('[data-aq]'); if (s) { if (s.dataset.aq !== H.c) { setCountry(s.dataset.aq, { pushRecent: true }); toast(`Station réglée : ${NAME[s.dataset.aq]}`); } return; }
+    const s = e.target.closest('[data-aq]'); if (s) { if (s.dataset.aq !== H.c) { setCountry(s.dataset.aq, { pushRecent: true }); toast(`${_t("Station réglée : {0}", [NAME[s.dataset.aq]])}`); } return; }
     const b = e.target.closest('[data-ab]'); if (!b || b.disabled) return;
     const g = $(`#hAG-${b.dataset.ab}`, v), ls = $('#hAList', v); if (g) ls.scrollTo({ top: g.offsetTop - ls.offsetTop, behavior: motion.reduced ? 'auto' : 'smooth' });
   });
@@ -597,8 +598,8 @@ on('player', () => { const k = current()?.key; if (H.view?.isConnected) $$('#hPL
 
 // ---------------- écouter ----------------
 const toItems = (L, name, y) => L.map(it => {
-  const yy = it.year || it.approxDec || y, quand = it.year ? it.year : it.approxDec ? 'années ' + (it.approxDec >= 2000 ? it.approxDec : String(it.approxDec).slice(2)) : y;
-  const ec = it.ecoutes ? ` · ${base.ecoutesTxt(it.ecoutes)} d’écoutes Spotify` : '';
+  const yy = it.year || it.approxDec || y, quand = it.year ? it.year : it.approxDec ? _t("années {0}", [it.approxDec >= 2000 ? it.approxDec : String(it.approxDec).slice(2)]) : y;
+  const ec = it.ecoutes ? ` ${_t("· {0} d’écoutes Spotify", [base.ecoutesTxt(it.ecoutes)])}` : '';
   return { ...it, world: 'hier', era: eraOf(Math.max(Y_MIN, Math.min(Y_MAX, yy))), why: `${name} · ${quand}${ec}` };
 });
 const decOf = v => Math.max(1950, Math.min(2020, Math.floor(v / 10) * 10));
@@ -645,9 +646,9 @@ async function ecouter({ from = 0 } = {}) {
   const c = H.c, y = H.year, name = NAME[c], W = windows(y);
   H.ac?.abort(); const ac = H.ac = new AbortController();
   H.busy = true; H.meta = null; render();
-  setMeta('On cherche les titres connus de l’époque…');
+  setMeta(_t("On cherche les titres connus de l’époque…"));
   let started = false, total = [];
-  const ctx = { label: `${name}, ${y}`, world: 'hier', c, y };
+  const ctx = { label: `${NAME_FR[c] || name}, ${y}`, world: 'hier', c, y };
   const start = L => { if (ac.signal.aborted || !L.length) return; started = true; setQueue(toItems(L, name, y), { ctx, autoplay: true }); toast(`${ERAS[eraOf(y)].go} : ${name}, ${y}`); };
   try {
     if (!from) {
@@ -656,8 +657,8 @@ async function ecouter({ from = 0 } = {}) {
       if (B && B.items.length) {
         total = B.items; start(B.items);
         if (B.items.length >= 12) {
-          const dt = 'années ' + (B.dm >= 2000 ? B.dm : String(B.dm).slice(2));
-          setMeta(`${B.items.length} titres · ${esc(name)}, ${B.nWin >= 6 ? `${B.f}–${B.t} puis ${dt}` : dt} · comme à la radio`);
+          const dt = _t("années {0}", [B.dm >= 2000 ? B.dm : String(B.dm).slice(2)]);
+          setMeta(`${_t("{0} titres · {1}, {2} · comme à la radio", [B.items.length, esc(name), B.nWin >= 6 ? `${_t("{0}–{1} puis {2}", [B.f, B.t, dt])}` : dt])}`);
           idle(() => { const n = decOf(y + 10); base.isoDe(c).then(iso => iso && base.hierCase(iso, n)); }, 5000);
           return;
         }
@@ -674,9 +675,9 @@ async function ecouter({ from = 0 } = {}) {
         const [ff, tt] = W[wi];
         if (!total.length) {
           const alt = MID[eraOf(y)] !== y ? MID[eraOf(y)] : null;
-          setMeta(`Peu de titres connus pour ${esc(name)} à cette époque (${ff}–${tt}).<br>${alt ? `<button type="button" data-act="mid" data-y="${alt}">Essayer ${alt}</button>` : ''}`);
-          toast(`Peu de titres connus pour ${name} vers ${y}.`);
-        } else setMeta(`${total.length} titres · ${esc(name)}, ${ff}–${tt}${wi + 1 < W.length && total.length < 30 ? ` <br><button type="button" data-act="widen" data-w="${wi + 1}">Élargir à ${W[wi + 1][0]}–${W[wi + 1][1]}</button>` : ''}`);
+          setMeta(`${_t("Peu de titres connus pour {0} à cette époque ({1}–{2}).<br>{3}", [esc(name), ff, tt, alt ? `<button type="button" data-act="mid" data-y="${alt}">${_t("Essayer {0}", [alt])}</button>` : ''])}`);
+          toast(`${_t("Peu de titres connus pour {0} vers {1}.", [name, y])}`);
+        } else setMeta(`${_t("{0} titres · {1}, {2}–{3}{4}", [total.length, esc(name), ff, tt, wi + 1 < W.length && total.length < 30 ? ` <br><button type="button" data-act="widen" data-w="${wi + 1}">${_t("Élargir à {0}–{1}", [W[wi + 1][0], W[wi + 1][1]])}</button>` : ''])}`);
         break;
       }
     }
@@ -684,8 +685,8 @@ async function ecouter({ from = 0 } = {}) {
     idle(() => { const n = windows(Math.min(Y_MAX, y + 5))[0]; if (!cachedTitles(c, n[0], n[1])) fetchTitles(c, n[0], n[1], { prio: 2 }).catch(() => { }); }, 6000);
   } catch (e) {
     if (ac.signal.aborted) return;
-    setMeta(`${esc(e.message || 'Recherche impossible')}. <br><button type="button" data-act="widen" data-w="${from}">Réessayer</button>`);
-    toast(navigator.onLine ? 'Wikidata ne répond pas pour l’instant. Réessaie dans un moment.' : 'Pas de réseau : Hier a besoin de la connexion.', { err: true });
+    setMeta(`${esc(e.message || _t("Recherche impossible"))}. <br><button type="button" data-act="widen" data-w="${from}">${_t("Réessayer")}</button>`);
+    toast(navigator.onLine ? _t("Wikidata ne répond pas pour l’instant. Réessaie dans un moment.") : _t("Pas de réseau : Hier a besoin de la connexion."), { err: true });
   } finally { if (H.ac === ac) { H.busy = false; render(); } }
 }
 

@@ -51,7 +51,7 @@ def esbuild(*args, entree=None):
     return None
 mini = APP / 'js' / 'min'
 shutil.rmtree(mini, ignore_errors=True)
-ok_js = esbuild('js/main.js', '--bundle', '--splitting', '--format=esm', '--minify', '--target=es2020', '--legal-comments=none',
+ok_js = esbuild('js/main.js', '--bundle', '--splitting', '--format=esm', '--minify', '--target=es2022', '--legal-comments=none',
                 f'--outdir={mini}', '--entry-names=[name]', '--chunk-names=[name]-[hash]', '--log-level=error')
 css = '\n'.join((APP / 'css' / f'{n}.css').read_text() for n in CSS_DEMARRAGE)
 ok_css = esbuild('--loader=css', '--minify', '--log-level=error', entree=css)

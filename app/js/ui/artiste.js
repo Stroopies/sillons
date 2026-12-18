@@ -2,24 +2,25 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
-import { emit, on } from '../events.js?v=2026.12.18-28';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-28';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-28';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-28';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-28';
-import { toast } from './toast.js?v=2026.12.18-28';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-28';
-import * as base from '../base.js?v=2026.12.18-28';
-import { VERSION } from '../version.js?v=2026.12.18-28';
+import { $, esc, norm } from '../util.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { emit, on } from '../events.js?v=2026.12.18-30';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-30';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-30';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-30';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-30';
+import { toast } from './toast.js?v=2026.12.18-30';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-30';
+import * as base from '../base.js?v=2026.12.18-30';
+import { VERSION } from '../version.js?v=2026.12.18-30';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-30';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
-const nfr = n => Number(n || 0).toLocaleString('fr-FR').replace(/ /g, ' ');
+const nfr = n => Number(n || 0).toLocaleString(LOC).replace(/ /g, ' ');
 const court = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' k' : nfr(n);
 const big = u => String(u || '').replace(/ab6761610000(f178|5174)/, 'ab6761610000e5eb').replace(/ab67616d0000(4851|1e02)/, 'ab67616d0000b273');
-const TYPE = { album: 'Album', single: 'Single', ep: 'EP', compilation: 'Compilation' };
+const TYPE = { album: _t("Album"), single: _t("Single"), ep: 'EP', compilation: _t("Compilation") };
 const PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>';
 
 // ---------------- suivre ----------------
@@ -44,15 +45,15 @@ export async function basculerSuivi(a, btn) {
   const F = store.get('follows', {}), D = store.get('fdels', {});
   if (k) {
     delete F[k]; D[k] = Date.now(); store.set('follows', F); store.set('fdels', D); R.follows = F;
-    toast(`Tu ne suis plus ${a.nom}.`); spSuivre(a, false);
+    toast(`${_t("Tu ne suis plus {0}.", [a.nom])}`); spSuivre(a, false);
   } else {
-    if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Un instant…'; }
+    if (btn) { btn.disabled = true; btn.querySelector('span').textContent = _t("Un instant…"); }
     const d = await dzArtiste(a).catch(() => null);
     if (btn) btn.disabled = false;
-    if (!d) { toast(`Impossible de retrouver ${a.nom} pour l’ajouter à tes artistes suivis.`, { err: true }); emit('follows', {}); return; }
+    if (!d) { toast(`${_t("Impossible de retrouver {0} pour l’ajouter à tes artistes suivis.", [a.nom])}`, { err: true }); emit('follows', {}); return; }
     F[d.id] = { id: +d.id || d.id, name: d.name, pic: d.pic, fans: d.fans, at: Date.now() }; delete D[d.id];
     store.set('follows', F); store.set('fdels', D); R.follows = F;
-    toast(`Tu suis ${d.name} : ses sorties arriveront dans Aujourd’hui.`); spSuivre(a, true);
+    toast(`${_t("Tu suis {0} : ses sorties arriveront dans Aujourd’hui.", [d.name])}`); spSuivre(a, true);
   }
   emit('follows', {}); emit('rates', {});
 }
@@ -80,9 +81,9 @@ async function spSuivre(a, oui) {
   if (!spOn()) return;
   const id = a.spId || a.fiche?.id; if (!id) return;
   try { await spApi(`/me/following?type=artist&ids=${encodeURIComponent(id)}`, { method: oui ? 'PUT' : 'DELETE' }); }
-  catch (e) { if (e.status === 403 || e.status === 401) toast('Suivi enregistré dans Sillons. Pour suivre aussi sur Spotify, reconnecte Spotify dans Profil (nouvelle autorisation).'); }
+  catch (e) { if (e.status === 403 || e.status === 401) toast(_t("Suivi enregistré dans Sillons. Pour suivre aussi sur Spotify, reconnecte Spotify dans Profil (nouvelle autorisation).")); }
 }
-export const boutonSuivre = (a, cls = '') => { const k = suivi(a); return `<button type="button" class="fol ${cls}" data-suivre aria-pressed="${!!k}"><i aria-hidden="true">${k ? '✓' : '+'}</i><span>${k ? 'Suivi' : 'Suivre'}</span></button>`; };
+export const boutonSuivre = (a, cls = '') => { const k = suivi(a); return `<button type="button" class="fol ${cls}" data-suivre aria-pressed="${!!k}"><i aria-hidden="true">${k ? '✓' : '+'}</i><span>${k ? _t("Suivi") : _t("Suivre")}</span></button>`; };
 
 // ---------------- données ----------------
 async function charger(a) {
@@ -142,21 +143,21 @@ export async function chercherArtistes(q) {
   }
   return out;
 }
-export const resultatsHtml = L => L.length ? L.map(a => `<li><button type="button" class="res" data-artiste="${esc(a.nom)}"${a.spId ? ` data-sp="${esc(a.spId)}"` : ''}>${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ini" aria-hidden="true">${esc(a.nom[0] || '?')}</span>`}<span><b>${esc(a.nom)}</b><small>${a.aud ? court(a.aud) + ' auditeurs par mois' : a.fans ? court(a.fans) + ' fans' : ''}${suivi({ nom: a.nom }) ? ' · suivi' : ''}</small></span></button></li>`).join('') : '<li class="vide">Aucun artiste à ce nom.</li>';
+export const resultatsHtml = L => L.length ? L.map(a => `<li><button type="button" class="res" data-artiste="${esc(a.nom)}"${a.spId ? ` data-sp="${esc(a.spId)}"` : ''}>${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ini" aria-hidden="true">${esc(a.nom[0] || '?')}</span>`}<span><b>${esc(a.nom)}</b><small>${a.aud ? court(a.aud) + (" " + _t("auditeurs par mois") + "") : a.fans ? court(a.fans) + ' fans' : ''}${suivi({ nom: a.nom }) ? (" " + _t("· suivi") + "") : ''}</small></span></button></li>`).join('') : `<li class="vide">${_t("Aucun artiste à ce nom.")}</li>`;
 /** Branche un champ de recherche (saisie → résultats, avec un court délai). */
 export function brancherRecherche(input, liste) {
   let t = 0, g = 0;
   input.addEventListener('input', () => { clearTimeout(t); const q = input.value.trim(); if (q.length < 2) { liste.innerHTML = ''; return; }
-    t = setTimeout(async () => { const my = ++g; liste.innerHTML = '<li class="vide">Recherche…</li>'; const L = await chercherArtistes(q); if (my === g) liste.innerHTML = resultatsHtml(L); }, 250); });
+    t = setTimeout(async () => { const my = ++g; liste.innerHTML = `<li class="vide">${_t("Recherche…")}</li>`; const L = await chercherArtistes(q); if (my === g) liste.innerHTML = resultatsHtml(L); }, 250); });
   input.addEventListener('keydown', e => e.stopPropagation());
 }
 const LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>';
-const barre = (titre = '') => `<div class="a-bar"><span class="grab" aria-hidden="true"></span>${pile.length > 1 ? `<button type="button" class="ax" data-back aria-label="Revenir à ${esc(pile[pile.length - 2].nom)}">‹</button>` : ''}<span class="a-bt" aria-hidden="true">${esc(titre)}</span><button type="button" class="ax" data-cherche aria-label="Chercher un autre artiste">${LOUPE}</button><button type="button" class="ax" data-close data-autofocus aria-label="Fermer la fiche">✕</button></div>`;
+const barre = (titre = '') => `<div class="a-bar"><span class="grab" aria-hidden="true"></span>${pile.length > 1 ? `<button type="button" class="ax" data-back aria-label="${_t("Revenir à {0}", [esc(pile[pile.length - 2].nom)])}">‹</button>` : ''}<span class="a-bt" aria-hidden="true">${esc(titre)}</span><button type="button" class="ax" data-cherche aria-label="${_t("Chercher un autre artiste")}">${LOUPE}</button><button type="button" class="ax" data-close data-autofocus aria-label="${_t("Fermer la fiche")}">✕</button></div>`;
 /** Couche de recherche (accueil, fiche d'artiste). */
 export function ouvrirRecherche(from) {
   const s = couche(); pile = []; cur = null; s.dataset.etat = 'recherche';
-  s.innerHTML = `${barre()}<div class="a-srch"><h2 id="artH">Chercher un artiste</h2><p class="sub">Pour ouvrir sa fiche et le suivre, même sans avoir un de ses titres sous la main.</p>
-    <label class="rch"><span class="sr">Nom de l’artiste</span><input type="search" placeholder="ex. Angèle, Fela Kuti…" autocomplete="off" data-autofocus></label><ul class="resl" aria-live="polite"></ul></div>`;
+  s.innerHTML = `${barre()}<div class="a-srch"><h2 id="artH">${_t("Chercher un artiste")}</h2><p class="sub">${_t("Pour ouvrir sa fiche et le suivre, même sans avoir un de ses titres sous la main.")}</p>
+    <label class="rch"><span class="sr">${_t("Nom de l’artiste")}</span><input type="search" placeholder="${_t("ex. Angèle, Fela Kuti…")}" autocomplete="off" data-autofocus></label><ul class="resl" aria-live="polite"></ul></div>`;
   s.querySelector('[data-cherche]')?.remove();
   brancherRecherche(s.querySelector('input'), s.querySelector('.resl'));
   if (s.hidden) montrer(s, from); else s.querySelector('input').focus();
@@ -170,16 +171,16 @@ const rangPays = o => { const R = o.rangPays; if (!R) return null; const P0 = (o
   return ['n° ' + R[iso][0], `${drapeau(iso)} ${paysNom(iso)}`]; };
 const drapeau = iso => /^[a-z]{2}$/i.test(iso || '') ? String.fromCodePoint(...[...iso.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '';
 let DN = null;
-const paysNom = iso => { try { DN ||= new Intl.DisplayNames(['fr'], { type: 'region' }); return DN.of(iso.toUpperCase()) || iso.toUpperCase(); } catch { return iso.toUpperCase(); } };
+const paysNom = iso => { try { DN ||= new Intl.DisplayNames([LOC], { type: 'region' }); return DN.of(iso.toUpperCase()) || iso.toUpperCase(); } catch { return iso.toUpperCase(); } };
 const teinte = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 360;
 const initiales = n => (String(n).match(/[\p{L}\p{N}]+/gu) || ['?']).slice(0, 2).map(w => [...w][0]).join('').toUpperCase();
-const NOTE = { like: ['♥', 'J’aime'], meh: ['≈', 'Mitigé'], dislike: ['✕', 'J’aime pas'] };
-const moisAn = t => new Date(t).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-const dateC = s => s ? new Date(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const NOTE = { like: ['♥', _t("J’aime")], meh: ['≈', _t("Mitigé")], dislike: ['✕', _t("J’aime pas")] };
+const moisAn = t => new Date(t).toLocaleDateString(LOC, { month: 'long', year: 'numeric' });
+const dateC = s => s ? new Date(s).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const noteDe = t => getRate(t)?.r || (isSpLiked(t) ? 'like' : null);
 /** Tes notes sur les titres de cet artiste (toutes sources). */
 const notesDe = nom => { const k = norm(nom); return Object.values(R.rates).filter(e => (e.artists || []).some(a => norm(a) === k)); };
-const pl = (n, s, p = s + 's') => `${nfr(n)} ${n > 1 ? p : s}`;
+const pl = (n, s, p = s + 's') => tn(n, `{n} ${s}`, `{n} ${p}`);
 
 // ---------------- la couche ----------------
 let sh = null, pile = [], cur = null, plus = false;
@@ -201,12 +202,12 @@ function couche() {
     if (b.hasAttribute('data-suivre')) return basculerSuivi(cur, b);
     if (b.hasAttribute('data-cherche')) return ouvrirRecherche(b);
     if (b.hasAttribute('data-retry')) { pile.pop(); return ouvrir(cur); }
-    if (b.hasAttribute('data-ia-a')) { const on = !estIA({ artists: [cur.nom] }); signalerIA(cur.nom, on); toast(on ? `${cur.nom} est marqué comme musique IA : plus jamais proposé.` : `${cur.nom} n’est plus marqué comme IA.`); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Marqué IA · annuler' : 'Musique générée par IA ?'; return; }
+    if (b.hasAttribute('data-ia-a')) { const on = !estIA({ artists: [cur.nom] }); signalerIA(cur.nom, on); toast(on ? `${_t("{0} est marqué comme musique IA : plus jamais proposé.", [cur.nom])}` : `${_t("{0} n’est plus marqué comme IA.", [cur.nom])}`); b.setAttribute('aria-pressed', on); b.textContent = on ? _t("Marqué IA · annuler") : _t("Musique générée par IA ?"); return; }
     if (b.dataset.t != null) return jouer('top', +b.dataset.t);
     if (b.dataset.n != null) return jouer('notes', +b.dataset.n);
     if (b.hasAttribute('data-tout')) return jouer('top', 0);
     if (b.hasAttribute('data-alea')) return jouer('top', 0, true);
-    if (b.hasAttribute('data-plus')) { plus = !plus; sh.querySelector('.a-tops')?.classList.toggle('tous', plus); b.setAttribute('aria-expanded', plus); b.textContent = plus ? 'Moins de titres' : `Voir les ${cur.data.top.length} titres`; return; }
+    if (b.hasAttribute('data-plus')) { plus = !plus; sh.querySelector('.a-tops')?.classList.toggle('tous', plus); b.setAttribute('aria-expanded', plus); b.textContent = plus ? _t("Moins de titres") : `${_t("Voir les {0} titres", [cur.data.top.length])}`; return; }
     if (b.dataset.aller) return aller(b.dataset.aller);
     const p = b.closest('[data-proche]'); if (p) return ouvrir({ nom: p.dataset.proche, spId: p.dataset.sp || null });
   });
@@ -249,11 +250,11 @@ function glisser(s) {
 function jouer(liste, i, alea = false) {
   const nom = cur?.data?.nom; if (!nom) return;
   const src = liste === 'notes' ? cur.data.notes : cur.data.top;
-  let L = (src || []).map(t => ({ ...t, world: t.world || 'accueil', why: t.why || (liste === 'notes' ? `${nom} · dans tes notes` : `${nom} · titre phare${t.ecoutes ? ' · ' + base.ecoutesTxt(t.ecoutes) + ' d’écoutes' : ''}`) }));
+  let L = (src || []).map(t => ({ ...t, world: t.world || 'accueil', why: t.why || (liste === 'notes' ? `${_t("{0} · dans tes notes", [nom])}` : `${_t("{0} · titre phare{1}", [nom, t.ecoutes ? ' · ' + base.ecoutesTxt(t.ecoutes) + (" " + _t("d’écoutes") + "") : ''])}`) }));
   if (!L.length) return;
   // le titre touché d'abord, puis la suite de la liste, puis le début : toute la liste s'enchaîne
   L = alea ? L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L.slice(i).concat(L.slice(0, i));
-  setQueue(L, { ctx: { label: `Artiste · ${nom}${alea ? ' · aléatoire' : ''}`, world: 'artiste' }, start: 0, autoplay: true });
+  setQueue(L, { ctx: { label: `${fr(_t("Artiste · {0}{1}"), [nom, alea ? (" " + _t("· aléatoire") + "") : ''])}`, world: 'artiste' }, start: 0, autoplay: true });
 }
 function enCours() {
   if (!sh || sh.hidden) return;
@@ -272,24 +273,24 @@ function notesMaj() {
 const badge = r => r ? `<span class="a-nt ${r}" title="${NOTE[r][1]}"><i aria-hidden="true">${NOTE[r][0]}</i><em>${NOTE[r][1]}</em></span>` : '<span class="a-nt"></span>';
 const avatar = (nom, img, cls = '') => img ? `<span class="a-av ${cls}"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()"><i aria-hidden="true">${esc(initiales(nom))}</i></span>` : `<span class="a-av ${cls}" style="--h:${teinte(nom)}"><i aria-hidden="true">${esc(initiales(nom))}</i></span>`;
 function ligne(t, i, attr) {
-  const r = noteDe(t), meta = [t.ecoutes ? base.ecoutesTxt(t.ecoutes) + ' d’écoutes' : '', t.year || ''].filter(Boolean).join(' · ') || esc((t.artists || []).join(', '));
-  return `<li><button type="button" class="a-tr" ${attr}="${i}" data-key="${esc(t.key || '')}" data-tn="${esc(String(t.title || '').toLowerCase())}" aria-label="Écouter ${esc(t.title)}${r ? ' (' + NOTE[r][1].toLowerCase() + ')' : ''}">
+  const r = noteDe(t), meta = [t.ecoutes ? base.ecoutesTxt(t.ecoutes) + (" " + _t("d’écoutes") + "") : '', t.year || ''].filter(Boolean).join(' · ') || esc((t.artists || []).join(', '));
+  return `<li><button type="button" class="a-tr" ${attr}="${i}" data-key="${esc(t.key || '')}" data-tn="${esc(String(t.title || '').toLowerCase())}" aria-label="${_t("Écouter {0}{1}", [esc(t.title), r ? ' (' + NOTE[r][1].toLowerCase() + ')' : ''])}">
     <span class="rk" aria-hidden="true">${i + 1}</span><span class="cv" style="--h:${teinte(t.title || '')}">${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="pl" aria-hidden="true">${PL}</i><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i></span>
     <span class="tt"><b>${esc(t.title)}</b><small>${meta}</small></span>${badge(r)}</button></li>`;
 }
 function toiHtml(o) {
   const N = notesDe(o.nom), c = { like: 0, meh: 0, dislike: 0 }; for (const e of N) if (c[e.r] != null) c[e.r]++;
   const k = suivi({ nom: o.nom, dzId: o.fiche?.deezer_artiste }), f = k ? R.follows[k] : null;
-  const bits = [c.like ? `<span class="like">♥ ${pl(c.like, 'titre aimé', 'titres aimés')}</span>` : '', c.meh ? `<span>≈ ${pl(c.meh, 'mitigé', 'mitigés')}</span>` : '', c.dislike ? `<span>✕ ${pl(c.dislike, 'pas aimé', 'pas aimés')}</span>` : '',
-    f?.at ? `<span>suivi depuis ${moisAn(f.at)}</span>` : ''].filter(Boolean);
-  return bits.length ? `<p class="a-toi"><b>Toi &amp; ${esc(o.nom)}</b>${bits.join('')}</p>` : '<p class="a-toi vide" hidden></p>';
+  const bits = [c.like ? `<span class="like">♥ ${pl(c.like, _t("titre aimé"), _t("titres aimés"))}</span>` : '', c.meh ? `<span>≈ ${pl(c.meh, _t("mitigé"), _t("mitigés"))}</span>` : '', c.dislike ? `<span>✕ ${pl(c.dislike, _t("pas aimé"), _t("pas aimés"))}</span>` : '',
+    f?.at ? `<span>${_t("suivi depuis {0}", [moisAn(f.at)])}</span>` : ''].filter(Boolean);
+  return bits.length ? `<p class="a-toi">${_t("<b>Toi &amp; {0}</b>{1}", [esc(o.nom), bits.join('')])}</p>` : '<p class="a-toi vide" hidden></p>';
 }
 function html(o) {
   const nom = o.nom, P0 = (o.pays || [])[0];
   const annees = o.debut ? (o.fin && o.fin < new Date().getFullYear() - 1 ? `${o.debut}–${o.fin}` : `depuis ${o.debut}`) : '';
-  const tend = o.tendance === 1 ? '<span class="up">▲ en hausse</span>' : o.tendance === -1 ? '<span class="dn">▼ en baisse</span>' : '';
+  const tend = o.tendance === 1 ? `<span class="up">${_t("▲ en hausse")}</span>` : o.tendance === -1 ? `<span class="dn">${_t("▼ en baisse")}</span>` : '';
   const meta = [P0 ? `<span>${drapeau(P0)} ${esc(paysNom(P0))}</span>` : '', annees ? `<span>${annees}</span>` : '', tend].filter(Boolean).join('<i aria-hidden="true">·</i>');
-  const chiffres = [o.auditeurs != null ? [court(o.auditeurs), 'auditeurs/mois'] : null, o.abonnes != null ? [court(o.abonnes), o.src === 'deezer' ? 'fans' : 'abonnés'] : null, o.rang ? ['n° ' + o.rang, 'mondial'] : rangPays(o)].filter(Boolean);
+  const chiffres = [o.auditeurs != null ? [court(o.auditeurs), 'auditeurs/mois'] : null, o.abonnes != null ? [court(o.abonnes), o.src === 'deezer' ? 'fans' : _t("abonnés")] : null, o.rang ? ['n° ' + o.rang, 'mondial'] : rangPays(o)].filter(Boolean);
   const N = o.top?.length || 0, k = suivi({ nom, dzId: o.fiche?.deezer_artiste });
   const ia = estIA({ artists: [nom] });
   const autres = o.notes || [];
@@ -297,40 +298,40 @@ function html(o) {
   <div class="a-grid">
   <header class="a-hero${o.image ? '' : ' sans'}" style="--h:${teinte(nom)}">
     <div class="a-ph">${o.image ? `<img src="${esc(o.image)}" alt="" onerror="this.parentNode.parentNode.classList.add('sans');this.remove()">` : ''}<i aria-hidden="true">${esc(initiales(nom))}</i></div>
-    <div class="a-id"><p class="a-k">Fiche artiste</p><h2 id="artH">${esc(nom)}</h2>${meta ? `<p class="a-m">${meta}</p>` : ''}</div>
+    <div class="a-id"><p class="a-k">${_t("Fiche artiste")}</p><h2 id="artH">${esc(nom)}</h2>${meta ? `<p class="a-m">${meta}</p>` : ''}</div>
   </header>
   <div class="a-side">
     <div class="a-act">
-      ${N ? `<button type="button" class="a-play" data-tout>${PL}<span>Écouter</span></button><button type="button" class="a-alea" data-alea aria-label="Lecture aléatoire des titres de ${esc(nom)}" title="Lecture aléatoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21M3 17h3.5c1.3 0 2.3-.5 3-1.3M14.5 8.3c.8-.8 1.7-1.3 3-1.3H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>` : ''}
+      ${N ? `<button type="button" class="a-play" data-tout>${PL}<span>${_t("Écouter")}</span></button><button type="button" class="a-alea" data-alea aria-label="${_t("Lecture aléatoire des titres de {0}", [esc(nom)])}" title="${_t("Lecture aléatoire")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21M3 17h3.5c1.3 0 2.3-.5 3-1.3M14.5 8.3c.8-.8 1.7-1.3 3-1.3H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>` : ''}
       ${boutonSuivre({ nom, dzId: o.fiche?.deezer_artiste }, 'big')}
     </div>
-    <p class="a-fh">${k ? 'Ses sorties arrivent dans Aujourd’hui.' : 'Suis-le pour recevoir ses sorties dans Aujourd’hui.'}</p>
+    <p class="a-fh">${k ? _t("Ses sorties arrivent dans Aujourd’hui.") : _t("Suis-le pour recevoir ses sorties dans Aujourd’hui.")}</p>
     ${chiffres.length ? `<dl class="a-num">${chiffres.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
     ${toiHtml(o)}
   </div>
   <div class="a-main">
-    <section class="a-sec" aria-labelledby="artT"><h3 id="artT">Titres populaires</h3>
-      ${N ? `<ol class="a-tops${plus || N <= 5 ? ' tous' : ''}">${o.top.map((t, i) => ligne(t, i, 'data-t')).join('')}</ol>${N > 5 ? `<button type="button" class="a-more" data-plus aria-expanded="${plus}">${plus ? 'Moins de titres' : `Voir les ${N} titres`}</button>` : ''}`
-        : `<p class="a-vide">Aucun titre jouable pour l’instant.${o.horsLigne ? ' Le réseau ne répond pas.' : ''}</p>`}
+    <section class="a-sec" aria-labelledby="artT"><h3 id="artT">${_t("Titres populaires")}</h3>
+      ${N ? `<ol class="a-tops${plus || N <= 5 ? ' tous' : ''}">${o.top.map((t, i) => ligne(t, i, 'data-t')).join('')}</ol>${N > 5 ? `<button type="button" class="a-more" data-plus aria-expanded="${plus}">${plus ? _t("Moins de titres") : `${_t("Voir les {0} titres", [N])}`}</button>` : ''}`
+        : `<p class="a-vide">${_t("Aucun titre jouable pour l’instant.{0}", [o.horsLigne ? (" " + _t("Le réseau ne répond pas.") + "") : ''])}</p>`}
     </section>
-    ${autres.length ? `<section class="a-sec" aria-labelledby="artN"><h3 id="artN">Aussi dans tes notes</h3><ol class="a-tops tous a-nts">${autres.map((t, i) => ligne(t, i, 'data-n')).join('')}</ol></section>` : ''}
-    <section class="a-sec a-disco" aria-labelledby="artS" ${o.sorties?.length ? '' : 'hidden'}><h3 id="artS">Dernières sorties</h3><ul class="a-rail a-srt">${sortiesHtml(o.sorties || [])}</ul></section>
-    <section class="a-sec a-orig" aria-labelledby="artO" hidden><h3 id="artO">D’où vient ${esc(nom)}</h3><div class="a-dest"></div>${o.villes?.length ? `<p class="a-vil">Écouté surtout à ${o.villes.slice(0, 3).map(v => `<b>${esc(v[0])}</b>`).join(', ')}${o.classements?.length ? ` · dans le Top 50 du jour de ${pl(o.classements.length, 'pays')}` : ''}.</p>` : ''}</section>
-    ${o.proches?.length ? `<section class="a-sec" aria-labelledby="artP"><h3 id="artP">Artistes proches</h3><ul class="a-rail a-prc">${o.proches.map(p => `<li><button type="button" data-proche="${esc(p.nom)}" ${p.id ? `data-sp="${esc(p.id)}"` : ''} aria-label="Fiche de ${esc(p.nom)}">${avatar(p.nom, p.img)}<span>${esc(p.nom)}</span></button></li>`).join('')}</ul></section>` : ''}
-    <footer class="a-ft"><span>Source : ${o.src === 'base' ? 'base Spotify de Sillons' : o.src === 'compact' ? 'réseau d’artistes de Sillons' : o.src === 'deezer' ? 'catalogue d’écoute' : '—'}${o.spDisco ? ' · discographie Spotify' : ''}.</span><button type="button" class="ia-a" data-ia-a aria-pressed="${ia}">${ia ? 'Marqué IA · annuler' : 'Musique générée par IA ?'}</button></footer>
+    ${autres.length ? `<section class="a-sec" aria-labelledby="artN"><h3 id="artN">${_t("Aussi dans tes notes")}</h3><ol class="a-tops tous a-nts">${autres.map((t, i) => ligne(t, i, 'data-n')).join('')}</ol></section>` : ''}
+    <section class="a-sec a-disco" aria-labelledby="artS" ${o.sorties?.length ? '' : 'hidden'}><h3 id="artS">${_t("Dernières sorties")}</h3><ul class="a-rail a-srt">${sortiesHtml(o.sorties || [])}</ul></section>
+    <section class="a-sec a-orig" aria-labelledby="artO" hidden><h3 id="artO">${_t("D’où vient {0}", [esc(nom)])}</h3><div class="a-dest"></div>${o.villes?.length ? `<p class="a-vil">${_t("Écouté surtout à {0}{1}.", [o.villes.slice(0, 3).map(v => `<b>${esc(v[0])}</b>`).join(', '), o.classements?.length ? ` ${_t("· dans le Top 50 du jour de {0}", [pl(o.classements.length, 'pays')])}` : ''])}</p>` : ''}</section>
+    ${o.proches?.length ? `<section class="a-sec" aria-labelledby="artP"><h3 id="artP">${_t("Artistes proches")}</h3><ul class="a-rail a-prc">${o.proches.map(p => `<li><button type="button" data-proche="${esc(p.nom)}" ${p.id ? `data-sp="${esc(p.id)}"` : ''} aria-label="${_t("Fiche de {0}", [esc(p.nom)])}">${avatar(p.nom, p.img)}<span>${esc(p.nom)}</span></button></li>`).join('')}</ul></section>` : ''}
+    <footer class="a-ft"><span>${_t("Source : {0}{1}.", [o.src === 'base' ? _t("base Spotify de Sillons") : o.src === 'compact' ? _t("réseau d’artistes de Sillons") : o.src === 'deezer' ? _t("catalogue d’écoute") : '—', o.spDisco ? (" " + _t("· discographie Spotify") + "") : ''])}</span><button type="button" class="ia-a" data-ia-a aria-pressed="${ia}">${ia ? _t("Marqué IA · annuler") : _t("Musique générée par IA ?")}</button></footer>
   </div></div>`;
 }
-const TYPE_S = { album: 'Album', single: 'Single', ep: 'EP', compilation: 'Compilation', appears_on: 'Participation' };
+const TYPE_S = { album: _t("Album"), single: _t("Single"), ep: 'EP', compilation: _t("Compilation"), appears_on: _t("Participation") };
 function sortiesHtml(L) {
   const now = Date.now();
   return L.map(s => { const neuf = s.date && now - new Date(s.date) < 45 * 864e5, href = s.uri?.startsWith('spotify:album:') ? 'https://open.spotify.com/album/' + s.uri.split(':').pop() : s.lien || '';
-    const inner = `<span class="cv" style="--h:${teinte(s.nom || '')}">${s.pochette ? `<img src="${esc(big(s.pochette))}" alt="" loading="lazy" onerror="this.remove()">` : ''}${neuf ? '<em>Nouveau</em>' : ''}</span><b>${esc(s.nom)}</b><small>${TYPE_S[s.type] || esc(s.type || '')}${s.date ? ' · ' + (neuf ? dateC(s.date) : String(s.date).slice(0, 4)) : ''}</small>`;
-    return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(s.nom)} (${TYPE_S[s.type] || 'sortie'}), ouvrir sur Spotify">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('');
+    const inner = `<span class="cv" style="--h:${teinte(s.nom || '')}">${s.pochette ? `<img src="${esc(big(s.pochette))}" alt="" loading="lazy" onerror="this.remove()">` : ''}${neuf ? `${_t("<em>Nouveau</em>")}` : ''}</span><b>${esc(s.nom)}</b><small>${TYPE_S[s.type] || esc(s.type || '')}${s.date ? ' · ' + (neuf ? dateC(s.date) : String(s.date).slice(0, 4)) : ''}</small>`;
+    return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener" aria-label="${_t("{0} ({1}), ouvrir sur Spotify", [esc(s.nom), TYPE_S[s.type] || 'sortie'])}">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('');
 }
 function squelette(a) {
-  return `${barre(a.nom)}<div class="a-grid ld" aria-busy="true"><header class="a-hero sans" style="--h:${teinte(a.nom)}"><div class="a-ph"><i aria-hidden="true">${esc(initiales(a.nom))}</i></div><div class="a-id"><p class="a-k">Fiche artiste</p><h2 id="artH">${esc(a.nom)}</h2><p class="a-m"><span class="a-sk w40"></span></p></div></header>
-    <div class="a-side"><div class="a-act"><span class="a-sk btn"></span><span class="a-sk btn"></span></div><p class="sr" role="status">Chargement de la fiche…</p></div>
-    <div class="a-main"><section class="a-sec"><h3>Titres populaires</h3>${'<div class="a-sk row"></div>'.repeat(5)}</section></div></div>`;
+  return `${barre(a.nom)}<div class="a-grid ld" aria-busy="true"><header class="a-hero sans" style="--h:${teinte(a.nom)}"><div class="a-ph"><i aria-hidden="true">${esc(initiales(a.nom))}</i></div><div class="a-id"><p class="a-k">${_t("Fiche artiste")}</p><h2 id="artH">${esc(a.nom)}</h2><p class="a-m"><span class="a-sk w40"></span></p></div></header>
+    <div class="a-side"><div class="a-act"><span class="a-sk btn"></span><span class="a-sk btn"></span></div><p class="sr" role="status">${_t("Chargement de la fiche…")}</p></div>
+    <div class="a-main"><section class="a-sec"><h3>${_t("Titres populaires")}</h3>${'<div class="a-sk row"></div>'.repeat(5)}</section></div></div>`;
 }
 /** Ailleurs (station du pays) et Hier (pays × année des débuts) : liens seulement s'ils mènent quelque part. */
 async function origines(o, g) {
@@ -338,8 +339,8 @@ async function origines(o, g) {
   const [ai, hi] = await Promise.all([base.ailleursIndex().catch(() => null), base.hierIndex().catch(() => null)]);
   if (cur?.g !== g) return;
   const out = [], pa = ai?.pays?.[P0], ph = hi?.pays?.[P0], an = o.debut ? Math.max(1950, Math.min(new Date().getFullYear(), o.debut)) : null;
-  if (pa) out.push(`<button type="button" class="a-og a-og-ail" data-aller="ailleurs"><small>Ailleurs · par avion</small><b>${drapeau(P0)} Embarquer pour ${esc(pa.nom || paysNom(P0))}</b><span>La station du pays, ses titres du moment</span></button>`);
-  if (ph && an) out.push(`<button type="button" class="a-og a-og-hier" data-aller="hier"><small>Hier · le disque du temps</small><b>Remonter en ${an}</b><span>${esc(ph.nom || paysNom(P0))}, l’année de ses débuts</span></button>`);
+  if (pa) out.push(`<button type="button" class="a-og a-og-ail" data-aller="ailleurs"><small>${_t("Ailleurs · par avion")}</small>${_t("<b>{0} Embarquer pour {1}</b>", [drapeau(P0), esc(pa.nom || paysNom(P0))])}<span>${_t("La station du pays, ses titres du moment")}</span></button>`);
+  if (ph && an) out.push(`<button type="button" class="a-og a-og-hier" data-aller="hier"><small>${_t("Hier · le disque du temps")}</small>${_t("<b>Remonter en {0}</b>", [an])}<span>${_t("{0}, l’année de ses débuts", [esc(ph.nom || paysNom(P0))])}</span></button>`);
   const s = sh?.querySelector('.a-orig'); if (!s || !out.length && !s.querySelector('.a-vil')) return;
   s.querySelector('.a-dest').innerHTML = out.join(''); s.hidden = false;
   cur.aller = { iso: P0, q: ph?.wikidata || pa?.wikidata || null, annee: an };
@@ -385,7 +386,7 @@ async function spotify(o, g) {
   const L = (al?.items || []).map(x => ({ nom: x.name, type: x.album_type, date: x.release_date, pochette: x.images?.[1]?.url || x.images?.[0]?.url, uri: x.uri }));
   if (L.length) {
     const vu = new Set(); o.sorties = L.sort((a, b) => String(b.date).localeCompare(String(a.date))).filter(x => { const k = norm(x.nom); if (vu.has(k)) return false; vu.add(k); return true; }).slice(0, 12); o.spDisco = true;
-    const s = sh.querySelector('.a-disco'); if (s) { s.querySelector('h3').textContent = 'Discographie'; s.querySelector('ul').innerHTML = sortiesHtml(o.sorties); s.hidden = false; }
+    const s = sh.querySelector('.a-disco'); if (s) { s.querySelector('h3').textContent = _t("Discographie"); s.querySelector('ul').innerHTML = sortiesHtml(o.sorties); s.hidden = false; }
   }
 }
 /** Ouvre le profil d'un artiste : { nom, spId?, dzTrack? }. */
@@ -398,13 +399,13 @@ export async function ouvrir(a, from) {
   s.innerHTML = squelette(a); s.classList.remove('scrolled');
   if (neuf) montrer(s, from); else s.querySelector('[data-close]')?.focus({ preventScroll: true });
   s.scrollTop = 0;
-  setTimeout(() => { if (cur?.g === g && s.dataset.etat === 'charge') s.querySelector('.a-side')?.insertAdjacentHTML('beforeend', '<p class="a-lent" role="status">Le réseau est lent, la fiche arrive…</p>'); }, 5000);
+  setTimeout(() => { if (cur?.g === g && s.dataset.etat === 'charge') s.querySelector('.a-side')?.insertAdjacentHTML('beforeend', `<p class="a-lent" role="status">${_t("Le réseau est lent, la fiche arrive…")}</p>`); }, 5000);
   const o = await charger(a).catch(e => { console.warn('[artiste]', e); return null; });
   if (cur.g !== g || s.hidden) return;
   if (!o || (!o.top?.length && !o.fiche && o.src == null)) {
     const err = !o || o.horsLigne;
     s.dataset.etat = 'vide';
-    s.querySelector('.a-main').innerHTML = `<div class="a-err" role="status"><b>${err ? 'La fiche ne répond pas' : `On ne connaît pas encore ${esc(a.nom)}`}</b><p>${err ? 'Le réseau semble coupé. Réessaie dans un instant.' : 'Ni la base de Sillons ni le catalogue d’écoute n’ont de titre à son nom. Vérifie l’orthographe ou cherche-le.'}</p>${err ? '<button type="button" class="a-play" data-retry>Réessayer</button>' : '<button type="button" class="a-play" data-cherche>Chercher un artiste</button>'}</div>`;
+    s.querySelector('.a-main').innerHTML = `<div class="a-err" role="status"><b>${err ? _t("La fiche ne répond pas") : `${_t("On ne connaît pas encore {0}", [esc(a.nom)])}`}</b><p>${err ? _t("Le réseau semble coupé. Réessaie dans un instant.") : _t("Ni la base de Sillons ni le catalogue d’écoute n’ont de titre à son nom. Vérifie l’orthographe ou cherche-le.")}</p>${err ? `<button type="button" class="a-play" data-retry>${_t("Réessayer")}</button>` : `<button type="button" class="a-play" data-cherche>${_t("Chercher un artiste")}</button>`}</div>`;
     s.querySelector('.a-grid')?.removeAttribute('aria-busy'); s.querySelector('.a-side').innerHTML = ''; s.querySelector('.a-m')?.remove();
     return;
   }
@@ -419,13 +420,13 @@ export async function ouvrir(a, from) {
   enCours();
   origines(o, g); photosProches(o, g); spotify(o, g);
 }
-on('follows', () => { if (sh && !sh.hidden && cur?.data) { const b = sh.querySelector('[data-suivre]'); if (b) b.outerHTML = boutonSuivre(cur, 'big'); const h = sh.querySelector('.a-fh'); if (h) h.textContent = suivi(cur) ? 'Ses sorties arrivent dans Aujourd’hui.' : 'Suis-le pour recevoir ses sorties dans Aujourd’hui.'; notesMaj(); } });
+on('follows', () => { if (sh && !sh.hidden && cur?.data) { const b = sh.querySelector('[data-suivre]'); if (b) b.outerHTML = boutonSuivre(cur, 'big'); const h = sh.querySelector('.a-fh'); if (h) h.textContent = suivi(cur) ? _t("Ses sorties arrivent dans Aujourd’hui.") : _t("Suis-le pour recevoir ses sorties dans Aujourd’hui."); notesMaj(); } });
 on('rates', notesMaj);
 on('player', enCours);
 on('route', () => { if (sh && !sh.hidden) closeLayer(sh); });
 
 /** Un nom d'artiste qu'on peut toucher. */
-export const lienArtiste = (nom, { sp = '', dz = '', cls = '' } = {}) => `<button type="button" class="a-lnk ${cls}" data-artiste="${esc(nom)}"${sp ? ` data-sp="${esc(sp)}"` : ''}${dz ? ` data-dzt="${esc(dz)}"` : ''} aria-label="Profil de ${esc(nom)}">${esc(nom)}</button>`;
+export const lienArtiste = (nom, { sp = '', dz = '', cls = '' } = {}) => `<button type="button" class="a-lnk ${cls}" data-artiste="${esc(nom)}"${sp ? ` data-sp="${esc(sp)}"` : ''}${dz ? ` data-dzt="${esc(dz)}"` : ''} aria-label="${_t("Profil de {0}", [esc(nom)])}">${esc(nom)}</button>`;
 export function initArtiste() {
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-cherche-artiste]'); if (c) { e.preventDefault(); return ouvrirRecherche(c); }

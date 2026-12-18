@@ -3,7 +3,8 @@
 // segment (le monde) ; le monde lit le second à son affichage avec prendreArg(), qui le retire aussitôt de l'adresse
 // (un rechargement ne force donc pas la station une deuxième fois). Rien n'est envoyé nulle part : le lien ne
 // contient que le monde et la station.
-import { toast } from './ui/toast.js?v=2026.12.18-28';
+import { toast } from './ui/toast.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 const BASE = 'https://stroopies.github.io/sillons/app/';
 
@@ -21,8 +22,8 @@ export function prendreArg(monde) {
 export async function partagerStation({ titre, texte, url }) {
   try {
     if (navigator.share) { await navigator.share({ title: titre, text: texte, url }); return; }
-    await navigator.clipboard.writeText(`${texte} ${url}`); toast('Lien copié : colle-le où tu veux.');
-  } catch (e) { if (e?.name !== 'AbortError') toast('Partage impossible ici.', { err: true }); }
+    await navigator.clipboard.writeText(`${texte} ${url}`); toast(_t("Lien copié : colle-le où tu veux."));
+  } catch (e) { if (e?.name !== 'AbortError') toast(_t("Partage impossible ici."), { err: true }); }
 }
 
 export const ICONE_PARTAGE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></g></svg>';

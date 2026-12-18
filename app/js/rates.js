@@ -2,9 +2,10 @@
 // sillons.rates = { <clé>: {key,title,artists,year,cover,preview,link,dz,isrc,spArtist,spUri,r,at,src} }
 // sillons.dels  = { <clé>: date de suppression } (pour la fusion entre appareils de l'ancienne app)
 // Exclusions précisées (artiste, genre) : propres à la nouvelle app, dans sillons.app.excl.
-import { store } from './store.js?v=2026.12.18-28';
-import { norm, keysOf } from './util.js?v=2026.12.18-28';
-import { emit } from './events.js?v=2026.12.18-28';
+import { store } from './store.js?v=2026.12.18-30';
+import { norm, keysOf } from './util.js?v=2026.12.18-30';
+import { emit } from './events.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 export const R = {
   rates: store.get('rates', null) || (() => { const r = {}; for (const [k, v] of Object.entries(store.get('favs', {}))) r[k] = { ...v, r: 'like', at: v.added || Date.now() }; return r; })(),
@@ -112,7 +113,7 @@ export function topArtists(n = 10) {
  * Portrait en une phrase, construit uniquement à partir des notes réelles.
  * Renvoie des morceaux { id, txt, mark } : les morceaux « mark » sont corrigeables (Pas moi).
  */
-const decTxt = d => 'années ' + (d >= 2000 ? d : String(d).slice(2));
+const decTxt = d => _t('années {0}', [d >= 2000 ? d : String(d).slice(2)]);
 export function portrait() {
   const hide = store.get('app.portraitHide', {});
   const c = counts();
@@ -121,11 +122,11 @@ export function portrait() {
   const D = decades().list.filter(([d]) => !hide['d:' + d]).sort((a, b) => b[1] - a[1]);
   const tot = D.reduce((s, x) => s + x[1], 0) || 1;
   const parts = [];
-  const list = arr => arr.length === 1 ? arr : arr.flatMap((x, i) => i === 0 ? [x] : [{ txt: i === arr.length - 1 ? ' et ' : ', ' }, x]);
-  if (A.length) { parts.push({ txt: 'Surtout ' }); parts.push(...list(A.map(a => ({ id: 'a:' + a.k, txt: a.name, mark: true })))); }
+  const list = arr => arr.length === 1 ? arr : arr.flatMap((x, i) => i === 0 ? [x] : [{ txt: i === arr.length - 1 ? ' ' + _t('et') + ' ' : ', ' }, x]);
+  if (A.length) { parts.push({ txt: ("" + _t("Surtout") + " ") }); parts.push(...list(A.map(a => ({ id: 'a:' + a.k, txt: a.name, mark: true })))); }
   if (D[0]) {
-    parts.push({ txt: A.length ? ', beaucoup de titres des ' : 'Beaucoup de titres des ' }); parts.push({ id: 'd:' + D[0][0], txt: decTxt(D[0][0]), mark: true });
-    if (D[1] && D[1][1] / tot >= .12) { parts.push({ txt: ' et un faible pour les ' }); parts.push({ id: 'd:' + D[1][0], txt: decTxt(D[1][0]), mark: true }); }
+    parts.push({ txt: A.length ? ("" + _t(", beaucoup de titres des") + " ") : ("" + _t("Beaucoup de titres des") + " ") }); parts.push({ id: 'd:' + D[0][0], txt: decTxt(D[0][0]), mark: true });
+    if (D[1] && D[1][1] / tot >= .12) { parts.push({ txt: (" " + _t("et un faible pour les") + " ") }); parts.push({ id: 'd:' + D[1][0], txt: decTxt(D[1][0]), mark: true }); }
   }
   if (!parts.length) return null;
   parts.push({ txt: '.' });

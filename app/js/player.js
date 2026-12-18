@@ -2,21 +2,22 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.18-28';
-import { emit, on } from './events.js?v=2026.12.18-28';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.18-28';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.18-28';
-import { keysOf } from './util.js?v=2026.12.18-28';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.18-28';
-import { safeImg } from './util.js?v=2026.12.18-28';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.18-28';
+import { store, session } from './store.js?v=2026.12.18-30';
+import { emit, on } from './events.js?v=2026.12.18-30';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.18-30';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.18-30';
+import { keysOf } from './util.js?v=2026.12.18-30';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.18-30';
+import { safeImg } from './util.js?v=2026.12.18-30';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.18-30';
+import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-30';
 
 export const P = {
   queue: [], i: -1,
   src: 'preview',          // 'preview' | 'spotify'
   playing: false, loading: false, blocked: false,
   t: 0, dur: 30,
-  ctx: { label: 'Surprends-moi', world: 'accueil' },
+  ctx: { label: fr(_t("Surprends-moi")), world: 'accueil' },
   device: '',              // nom de l'appareil Spotify
   ext: null,               // titre joué sur Spotify hors de notre file
 };
@@ -36,7 +37,7 @@ export function defaultSource() {
 P.src = (() => { const s = session.get('src', null) || defaultSource(); return s === 'spotify' && !spOn() ? 'preview' : s; })();
 /** Change la source. persist = true : réglage par défaut (Profil) ; sinon pour la session seulement. */
 export function setSource(src, persist) {
-  if (src === 'spotify' && !spOn()) { toast('Connecte Spotify dans Profil › Comptes pour écouter les titres entiers.', true); return; }
+  if (src === 'spotify' && !spOn()) { toast(_t("Connecte Spotify dans Profil › Comptes pour écouter les titres entiers."), true); return; }
   if (persist) { store.set('app.source', src); session.set('src', null); } else session.set('src', src);
   if (P.src === src) { changed(); return; }
   const wasPlaying = P.playing; P.src = src; P.ext = null;
@@ -134,7 +135,7 @@ async function playPreview(it, g, auto) {
   P.loading = false; changed(); media();
 }
 function skipBroken() {
-  if (++fails > 5) { fails = 0; P.playing = false; changed(); toast('Les extraits ne se chargent pas. Vérifie ta connexion, puis touche ▶.', true); return; }
+  if (++fails > 5) { fails = 0; P.playing = false; changed(); toast(_t("Les extraits ne se chargent pas. Vérifie ta connexion, puis touche ▶."), true); return; }
   if (P.i + 1 < P.queue.length) play(P.i + 1); else { P.playing = false; changed(); }
 }
 async function playSpotify(it, g) {
@@ -143,8 +144,8 @@ async function playSpotify(it, g) {
     const batch = P.queue.slice(P.i, P.i + 10);
     const uris = (await Promise.all(batch.map(x => spUri(x).catch(() => null)))).filter(Boolean);
     if (g !== gen) return;
-    spLog('demandé : ' + it.title + ' — ' + (it.artists || []).join(', ') + ' → ' + (it.spUri ? 'trouvé' : 'introuvable') + (uris[0] && uris[0] !== it.spUri ? ' (1er envoyé ≠ demandé)' : ''));
-    if (!it.spUri) { P.loading = false; toast(`« ${it.title} » est introuvable sur Spotify : on passe au suivant.`); return play(P.i + 1); }
+    spLog(("" + _t("demandé :") + " ") + it.title + ' — ' + (it.artists || []).join(', ') + ' → ' + (it.spUri ? _t("trouvé") : 'introuvable') + (uris[0] && uris[0] !== it.spUri ? (" " + _t("(1er envoyé ≠ demandé)") + "") : ''));
+    if (!it.spUri) { P.loading = false; toast(`${_t("« {0} » est introuvable sur Spotify : on passe au suivant.", [it.title])}`); return play(P.i + 1); }
     await spPlayUris(uris, session.get('spDevice', null));
     P.playing = true; P.loading = false; P.dur = 0; changed(); media();
     setTimeout(poll, 900);
@@ -152,7 +153,7 @@ async function playSpotify(it, g) {
 }
 export async function toggle() {
   if (P.src === 'spotify') {
-    spLog('bouton lecture/pause (' + (P.playing ? 'pause' : 'reprise') + ')');
+    spLog(_t("bouton lecture/pause (") + (P.playing ? 'pause' : 'reprise') + ')');
     try {
       if (P.playing) { await spApi('/me/player/pause', { method: 'PUT' }); P.playing = false; }
       else if (P.spStarted) { await spApi('/me/player/play', { method: 'PUT' }); P.playing = true; }
@@ -204,7 +205,7 @@ export async function poll() {
     P.spStarted = true; P.playing = j.is_playing; P.t = (j.progress_ms || 0) / 1000; P.dur = (j.item.duration_ms || 0) / 1000; P.device = j.device?.name || '';
     const k = P.queue.findIndex(x => x.spUri === j.item.uri);
     if (k >= 0) { P.i = k; P.ext = null; }
-    else { const im = j.item.album?.images || []; P.ext = { key: 'sp' + j.item.id, spUri: j.item.uri, title: j.item.name, artists: (j.item.artists || []).map(a => a.name), spArtist: j.item.artists?.[0]?.id || '', cover: safeImg((im[1] || im[0])?.url), year: +(j.item.album?.release_date || '').slice(0, 4) || 0, why: 'Joué depuis Spotify' }; }
+    else { const im = j.item.album?.images || []; P.ext = { key: 'sp' + j.item.id, spUri: j.item.uri, title: j.item.name, artists: (j.item.artists || []).map(a => a.name), spArtist: j.item.artists?.[0]?.id || '', cover: safeImg((im[1] || im[0])?.url), year: +(j.item.album?.release_date || '').slice(0, 4) || 0, why: _t("Joué depuis Spotify") }; }
     changed(); media();
   } catch (e) { if (e.status === 401 || /expirée/.test(e.message)) toast(e.message, true); }
 }
@@ -216,11 +217,11 @@ on('spotify', s => { if (!s.on && P.src === 'spotify') { P.src = 'preview'; P.pl
 function media() {
   if (!('mediaSession' in navigator)) return; const it = current(); if (!it) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: it.artists.join(', '), album: 'Sillons · ' + (P.ctx.label || ''), artwork: it.cover ? [{ src: it.cover, sizes: '250x250', type: 'image/jpeg' }] : [] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: it.artists.join(', '), album: ("" + _t("Sillons ·") + " ") + tl(P.ctx.label || ''), artwork: it.cover ? [{ src: it.cover, sizes: '250x250', type: 'image/jpeg' }] : [] });
   } catch { }
 }
 if ('mediaSession' in navigator) {
-  const h = { play: () => { spLog('touche média : lecture'); toggle(); }, pause: () => { spLog('touche média : pause'); toggle(); }, nexttrack: () => { spLog('touche média : suivant'); next(); }, previoustrack: () => { spLog('touche média : précédent'); prev(); } };
+  const h = { play: () => { spLog(_t("touche média : lecture")); toggle(); }, pause: () => { spLog(_t("touche média : pause")); toggle(); }, nexttrack: () => { spLog(_t("touche média : suivant")); next(); }, previoustrack: () => { spLog(_t("touche média : précédent")); prev(); } };
   for (const [k, f] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, f); } catch { } }
 }
 

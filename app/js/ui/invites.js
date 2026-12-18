@@ -4,17 +4,18 @@
 // jamais une fois le geste fait (app.invites, synchronisé : même mémoire sur le téléphone et l'ordinateur).
 // Rien si « réduire les animations », tant que le tuto de l'écran n'a pas été vu, pendant un tuto (il efface l'invitation
 // en s'ouvrant), ou si l'utilisateur touche déjà l'écran.
-import { store } from '../store.js?v=2026.12.18-28';
-import { on } from '../events.js?v=2026.12.18-28';
-import { motion } from '../util.js?v=2026.12.18-28';
+import { store } from '../store.js?v=2026.12.18-30';
+import { on } from '../events.js?v=2026.12.18-30';
+import { motion } from '../util.js?v=2026.12.18-30';
+import { t as _t } from '../i18n.js?v=2026.12.18-30';
 
 const CLE = 'app.invites', MAX = 3, ATTENTE = 2600;
 const INVITES = [
-  { k: 'accueil-disque', route: '', sel: '#hHub', geste: 'tourner', txt: 'Lance le disque du doigt' },
-  { k: 'hier-disque', route: 'hier', sel: '#hHit', geste: 'tourner', pos: 'dedans', txt: 'Tourne le disque pour changer d’année' },
-  { k: 'hier-pays', route: 'hier', sel: '#hGlass', geste: 'glisser', txt: 'Glisse pour changer de pays' },
-  { k: 'ailleurs-tag', route: 'ailleurs', sel: '.ail .tag', geste: 'balancer', txt: 'Attrape l’étiquette' },
-  { k: 'demain-aiguille', route: 'demain', sel: '.dem .dial', geste: 'glisser', pos: 'dessus', txt: 'Glisse l’aiguille pour changer de station' },
+  { k: 'accueil-disque', route: '', sel: '#hHub', geste: 'tourner', txt: _t("Lance le disque du doigt") },
+  { k: 'hier-disque', route: 'hier', sel: '#hHit', geste: 'tourner', pos: 'dedans', txt: _t("Tourne le disque pour changer d’année") },
+  { k: 'hier-pays', route: 'hier', sel: '#hGlass', geste: 'glisser', txt: _t("Glisse pour changer de pays") },
+  { k: 'ailleurs-tag', route: 'ailleurs', sel: '.ail .tag', geste: 'balancer', txt: _t("Attrape l’étiquette") },
+  { k: 'demain-aiguille', route: 'demain', sel: '.dem .dial', geste: 'glisser', pos: 'dessus', txt: _t("Glisse l’aiguille pour changer de station") },
 ];
 
 const etat = () => store.get(CLE, {}) || {};

@@ -3,10 +3,11 @@
 // avec un instantané de sa file pour la relancer en un geste depuis l'accueil, au titre où on s'était arrêté.
 // Nouvelle clé, ajout seulement : aucun format existant n'est touché. Format :
 //   { v: 1, L: [ { k, label, world, ctx, n, at, h: [dates], last, items: [titres allégés] } ] }
-import { store } from './store.js?v=2026.12.18-28';
-import { on, emit } from './events.js?v=2026.12.18-28';
-import { P, current, setQueue } from './player.js?v=2026.12.18-28';
-import { norm } from './util.js?v=2026.12.18-28';
+import { store } from './store.js?v=2026.12.18-30';
+import { on, emit } from './events.js?v=2026.12.18-30';
+import { P, current, setQueue } from './player.js?v=2026.12.18-30';
+import { norm } from './util.js?v=2026.12.18-30';
+import { t as _t, fr, tl } from './i18n.js?v=2026.12.18-30';
 
 const KEY = 'app.lancements', MAX = 14, NIT = 40, NH = 10, DEMI_VIE = 12 * 864e5;
 export const cleDe = ctx => (ctx.world || 'profil') + ':' + norm(String(ctx.label || '').replace(ALEA, ''));
@@ -68,10 +69,10 @@ export const enCours = () => P.ctx?._lk || null;
 
 /** Titre lisible d'une source : « Tokyo » / « Ailleurs », « Titres likés » / « Playlist ». */
 export function nomDe(e) {
-  const lab = String(e.label || '').replace(ALEA, ''), p = lab.split(' · ');
-  if (e.world === 'hier') return { t: lab, s: 'Hier · radio' };
+  const lab = tl(String(e.label || '').replace(ALEA, '')), p = lab.split(' · ');   // libellé enregistré en français, affiché dans la langue choisie
+  if (e.world === 'hier') return { t: lab, s: _t("Hier · radio") };
   if (p.length >= 2) return { t: p.slice(1).join(' · '), s: p[0] };
-  return { t: lab, s: { ailleurs: 'Ailleurs', aujourdhui: 'Aujourd’hui', demain: 'Demain', artiste: 'Artiste' }[e.world] || 'Ta sélection' };
+  return { t: lab, s: { ailleurs: _t("Ailleurs"), aujourdhui: _t("Aujourd’hui"), demain: _t("Demain"), artiste: _t("Artiste") }[e.world] || _t("Ta sélection") };
 }
 
 const melange = A => { A = A.slice(); for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };

@@ -3,11 +3,12 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.18-28';
-import { norm } from './util.js?v=2026.12.18-28';
-import { emit, on } from './events.js?v=2026.12.18-28';
-import { dz } from './deezer.js?v=2026.12.18-28';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.18-28';
+import { store } from './store.js?v=2026.12.18-30';
+import { norm } from './util.js?v=2026.12.18-30';
+import { emit, on } from './events.js?v=2026.12.18-30';
+import { dz } from './deezer.js?v=2026.12.18-30';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.18-30';
+import { t as _t, LOC } from './i18n.js?v=2026.12.18-30';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -32,7 +33,7 @@ async function token(body) {
   sp.cid = store.get('spCid', '') || CID_DEFAULT;
   const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: sp.cid, ...body }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error_description || j.error || 'Connexion Spotify refusée');
+  if (!r.ok) throw new Error(j.error_description || j.error || _t("Connexion Spotify refusée"));
   sp.tok = { access: j.access_token, refresh: j.refresh_token || sp.tok?.refresh, exp: Date.now() + j.expires_in * 1000, scope: j.scope || sp.tok?.scope || '' }; store.set('spTok', sp.tok);
 }
 let refreshing = null;
@@ -52,17 +53,17 @@ export async function spApi(path, opt = {}, retry = true) {
   if (r.status === 401 && retry) { await access(true); return spApi(path, opt, false); }
   if (r.status === 429 && retry) { await new Promise(s => setTimeout(s, Math.min(10, +(r.headers.get('Retry-After') || 2)) * 1000)); return spApi(path, opt, false); }
   const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch { }
-  if (!r.ok) { const e = new Error(j?.error?.message || ('Erreur Spotify ' + r.status)); e.status = r.status; e.reason = j?.error?.reason; throw e; }
+  if (!r.ok) { const e = new Error(j?.error?.message || (("" + _t("Erreur Spotify") + " ") + r.status)); e.status = r.status; e.reason = j?.error?.reason; throw e; }
   return j;
 }
 export function spLogout() { sp.tok = null; store.set('spTok', null); emit('spotify', { on: false }); }
 
 /** Message clair pour une erreur Spotify. */
 export function spErrMsg(e) {
-  if (e.status === 403 && e.reason === 'PREMIUM_REQUIRED') return 'Spotify refuse : la lecture demande un compte Premium.';
-  if (e.status === 403) return 'Spotify refuse l\'action : il faut un compte Premium autorisé sur l\'appli Sillons.';
-  if (e.status === 404) return 'Spotify n’a pas répondu : ouvre l’appli Spotify, puis touche ▶ à nouveau.';
-  return e.message || 'Erreur Spotify';
+  if (e.status === 403 && e.reason === 'PREMIUM_REQUIRED') return _t("Spotify refuse : la lecture demande un compte Premium.");
+  if (e.status === 403) return _t("Spotify refuse l'action : il faut un compte Premium autorisé sur l'appli Sillons.");
+  if (e.status === 404) return _t("Spotify n’a pas répondu : ouvre l’appli Spotify, puis touche ▶ à nouveau.");
+  return e.message || _t("Erreur Spotify");
 }
 
 // ---- retrouver le morceau sur Spotify, en vérifiant que c'est bien le bon (repris de l'ancienne app) ----
@@ -132,16 +133,16 @@ export async function syncLikes() {
 // ---- lecture sur l'appareil Spotify actif ----
 export async function spDevices() { const d = await spApi('/me/player/devices'); return (d?.devices || []).filter(x => !x.is_restricted); }
 export async function spPlayUris(uris, deviceId) {
-  const go = (id, pos) => (spLog('commande lecture → ' + (id === W.id ? 'navigateur' : id ? 'autre appareil' : 'appareil actif') + ' · ' + uris.length + ' titres'), spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } }));
+  const go = (id, pos) => (spLog(("" + _t("commande lecture →") + " ") + (id === W.id ? 'navigateur' : id ? _t("autre appareil") : _t("appareil actif")) + ' · ' + uris.length + ' titres'), spApi('/me/player/play' + (id ? '?device_id=' + encodeURIComponent(id) : ''), { method: 'PUT', body: pos ? { uris, position_ms: pos } : { uris } }));
   if (!mobile) {
     // ordinateur : le lecteur intégré d'abord (jamais deux appareils qui se disputent le son)
-    if (!W.id) emit('toast', { msg: 'Préparation du lecteur Spotify…' });
+    if (!W.id) emit('toast', { msg: _t("Préparation du lecteur Spotify…") });
     const web = await lecteurWeb();
     if (web && (!deviceId || deviceId === web)) { await go(web); return; }
     try { await go(deviceId); return; } catch (e) { if (e.status !== 404) throw e; }
     const dev = (await spDevices().catch(() => []))[0];
     if (dev) { await go(dev.id); return; }
-    const e = new Error(lecteurWebErreur() || 'Le lecteur Spotify n’a pas démarré : recharge la page, ou ouvre l’appli Spotify.'); e.status = 0; throw e;
+    const e = new Error(lecteurWebErreur() || _t("Le lecteur Spotify n’a pas démarré : recharge la page, ou ouvre l’appli Spotify.")); e.status = 0; throw e;
   }
   try { await go(deviceId); return; }
   catch (e) { if (e.status !== 404) throw e; }
@@ -158,8 +159,8 @@ const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (
 const W = { id: null, player: null, pret: null, err: '', errAt: 0 };
 /** Journal de diagnostic du lecteur Spotify (40 dernières lignes, sans jeton ni donnée personnelle). */
 export const spJournal = [];
-export function spLog(m) { spJournal.push(new Date().toLocaleTimeString('fr-FR') + ' ' + m); if (spJournal.length > 40) spJournal.shift(); }
-const RAISONS = { auth: 'Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes).', compte: 'Le lecteur Spotify intégré demande un compte Premium.', init: 'Ce navigateur ne peut pas faire tourner le lecteur Spotify intégré.', lent: 'Le lecteur Spotify intégré met trop de temps à démarrer : réessaie dans un instant.', lecture: 'Le lecteur Spotify intégré n’arrive pas à lire les titres : reconnecte Spotify (Profil › Comptes), ou ouvre l’appli Spotify.' };
+export function spLog(m) { spJournal.push(new Date().toLocaleTimeString(LOC) + ' ' + m); if (spJournal.length > 40) spJournal.shift(); }
+const RAISONS = { auth: _t("Pour écouter Spotify directement dans Sillons, reconnecte Spotify une fois (Profil › Comptes)."), compte: _t("Le lecteur Spotify intégré demande un compte Premium."), init: _t("Ce navigateur ne peut pas faire tourner le lecteur Spotify intégré."), lent: _t("Le lecteur Spotify intégré met trop de temps à démarrer : réessaie dans un instant."), lecture: _t("Le lecteur Spotify intégré n’arrive pas à lire les titres : reconnecte Spotify (Profil › Comptes), ou ouvre l’appli Spotify.") };
 export const lecteurWebErreur = () => W.err ? RAISONS[W.err] : '';
 /** Identifiant d'appareil du lecteur intégré, ou null (téléphone, pas Premium, permission manquante…). */
 export function lecteurWeb(attendre = 20000) {
@@ -173,21 +174,21 @@ export function lecteurWeb(attendre = 20000) {
   if (!W.pret) {
     W.pret = new Promise(res => {
       W.res = res;
-      const echec = r => { spLog('lecteur : échec ' + r); W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
+      const echec = r => { spLog(("" + _t("lecteur : échec") + " ") + r); W.err = r; W.errAt = Date.now(); W.pret = null; res(null); };
       const creer = () => {
         if (W.player) { W.player.connect(); return; }
-        const pl = new window.Spotify.Player({ name: 'Sillons (navigateur)', volume: Math.max(0, Math.min(1, store.get('app.volume', 0.8) ?? 0.8)), getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
+        const pl = new window.Spotify.Player({ name: _t("Sillons (navigateur)"), volume: Math.max(0, Math.min(1, store.get('app.volume', 0.8) ?? 0.8)), getOAuthToken: cb => access().then(cb).catch(() => cb('')) });
         W.player = pl;
-        pl.addListener('ready', ({ device_id }) => { spLog('lecteur : prêt'); if (W.err === 'auth') return; W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
-        pl.addListener('not_ready', () => { spLog('lecteur : plus prêt'); W.id = null; });
-        pl.addListener('autoplay_failed', () => { spLog('lecteur : son bloqué par le navigateur'); emit('toast', { msg: 'Le navigateur a bloqué le son : touche ▶ une fois.', err: true }); });
+        pl.addListener('ready', ({ device_id }) => { spLog(_t("lecteur : prêt")); if (W.err === 'auth') return; W.id = device_id; W.err = ''; emit('spotify', { on: true, web: true }); W.res?.(device_id); });
+        pl.addListener('not_ready', () => { spLog(_t("lecteur : plus prêt")); W.id = null; });
+        pl.addListener('autoplay_failed', () => { spLog(_t("lecteur : son bloqué par le navigateur")); emit('toast', { msg: _t("Le navigateur a bloqué le son : touche ▶ une fois."), err: true }); });
         pl.addListener('playback_error', ({ message }) => {
-          spLog('lecteur : erreur de lecture (' + message + ')');
+          spLog(_t("lecteur : erreur de lecture (") + message + ')');
           const n = Date.now(); W.errs = (W.errs || []).filter(t => n - t < 15000); W.errs.push(n);
           if (W.errs.length >= 3) { echec('lecture'); W.id = null; try { pl.pause(); pl.disconnect(); } catch { } emit('toast', { msg: RAISONS.lecture, err: true }); }
         });
         let dernier = '';
-        pl.addListener('player_state_changed', st => { if (!st) { spLog('lecteur : état vide'); return; } const t = st.track_window?.current_track; const l = (st.paused ? 'pause' : 'lecture') + ' · ' + (t ? t.name + ' — ' + (t.artists || []).map(a => a.name).join(', ') : '?') + ' · ' + Math.round((st.position || 0) / 1000) + ' s'; if (l.replace(/ · \d+ s$/, '') !== dernier) { dernier = l.replace(/ · \d+ s$/, ''); spLog('état : ' + l); } });
+        pl.addListener('player_state_changed', st => { if (!st) { spLog(_t("lecteur : état vide")); return; } const t = st.track_window?.current_track; const l = (st.paused ? 'pause' : 'lecture') + ' · ' + (t ? t.name + ' — ' + (t.artists || []).map(a => a.name).join(', ') : '?') + ' · ' + Math.round((st.position || 0) / 1000) + ' s'; if (l.replace(/ · \d+ s$/, '') !== dernier) { dernier = l.replace(/ · \d+ s$/, ''); spLog(("" + _t("état :") + " ") + l); } });
         pl.addListener('account_error', () => echec('compte'));
         pl.addListener('initialization_error', () => echec('init'));
         pl.addListener('authentication_error', () => { echec('auth'); W.id = null; try { pl.disconnect(); } catch { } emit('toast', { msg: RAISONS.auth, err: true }); });
@@ -209,7 +210,7 @@ if (!mobile) setTimeout(() => { if (spOn()) lecteurWeb(); }, 1500);
 let attente = null;
 async function reveillerSpotify(uris, go) {
   attente = { uris, go, at: Date.now() };
-  emit('toast', { msg: 'Ouverture de Spotify… la lecture démarre dès qu’il est prêt.' });
+  emit('toast', { msg: _t("Ouverture de Spotify… la lecture démarre dès qu’il est prêt.") });
   const tr = String(uris[0] || '');
   // ouvrir l'appli sur le bon titre : elle commence à jouer, puis Sillons reprend la main sur la suite
   try { location.href = tr.startsWith('spotify:') ? tr : 'spotify:'; } catch { }

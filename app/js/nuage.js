@@ -7,20 +7,21 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-28';
-import { store, surEcriture } from './store.js?v=2026.12.18-28';
-import { on, emit } from './events.js?v=2026.12.18-28';
-import { R, IA, flush } from './rates.js?v=2026.12.18-28';
-import { fusionner, canon } from './synchro.js?v=2026.12.18-28';
-import { graines } from './gouts.js?v=2026.12.18-28';
-import { toast } from './ui/toast.js?v=2026.12.18-28';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.18-30';
+import { store, surEcriture } from './store.js?v=2026.12.18-30';
+import { on, emit } from './events.js?v=2026.12.18-30';
+import { R, IA, flush } from './rates.js?v=2026.12.18-30';
+import { fusionner, canon } from './synchro.js?v=2026.12.18-30';
+import { graines } from './gouts.js?v=2026.12.18-30';
+import { toast } from './ui/toast.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const paquet = k => 'n' + String(hash(k) % N).padStart(2, '0');
 // Règle : tout ce qui est propre à l'utilisateur est synchronisé entre ses appareils. Restent locaux seulement les secrets
 // (jetons Spotify/GitHub), les caches recalculables (données Spotify, archives, Deezer) et la mécanique de la synchro.
-const REGLAGES = ['app.invites', 'app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une',
+const REGLAGES = ['app.langue', 'app.invites', 'app.auj.duree', 'app.auj.cacher', 'app.depart', 'app.source', 'app.auj.une',
   'app.auj.deplie', 'app.auj.lus', 'app.auj.premier', 'app.auj.trame', 'app.auj.vus', 'app.dem', 'app.dem.vu', 'app.dem.vus',
   'app.hier', 'app.hier.recent', 'app.guideVu', 'app.instHide', 'app.portraitHide', 'app.portraitOk', 'app.reduceMotion',
   'app.suggestionsVues', 'app.volume', 'autoLike', 'relSeen', 'spCid', 'app.cleVue', 'app.guideMondes'];  // spCid : Client ID Spotify (pas un secret)
@@ -90,7 +91,7 @@ export async function connecter() {
     }
   } catch (e) { NU.etat = 'hors'; NU.err = message(e); signal(); }
 }
-const message = e => ({ 'auth/network-request-failed': 'pas de réseau', 'auth/unauthorized-domain': 'ce site n’est pas autorisé dans le projet Firebase', 'auth/popup-blocked': 'fenêtre de connexion bloquée par le navigateur' })[e?.code] || (e?.message || 'erreur inconnue').replace(/^Firebase: /, '');
+const message = e => ({ 'auth/network-request-failed': _t("pas de réseau"), 'auth/unauthorized-domain': _t("ce site n’est pas autorisé dans le projet Firebase"), 'auth/popup-blocked': _t("fenêtre de connexion bloquée par le navigateur") })[e?.code] || (e?.message || _t("erreur inconnue")).replace(/^Firebase: /, '');
 export async function deconnecter() {
   try { const { auth, au } = await charger(); await au.signOut(auth); } catch { }
   store.set('app.nuage.connecte', null); arreter(); NU.user = null; NU.etat = 'hors'; signal();
@@ -131,7 +132,7 @@ export async function initNuage() {
   try {
     const { auth, au } = await charger();
     if (store.get('app.nuage.redirect', null)) { store.set('app.nuage.redirect', null); await au.getRedirectResult(auth).catch(e => { NU.err = message(e); signal(); }); }
-  } catch (e) { NU.err = 'connexion au compte impossible (' + message(e) + ')'; signal(); }
+  } catch (e) { NU.err = _t("connexion au compte impossible (") + message(e) + ')'; signal(); }
 }
 
 /** Invitation discrète : une fois, après quelques notes, si l'utilisateur n'est pas connecté (puis plus jamais s'il refuse). */
@@ -140,7 +141,7 @@ function inviter() {
   setTimeout(() => {
     if (NU.user || Object.keys(R.rates).length < 5 || !store.get('app.guideVu', null)) return;
     store.set('app.nuage.invite', n + 1);
-    toast('Tes notes ne sont gardées que sur cet appareil. Connecte-toi pour les sauvegarder et les retrouver partout.', { ms: 9000, actions: [{ label: 'Continuer avec Google', u: true, fn: () => connecter() }, { label: 'Plus tard', fn: () => store.set('app.nuage.invite', 2) }] });
+    toast(_t("Tes notes ne sont gardées que sur cet appareil. Connecte-toi pour les sauvegarder et les retrouver partout."), { ms: 9000, actions: [{ label: _t("Continuer avec Google"), u: true, fn: () => connecter() }, { label: _t("Plus tard"), fn: () => store.set('app.nuage.invite', 2) }] });
   }, 20000);
 }
 
@@ -318,7 +319,7 @@ function surveiller(id, d) {
   const top = Object.entries(ecr).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const diag = { at: t, doc: id, ecarts: ec, ecritures: Object.fromEntries(top) };
   store.set('app.nuage.boucle', diag); console.warn('Sillons · boucle de synchro', diag);
-  toast(`Synchro : deux appareils se renvoient « ${id}${diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : ''} ». Écrit ici en 1 min : ${top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'}. Envois ralentis ; envoie une capture au créateur.`, { err: true, ms: 15000 });
+  toast(`${_t("Synchro : deux appareils se renvoient « {0}{1} ». Écrit ici en 1 min : {2}. Envois ralentis ; envoie une capture au créateur.", [id, diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : '', top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'])}`, { err: true, ms: 15000 });
 }
 on('rates', () => { if (!applique) planifier(); });
 on('follows', () => { if (!applique) planifier(); });

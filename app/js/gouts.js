@@ -4,10 +4,11 @@
 // sur l'appareil une distance propre à chacun, en parcourant les « artistes proches » depuis SES artistes :
 // suivis, titres aimés, likes Spotify. Sans aucun goût encore, on part des artistes des Top 50 du jour (Monde et pays
 // de l'utilisateur), et on le dit.
-import * as base from './base.js?v=2026.12.18-28';
-import { R } from './rates.js?v=2026.12.18-28';
-import { norm } from './util.js?v=2026.12.18-28';
-import { on } from './events.js?v=2026.12.18-28';
+import * as base from './base.js?v=2026.12.18-30';
+import { R } from './rates.js?v=2026.12.18-30';
+import { norm } from './util.js?v=2026.12.18-30';
+import { on } from './events.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 const region = () => { const r = (navigator.languages || [navigator.language]).map(l => (l || '').split('-')[1]).find(Boolean); return r ? r.toLowerCase() : null; };
 export const paysUtilisateur = region;
@@ -16,12 +17,12 @@ export const paysUtilisateur = region;
 export function graines() {
   const G = new Map(), rej = new Map(), bien = new Set();
   const add = (n, why, w) => { const k = base.normaliser(n); if (!k) return; const o = G.get(k); if (!o) G.set(k, { nom: n, why, w }); else { o.w += w; if (w > 2 && o.why !== why && !o.suivi) o.why = why; } };
-  for (const f of Object.values(R.follows)) { add(f.name, 'que tu suis', 3); const o = G.get(base.normaliser(f.name)); if (o) o.suivi = true; }
+  for (const f of Object.values(R.follows)) { add(f.name, _t('que tu suis'), 3); const o = G.get(base.normaliser(f.name)); if (o) o.suivi = true; }
   for (const e of Object.values(R.rates)) for (const a of (e.artists || []).slice(0, 1)) {
     const k = base.normaliser(a);
-    if (e.r === 'like') { add(a, 'que tu aimes', 2); bien.add(k); } else if (e.r === 'dislike') rej.set(k, (rej.get(k) || 0) + 1);
+    if (e.r === 'like') { add(a, _t('que tu aimes'), 2); bien.add(k); } else if (e.r === 'dislike') rej.set(k, (rej.get(k) || 0) + 1);
   }
-  for (const l of R.likes) for (const a of (l.artists || []).slice(0, 1)) add(a, 'que tu as liké sur Spotify', 1);
+  for (const l of R.likes) for (const a of (l.artists || []).slice(0, 1)) add(a, _t('que tu as liké sur Spotify'), 1);
   const rejetes = new Set([...rej.keys()].filter(k => !bien.has(k) && !G.get(k)?.suivi));
   return { G, rejetes };
 }
@@ -47,7 +48,7 @@ export async function distances(tranchesEnPlus = []) {
     demarrage = true;
     const c = await base.classements().catch(() => null), P = c?.pays || {};
     for (const code of ['global', region()]) for (const t of P[code]?.titres || []) for (const a of (t.artistes || []).slice(0, 1)) {
-      const r = parNom.get(base.normaliser(a.nom)); if (r && !src.some(x => x[0] === r)) src.push([r, { nom: a.nom, why: `dans les Top 50 du jour`, w: 1 }]);
+      const r = parNom.get(base.normaliser(a.nom)); if (r && !src.some(x => x[0] === r)) src.push([r, { nom: a.nom, why: `${_t("dans les Top 50 du jour")}`, w: 1 }]);
     }
   }
   const parK = new Map(); let front = [];

@@ -9,26 +9,27 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-28';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-28';
-import { on as surEvt } from '../events.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
-import { canon } from '../synchro.js?v=2026.12.18-28';
-import { on } from '../events.js?v=2026.12.18-28';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-28';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-28';
-import { header } from '../ui/header.js?v=2026.12.18-28';
-import { toast } from '../ui/toast.js?v=2026.12.18-28';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-28';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-28';
-import * as base from '../base.js?v=2026.12.18-28';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-28';
-import { distances } from '../gouts.js?v=2026.12.18-28';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-28';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-28';
-import { NU } from '../nuage.js?v=2026.12.18-28';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-28';
-import { VERSION } from '../version.js?v=2026.12.18-28';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-30';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-30';
+import { on as surEvt } from '../events.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { canon } from '../synchro.js?v=2026.12.18-30';
+import { on } from '../events.js?v=2026.12.18-30';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-30';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-30';
+import { header } from '../ui/header.js?v=2026.12.18-30';
+import { toast } from '../ui/toast.js?v=2026.12.18-30';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-30';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-30';
+import * as base from '../base.js?v=2026.12.18-30';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-30';
+import { distances } from '../gouts.js?v=2026.12.18-30';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-30';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-30';
+import { NU } from '../nuage.js?v=2026.12.18-30';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-30';
+import { VERSION } from '../version.js?v=2026.12.18-30';
+import { t as _t, fr, tl, pays, LOC, tn } from '../i18n.js?v=2026.12.18-30';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -37,7 +38,7 @@ for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.u
 
 const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
 const SCENES = ['sunset', 'night', 'sea', 'city', 'desert', 'rain'];
-const SRC = { top50: 'Top 50 du pays', viral50: 'Viral 50 du pays', playlist: 'playlist du pays', decouvert: 'découvert sur place', artiste: 'artiste du pays' };
+const SRC = { top50: _t("Top 50 du pays"), viral50: _t("Viral 50 du pays"), playlist: _t("playlist du pays"), decouvert: _t("découvert sur place"), artiste: _t("artiste du pays") };
 const STAMP_C = ['#14315C', '#B8402A', '#0F5F6E', '#7A1F2B', '#1F4FA0'];
 const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
 /** Pochette en grand (Spotify : 640 px ; Deezer : 500 px). */
@@ -59,8 +60,9 @@ function tamponner(iso, champ) {
   e[champ] = (e[champ] || 0) + 1; e.dernier = Date.now(); p[iso] = e; store.set('app.passeport', p);
 }
 const geo = iso => GEO[iso] || null;
-const ville = iso => geo(iso)?.[0] || A.ix?.pays?.[iso]?.nom || iso.toUpperCase();
-const nomPays = iso => A.ix?.pays?.[iso]?.nom || iso.toUpperCase();
+const villeFr = iso => geo(iso)?.[0] || A.ix?.pays?.[iso]?.nom || iso.toUpperCase();   // en français : pour les libellés enregistrés
+const ville = iso => geo(iso)?.[0] ? _t(geo(iso)[0]) : nomPays(iso);
+const nomPays = iso => pays(iso, A.ix?.pays?.[iso]?.nom || iso.toUpperCase());
 /** Pays proposés : ceux du stock Ailleurs de la base (et dont on sait dessiner le voyage). */
 const destinations = () => Object.keys(A.ix?.pays || {}).filter(iso => GEO[iso] && (A.ix.pays[iso].titres || 0) > 0);
 
@@ -108,8 +110,8 @@ function melange(titres, sansCles = new Set()) {
   }
   return out;
 }
-const ORIG = { pays: 'artiste du pays', audience: 'très écouté dans le pays', etranger: 'succès venu d’ailleurs' };
-const decorer = it => ({ ...it, world: 'ailleurs', iso: A.iso, why: `Ailleurs · ${ville(A.iso)}, ${nomPays(A.iso)}${ORIG[it.origine] ? ' · ' + ORIG[it.origine] : it.src && SRC[it.src] ? ' · ' + SRC[it.src] : ''}${it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) + ' d’écoutes' : ''}` });
+const ORIG = { pays: _t("artiste du pays"), audience: _t("très écouté dans le pays"), etranger: _t("succès venu d’ailleurs") };
+const decorer = it => ({ ...it, world: 'ailleurs', iso: A.iso, why: `${_t("Ailleurs · {0}, {1}{2}{3}", [ville(A.iso), nomPays(A.iso), ORIG[it.origine] ? ' · ' + ORIG[it.origine] : it.src && SRC[it.src] ? ' · ' + SRC[it.src] : '', it.ecoutes ? ' · ' + base.ecoutesTxt(it.ecoutes) + (" " + _t("d’écoutes") + "") : ''])}` });
 
 /** Charge le stock d'un pays (avec repli) et prépare la station. */
 async function charger(iso, reprise = true) {
@@ -148,7 +150,7 @@ function lancer() {
   A.reprise = null;
   if (!passeport()[A.iso]) { tamponner(A.iso, 'visites'); paintTicket(); }
   const items = A.pool.slice(0, 30); A.pi = items.length;
-  setQueue(items, { ctx: { label: `Ailleurs · ${ville(A.iso)}`, world: 'ailleurs', iso: A.iso }, autoplay: true });
+  setQueue(items, { ctx: { label: `${fr(_t("Ailleurs · {0}"), [villeFr(A.iso)])}`, world: 'ailleurs', iso: A.iso }, autoplay: true });
 }
 /** La pile ne se vide jamais : player.js redemande des titres avant la fin ; une fois le stock passé, on le
  *  remélange (les titres déjà joués dans la session sont écartés par le lecteur), puis les voisins prennent le relais. */
@@ -168,15 +170,15 @@ async function embarquer(iso) {
   tamponner(iso, 'visites');
   const ok = await charger(iso, false);
   if (A.iso !== iso) return;
-  if (!ok) { toast(`Pas encore de station pour ${nomPays(iso)} : choisis une autre destination.`, { err: true }); paint(); return; }
+  if (!ok) { toast(`${_t("Pas encore de station pour {0} : choisis une autre destination.", [nomPays(iso)])}`, { err: true }); paint(); return; }
   lancer(); meteo(iso);
   const t = $('#aTicket'); if (t && !motion.reduced) { t.classList.remove('print'); void t.offsetWidth; t.classList.add('print'); }
-  toast(`Station ${ville(iso)} : les cartes arrivent en continu.`);
+  toast(`${_t("Station {0} : les cartes arrivent en continu.", [ville(iso)])}`);
   paint();
 }
 
 // ---------------- météo (Open-Meteo : gratuit, sans clé, CORS ouvert) ----------------
-const WMO = c => c === 0 ? 'ciel clair' : c <= 2 ? 'quelques nuages' : c === 3 ? 'couvert' : c <= 48 ? 'brouillard' : c <= 57 ? 'bruine' : c <= 67 ? 'pluie' : c <= 77 ? 'neige' : c <= 82 ? 'averses' : c <= 86 ? 'averses de neige' : 'orage';
+const WMO = c => c === 0 ? _t("ciel clair") : c <= 2 ? _t("quelques nuages") : c === 3 ? _t('couvert') : c <= 48 ? _t('brouillard') : c <= 57 ? _t('bruine') : c <= 67 ? _t('pluie') : c <= 77 ? _t('neige') : c <= 82 ? _t('averses') : c <= 86 ? _t("averses de neige") : _t('orage');
 async function meteo(iso) {
   const g = geo(iso); if (!g) return;
   const k = 'sillons.app.meteo.' + iso;
@@ -192,23 +194,23 @@ async function meteo(iso) {
 // ---------------- rendu ----------------
 export function renderAilleurs(view) {
   A.view = view; A.topKey = null; A.prevKey = null; carnetSig = ''; A.deckIso = null; A.fq = null; A.fbar = null; view.removeAttribute('style'); delete view.dataset.c; delete view.dataset.e; view.className = 'view ail w-ail';
-  view.innerHTML = `${header({ titre: 'Ailleurs', monde: 'ailleurs' })}
-  <div class="a-stamps" aria-hidden="true"><i class="s1">${esc(DV().toUpperCase())}<br>${today()}<br>✦</i><i class="s3">PAR<br>AVION</i></div>
+  view.innerHTML = `${header({ titre: _t("Ailleurs"), monde: 'ailleurs' })}
+  <div class="a-stamps" aria-hidden="true"><i class="s1">${esc(DV().toUpperCase())}<br>${today()}<br>✦</i><i class="s3">${_t("PAR<br>AVION</i>")}</div>
   <div class="a-grid">
     <div class="a-body">
-      <h1 class="sr">Ailleurs : une destination, une station</h1>
+      <h1 class="sr">${_t("Ailleurs : une destination, une station")}</h1>
       <div class="ticket" id="aTicket"></div>
       <div class="vrow" id="aInfo"></div>
       <div class="deck" id="aDeck" aria-live="polite"></div>
-      <div class="acts"><button type="button" id="aPass">${ic('next')}Passer</button><button type="button" id="aFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Retourner</button><button type="button" class="kp2" id="aKeep" aria-pressed="false">${ic('heartFull')}Garder</button></div>
+      <div class="acts"><button type="button" id="aPass">${_t("{0}Passer", [ic('next')])}</button><button type="button" id="aFlip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>${_t("Retourner")}</button><button type="button" class="kp2" id="aKeep" aria-pressed="false">${_t("{0}Garder", [ic('heartFull')])}</button></div>
       <div class="flight"><b aria-hidden="true">${DC()}</b><div class="route" id="aRoute"><i id="aPlane" aria-hidden="true">${PLANE}</i></div><b id="aFlD" aria-hidden="true"></b><span id="aLeft" aria-hidden="true"></span></div>
       <div class="a-gd" id="aGard"></div>
     </div>
-    <aside class="a-carnet" id="aCarnet" aria-label="Carnet de voyage"></aside>
-    <aside class="a-cote" id="aCote" aria-label="Passeport et prochaines escales"></aside>
+    <aside class="a-carnet" id="aCarnet" aria-label="${_t("Carnet de voyage")}"></aside>
+    <aside class="a-cote" id="aCote" aria-label="${_t("Passeport et prochaines escales")}"></aside>
   </div>`;
   bind(view);
-  const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', 'Avancement du titre : glisser l’avion'); rt.setAttribute('aria-valuemin', '0'); rt.setAttribute('aria-valuemax', '100'); rt.setAttribute('aria-valuenow', '0'); seekable(rt);
+  const rt = $('#aRoute', view); rt.setAttribute('role', 'slider'); rt.setAttribute('tabindex', '0'); rt.setAttribute('aria-label', _t("Avancement du titre : glisser l’avion")); rt.setAttribute('aria-valuemin', '0'); rt.setAttribute('aria-valuemax', '100'); rt.setAttribute('aria-valuenow', '0'); seekable(rt);
   lienEnAttente = prendreArg('ailleurs') || lienEnAttente;
   (async () => {
     A.ix = await base.ailleursIndex();
@@ -233,7 +235,7 @@ function appliquerLien() {
 surEvt('lien-station', k => { if (k === 'ailleurs' && vis() && A.ix) appliquerLien(); });
 function partagerAilleurs() {
   if (!A.iso) return;
-  partagerStation({ titre: `Station ${ville(A.iso)} · Sillons`, texte: `Pars écouter ${nomPays(A.iso)} sur Sillons`, url: lienStation('ailleurs', A.iso) });
+  partagerStation({ titre: `${_t("Station {0} · Sillons", [ville(A.iso)])}`, texte: `${_t("Pars écouter {0} sur Sillons", [nomPays(A.iso)])}`, url: lienStation('ailleurs', A.iso) });
 }
 const vis = () => !!A.view?.isConnected && !A.view.hidden && A.view.classList.contains('ail');
 
@@ -241,15 +243,15 @@ function paint() { if (!vis()) return; paintTicket(); paintInfo(); paintDeck(); 
 function paintTicket() {
   const el = $('#aTicket'); if (!el) return;
   const g = A.iso && geo(A.iso), n = Object.keys(passeport()).length;
-  const d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).toUpperCase();
+  const d = new Date().toLocaleDateString(LOC, { day: 'numeric', month: 'short' }).toUpperCase();
   el.innerHTML = `<div class="m">
-      ${g ? `<i class="tstamp" aria-hidden="true">${esc(ville(A.iso).toUpperCase())}<br>ARRIVÉE<br>${today()}</i>` : ''}
-      <div class="k"><span>CARTE D’EMBARQUEMENT</span><span>${d}</span></div>
-      <div class="codes" aria-label="${g ? `${esc(DV())} vers ${esc(ville(A.iso))}` : 'Destination à choisir'}"><b>${DC()}</b>${PLANE}<b>${g ? g[3] : '???'}</b></div>
-      <div class="det">${g ? `${esc(DV())} → ${esc(ville(A.iso))}, ${esc(nomPays(A.iso))} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km` : 'Choisis ta destination au tableau des départs'}</div>
-      <div class="chgs"><button type="button" class="chg" id="aOpen">${PLANE}${g ? '<span class="lo">Changer de destination</span><span class="sh">Changer</span>' : '<span class="lo">Choisir une destination</span><span class="sh">Choisir</span>'}</button>${g ? `<button type="button" class="chg shr" id="aShare" aria-label="Partager la station ${esc(ville(A.iso))}" title="Partager cette station">${ICONE_PARTAGE}</button>` : ''}</div>
+      ${g ? `<i class="tstamp" aria-hidden="true">${_t("{0}<br>ARRIVÉE<br>{1}</i>", [esc(ville(A.iso).toUpperCase()), today()])}` : ''}
+      <div class="k"><span>${_t("CARTE D’EMBARQUEMENT")}</span><span>${d}</span></div>
+      <div class="codes" aria-label="${g ? `${esc(DV())} vers ${esc(ville(A.iso))}` : _t("Destination à choisir")}"><b>${DC()}</b>${PLANE}<b>${g ? g[3] : '???'}</b></div>
+      <div class="det">${g ? `${_t("{0} → {1}, {2} · {3} km", [esc(DV()), esc(ville(A.iso)), esc(nomPays(A.iso)), km(g[1], g[2]).toLocaleString(LOC)])}` : _t("Choisis ta destination au tableau des départs")}</div>
+      <div class="chgs"><button type="button" class="chg" id="aOpen">${PLANE}${g ? `<span class="lo">${_t("Changer de destination")}</span><span class="sh">${_t("Changer")}</span>` : `<span class="lo">${_t("Choisir une destination")}</span><span class="sh">${_t("Choisir")}</span>`}</button>${g ? `<button type="button" class="chg shr" id="aShare" aria-label="${_t("Partager la station {0}", [esc(ville(A.iso))])}" title="${_t("Partager cette station")}">${ICONE_PARTAGE}</button>` : ''}</div>
     </div>
-    <div class="stub"><span class="live"><i></i>EN CONTINU</span><small>CARTE N°</small><b>${g ? A.num : '–'}</b><button type="button" id="aPassBtn" aria-label="Ouvrir le passeport (${n} pays)">PASSE-<br>PORT · ${n}</button><em class="bc" aria-hidden="true"></em><small class="gate">${g ? 'PORTE ' + porte(A.iso) : 'PORTE –'}</small></div>`;
+    <div class="stub"><span class="live">${_t("<i></i>EN CONTINU")}</span><small>${_t("CARTE N°")}</small><b>${g ? A.num : '–'}</b><button type="button" id="aPassBtn" aria-label="${_t("Ouvrir le passeport ({0} pays)", [n])}">${_t("PASSE-<br>PORT · {0}", [n])}</button><em class="bc" aria-hidden="true"></em><small class="gate">${g ? 'PORTE ' + porte(A.iso) : _t("PORTE –")}</small></div>`;
 }
 function paintInfo() {
   const el = $('#aInfo'); if (!el) return;
@@ -261,17 +263,17 @@ function paintInfo() {
   const ck = $('#aCarnet .ac-clk'); if (ck && ck.textContent !== hh + ':' + mm) ck.textContent = hh + ':' + mm;
   const nx = $('#aCarnet .ac-nx'); if (nx) nx.textContent = nxTxt();
   el.innerHTML = `${hubHTML(h)}
-    <div class="vinfo"><div class="vst"><b>Station ${esc(ville(A.iso))}</b><button type="button" class="vshr" id="aShare2" aria-label="Partager la station ${esc(ville(A.iso))}" title="Partager cette station">${ICONE_PARTAGE}</button></div>
-      <div class="lt"><span class="clk" role="img" aria-label="Heure à ${esc(ville(A.iso))} : ${h} h ${mm}">${hh}<i>:</i>${mm}</span><span>là-bas · ${A.wx ? `${A.wx.t} °C, ${esc(A.wx.txt)}` : esc(moment(h))}</span></div>
+    <div class="vinfo"><div class="vst">${_t("<b>Station {0}</b>", [esc(ville(A.iso))])}<button type="button" class="vshr" id="aShare2" aria-label="${_t("Partager la station {0}", [esc(ville(A.iso))])}" title="${_t("Partager cette station")}">${ICONE_PARTAGE}</button></div>
+      <div class="lt"><span class="clk" role="img" aria-label="${_t("Heure à {0} : {1} h {2}", [esc(ville(A.iso)), h, mm])}">${hh}<i>:</i>${mm}</span><span>${_t("là-bas · {0}", [A.wx ? `${A.wx.t} °C, ${esc(A.wx.txt)}` : esc(moment(h))])}</span></div>
       <span class="nx">${nxTxt()}</span></div>
     ${tagHTML(g)}`;
 }
-const moment = h => h < 6 ? 'la nuit' : h < 9 ? 'le petit matin' : h < 12 ? 'le matin' : h < 17 ? 'l’après-midi' : h < 21 ? 'le soir' : 'la nuit';
-const nxTxt = () => stationJoue() ? 'PROCHAINE CARTE : SURPRISE' : A.loading ? 'LES CARTES ARRIVENT…' : 'STATION PRÊTE · TOUCHE ▶';
-const tagHTML = g => `<div class="tag" aria-hidden="true"><b>${g[3]}</b><small>FRAGILE<br>MUSIQUE</small><em></em></div>`;
+const moment = h => h < 6 ? _t("la nuit") : h < 9 ? _t("le petit matin") : h < 12 ? _t("le matin") : h < 17 ? _t("l’après-midi") : h < 21 ? _t("le soir") : _t("la nuit");
+const nxTxt = () => stationJoue() ? _t("PROCHAINE CARTE : SURPRISE") : A.loading ? _t("LES CARTES ARRIVENT…") : _t("STATION PRÊTE · TOUCHE ▶");
+const tagHTML = g => `<div class="tag" aria-hidden="true"><b>${g[3]}</b><small>${_t("FRAGILE<br>MUSIQUE")}</small><em></em></div>`;
 /** Le hublot : ciel de l'heure locale de la destination. */
 function hubHTML(h) {
-  const sky = h < 6 || h >= 21 ? ['linear-gradient(#0B1640,#23306B 70%,#3E3A7A)', '#FFF6DA', '24%'] : h < 9 ? ['linear-gradient(#5B7BC0,#F7A8A0 60%,#FFD9A0)', '#FFE7B0', '70%'] : h >= 17 ? ['linear-gradient(#FF8A5B,#FFC56E 60%,#FFE2A8)', '#FFF3D1', '58%'] : ['linear-gradient(#3E9BE0,#9ED6F2 70%,#E6F6FB)', '#FFF6C9', '26%'];
+  const sky = h < 6 || h >= 21 ? [_t("linear-gradient(#0B1640,#23306B 70%,#3E3A7A)"), '#FFF6DA', '24%'] : h < 9 ? [_t("linear-gradient(#5B7BC0,#F7A8A0 60%,#FFD9A0)"), '#FFE7B0', '70%'] : h >= 17 ? [_t("linear-gradient(#FF8A5B,#FFC56E 60%,#FFE2A8)"), '#FFF3D1', '58%'] : [_t("linear-gradient(#3E9BE0,#9ED6F2 70%,#E6F6FB)"), '#FFF6C9', '26%'];
   return `<div class="hub" aria-hidden="true"><div class="sky" style="--sky:${sky[0]};--sunC:${sky[1]};--sunY:${sky[2]}"><i class="cl c1"></i><i class="cl c2"></i><i class="wing"></i><i class="glare"></i></div></div>`;
 }
 // la carte postale d'un morceau
@@ -280,23 +282,23 @@ function carte(it, n) {
   const fs = L <= 7 ? 52 : L <= 12 ? 42 : L <= 18 ? 34 : L <= 28 ? 27 : 22;
   const an = it.year || '', col = STAMP_C[hash(A.iso) % STAMP_C.length], gard = getRate(it)?.r === 'like';
   const lieu = esc(ville(A.iso)) + (an ? ', ' + an : '');
-  const src = ORIG[it.origine] || (it.src && SRC[it.src] ? SRC[it.src] : 'station du pays');
+  const src = ORIG[it.origine] || (it.src && SRC[it.src] ? SRC[it.src] : _t("station du pays"));
   // la vraie pochette du titre, habillée en carte postale (motif de scène seulement si la pochette manque)
   const cov = coverUrl(it.cover);
-  if (cov) return `<div class="face f photo"><div class="scene"><img src="${esc(cov)}" alt="Pochette de « ${esc(T)} »" loading="lazy" decoding="async"></div>
+  if (cov) return `<div class="face f photo"><div class="scene"><img src="${esc(cov)}" alt="${_t("Pochette de « {0} »", [esc(T)])}" loading="lazy" decoding="async"></div>
       <div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="wv"></div><div class="pm">${g[3]}<br>${an || today()}</div>
-      <div class="cap"><span class="gr">Bons baisers ${/^[AEIOUÉÈÂ]/i.test(ville(A.iso)) ? 'd’' : 'de '}${esc(ville(A.iso))}${an ? ', ' + an : ''}</span><div class="ttl2" style="font-size:calc(${Math.round(fs * .62)}px * var(--pk,1))">${esc(T)}</div></div>
-      <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes · ' : ''}carte n° ${n}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
-      <div class="kept-stamp${gard ? ' on' : ''}">GARDÉ</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
+      <div class="cap"><span class="gr">${_t("Bons baisers {0}{1}{2}", [/^[AEIOUÉÈÂ]/i.test(ville(A.iso)) ? 'd’' : 'de ', esc(ville(A.iso)), an ? ', ' + an : ''])}</span><div class="ttl2" style="font-size:calc(${Math.round(fs * .62)}px * var(--pk,1))">${esc(T)}</div></div>
+      <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${_t("{0}carte n° {1}", [it.ecoutes ? base.ecoutesTxt(it.ecoutes) + (" " + _t("d’écoutes ·") + " ") : '', n])}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
+      <div class="kept-stamp${gard ? ' on' : ''}">${_t("GARDÉ")}</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
   return `<div class="face f"><div class="scene sc-${sc}"></div><span class="place">${lieu}</span><div class="ttl" style="font-size:calc(${fs}px * var(--pk,1))">${esc(T)}</div>
       <div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="wv"></div><div class="pm">${g[3]}<br>${an || today()}</div>
-      <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes · ' : ''}carte n° ${n}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
-      <div class="kept-stamp${gard ? ' on' : ''}">GARDÉ</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
+      <div class="strip"><div style="min-width:0"><b>${esc(it.artists.join(', '))}</b><span>${_t("{0}carte n° {1}", [it.ecoutes ? base.ecoutesTxt(it.ecoutes) + (" " + _t("d’écoutes ·") + " ") : '', n])}</span></div><em>${esc(ville(A.iso).toUpperCase())}<br>${an}</em></div>
+      <div class="kept-stamp${gard ? ' on' : ''}">${_t("GARDÉ")}</div><div class="pcprog"></div></div>${verso(it, T, an, col, src)}`;
 }
 function verso(it, T, an, col, src) {
   return `<div class="face r"><div><div class="note">${esc(it.artists[0])}, ${esc(src)}.</div>
-      <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + ' d’écoutes sur Spotify' : 'écoutes inconnues'}<br><small>${esc(it.why || '')}</small></div></div>
-      <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>À toi,</div><div>${esc(DV())}</div><div>${esc(nomPays(DEPART.iso))}</div></div></div>`;
+      <div class="info"><b>« ${esc(T)} »</b><br>${it.artists.map((a, j) => lienArtiste(a, j === 0 ? { sp: it.spArtist || '', dz: it.dz || '' } : {})).join(', ')}${an ? ' · ' + an : ''}<br>${it.ecoutes ? base.ecoutesTxt(it.ecoutes) + (" " + _t("d’écoutes sur Spotify") + "") : _t("écoutes inconnues")}<br><small>${esc(it.why || '')}</small></div></div>
+      <div class="adr"><div class="stp"><i style="--c:${col}">${esc(A.iso.toUpperCase())}</i></div><div class="pmk">${esc(ville(A.iso).toUpperCase())}<br>${today()}<br>${new Date().getFullYear()}</div><div>${_t("À toi,")}</div><div>${esc(DV())}</div><div>${esc(nomPays(DEPART.iso))}</div></div></div>`;
 }
 // ---------------- la boîte aux lettres : une carte postale par titre ----------------
 // Chaque titre joué est une carte poussée par la fente de la boîte aux lettres (le clapet se soulève, reste ouvert le
@@ -322,7 +324,7 @@ const fonduCarte = el => el && el.animate([{ opacity: 0 }, { opacity: 1 }], { du
 
 function carteEl(it, n) {
   const d = document.createElement('div'); d.className = 'pc top'; d.dataset.k = it.key;
-  d.setAttribute('role', 'group'); d.setAttribute('aria-label', `Carte postale : ${it.title}, ${it.artists[0]}`);
+  d.setAttribute('role', 'group'); d.setAttribute('aria-label', `${_t("Carte postale : {0}, {1}", [it.title, it.artists[0]])}`);
   d.innerHTML = `<i class="psh" aria-hidden="true"></i><div class="lv"><div class="c3">${carte(it, n)}</div></div>`;
   d.style.transform = pose(0); d.dataset.h = 0;
   return d;
@@ -380,13 +382,13 @@ const peindreDeck = () => { clearTimeout(deckT); deckT = setTimeout(paintDeck, 7
 function paintDeck() {
   const deck = $('#aDeck'); if (!deck) return;
   const vide = html => { settle(); deck.innerHTML = html; A.topKey = null; A.deckIso = null; };
-  if (A.horsLigne) return vide(`<div class="a-empty"><p>Les destinations ne sont pas joignables pour l’instant (réseau ?).</p><button type="button" class="pill dark" data-retry>Réessayer</button></div>`);
-  if (!A.iso) return vide(`<div class="a-empty"><p>Choisis une destination : la station joue ensuite sans fin, une carte postale par morceau.</p><button type="button" class="pill dark" data-open>${PLANE}Tableau des départs</button></div>`);
-  if (A.loading && !A.pool.length) return vide(`<div class="a-empty"><p>Les cartes postales arrivent…</p></div>`);
+  if (A.horsLigne) return vide(`<div class="a-empty"><p>${_t("Les destinations ne sont pas joignables pour l’instant (réseau ?).")}</p><button type="button" class="pill dark" data-retry>${_t("Réessayer")}</button></div>`);
+  if (!A.iso) return vide(`<div class="a-empty"><p>${_t("Choisis une destination : la station joue ensuite sans fin, une carte postale par morceau.")}</p><button type="button" class="pill dark" data-open>${_t("{0}Tableau des départs", [PLANE])}</button></div>`);
+  if (A.loading && !A.pool.length) return vide(`<div class="a-empty"><p>${_t("Les cartes postales arrivent…")}</p></div>`);
   const joue = stationJoue(), it = joue ? current() : A.pool[0];
-  if (!it) { vide(`<div class="a-empty"><p>Pas encore de station pour ${esc(nomPays(A.iso))}.</p><button type="button" class="pill dark" data-open>${PLANE}Changer de destination</button></div>`); return; }
+  if (!it) { vide(`<div class="a-empty"><p>${_t("Pas encore de station pour {0}.", [esc(nomPays(A.iso))])}</p><button type="button" class="pill dark" data-open>${_t("{0}Changer de destination", [PLANE])}</button></div>`); return; }
   const key = it.key + (joue ? '' : ':apercu');
-  const go = () => { $('#aGo', deck)?.remove(); if (!joue) deck.insertAdjacentHTML('beforeend', `<button type="button" class="a-go" id="aGo">${ic('play')}<span>${A.reprise ? 'Reprendre' : 'Écouter'} la station ${esc(ville(A.iso))}</span></button>`); };
+  const go = () => { $('#aGo', deck)?.remove(); if (!joue) deck.insertAdjacentHTML('beforeend', `<button type="button" class="a-go" id="aGo">${ic('play')}<span>${_t("{0} la station {1}", [A.reprise ? _t("Reprendre") : _t("Écouter"), esc(ville(A.iso))])}</span></button>`); };
   if (key === A.topKey) { $('#aKeep').setAttribute('aria-pressed', getRate(it)?.r === 'like'); return; }
   let bac = $('.bac', deck);
   const top = bac && $('.pc.top', bac), memeStation = !!bac && A.deckIso === A.iso;
@@ -400,7 +402,7 @@ function paintDeck() {
   const nb = $('#aTicket .stub b'); if (nb && A.iso) nb.textContent = A.num;
   if (!memeStation) {
     // nouvelle station (ou premier affichage) : la boîte aux lettres, puis la première carte
-    deck.innerHTML = `<div class="boite" aria-hidden="true"><i class="fente"></i><i class="clap"></i><b>PAR AVION</b></div><div class="bac"></div><i class="tampon" aria-hidden="true"></i>`;
+    deck.innerHTML = `<div class="boite" aria-hidden="true"><i class="fente"></i><i class="clap">${_t("</i><b>PAR AVION</b>")}</div><div class="bac"></div><i class="tampon" aria-hidden="true"></i>`;
     bac = $('.bac', deck); A.deckIso = A.iso;
     const c = carteEl(it, A.num); bac.appendChild(c); swipe(c);
     if (motion.reduced) fonduCarte(c); else chute(c, 1000, 15);
@@ -412,7 +414,7 @@ function paintDeck() {
       else { const a = top.animate([{ transform: top.style.transform }, { offset: .22, transform: 'translate(4px,-12px) rotate(0deg) scale(1.03)', easing: 'cubic-bezier(.5,0,.75,0)' }, { transform: 'translate(460px,-30px) rotate(12deg) scale(1.03)' }], { duration: 420, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' }); a.finished.then(() => top.remove(), () => top.remove()); }
     }
     for (const o of $$('.pc', bac)) { if (o === top) continue; const h = +o.dataset.h - 1; const de = o.style.transform; o.dataset.h = h; o.style.transform = pose(h); if (!motion.reduced && h <= 1) anime(o, [{ transform: de }, { transform: pose(h) }], { duration: 380, delay: 110, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
-    avant.classList.add('top'); avant.removeAttribute('aria-hidden'); avant.inert = false; avant.setAttribute('role', 'group'); avant.setAttribute('aria-label', `Carte postale : ${it.title}, ${it.artists[0]}`);
+    avant.classList.add('top'); avant.removeAttribute('aria-hidden'); avant.inert = false; avant.setAttribute('role', 'group'); avant.setAttribute('aria-label', `${_t("Carte postale : {0}, {1}", [it.title, it.artists[0]])}`);
     $('.face.f', avant)?.insertAdjacentHTML('beforeend', '<div class="pcprog"></div>'); swipe(avant);
     if (motion.reduced) fonduCarte(avant);
   } else {
@@ -457,9 +459,9 @@ const arc = (iso) => { const [x, y] = proj(GEO[iso][2], GEO[iso][1]), [hx, hy] =
 function decalage(iso) {
   const a = heureLocale(GEO[iso][4], GEO[iso][2]), b = heureLocale(DEPART.g[4], DEPART.g[2]);
   let d = (a.h * 60 + a.m) - (b.h * 60 + b.m); if (d > 720) d -= 1440; if (d < -720) d += 1440;
-  if (!d) return 'même heure que ' + DV();
+  if (!d) return ("" + _t("même heure que") + " ") + DV();
   const h = Math.floor(Math.abs(d) / 60), m = Math.abs(d) % 60;
-  return `${d > 0 ? '+' : '−'}${h} h${m ? String(m).padStart(2, '0') : ''} par rapport à ${DV()}`;
+  return `${_t("{0}{1} h{2} par rapport à {3}", [d > 0 ? '+' : '−', h, m ? String(m).padStart(2, '0') : '', DV()])}`;
 }
 let carnetSig = '';
 // la carte du vol, dans le carnet : cadrée sur le trajet, au format de son cadre (AR_V), jamais rognée
@@ -477,45 +479,45 @@ function paintCarnet() {
   const r = iso && arc(iso);
   // cadrage du trajet : boîte au format du cadre, la pulsation de la destination est un élément HTML posé en %
   const vb = r && (() => { const x0 = Math.min(r.hx, r.x) - 70, x1 = Math.max(r.hx, r.x) + 70, y0 = Math.min(r.hy, r.y, r.my) - 46, y1 = Math.max(r.hy, r.y) + 46, w = Math.max(300, x1 - x0, AR_V * (y1 - y0)), h = w / AR_V; return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h]; })();
-  const kmTx = g ? km(g[1], g[2]).toLocaleString('fr-FR') : '';
+  const kmTx = g ? km(g[1], g[2]).toLocaleString(LOC) : '';
   // sans destination : la carte du monde (port d'attache et escales déjà tamponnées) et de quoi choisir
   const monde = () => { const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]), w = MW * .92, h = w / AR_V, v = [(MW - w) / 2, Math.max(0, Math.min(MH - h, hy - h * .45)), w, h];
-    return `<section class="ac-blk ac-vol" aria-labelledby="acVolH"><h3 class="sr" id="acVolH">Prochain vol à choisir</h3>
-    <div class="ac-map" role="img" aria-label="Carte : ${pl(Object.keys(P0).length, 'pays').replace('payss', 'pays')} déjà visités depuis ${esc(DV())}">
+    return `<section class="ac-blk ac-vol" aria-labelledby="acVolH"><h3 class="sr" id="acVolH">${_t("Prochain vol à choisir")}</h3>
+    <div class="ac-map" role="img" aria-label="${_t("Carte : {0} déjà visités depuis {1}", [pl(Object.keys(P0).length, 'pays').replace('payss', 'pays'), esc(DV())])}">
       <svg viewBox="${v.map(x => x.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="ac-glb" d="${SPHERE}"/><path class="ac-land" d="${terre()}"/>
         ${Object.keys(P0).filter(i => GEO[i]).map(i => { const [x, y] = proj(GEO[i][2], GEO[i][1]); return `<circle class="ac-dst" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"/>`; }).join('')}
         <rect class="ac-home" x="${(hx - 7).toFixed(1)}" y="${(hy - 7).toFixed(1)}" width="14" height="14" rx="2"/></svg>
-      <span class="ac-lg">${esc(DV().toUpperCase())} · À CHOISIR</span><i class="ac-tp" aria-hidden="true"></i></div></section>`; };
-  const vol = !iso ? monde() : `<section class="ac-blk ac-vol" aria-labelledby="acVolH"><h3 class="sr" id="acVolH">Vol en cours, ${esc(DC())} → ${esc(g[3])}</h3>
-    <div class="ac-map" role="img" aria-label="Carte : vol de ${esc(DV())} vers ${esc(ville(iso))}, ${kmTx} km">
+      <span class="ac-lg">${_t("{0} · À CHOISIR", [esc(DV().toUpperCase())])}</span><i class="ac-tp" aria-hidden="true"></i></div></section>`; };
+  const vol = !iso ? monde() : `<section class="ac-blk ac-vol" aria-labelledby="acVolH"><h3 class="sr" id="acVolH">${_t("Vol en cours, {0} → {1}", [esc(DC()), esc(g[3])])}</h3>
+    <div class="ac-map" role="img" aria-label="${_t("Carte : vol de {0} vers {1}, {2} km", [esc(DV()), esc(ville(iso)), kmTx])}">
       <svg viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <path class="ac-glb" d="${SPHERE}"/><path class="ac-land" d="${terre()}"/><path class="ac-rt" d="${r.d}"/>
         <rect class="ac-home" x="${(r.hx - 6).toFixed(1)}" y="${(r.hy - 6).toFixed(1)}" width="12" height="12" rx="2"/><circle class="ac-dst" cx="${r.x.toFixed(1)}" cy="${r.y.toFixed(1)}" r="6"/>
         <g class="ac-av"><path d="M0 -11 1.6 -5 9 0 9 2 1.6 0 1.2 6 3.6 8 3.6 9.5 0 8.5 -3.6 9.5 -3.6 8 -1.2 6 -1.6 0 -9 2 -9 0 -1.6 -5z"/></g>
       </svg><i class="ac-ping" aria-hidden="true" style="left:${((r.x - vb[0]) / vb[2] * 100).toFixed(2)}%;top:${((r.y - vb[1]) / vb[3] * 100).toFixed(2)}%"></i>
-      <span class="ac-lg">${esc(DV().toUpperCase())} · ${kmTx} KM · ${esc(ville(iso).toUpperCase())}</span><i class="ac-tp" aria-hidden="true"></i></div></section>`;
+      <span class="ac-lg">${_t("{0} · {1} KM · {2}", [esc(DV().toUpperCase()), kmTx, esc(ville(iso).toUpperCase())])}</span><i class="ac-tp" aria-hidden="true"></i></div></section>`;
   const { h, m } = iso ? heureLocale(g[4], g[2]) : { h: 0, m: 0 };
   const esc_ = !iso ? '' : `<section class="ac-blk ac-esc" aria-labelledby="acEscH">
-    <div class="ac-eh">${hubHTML(h)}<div class="ac-et"><h3 class="ac-h" id="acEscH">Escale <span>· ${esc(continentDe(iso) || '')}</span></h3><p class="ac-pays">${esc(nomPays(iso))}</p><p class="ac-nx">${nxTxt()}</p></div>${tagHTML(g)}</div>
-    <dl class="ac-dl"><div><dt>Heure locale</dt><dd><span class="ac-clk">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}</span><small>${esc(decalage(iso))}</small></dd></div>
-      <div><dt>Météo</dt><dd>${A.wx ? `${A.wx.t} °C<small>${esc(A.wx.txt)}</small>` : '—'}</dd></div>
-      <div><dt>Station</dt><dd>${A.ix?.pays?.[iso]?.titres ? A.ix.pays[iso].titres.toLocaleString('fr-FR') + ' titres' : '—'}<small>musique locale</small></dd></div>
-      <div><dt>Passeport</dt><dd>${e ? (e.visites > 1 ? `${e.visites}<sup>e</sup> visite` : '1<sup>re</sup> visite') : 'première visite'}<small>${e ? pl(e.gardes || 0, 'carte', 'gardée') : ''}</small></dd></div></dl></section>`;
-  const hst = `<section class="ac-blk ac-hist" aria-labelledby="acHistH"><h3 class="ac-h" id="acHistH">Dernières escales <span>${pl(Object.keys(P0).length, 'pays').replace('payss', 'pays')}</span></h3>
-    ${hist.length ? `<ul class="ac-list">${hist.map(([i, x]) => `<li><button type="button" class="ac-go" data-ac-go="${i}" aria-label="Repartir pour ${esc(ville(i))}, ${esc(nomPays(i))}"><span class="ac-code" style="--c:${STAMP_C[hash(i) % STAMP_C.length]}">${esc(GEO[i][3])}</span><span class="ac-tx"><b>${esc(ville(i))}, ${esc(nomPays(i))}</b><small>${dtl(x.dernier || x.premier).replace(/ \d{4}$/, '')} · ${pl(x.visites || 1, 'visite')}${x.gardes ? ' · ♥ ' + x.gardes : ''}</small></span></button></li>`).join('')}</ul>`
-      : '<p class="ac-vide">Ton carnet est vierge : chaque escale y laissera un tampon.</p>'}</section>`;
-  el.innerHTML = `<div class="ac-hd"><h2 class="ac-ti">Carnet de voyage</h2><span>${iso ? 'VOL SL ' + (1000 + hash(iso) % 9000) : esc(DV().toUpperCase())}</span></div>${vol + esc_ + hst}`;
+    <div class="ac-eh">${hubHTML(h)}<div class="ac-et"><h3 class="ac-h" id="acEscH">${_t("Escale")} <span>· ${esc(_t(continentDe(iso) || ''))}</span></h3><p class="ac-pays">${esc(nomPays(iso))}</p><p class="ac-nx">${nxTxt()}</p></div>${tagHTML(g)}</div>
+    <dl class="ac-dl"><div><dt>${_t("Heure locale")}</dt><dd><span class="ac-clk">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}</span><small>${esc(decalage(iso))}</small></dd></div>
+      <div><dt>${_t("Météo")}</dt><dd>${A.wx ? `${A.wx.t} °C<small>${esc(A.wx.txt)}</small>` : '—'}</dd></div>
+      <div><dt>${_t("Station")}</dt><dd>${A.ix?.pays?.[iso]?.titres ? A.ix.pays[iso].titres.toLocaleString(LOC) + ' titres' : '—'}<small>${_t("musique locale")}</small></dd></div>
+      <div><dt>${_t("Passeport")}</dt><dd>${e ? (e.visites > 1 ? `${_t("{0}<sup>e</sup> visite", [e.visites])}` : `${_t("1<sup>re</sup> visite")}`) : _t("première visite")}<small>${e ? pl(e.gardes || 0, 'carte', 'gardée') : ''}</small></dd></div></dl></section>`;
+  const hst = `<section class="ac-blk ac-hist" aria-labelledby="acHistH"><h3 class="ac-h" id="acHistH">${_t("Dernières escales")} <span>${pl(Object.keys(P0).length, 'pays').replace('payss', 'pays')}</span></h3>
+    ${hist.length ? `<ul class="ac-list">${hist.map(([i, x]) => `<li><button type="button" class="ac-go" data-ac-go="${i}" aria-label="${_t("Repartir pour {0}, {1}", [esc(ville(i)), esc(nomPays(i))])}"><span class="ac-code" style="--c:${STAMP_C[hash(i) % STAMP_C.length]}">${esc(GEO[i][3])}</span><span class="ac-tx"><b>${esc(ville(i))}, ${esc(nomPays(i))}</b><small>${dtl(x.dernier || x.premier).replace(/ \d{4}$/, '')} · ${pl(x.visites || 1, 'visite')}${x.gardes ? ' · ♥ ' + x.gardes : ''}</small></span></button></li>`).join('')}</ul>`
+      : `<p class="ac-vide">${_t("Ton carnet est vierge : chaque escale y laissera un tampon.")}</p>`}</section>`;
+  el.innerHTML = `<div class="ac-hd"><h2 class="ac-ti">${_t("Carnet de voyage")}</h2><span>${iso ? ("" + _t("VOL SL") + " ") + (1000 + hash(iso) % 9000) : esc(DV().toUpperCase())}</span></div>${vol + esc_ + hst}`;
   // à gauche : le passeport posé sur le bureau (ouvre le livret), et les visas conseillés
   const peek = Object.entries(P0).filter(([i]) => GEO[i]).sort((a, b) => (b[1].dernier || 0) - (a[1].dernier || 0)).slice(0, 2);
   const np = Object.keys(P0).length;
-  if (cote) cote.innerHTML = `<button type="button" class="ac-ppt" data-ac-pass aria-label="Ouvrir le passeport (${np} pays, ${vz.length} visas)">${peek.map(([i], k) => `<i class="ac-peek" style="--c:${STAMP_C[hash(i) % STAMP_C.length]};top:${22 + k * 30}%" aria-hidden="true">${esc(GEO[i][3])}</i>`).join('')}
-      <span class="ac-ppin" aria-hidden="true">${CREST}<b>PASSEPORT</b><small>SILLONS · VOYAGEUR<br>${pl(np, 'pays').replace('payss', 'pays')} · ${pl(vz.length, 'visa')}</small><span class="ac-op">Ouvrir</span></span></button>
-    <section class="ac-blk ac-next" aria-labelledby="acNextH"><h3 class="ac-h" id="acNextH">Prochaines escales <span>visas</span></h3>
-    ${vz.length ? `<ul class="ac-list">${vz.slice(0, 4).map(v => `<li><button type="button" class="ac-go" data-ac-go="${v.iso}" aria-label="Embarquer pour ${esc(ville(v.iso))}, ${esc(nomPays(v.iso))}"><span class="ac-code" style="--c:${STAMP_C[hash(v.iso) % STAMP_C.length]}">${esc(GEO[v.iso][3])}</span><span class="ac-tx"><b>${esc(ville(v.iso))}, ${esc(nomPays(v.iso))}</b><small>${esc(v.nom ? v.nom + ' ' + v.raison : v.raison)}</small></span></button></li>`).join('')}</ul>`
-      : `<p class="ac-vide">${A.ix ? 'Les visas se préparent…' : 'Les visas reviendront avec le réseau.'}</p>`}</section>`;
+  if (cote) cote.innerHTML = `<button type="button" class="ac-ppt" data-ac-pass aria-label="${_t("Ouvrir le passeport ({0} pays, {1} visas)", [np, vz.length])}">${peek.map(([i], k) => `<i class="ac-peek" style="--c:${STAMP_C[hash(i) % STAMP_C.length]};top:${22 + k * 30}%" aria-hidden="true">${esc(GEO[i][3])}</i>`).join('')}
+      <span class="ac-ppin" aria-hidden="true">${_t("{0}<b>PASSEPORT</b>", [CREST])}<small>${_t("SILLONS · VOYAGEUR<br>{0} · {1}", [pl(np, 'pays').replace('payss', 'pays'), pl(vz.length, 'visa')])}</small><span class="ac-op">${_t("Ouvrir")}</span></span></button>
+    <section class="ac-blk ac-next" aria-labelledby="acNextH"><h3 class="ac-h" id="acNextH">${_t("Prochaines escales")} <span>${_t("visas")}</span></h3>
+    ${vz.length ? `<ul class="ac-list">${vz.slice(0, 4).map(v => `<li><button type="button" class="ac-go" data-ac-go="${v.iso}" aria-label="${_t("Embarquer pour {0}, {1}", [esc(ville(v.iso)), esc(nomPays(v.iso))])}"><span class="ac-code" style="--c:${STAMP_C[hash(v.iso) % STAMP_C.length]}">${esc(GEO[v.iso][3])}</span><span class="ac-tx"><b>${esc(ville(v.iso))}, ${esc(nomPays(v.iso))}</b><small>${esc(v.nom ? v.nom + ' ' + v.raison : v.raison)}</small></span></button></li>`).join('')}</ul>`
+      : `<p class="ac-vide">${A.ix ? _t("Les visas se préparent…") : _t("Les visas reviendront avec le réseau.")}</p>`}</section>`;
   // sous la carte : les cartes gardées ici, posées sur le sous-main
-  if (gd) gd.innerHTML = !iso ? '' : `<p class="ac-gl">Gardées ici<small>${gard.length} À ${esc(ville(iso).toUpperCase())}</small></p>${gard.length ? `<ul class="ac-pcs">${gard.slice(0, [4, 5, 6][lg]).map(x => { const c = coverUrl(x.cover); return `<li style="--r:${((hash(x.key) % 7) - 3) * .8}deg"><span class="ac-ph">${c ? `<img src="${esc(c)}" alt="" loading="lazy" decoding="async">` : `<i class="sc-${SCENES[hash(x.key) % SCENES.length]}"></i>`}</span><b>${esc(x.title)}</b><small>${esc((x.artists || []).join(', '))}</small></li>`; }).join('')}</ul>`
-    : '<p class="ac-vide">Garde une carte (♥) : elle se pose ici, avec ses voisines de voyage.</p>'}`;
+  if (gd) gd.innerHTML = !iso ? '' : `<p class="ac-gl">${_t("Gardées ici")}<small>${gard.length} À ${esc(ville(iso).toUpperCase())}</small></p>${gard.length ? `<ul class="ac-pcs">${gard.slice(0, [4, 5, 6][lg]).map(x => { const c = coverUrl(x.cover); return `<li style="--r:${((hash(x.key) % 7) - 3) * .8}deg"><span class="ac-ph">${c ? `<img src="${esc(c)}" alt="" loading="lazy" decoding="async">` : `<i class="sc-${SCENES[hash(x.key) % SCENES.length]}"></i>`}</span><b>${esc(x.title)}</b><small>${esc((x.artists || []).join(', '))}</small></li>`; }).join('')}</ul>`
+    : `<p class="ac-vide">${_t("Garde une carte (♥) : elle se pose ici, avec ses voisines de voyage.")}</p>`}`;
   paintFlight();
   // visas périmés (pays visité depuis) : on les recalcule une fois
   if (A.ix && (!visasMem || vz.length < visasMem.v.length)) visasConseilles().then(() => { carnetSig = ''; if (vis()) paintCarnet(); }).catch(() => { });
@@ -554,11 +556,11 @@ function act(a) {
   const it = (stationJoue() && current()) || A.pool[0];
   if (a === 'pass') { settle(); next(); return; }   // la carte suivante tombe dès que le titre change (paintDeck)
   if (a === 'keep' && it) {
-    if (profile.paused) { toast('Profil en pause (pour quelqu’un d’autre) : rien n’est gardé.'); return; }
+    if (profile.paused) { toast(_t("Profil en pause (pour quelqu’un d’autre) : rien n’est gardé.")); return; }
     const deja = getRate(it)?.r === 'like';
-    if (deja) { setRate(it, null); garder(it, false); toast('Carte rendue : retirée de tes J’aime.'); const ks = $('.kept-stamp', top); if (ks) { ks.classList.remove('on'); if (!motion.reduced) ks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out' }); } }
+    if (deja) { setRate(it, null); garder(it, false); toast(_t("Carte rendue : retirée de tes J’aime.")); const ks = $('.kept-stamp', top); if (ks) { ks.classList.remove('on'); if (!motion.reduced) ks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out' }); } }
     else {
-      setRate(it, 'like'); garder(it, true); tamponner(A.iso, 'gardes'); toast('Gardée · J’aime, tamponnée dans ton passeport.'); paintTicket();
+      setRate(it, 'like'); garder(it, true); tamponner(A.iso, 'gardes'); toast(_t("Gardée · J’aime, tamponnée dans ton passeport.")); paintTicket();
       if (top) { let d0 = 0; if (A.flipped) { retourner(top, false); d0 = 380; } else settle(); frapper(top, d0); }
     }
     $('#aKeep').setAttribute('aria-pressed', !deja);
@@ -607,20 +609,20 @@ function ordreDest() {
 }
 function termHTML() {
   return `<div class="a-term">
-    <div class="hd"><div><h2 id="aTermH">Départs</h2><p>${esc(DV().toUpperCase())} · TERMINAL SILLONS · <span class="aClock"></span></p></div><button type="button" class="x" data-close aria-label="Fermer le tableau">✕</button></div>
+    <div class="hd"><div><h2 id="aTermH">${_t("Départs")}</h2><p>${_t("{0} · TERMINAL SILLONS ·", [esc(DV().toUpperCase())])} <span class="aClock"></span></p></div><button type="button" class="x" data-close aria-label="${_t("Fermer le tableau")}">✕</button></div>
     <div class="wall" aria-hidden="true"><svg class="aMap" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet"><path class="glb" d="${SPHERE}"/><path class="land" d="${terre()}"/>
       <g class="dots"></g><path class="rt" d=""/><rect class="home" x="0" y="0" width="12" height="12" rx="2"/><circle class="dst" r="7"/></svg><i class="ping"></i>
-      <span class="lg">■ ${esc(DV().toUpperCase())}  ● DESTINATION</span></div>
-    <label class="srch"><span class="sr">Chercher une destination</span><input type="search" class="aQ" placeholder="Chercher une destination…" autocomplete="off"></label>
-    <div class="board" role="group" aria-label="Destinations"><div class="bh"><span>DESTINATION · VOL · PORTE</span><b>À L’HEURE</b></div><div class="rows"></div></div>
-    <div class="st"><span class="aGate"></span><b>EMBARQUEMENT</b></div>
-    <button type="button" class="boardbtn" data-board>${PLANE}<span class="aBoardTx">Choisis une destination</span></button>
+      <span class="lg">${_t("■ {0}  ● DESTINATION", [esc(DV().toUpperCase())])}</span></div>
+    <label class="srch"><span class="sr">${_t("Chercher une destination")}</span><input type="search" class="aQ" placeholder="${_t("Chercher une destination…")}" autocomplete="off"></label>
+    <div class="board" role="group" aria-label="${_t("Destinations")}"><div class="bh"><span>${_t("DESTINATION · VOL · PORTE")}</span>${_t("<b>À L’HEURE</b>")}</div><div class="rows"></div></div>
+    <div class="st"><span class="aGate"></span>${_t("<b>EMBARQUEMENT</b>")}</div>
+    <button type="button" class="boardbtn" data-board>${PLANE}<span class="aBoardTx">${_t("Choisis une destination")}</span></button>
   </div>`;
 }
 function rowsHTML() {
   const q = norm(filtre), L = ordreDest().filter(i => !q || norm(ville(i)).includes(q) || norm(nomPays(i)).includes(q));
-  return L.length ? L.map(i => `<button type="button" class="brow" data-iso="${i}" aria-pressed="${i === A.pick}" aria-label="${esc(ville(i))}, ${esc(nomPays(i))}, vol ${GEO[i][3]}, porte ${porte(i)}${passeport()[i] ? ', déjà visité' : ''}"><span aria-hidden="true">${cells(pad(ville(i), 11), 'dst')}${cells(pad(GEO[i][3], 3), 'era')}${cells(pad(porte(i), 2), 'gt')}</span></button>`).join('')
-    : '<p class="none">Aucune destination à ce nom.</p>';
+  return L.length ? L.map(i => `<button type="button" class="brow" data-iso="${i}" aria-pressed="${i === A.pick}" aria-label="${_t("{0}, {1}, vol {2}, porte {3}{4}", [esc(ville(i)), esc(nomPays(i)), GEO[i][3], porte(i), passeport()[i] ? _t(", déjà visité") : ''])}"><span aria-hidden="true">${cells(pad(ville(i), 11), 'dst')}${cells(pad(GEO[i][3], 3), 'era')}${cells(pad(porte(i), 2), 'gt')}</span></button>`).join('')
+    : `<p class="none">${_t("Aucune destination à ce nom.")}</p>`;
 }
 function paintBoard() {
   const host = term; if (!host || !A.ix) return;
@@ -642,7 +644,7 @@ function paintBoard() {
   choisir(A.pick || A.iso, host, true);
 }
 function choisir(iso, host, calme) {
-  if (!iso || !GEO[iso]) { host.querySelector('.aBoardTx').textContent = 'Choisis une destination'; host.querySelector('[data-board]').disabled = true; return; }
+  if (!iso || !GEO[iso]) { host.querySelector('.aBoardTx').textContent = _t("Choisis une destination"); host.querySelector('[data-board]').disabled = true; return; }
   A.pick = iso;
   $$('.brow', host).forEach(b => b.setAttribute('aria-pressed', b.dataset.iso === iso));
   const [x, y] = proj(GEO[iso][2], GEO[iso][1]), [hx, hy] = proj(DEPART.g[2], DEPART.g[1]);
@@ -652,9 +654,9 @@ function choisir(iso, host, calme) {
   host.querySelectorAll('.pt').forEach(c => c.classList.toggle('on', c.dataset.iso === iso));
   // la carte se cadre sur le trajet (téléphone) ; monde entier sur ordinateur
   if (!carnetVu()) { const x0 = Math.min(hx, x) - 70, x1 = Math.max(hx, x) + 70, y0 = Math.min(hy, y, my) - 40, y1 = Math.max(hy, y) + 40, w = Math.max(360, x1 - x0), hgt = Math.max(150, y1 - y0, w * .45); host.querySelector('.aMap').setAttribute('viewBox', `${((x0 + x1) / 2 - w / 2).toFixed(0)} ${((y0 + y1) / 2 - hgt / 2).toFixed(0)} ${w.toFixed(0)} ${hgt.toFixed(0)}`); }
-  host.querySelector('.aGate').textContent = `PORTE ${porte(iso)} · ${ville(iso).toUpperCase()} · ${km(GEO[iso][1], GEO[iso][2]).toLocaleString('fr-FR')} KM`;
+  host.querySelector('.aGate').textContent = `${_t("PORTE {0} · {1} · {2} KM", [porte(iso), ville(iso).toUpperCase(), km(GEO[iso][1], GEO[iso][2]).toLocaleString(LOC)])}`;
   const bt = host.querySelector('[data-board]'); bt.disabled = false;
-  host.querySelector('.aBoardTx').textContent = iso === A.iso && stationJoue() ? `Rester à ${ville(iso)}` : `Embarquer pour ${ville(iso)}`;
+  host.querySelector('.aBoardTx').textContent = iso === A.iso && stationJoue() ? `${_t("Rester à {0}", [ville(iso)])}` : `${_t("Embarquer pour {0}", [ville(iso)])}`;
   if (!calme) flap(host.querySelector(`.brow[data-iso="${iso}"]`), 400);
   requestAnimationFrame(() => pingTerm(host));
 }
@@ -724,7 +726,7 @@ async function visasConseilles() {
         s += W_D[v.d]; if (!best || v.d < best.d) best = { ...v, nom };
       }
       if (best) out.push({ iso, conseil: true, aff: s / Math.max(8, L.length), nom: best.nom,
-        raison: best.d === 0 ? `fait partie des artistes ${best.why}` : `${best.d === 1 ? 'est proche de' : 'gravite autour de'} ${best.via}, ${best.why}` });
+        raison: best.d === 0 ? `${_t("fait partie des artistes {0}", [best.why])}` : `${best.d === 1 ? _t("est proche de") : _t("gravite autour de")} ${best.via}, ${best.why}` });
     }
     // vérification sur le stock local des 6 meilleurs (artistes « pays »/« audience » de ailleurs/<iso>.json, le même
     // fichier que la station chargera) : l'affinité devient la part pondérée de SES artistes locaux proches de tes goûts
@@ -738,7 +740,7 @@ async function visasConseilles() {
       let sc = 0, best = null; // un artiste « audience » (très écouté là-bas, pas du pays) compte moitié
       for (const [id, [nom, w]] of arts) { const pk = dist.parK.get(kDe.get(id)); if (!pk || pk.d > 3) continue; sc += W_D[pk.d] * w; if (!best || pk.d + (1 - w) * 2 < best.d + (1 - best.w) * 2) best = { ...pk, nom, w }; }
       v.local = arts.size ? sc / Math.max(15, arts.size) : 0;
-      if (best) { v.nom = best.nom; v.ou = best.w < 1 ? 'très écouté là-bas' : 'artiste du pays'; v.raison = best.d === 0 ? `fait partie des artistes ${best.why}` : `${best.d === 1 ? 'est proche de' : 'gravite autour de'} ${best.via}, ${best.why}`; }
+      if (best) { v.nom = best.nom; v.ou = best.w < 1 ? _t("très écouté là-bas") : _t("artiste du pays"); v.raison = best.d === 0 ? `${_t("fait partie des artistes {0}", [best.why])}` : `${best.d === 1 ? _t("est proche de") : _t("gravite autour de")} ${best.via}, ${best.why}`; }
     }));
     cand.sort((a, b) => (b.local - a.local) || (b.aff - a.aff));
     const vus = new Set(), tri = [...cand.filter(v => !vus.has(continentDe(v.iso)) && vus.add(continentDe(v.iso))), ...cand];
@@ -751,17 +753,17 @@ async function visasConseilles() {
   for (const [nom, L] of conts) {
     if (out.length >= 3) break;
     const iso = L[hash(jour + nom) % Math.min(4, L.length)], vierge = !Object.keys(P0).some(i => continentDe(i) === nom);
-    out.push({ iso, conseil: false, raison: `station bien fournie (${A.ix.pays[iso].titres} titres locaux)${vierge ? ` · premier pas ${nom === 'Moyen-Orient' ? 'au' : 'en'} ${nom}` : ''}` });
+    out.push({ iso, conseil: false, raison: `${_t("station bien fournie ({0} titres locaux){1}", [A.ix.pays[iso].titres, vierge ? ` ${_t("· premier pas {0} {1}", [nom === 'Moyen-Orient' ? 'au' : 'en', _t(nom)])}` : ''])}` });
   }
   visasMem = { sig, v: out };
   return out;
 }
 const dtc = t => { if (!t) return '—'; const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}·${MOIS[d.getMonth()]}·${String(d.getFullYear()).slice(2)}`; };
-const dtl = t => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-const pl = (n, m, f = '') => `${n} ${m}${n > 1 ? 's' : ''}${f ? ' ' + f + (n > 1 ? 's' : '') : ''}`;
+const dtl = t => t ? new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const pl = (n, m, f = '') => { const p = x => /s$/.test(x) ? x : x + 's'; return tn(n, `{n} ${m}${f ? ' ' + f : ''}`, `{n} ${p(m)}${f ? ' ' + p(f) : ''}`); };   // clés « {n} visa|{n} visas » du dictionnaire
 /** Niveau d'activité d'un pays sur la carte : 0 jamais, 1 escale, 2 habitué, 3 coup de cœur (score = visites + 2 × gardées). */
 const niveau = e => { if (!e) return 0; const s = (e.visites || 1) + 2 * (e.gardes || 0); return s >= 8 ? 3 : s >= 3 ? 2 : 1; };
-const NIV = ['Pas encore', 'Escale', 'Habitué', 'Coup de cœur'];
+const NIV = [_t("Pas encore"), _t("Escale"), _t("Habitué"), _t("Coup de cœur")];
 const favori = P0 => Object.entries(P0).filter(([i, e]) => GEO[i] && e.gardes).sort((a, b) => (b[1].gardes - a[1].gardes) || ((b[1].visites || 0) - (a[1].visites || 0)))[0]?.[0] || null;
 const duMois = (P0) => { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return Object.entries(P0).filter(([i, e]) => GEO[i] && (e.premier || 0) >= m0).sort((a, b) => a[1].premier - b[1].premier).map(([i]) => i); };
 const CREST = `<svg class="pp-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M3 32h58M32 3c-9 8-9 50 0 58M32 3c9 8 9 50 0 58" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
@@ -776,8 +778,8 @@ const SIL = `<svg class="sil" viewBox="0 0 76 96" aria-hidden="true" focusable="
   <path d="M24 33c4-7 24-7 28 0M27 63c6 4 16 4 22 0" fill="none" stroke="#F2E5C6" stroke-opacity=".35" stroke-width="1"/></svg>`;
 // ---- livret : pages à tourner (double page sur ordinateur, page simple sur téléphone) ----
 // Rubriques ; chacune occupe une ou plusieurs pages selon la place (pagination mesurée, jamais de défilement).
-const SECT = [['idt', 'Titulaire'], ['vis', 'Visas'], ['map', 'Carte'], ['dfs', 'Défis'], ['tps', 'Tampons']];
-const MQ_DOUBLE = '(min-width:900px) and (min-height:560px)';
+const SECT = [['idt', _t("Titulaire")], ['vis', _t("Visas")], ['map', _t("Carte")], ['dfs', _t("Défis")], ['tps', _t("Tampons")]];
+const MQ_DOUBLE = _t("(min-width:900px) and (min-height:560px)");
 const B = { mode: 'p', views: [], vi: 0, T: null, carte: null, vu: 0, S: [], cle: '', mem: null, tot: 0 };
 const COVER = { cover: true };
 const pages$ = () => $$('.pp-book > .pp-pg[data-s]', pass);
@@ -802,7 +804,7 @@ function carteHTML(P0, fav, neufs) {
       <path class="selp" d=""/><path class="glb" d="${SPHERE}"/></svg></div>
     <div class="pp-pins" aria-hidden="true">${pointsCarte(P0).map(p => `<i class="pin n${p.n}${neufs.includes(p.i) ? ' neuf' : ''}${fav === p.i ? ' fav' : ''}" data-iso="${p.i}" data-x="${p.x.toFixed(1)}" data-y="${p.y.toFixed(1)}"><b>${esc(nomPays(p.i))}</b></i>`).join('')}
       <i class="pin home" data-x="${(hx - MAPVB[0]).toFixed(1)}" data-y="${(hy - MAPVB[1]).toFixed(1)}"><b>${esc(DV())}</b></i></div>
-    <div class="pp-zm"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer">−</button><button type="button" data-z="0" aria-label="Recentrer la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
+    <div class="pp-zm"><button type="button" data-z="1" aria-label="${_t("Zoomer")}">+</button><button type="button" data-z="-1" aria-label="${_t("Dézoomer")}">−</button><button type="button" data-z="0" aria-label="${_t("Recentrer la carte")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
 }
 /**
  * Carte vivante : zoom (pincer, molette, + / −, double-clic), déplacement (glisser, flèches), recentrer.
@@ -920,18 +922,18 @@ function carteVive(box, P0, onSel) {
   return { choisir, recentrer, fini: () => ro.disconnect(), M };
 }
 function selHTML(iso, P0) {
-  if (!iso) return `<p class="pp-selv">Touche un pays de la carte ou un de tes pays pour voir sa fiche.</p>`;
+  if (!iso) return `<p class="pp-selv">${_t("Touche un pays de la carte ou un de tes pays pour voir sa fiche.")}</p>`;
   const e = P0[iso], n = niveau(e), t = A.ix?.pays?.[iso]?.titres;
-  return `<span class="sw n${n}" aria-hidden="true"></span><div class="pp-selt"><b>${esc(nomPays(iso))}</b><span>${e ? `${NIV[n]} · ${pl(e.visites || 1, 'visite')}${e.gardes ? ` · ♥ ${e.gardes}` : ''}` : `${esc(ville(iso))} · pas encore visité${t ? ` · ${t} titres` : ''}`}</span></div>
-    <button type="button" class="pp-sf" data-fiche="${iso}">Fiche</button><button type="button" class="pp-sg" data-go="${iso}" aria-label="${e ? 'Y retourner' : 'Embarquer pour ' + esc(ville(iso))}">${PLANE}</button>`;
+  return `<span class="sw n${n}" aria-hidden="true"></span><div class="pp-selt"><b>${esc(nomPays(iso))}</b><span>${e ? `${NIV[n]} · ${pl(e.visites || 1, 'visite')}${e.gardes ? ` · ♥ ${e.gardes}` : ''}` : `${_t("{0} · pas encore visité{1}", [esc(ville(iso)), t ? ` ${_t("· {0} titres", [t])}` : ''])}`}</span></div>
+    <button type="button" class="pp-sf" data-fiche="${iso}">${_t("Fiche")}</button><button type="button" class="pp-sg" data-go="${iso}" aria-label="${e ? _t("Y retourner") : ("" + _t("Embarquer pour") + " ") + esc(ville(iso))}">${PLANE}</button>`;
 }
 function visaHTML(v) {
   const i = v.iso, g = GEO[i], c = STAMP_C[hash(i) % STAMP_C.length];
   return `<li class="pp-visa" style="--c:${c}">
-    <div class="vb"><span class="vh">${v.conseil ? 'VISA CONSEILLÉ' : 'VISA DU JOUR'} · N° ${String(hash(i + 'v') % 90000 + 10000)}</span><b${nomPays(i).length > 20 ? ' class="xl"' : nomPays(i).length > 12 ? ' class="lg"' : ''}>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span></div>
-    <button type="button" class="vgo" data-go="${i}" aria-label="Embarquer pour ${esc(g[0])}, ${esc(nomPays(i))}">${PLANE}Embarquer</button>
-    <p>${v.conseil ? `Proche de ce que tu aimes : <em>${esc(v.nom)}</em>, ${esc(v.ou || 'au Top 50 du pays')}, ${esc(v.raison)}.` : `Pour voir du pays : <em>${esc(v.raison)}</em>.`}</p>
-    <i class="slot" aria-hidden="true">À<br>TAMPON-<br>NER</i>
+    <div class="vb"><span class="vh">${v.conseil ? _t("VISA CONSEILLÉ") : _t("VISA DU JOUR")} · N° ${String(hash(i + 'v') % 90000 + 10000)}</span><b${nomPays(i).length > 20 ? ' class="xl"' : nomPays(i).length > 12 ? ' class="lg"' : ''}>${esc(nomPays(i))}</b><span class="vc">${esc(g[0].toUpperCase())} · ${esc(g[3])} · ${esc(continentDe(i) || '')}</span></div>
+    <button type="button" class="vgo" data-go="${i}" aria-label="${_t("Embarquer pour {0}, {1}", [esc(g[0]), esc(nomPays(i))])}">${_t("{0}Embarquer", [PLANE])}</button>
+    <p>${v.conseil ? `${_t("Proche de ce que tu aimes : <em>{0}</em>, {1}, {2}.", [esc(v.nom), esc(v.ou || _t("au Top 50 du pays")), esc(v.raison)])}` : `${_t("Pour voir du pays : <em>{0}</em>.", [esc(v.raison)])}`}</p>
+    <i class="slot" aria-hidden="true">${_t("À<br>TAMPON-<br>NER</i>")}
   </li>`;
 }
 function defisHTML(P0, D) {
@@ -941,8 +943,8 @@ function defisHTML(P0, D) {
     const proch = dispo.filter(i => !P0[i] && i !== DEPART.iso).sort((a, b) => (A.ix.pays[b].titres || 0) - (A.ix.pays[a].titres || 0))[hash(new Date().toDateString() + nom) % 3] || dispo.find(i => !P0[i]);
     return `<li class="pp-def${ok ? ' ok' : ''}">
       <div class="dt"><b>${esc(nom)}</b></div>
-      <div class="dl2"><span class="dots" role="img" aria-label="${Math.min(vus, but)} sur ${but}">${Array.from({ length: but }, (_, k) => `<i class="${k < vus ? 'on' : ''}"></i>`).join('')}</span><span class="dn">${Math.min(vus, but)}/${but} pays${ok && vus < dispo.length ? ` · ${vus}/${dispo.length}` : ''}</span></div>
-      ${ok ? `<i class="medal" aria-label="Défi ${esc(nom)} réussi">✦<br>${esc(nom.toUpperCase())}<br>VALIDÉ</i>` : proch ? `<button type="button" class="dgo" data-go="${proch}" aria-label="Prochaine escale en ${esc(nom)} : ${esc(ville(proch))}, ${esc(nomPays(proch))}">${esc(ville(proch))} ›</button>` : ''}
+      <div class="dl2"><span class="dots" role="img" aria-label="${_t("{0} sur {1}", [Math.min(vus, but), but])}">${Array.from({ length: but }, (_, k) => `<i class="${k < vus ? 'on' : ''}"></i>`).join('')}</span><span class="dn">${Math.min(vus, but)}/${but} pays${ok && vus < dispo.length ? ` · ${vus}/${dispo.length}` : ''}</span></div>
+      ${ok ? `<i class="medal" aria-label="${_t("Défi {0} réussi", [esc(nom)])}">${_t("✦<br>{0}<br>VALIDÉ</i>", [esc(nom.toUpperCase())])}` : proch ? `<button type="button" class="dgo" data-go="${proch}" aria-label="${_t("Prochaine escale en {0} : {1}, {2}", [esc(nom), esc(ville(proch)), esc(nomPays(proch))])}">${esc(ville(proch))} ›</button>` : ''}
     </li>`;
   }).filter(Boolean);
 }
@@ -951,7 +953,7 @@ function defisHTML(P0, D) {
 function nouvellePage(S, k) {
   const s = document.createElement('section');
   s.className = `pp-pg pp-${S.id} at-r`; s.dataset.s = S.id; s.dataset.k = k; s.dataset.t = S.t; s.setAttribute('role', 'region');
-  s.innerHTML = `<div class="pp-in">${k ? `<h3 class="pp-h">${S.t} <small>suite</small></h3>` : S.head}${S.list || ''}</div><span class="pp-no" aria-hidden="true"></span>`;
+  s.innerHTML = `<div class="pp-in">${k ? `<h3 class="pp-h">${S.t} <small>${_t("suite")}</small></h3>` : S.head}${S.list || ''}</div><span class="pp-no" aria-hidden="true"></span>`;
   $('.pp-book', pass).appendChild(s);
   return [s, S.list ? $('.pp-in', s).lastElementChild : $('.pp-in', s)];
 }
@@ -975,8 +977,8 @@ function paginer() {
     // cases « VISA » libres : on remplit la dernière page de tampons
     if (S.vide) for (let j = 0; j < 30; j++) { box.insertAdjacentHTML('beforeend', S.vide); if (deborde(el)) { box.lastElementChild.remove(); break; } }
   }
-  const blanc = () => { const s = document.createElement('section'); s.className = 'pp-pg pp-blank'; s.dataset.s = 'blank'; s.dataset.k = 0; s.dataset.t = 'Page libre'; s.setAttribute('role', 'region');
-    s.innerHTML = `<div class="pp-in"><span class="bl" aria-hidden="true">${CREST}<b>VISAS</b></span></div><span class="pp-no" aria-hidden="true"></span>`; $('.pp-book', pass).appendChild(s); return s; };
+  const blanc = () => { const s = document.createElement('section'); s.className = 'pp-pg pp-blank'; s.dataset.s = 'blank'; s.dataset.k = 0; s.dataset.t = _t("Page libre"); s.setAttribute('role', 'region');
+    s.innerHTML = `<div class="pp-in"><span class="bl" aria-hidden="true">${_t("{0}<b>VISAS</b>", [CREST])}</span></div><span class="pp-no" aria-hidden="true"></span>`; $('.pp-book', pass).appendChild(s); return s; };
   const map = pg$('map'), im = out.indexOf(map);
   if (B.mode === 'd') {
     const av = out.slice(0, im), ap = out.slice(im + 1);
@@ -990,7 +992,7 @@ function paginer() {
   for (const v of B.views) for (const el of v) { const a = n, b = B.mode === 'd' && v.length === 1 ? n + 1 : n; n = b + 1; el._no = [a, b]; }
   B.tot = n - 1;
   for (const v of B.views) for (const el of v) { const [a, b] = el._no;
-    el.setAttribute('aria-label', `${el.dataset.t}${+el.dataset.k ? ' (suite)' : ''}, ${a === b ? `page ${a}` : `pages ${a} et ${b}`} sur ${B.tot}`);
+    el.setAttribute('aria-label', `${_t("{0}{1}, {2} sur {3}", [el.dataset.t, +el.dataset.k ? ' (suite)' : '', a === b ? `page ${a}` : `${_t("pages {0} et {1}", [a, b])}`, B.tot])}`);
     $('.pp-no', el).textContent = a === b ? `— ${a} —` : `— ${a} · ${b} —`; }
   // on reste sur la même page (ou la dernière de la même rubrique)
   let vi = 0;
@@ -1040,7 +1042,7 @@ function preparer(from, to) {
       const pc = document.createElement('div'); pc.className = 'pp-pc ' + nom;
       // la bande déborde d'1 px vers la bande suivante (pas de jour entre bandes) : à droite pour le recto, à gauche
       // pour le verso (retourné, ce débord se retrouve lui aussi côté bande suivante et jamais sur le dos du livret)
-      const x0 = nom === 'b' ? ' + 1px' : '';
+      const x0 = nom === 'b' ? (" " + _t("+ 1px") + "") : '';
       const fc = face(v, side, verso); fc.style.cssText = `display:block;left:calc(${-dec} * (100% - 1px)${x0});width:calc(${NB} * (100% - 1px))`;
       pc.appendChild(fc); O[nom + k] = pc; const pl = O['s' + nom + k] = ombre(pc, 'pl'); pl.style.cssText = `right:auto;left:calc(${-dec} * (100% - 1px)${x0});width:calc(${NB} * (100% - 1px))`; bd.appendChild(pc); // reflet : un seul dégradé continu découpé entre les bandes (pas de rayures)
     }
@@ -1099,7 +1101,7 @@ function poser(vi) {
   B.vi = vi; const v = B.views[vi]; B.mem = [v[0].dataset.s, +v[0].dataset.k];
   for (const el of $$('.pp-book > .pp-pg[data-s]', pass)) el.classList.toggle('cur', v.includes(el));
   const a = v[0]._no[0], b = v[v.length - 1]._no[1], carte = v.some(el => el.dataset.s === 'map');
-  $('.pp-ind', pass).innerHTML = (a === b ? `Page ${a} sur ${B.tot}` : `Pages ${a}–${b} sur ${B.tot}`) + (carte ? '<small>glisse ici pour tourner</small>' : '');
+  $('.pp-ind', pass).innerHTML = (a === b ? `${_t("Page {0} sur {1}", [a, B.tot])}` : `${_t("Pages {0}–{1} sur {2}", [a, b, B.tot])}`) + (carte ? `<small>${_t("glisse ici pour tourner")}</small>` : '');
   for (const t of $$('[data-tab]', pass)) { if (v.some(el => el.dataset.s === t.dataset.tab)) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }
   const pr = $('.pp-prev', pass), nx = $('.pp-next', pass), foc = document.activeElement;
   pr.disabled = vi === 0; nx.disabled = vi === B.views.length - 1;
@@ -1147,11 +1149,11 @@ function openDepart(from) {
   const L = Object.keys(GEO).sort((a, b) => GEO[a][0].localeCompare(GEO[b][0], 'fr'));
   depsh.innerHTML = `<div class="fb" data-fclose aria-hidden="true"></div>
     <div class="fc" style="--c:#14315C">
-      <button type="button" class="x" data-fclose aria-label="Fermer sans changer">✕</button>
-      <span class="fk">PORT D’ATTACHE</span><h3 id="ppDepH">D’où pars-tu ?</h3>
-      <p class="fcity">Les distances, les vols et ta carte partent d’ici.</p>
-      <input type="search" class="dq" placeholder="Ville ou pays…" aria-label="Chercher une ville ou un pays" autocomplete="off" data-autofocus>
-      <ul class="dl" aria-label="Villes">${L.map(i => `<li><button type="button" data-dep="${i}" aria-pressed="${i === DEPART.iso}"><b>${esc(GEO[i][0])}</b><span>${esc(nomPays(i))}</span></button></li>`).join('')}</ul>
+      <button type="button" class="x" data-fclose aria-label="${_t("Fermer sans changer")}">✕</button>
+      <span class="fk">${_t("PORT D’ATTACHE")}</span><h3 id="ppDepH">${_t("D’où pars-tu ?")}</h3>
+      <p class="fcity">${_t("Les distances, les vols et ta carte partent d’ici.")}</p>
+      <input type="search" class="dq" placeholder="${_t("Ville ou pays…")}" aria-label="${_t("Chercher une ville ou un pays")}" autocomplete="off" data-autofocus>
+      <ul class="dl" aria-label="${_t("Villes")}">${L.map(i => `<li><button type="button" data-dep="${i}" aria-pressed="${i === DEPART.iso}"><b>${esc(GEO[i][0])}</b><span>${esc(nomPays(i))}</span></button></li>`).join('')}</ul>
     </div>`;
   openLayer(depsh, from);
 }
@@ -1160,7 +1162,7 @@ function visasPrets(V) {
   const S = B.S.find(s => s.id === 'vis'); if (!S) return;
   if (!V.some(x => x.conseil)) S.head = S.head.replace(/<p class="pp-sub">.*<\/p>/, '<p class="pp-sub">Des pays où tu n’es jamais allé, variés et bien fournis. Note ou suis des artistes : les visas suivront tes goûts.</p>');
   S.list = '<ul class="pp-visas"></ul>';
-  S.items = V.length ? V.map(visaHTML) : ['<li class="pp-wait">Tous les visas sont tamponnés : tu as fait le tour du monde.</li>'];
+  S.items = V.length ? V.map(visaHTML) : [`<li class="pp-wait">${_t("Tous les visas sont tamponnés : tu as fait le tour du monde.")}</li>`];
 }
 // ---- photo du titulaire : Spotify (si connecté) > compte Google (nuage) > silhouette gravée ----
 // Cache léger sillons.app.spPhoto = { url, t } : l'image de profil Spotify, redemandée au plus une fois par jour.
@@ -1253,49 +1255,49 @@ function openPasseport(from) {
   const g = L.reduce((s, [, e]) => s + (e.gardes || 0), 0), v = L.reduce((s, [, e]) => s + (e.visites || 0), 0);
   const kmTot = L.reduce((s, [i, e]) => s + km(GEO[i][1], GEO[i][2]) * (e.visites || 1), 0);
   const fav = favori(P0), neufs = duMois(P0), FORMES = ['rond', 'rect', 'ovale', 'hexa'];
-  const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' });
+  const mois = new Date().toLocaleDateString(LOC, { month: 'long' });
   const tes = [...L].sort((a, b) => (niveau(b[1]) - niveau(a[1])) || ((b[1].dernier || 0) - (a[1].dernier || 0)));
-  const u = NU.user, nom = (u?.nom || '').trim().split(/\s+/)[0] || 'Toi';
+  const u = NU.user, nom = (u?.nom || '').trim().split(/\s+/)[0] || _t("Toi");
   const photo = photoHTML();
   B.S = [
-    { id: 'idt', t: 'Titulaire', head: `<h3 class="pp-h">Titulaire</h3><span class="wm" aria-hidden="true">${CREST}</span>`, items: [
+    { id: 'idt', t: _t("Titulaire"), head: `<h3 class="pp-h">${_t("Titulaire")}</h3><span class="wm" aria-hidden="true">${CREST}</span>`, items: [
       `<div class="idg"><div class="ph" aria-hidden="true">${SIL}${photo}<i class="sc"></i></div><dl>
-        <div><dt>Nom</dt><dd>${esc(nom.toUpperCase())}</dd></div><div><dt>Délivré le</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
-        <div class="dep"><dt>Port d’attache</dt><dd><span class="depv">${esc(DV())}</span><button type="button" class="pp-chg" aria-haspopup="dialog" aria-label="Changer de port d’attache, actuellement ${esc(DV())}"><span>Changer</span></button></dd></div></dl></div>`,
-      `<dl class="pp-st"><div><dt>Pays</dt><dd>${L.length}<small>/${D.length}</small></dd></div><div><dt>Escales</dt><dd>${v}</dd></div><div><dt>Gardées</dt><dd>${g}</dd></div><div><dt>Km de vol</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + 'k' : kmTot.toLocaleString('fr-FR')}</dd></div></dl>`,
+        <div><dt>${_t("Nom")}</dt><dd>${esc(nom.toUpperCase())}</dd></div><div><dt>${_t("Délivré le")}</dt><dd>${L.length ? dtc(L[0][1].premier) : dtc(Date.now())}</dd></div>
+        <div class="dep"><dt>${_t("Port d’attache")}</dt><dd><span class="depv">${esc(DV())}</span><button type="button" class="pp-chg" aria-haspopup="dialog" aria-label="${_t("Changer de port d’attache, actuellement {0}", [esc(DV())])}"><span>${_t("Changer")}</span></button></dd></div></dl></div>`,
+      `<dl class="pp-st"><div><dt>${_t("Pays")}</dt><dd>${L.length}<small>/${D.length}</small></dd></div><div><dt>${_t("Escales")}</dt><dd>${v}</dd></div><div><dt>${_t("Gardées")}</dt><dd>${g}</dd></div><div><dt>${_t("Km de vol")}</dt><dd>${kmTot >= 1e4 ? Math.round(kmTot / 1e3) + 'k' : kmTot.toLocaleString(LOC)}</dd></div></dl>`,
       ...(L.length ? [
-        `<div class="pp-hl fav"><small>Pays favori</small>${fav ? `<button type="button" data-fiche="${fav}"><b>★ ${esc(nomPays(fav))}</b><span>${pl(P0[fav].gardes, 'carte', 'gardée')}</span></button>` : '<p>Garde des cartes : le pays qui en a le plus devient ton favori.</p>'}</div>`,
-        `<div class="pp-hl neufs"><small>Découvertes de ${esc(mois)}</small>${neufs.length ? `<ul>${neufs.map(i => `<li><button type="button" data-fiche="${i}">${esc(nomPays(i))}</button></li>`).join('')}</ul>` : '<p>Aucun nouveau pays ce mois-ci : un visa t’attend page suivante.</p>'}</div>`,
-      ] : [`<div class="pp-new"><p>Ton passeport est vierge. Chaque pays écouté dans Ailleurs y laisse un tampon, colore sa carte et fait avancer tes défis.</p><button type="button" class="pp-cta" data-aller="vis">Choisir un premier visa ›</button></div>`]),
-      { opt: true, h: `<p class="mrz" aria-hidden="true">P&lt;SLN${esc(pad(DV(), 9).replace(/ /g, '<'))}&lt;&lt;${esc(norm(nom).toUpperCase().slice(0, 8))}&lt;&lt;&lt;${String(L.length).padStart(3, '0')}&lt;${String(g).padStart(4, '0')}&lt;&lt;</p>` },
+        `<div class="pp-hl fav"><small>${_t("Pays favori")}</small>${fav ? `<button type="button" data-fiche="${fav}"><b>★ ${esc(nomPays(fav))}</b><span>${pl(P0[fav].gardes, 'carte', 'gardée')}</span></button>` : `<p>${_t("Garde des cartes : le pays qui en a le plus devient ton favori.")}</p>`}</div>`,
+        `<div class="pp-hl neufs"><small>${_t("Découvertes de {0}", [esc(mois)])}</small>${neufs.length ? `<ul>${neufs.map(i => `<li><button type="button" data-fiche="${i}">${esc(nomPays(i))}</button></li>`).join('')}</ul>` : `<p>${_t("Aucun nouveau pays ce mois-ci : un visa t’attend page suivante.")}</p>`}</div>`,
+      ] : [`<div class="pp-new"><p>${_t("Ton passeport est vierge. Chaque pays écouté dans Ailleurs y laisse un tampon, colore sa carte et fait avancer tes défis.")}</p><button type="button" class="pp-cta" data-aller="vis">${_t("Choisir un premier visa ›")}</button></div>`]),
+      { opt: true, h: `<p class="mrz" aria-hidden="true">${_t("P&lt;SLN{0}&lt;&lt;{1}&lt;&lt;&lt;{2}&lt;{3}&lt;&lt;", [esc(pad(DV(), 9).replace(/ /g, '<')), esc(norm(nom).toUpperCase().slice(0, 8)), String(L.length).padStart(3, '0'), String(g).padStart(4, '0')])}</p>` },
     ] },
-    { id: 'vis', t: 'Visas', head: `<h3 class="pp-h">Visas</h3><p class="pp-sub">Des pays où tu n’es jamais allé, choisis d’après tes goûts. Embarque : le visa est tamponné.</p>`, list: '<ul class="pp-visas" aria-busy="true"></ul>',
-      items: ['<li class="pp-wait">Le consulat étudie ton dossier…</li>'] },
+    { id: 'vis', t: _t("Visas"), head: `<h3 class="pp-h">${_t("Visas")}</h3><p class="pp-sub">${_t("Des pays où tu n’es jamais allé, choisis d’après tes goûts. Embarque : le visa est tamponné.")}</p>`, list: '<ul class="pp-visas" aria-busy="true"></ul>',
+      items: [`<li class="pp-wait">${_t("Le consulat étudie ton dossier…")}</li>`] },
     { id: 'map' },
-    { id: 'dfs', t: 'Défis', head: `<h3 class="pp-h">Défis <small>5 pays par continent = 1 tampon</small></h3>`, list: '<ul class="pp-defis"></ul>', items: defisHTML(P0, D) },
-    { id: 'tps', t: 'Tampons', head: `<h3 class="pp-h">Tampons d’entrée</h3>${L.length ? '' : '<p class="pp-sub">Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.</p>'}`, list: '<div class="page" role="list"></div>',
-      vide: '<i class="empty" aria-hidden="true">VISA</i>',
+    { id: 'dfs', t: _t("Défis"), head: `<h3 class="pp-h">${_t("Défis")} <small>${_t("5 pays par continent = 1 tampon")}</small></h3>`, list: '<ul class="pp-defis"></ul>', items: defisHTML(P0, D) },
+    { id: 'tps', t: _t("Tampons"), head: `<h3 class="pp-h">${_t("Tampons d’entrée")}</h3>${L.length ? '' : `<p class="pp-sub">${_t("Pas encore de tampon : chaque destination se tamponne ici, avec la date et tes cartes gardées.")}</p>`}`, list: '<div class="page" role="list"></div>',
+      vide: `<i class="empty" aria-hidden="true">${_t("VISA</i>")}`,
       items: L.map(([i, e]) => { const h = hash(i), f = FORMES[h % FORMES.length], rot = (h % 25) - 12;
-        return `<button type="button" role="listitem" class="tp ${f}" data-fiche="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${esc(nomPays(i))} : première visite le ${new Date(e.premier || Date.now()).toLocaleDateString('fr-FR')}, ${pl(e.visites || 1, 'visite')}, ${pl(e.gardes || 0, 'carte', 'gardée')}. Ouvrir la fiche">
-          <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dtc(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }) },
+        return `<button type="button" role="listitem" class="tp ${f}" data-fiche="${i}" style="--c:${STAMP_C[h % STAMP_C.length]};--r:${rot}deg" aria-label="${_t("{0} : première visite le {1}, {2}, {3}. Ouvrir la fiche", [esc(nomPays(i)), new Date(e.premier || Date.now()).toLocaleDateString(LOC), pl(e.visites || 1, 'visite'), pl(e.gardes || 0, 'carte', 'gardée')])}">
+          <small>${esc(ville(i).toUpperCase())}</small><b>${esc(GEO[i][3])}</b><em>${dtc(e.premier)}</em><span>${e.gardes ? '♥ ' + e.gardes : _t("ENTRÉE")}${(e.visites || 1) > 1 ? ' · ×' + e.visites : ''}</span></button>`; }) },
   ];
   const V0 = visasMem?.v; if (V0) visasPrets(V0);
   B.carte?.fini(); B.carte = null;
   pass.innerHTML = `<div class="pp-dim" data-close aria-hidden="true"></div>
   <div class="pp-stage">
-    <header class="pp-top">${CREST}<h2 id="aPassH">Passeport musical</h2><button type="button" class="x" data-close aria-label="Fermer le passeport">✕</button></header>
-    <nav class="pp-tabs" aria-label="Marque-pages du passeport">${SECT.map(([id, t], k) => `<button type="button" data-tab="${id}" style="--k:${k}">${t}</button>`).join('')}</nav>
-    <div class="pp-desk"><div class="pp-book" tabindex="-1" data-autofocus aria-roledescription="livret" aria-label="Passeport, tourne les pages avec les flèches ou en glissant">
-      <section class="pp-pg pp-cvp at-r" aria-hidden="true"><div class="pp-in">${CREST}<b>PASSEPORT<br>MUSICAL</b><span>SILLONS</span><small>LIBRE CIRCULATION DES ÉCOUTES</small></div><span class="pp-no"></span></section>
-      <section class="pp-pg pp-map" data-s="map" data-k="0" data-t="Carte" role="region"><div class="pp-in"><div class="pp-mh"><h3 class="pp-h">Carte de tes écoutes</h3><span>${L.length ? `${L.length} pays sur ${D.length}` : `${D.length} stations ouvertes`}</span></div>
-        <div class="pp-mapbox" tabindex="0" role="group" aria-label="Planisphère : ${L.length} pays visités" aria-describedby="ppMapAide">${carteHTML(P0, fav, neufs)}<i class="pli" aria-hidden="true"></i></div>
-        <p id="ppMapAide" class="sr">Glisse pour déplacer la carte, pince ou utilise la molette pour zoomer. Au clavier : flèches pour déplacer, plus et moins pour zoomer, zéro pour recentrer. Pour tourner la page, glisse sur la marge ou la barre du bas.</p>
+    <header class="pp-top">${CREST}<h2 id="aPassH">${_t("Passeport musical")}</h2><button type="button" class="x" data-close aria-label="${_t("Fermer le passeport")}">✕</button></header>
+    <nav class="pp-tabs" aria-label="${_t("Marque-pages du passeport")}">${SECT.map(([id, t], k) => `<button type="button" data-tab="${id}" style="--k:${k}">${t}</button>`).join('')}</nav>
+    <div class="pp-desk"><div class="pp-book" tabindex="-1" data-autofocus aria-roledescription="${_t("livret")}" aria-label="${_t("Passeport, tourne les pages avec les flèches ou en glissant")}">
+      <section class="pp-pg pp-cvp at-r" aria-hidden="true"><div class="pp-in">${_t("{0}<b>PASSEPORT<br>MUSICAL</b>", [CREST])}<span>${_t("SILLONS")}</span><small>${_t("LIBRE CIRCULATION DES ÉCOUTES")}</small></div><span class="pp-no"></span></section>
+      <section class="pp-pg pp-map" data-s="map" data-k="0" data-t="Carte" role="region"><div class="pp-in"><div class="pp-mh"><h3 class="pp-h">${_t("Carte de tes écoutes")}</h3><span>${L.length ? `${_t("{0} pays sur {1}", [L.length, D.length])}` : `${_t("{0} stations ouvertes", [D.length])}`}</span></div>
+        <div class="pp-mapbox" tabindex="0" role="group" aria-label="${_t("Planisphère : {0} pays visités", [L.length])}" aria-describedby="ppMapAide">${carteHTML(P0, fav, neufs)}<i class="pli" aria-hidden="true"></i></div>
+        <p id="ppMapAide" class="sr">${_t("Glisse pour déplacer la carte, pince ou utilise la molette pour zoomer. Au clavier : flèches pour déplacer, plus et moins pour zoomer, zéro pour recentrer. Pour tourner la page, glisse sur la marge ou la barre du bas.")}</p>
         <div class="pp-sel" aria-live="polite">${selHTML(null, P0)}</div>
-        <div class="pp-tes"><small id="ppTesH">Tes pays</small>${tes.length ? `<ul aria-labelledby="ppTesH">${tes.map(([i, e]) => `<li><button type="button" data-pick="${i}" aria-pressed="false"><i class="sw n${niveau(e)}" aria-hidden="true"></i>${esc(nomPays(i))}</button></li>`).join('')}</ul>` : `<p>Pas encore de pays : les pays clairs ont une station ouverte, touche-en un puis embarque.</p>`}</div>
-        <ul class="pp-lg" aria-label="Légende">${[0, 1, 2, 3].map(n => `<li><i class="sw n${n}" aria-hidden="true"></i>${n ? NIV[n] : 'Station ouverte'}</li>`).join('')}<li><i class="sw neuf" aria-hidden="true"></i>Nouveau ce mois</li><li><i class="sw home" aria-hidden="true"></i>${esc(DV())}</li></ul>
+        <div class="pp-tes"><small id="ppTesH">${_t("Tes pays")}</small>${tes.length ? `<ul aria-labelledby="ppTesH">${tes.map(([i, e]) => `<li><button type="button" data-pick="${i}" aria-pressed="false"><i class="sw n${niveau(e)}" aria-hidden="true"></i>${esc(nomPays(i))}</button></li>`).join('')}</ul>` : `<p>${_t("Pas encore de pays : les pays clairs ont une station ouverte, touche-en un puis embarque.")}</p>`}</div>
+        <ul class="pp-lg" aria-label="${_t("Légende")}">${[0, 1, 2, 3].map(n => `<li><i class="sw n${n}" aria-hidden="true"></i>${n ? NIV[n] : _t("Station ouverte")}</li>`).join('')}<li><i class="sw neuf" aria-hidden="true">${_t("</i>Nouveau ce mois")}</li><li><i class="sw home" aria-hidden="true"></i>${esc(DV())}</li></ul>
       </div><span class="pp-no" aria-hidden="true"></span></section>
     </div></div>
-    <div class="pp-ctl"><button type="button" class="pp-prev" aria-label="Page précédente"><span aria-hidden="true">‹</span></button><span class="pp-ind" aria-live="polite"></span><button type="button" class="pp-next" aria-label="Page suivante"><span aria-hidden="true">›</span></button></div>
+    <div class="pp-ctl"><button type="button" class="pp-prev" aria-label="${_t("Page précédente")}"><span aria-hidden="true">‹</span></button><span class="pp-ind" aria-live="polite"></span><button type="button" class="pp-next" aria-label="${_t("Page suivante")}"><span aria-hidden="true">›</span></button></div>
   </div>`;
   B.views = []; B.T = null; B.cle = '';
   B.carte = carteVive($('.pp-mapbox', pass), P0, iso => {
@@ -1328,14 +1330,14 @@ function openFiche(iso, from) {
   const e = passeport()[iso], g = GEO[iso], c = STAMP_C[hash(iso) % STAMP_C.length], fav = favori(passeport()) === iso;
   fiche.innerHTML = `<div class="fb" data-fclose aria-hidden="true"></div>
     <div class="fc" style="--c:${c}">
-      <button type="button" class="x" data-fclose aria-label="Fermer la fiche">✕</button>
-      <span class="fk">${e ? 'FICHE D’ENTRÉE' : 'PAYS À DÉCOUVRIR'} · ${esc(continentDe(iso) || '')}</span>
-      <h3 id="ppFicheH">${esc(nomPays(iso))}${fav ? ' <span class="fv">★ favori</span>' : ''}</h3>
-      <p class="fcity">${esc(g[0])} · ${esc(g[3])} · ${km(g[1], g[2]).toLocaleString('fr-FR')} km de ${esc(DV())}</p>
-      ${e ? `<dl><div><dt>Première visite</dt><dd>${dtl(e.premier)}</dd></div><div><dt>Dernière visite</dt><dd>${dtl(e.dernier || e.premier)}</dd></div>
-        <div><dt>Visites</dt><dd>${e.visites || 1}</dd></div><div><dt>Cartes gardées</dt><dd>${e.gardes || 0}</dd></div></dl>
-        <i class="fst" aria-hidden="true">${esc(g[3])}<br>${dtc(e.premier)}<br>${e.gardes ? '♥ ' + e.gardes : 'ENTRÉE'}</i>` : `<p class="fnone">Pas encore de tampon pour ce pays. ${A.ix?.pays?.[iso]?.titres ? `Sa station compte ${A.ix.pays[iso].titres} titres locaux.` : ''}</p>`}
-      <button type="button" class="fgo" data-go="${iso}">${PLANE}${e ? 'Y retourner' : 'Embarquer pour ' + esc(g[0])}</button>
+      <button type="button" class="x" data-fclose aria-label="${_t("Fermer la fiche")}">✕</button>
+      <span class="fk">${e ? _t("FICHE D’ENTRÉE") : _t("PAYS À DÉCOUVRIR")} · ${esc(_t(continentDe(iso) || ''))}</span>
+      <h3 id="ppFicheH">${esc(nomPays(iso))}${fav ? ` <span class="fv">${_t("★ favori")}</span>` : ''}</h3>
+      <p class="fcity">${_t("{0} · {1} · {2} km de {3}", [esc(g[0]), esc(g[3]), km(g[1], g[2]).toLocaleString(LOC), esc(DV())])}</p>
+      ${e ? `<dl><div><dt>${_t("Première visite")}</dt><dd>${dtl(e.premier)}</dd></div><div><dt>${_t("Dernière visite")}</dt><dd>${dtl(e.dernier || e.premier)}</dd></div>
+        <div><dt>${_t("Visites")}</dt><dd>${e.visites || 1}</dd></div><div><dt>${_t("Cartes gardées")}</dt><dd>${e.gardes || 0}</dd></div></dl>
+        <i class="fst" aria-hidden="true">${esc(g[3])}<br>${dtc(e.premier)}<br>${e.gardes ? '♥ ' + e.gardes : _t("ENTRÉE")}</i>` : `<p class="fnone">${_t("Pas encore de tampon pour ce pays. {0}", [A.ix?.pays?.[iso]?.titres ? `${_t("Sa station compte {0} titres locaux.", [A.ix.pays[iso].titres])}` : ''])}</p>`}
+      <button type="button" class="fgo" data-go="${iso}">${PLANE}${e ? _t("Y retourner") : ("" + _t("Embarquer pour") + " ") + esc(g[0])}</button>
     </div>`;
   openLayer(fiche, from);
 }

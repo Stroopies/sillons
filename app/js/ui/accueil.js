@@ -4,24 +4,25 @@
 // 2. Les quatre tuiles-mondes : chacune montre son quart du MÊME disque (un centre commun, des rayons communs,
 //    sept plages communes), gravé à sa façon, et une étiquette vivante. Toucher une tuile ouvre le monde.
 // 3. « Tes sillons » : Reprendre en tête, puis les sources les plus lancées (lancements.js), en pistes numérotées.
-import { $, $$, esc, ic, safeImg } from '../util.js?v=2026.12.18-28';
-import { pochetteDe } from '../pochettes.js?v=2026.12.18-28';
-import { on } from '../events.js?v=2026.12.18-28';
-import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-28';
-import { getRate, R } from '../rates.js?v=2026.12.18-28';
-import { store } from '../store.js?v=2026.12.18-28';
-import { MONDES } from '../mondes/index.js?v=2026.12.18-28';
-import { meLink } from './header.js?v=2026.12.18-28';
-import { love, nope } from './gestes.js?v=2026.12.18-28';
-import { poser, openFull } from './lecteur.js?v=2026.12.18-28';
-import { entrerMonde } from './transition.js?v=2026.12.18-28';
-import { openGuide } from './guide.js?v=2026.12.18-28';
-import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-28';
-import { cached } from '../surprise.js?v=2026.12.18-28';
-import { NAME } from '../archives.js?v=2026.12.18-28';
+import { $, $$, esc, ic, safeImg, ajuster } from '../util.js?v=2026.12.18-30';
+import { pochetteDe } from '../pochettes.js?v=2026.12.18-30';
+import { on } from '../events.js?v=2026.12.18-30';
+import { P, current, toggle, next, setQueue } from '../player.js?v=2026.12.18-30';
+import { getRate, R } from '../rates.js?v=2026.12.18-30';
+import { store } from '../store.js?v=2026.12.18-30';
+import { MONDES } from '../mondes/index.js?v=2026.12.18-30';
+import { meLink } from './header.js?v=2026.12.18-30';
+import { love, nope } from './gestes.js?v=2026.12.18-30';
+import { poser, openFull } from './lecteur.js?v=2026.12.18-30';
+import { entrerMonde } from './transition.js?v=2026.12.18-30';
+import { openGuide } from './guide.js?v=2026.12.18-30';
+import { lancements, score, nomDe, relancer, lancerListe, enCours, cleDe } from '../lancements.js?v=2026.12.18-30';
+import { cached } from '../surprise.js?v=2026.12.18-30';
+import { NAME } from '../archives.js?v=2026.12.18-30';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-30';
 // Demain est chargé à la demande : son résumé (station en cours) arrive dès que le module est là
 let demainResume = () => { throw 0; };
-import('../mondes/demain.js?v=2026.12.18-28').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
+import('../mondes/demain.js?v=2026.12.18-30').then(m => { demainResume = m.demainResume; if (document.getElementById('et-demain')) paintMondes(); }).catch(() => { });
 
 export const home = { state: 'loading', rel: null, out: false };
 
@@ -72,61 +73,65 @@ function gravure(k) {
 }
 
 const POS = { hier: 'tl', ailleurs: 'tr', aujourdhui: 'bl', demain: 'br' };
-const KICK = { hier: 'Sur ta radio', ailleurs: 'Passeport', aujourdhui: 'À la une', demain: 'Sur ton autoradio' };
+const KICK = { hier: _t("Sur ta radio"), ailleurs: _t("Passeport"), aujourdhui: _t("À la une"), demain: _t("Sur ton autoradio") };
 const DE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></svg>';
 
-function greeting() { const h = new Date().getHours(); return h < 6 || h >= 18 ? 'Bonsoir' : 'Bonjour'; }
-const dateCourte = () => new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-const dateDuJour = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+function greeting() { const h = new Date().getHours(); return h < 6 || h >= 18 ? _t("Bonsoir") : _t("Bonjour"); }
+const dateCourte = () => new Date().toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
+const dateDuJour = () => new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function renderAccueil(view) {
   const me = store.get('spMe', null), name = (me?.name || '').split(' ')[0];
   view.innerHTML = `<div class="H">
     <header class="top">
-      <a class="logo" href="#/" aria-label="Sillons, accueil"><i aria-hidden="true"></i>Sillons</a>
-      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="Chercher un artiste" title="Chercher un artiste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${meLink(false)}</div>
+      <a class="logo" href="#/" aria-label="${_t("Sillons, accueil")}"><i aria-hidden="true"></i>Sillons</a>
+      <div class="topr"><button type="button" class="srch-b" data-cherche-artiste aria-label="${_t("Chercher un artiste")}" title="${_t("Chercher un artiste")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg></button>${meLink(false)}</div>
     </header>
-    <div class="hello"><h1>${greeting()}${name ? ' ' + esc(name) : ''}.</h1><span><i class="ct">${esc(dateCourte())}</i><i class="lg">${esc(dateDuJour())} · où va-t-on ?</i></span><button type="button" class="help" id="hHelp" aria-label="Revoir le guide" title="Revoir le guide"><i aria-hidden="true">?</i></button></div>
+    <div class="hello"><h1>${greeting()}${name ? ' ' + esc(name) : ''}.</h1><span><i class="ct">${esc(dateCourte())}</i><i class="lg">${_t("{0} · où va-t-on ?</i>", [esc(dateDuJour())])}</span><button type="button" class="help" id="hHelp" aria-label="${_t("Revoir le guide")}" title="${_t("Revoir le guide")}"><i aria-hidden="true">?</i></button></div>
     <div class="hgrid">
     <div class="carre">
-      <section class="cx" id="hMondes" aria-label="Les quatre mondes, et Surprends-moi au centre">
+      <section class="cx" id="hMondes" aria-label="${_t("Les quatre mondes, et Surprends-moi au centre")}">
         ${MONDES.map(m => `<button type="button" class="w ${POS[m.k]} w-${m.k}" id="w-${m.k}" data-k="${m.k}">
           <span class="geo" aria-hidden="true">${gravure(m.k)}<span class="reflet"></span></span><span class="veil" aria-hidden="true"></span>
           <span class="tt" aria-hidden="true"><span class="nm">${esc(m.nom)}</span>${m.k === 'aujourdhui' ? '<span class="rule"></span>' : ''}<span class="ac">${esc(m.ligne)}</span></span>
           <span class="stt" aria-hidden="true"><span class="k">${KICK[m.k]}</span><b id="et-${m.k}"></b><small id="es-${m.k}"></small></span>
-          ${m.k === 'ailleurs' ? '<span class="avion" aria-hidden="true">Par avion</span>' : ''}
+          ${m.k === 'ailleurs' ? `<span class="avion" aria-hidden="true">${_t("Par avion")}</span>` : ''}
           ${m.k === 'aujourdhui' ? '<span class="sticker" id="hSticker" aria-hidden="true" hidden></span>' : ''}
         </button>`).join('')}
-        <button type="button" class="cdisc" id="hHub" aria-label="Surprends-moi"><span class="hd" id="hDisc"></span><span class="hpp" id="hPP" aria-hidden="true">${DE}</span></button>
+        <button type="button" class="cdisc" id="hHub" aria-label="${_t("Surprends-moi")}"><span class="hd" id="hDisc"></span><span class="hpp" id="hPP" aria-hidden="true">${DE}</span></button>
       </section>
       <section class="sur" id="hNow" aria-labelledby="hTitle">
         <span class="sur-d" aria-hidden="true"><i></i></span>
-        <button type="button" class="sur-t" id="hOpen" aria-label="Ouvrir le lecteur">
-          <span class="eb"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span id="hEb">Surprends-moi · au centre</span></span>
-          <span class="tl1"><b id="hTitle">On prépare ta file…</b></span><span class="ar" id="hArt"></span>
+        <button type="button" class="sur-t" id="hOpen" aria-label="${_t("Ouvrir le lecteur")}">
+          <span class="eb"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span><span id="hEb">${_t("Surprends-moi · au centre")}</span></span>
+          <span class="tl1"><b id="hTitle">${_t("On prépare ta file…</b>")}</span><span class="ar" id="hArt"></span>
           <span class="why" id="hWhy"></span>
         </button>
         <div class="ctl" aria-live="off">
-          <button type="button" class="retry" id="hRetry" hidden>${ic('retry')}Réessayer</button>
-          <button type="button" id="hNext" aria-label="Passer (sans noter)">${ic('next')}</button>
-          <button type="button" class="kp" id="hLove" data-g="love" aria-label="J’aime" aria-pressed="false">${ic('heart')}</button>
-          <button type="button" id="hNope" aria-label="J’aime pas (et passer)">${ic('nope')}</button>
+          <button type="button" class="retry" id="hRetry" hidden>${_t("{0}Réessayer", [ic('retry')])}</button>
+          <button type="button" id="hNext" aria-label="${_t("Passer (sans noter)")}">${ic('next')}</button>
+          <button type="button" class="kp" id="hLove" data-g="love" aria-label="${_t("J’aime")}" aria-pressed="false">${ic('heart')}</button>
+          <button type="button" id="hNope" aria-label="${_t("J’aime pas (et passer)")}">${ic('nope')}</button>
         </div>
         <span class="sur-p" aria-hidden="true"><i id="hProg"></i></span>
         <p class="vh" aria-live="polite" id="hLive"></p>
       </section>
     </div>
     <section class="rac" id="hRac" aria-labelledby="hRacT">
-      <div class="hq"><h2 id="hRacT">Tes sillons</h2><span class="sub" id="hRacS"></span></div>
+      <div class="hq"><h2 id="hRacT">${_t("Tes sillons")}</h2><span class="sub" id="hRacS"></span></div>
       <div class="rg" id="hRg"></div>
       <section class="rec" id="hRec" aria-labelledby="hRecT" hidden><div class="rec-in">
-        <div class="hq"><h2 id="hRecT">Derniers coups de cœur</h2><span class="sub">face B · tes J’aime récents</span></div>
+        <div class="hq"><h2 id="hRecT">${_t("Derniers coups de cœur")}</h2><span class="sub">${_t("face B · tes J’aime récents")}</span></div>
         <ul class="rec-g" id="hRecG"></ul></div></section>
     </section>
     </div>
   </div>`;
   bindAccueil(view);
+  ajusterTuiles(view);
 }
+// les noms des mondes changent de longueur selon la langue : chacun tient dans sa tuile
+const ajusterTuiles = v => requestAnimationFrame(() => { for (const n of $$('.w .nm', v)) ajuster(n, n.closest('.tt'), 14); });
+addEventListener('resize', () => { const v = document.getElementById('v-accueil'); if (v && !v.hidden) ajusterTuiles(v); });
 
 // ---------------- Surprends-moi : le disque au centre + la barre ----------------
 let lastLive = '';
@@ -139,30 +144,30 @@ export function paintNow() {
     poser($('#hDisc'), null);
     const err = home.state === 'error';
     $('#hRetry').hidden = !err; for (const b of ctl) { b.disabled = true; b.hidden = err; }
-    if (err) { eb.textContent = 'Hors ligne'; t.textContent = 'Pas de réseau'; $('#hArt').textContent = ''; $('#hWhy').textContent = 'Surprends-moi attend la connexion.'; }
-    else { eb.textContent = 'Surprends-moi · on prépare ta file'; t.textContent = 'On cherche pour toi…'; $('#hArt').innerHTML = ''; $('#hWhy').innerHTML = '<span class="skel"></span>'; }
+    if (err) { eb.textContent = _t("Hors ligne"); t.textContent = _t("Pas de réseau"); $('#hArt').textContent = ''; $('#hWhy').textContent = _t("Surprends-moi attend la connexion."); }
+    else { eb.textContent = _t("Surprends-moi · on prépare ta file"); t.textContent = _t("On cherche pour toi…"); $('#hArt').innerHTML = ''; $('#hWhy').innerHTML = '<span class="skel"></span>'; }
     sur.classList.toggle('loading', !err); H.classList.add('vide-now');
-    hub.setAttribute('aria-label', err ? 'Surprends-moi (hors ligne)' : 'Surprends-moi (préparation)'); pp.innerHTML = DE;
+    hub.setAttribute('aria-label', err ? _t("Surprends-moi (hors ligne)") : _t("Surprends-moi (préparation)")); pp.innerHTML = DE;
     return;
   }
   sur.classList.remove('loading'); H.classList.remove('vide-now');
   if (P.ctx?.world !== 'accueil') { const g = $('#hProg'); if (g) g.style.transform = 'scaleX(0)'; } $('#hRetry').hidden = true;
   for (const b of ctl) { b.disabled = false; b.hidden = false; }
   const autre = P.ctx?.world !== 'accueil'; H.classList.toggle('autre', autre);
-  eb.textContent = (P.playing ? 'Ça joue' : P.loading ? 'Chargement' : 'Prêt') + ' · ' + (autre ? (P.ctx?.label || 'ta file') : 'Surprends-moi');
+  eb.textContent = (P.playing ? _t("Ça joue") : P.loading ? _t("Chargement") : _t("Prêt")) + ' · ' + (autre ? (tl(P.ctx?.label) || _t("ta file")) : _t("Surprends-moi"));
   poser($('#hDisc'), { key: 'accueil', cover: null });   // le disque du carrefour garde toujours le logo des quatre mondes
   t.textContent = it.title; $('#hArt').textContent = it.artists.join(', '); $('#hWhy').textContent = it.why || '';
   pp.innerHTML = autre ? DE : ic(P.playing ? 'pause' : 'play');
-  { const l = autre ? 'Revenir à Surprends-moi' : P.playing ? 'Pause (Surprends-moi)' : 'Lecture (Surprends-moi)'; hub.setAttribute('aria-label', l); hub.title = l; }
+  { const l = autre ? _t("Revenir à Surprends-moi") : P.playing ? _t("Pause (Surprends-moi)") : _t("Lecture (Surprends-moi)"); hub.setAttribute('aria-label', l); hub.title = l; }
   hub.classList.toggle('invite', !autre && !P.playing && !P.loading);
   const r = getRate(it)?.r, lv = $('#hLove');
   lv.innerHTML = ic(r === 'meh' ? 'meh' : r === 'like' ? 'heartFull' : 'heart'); lv.setAttribute('aria-pressed', r === 'like' || r === 'meh');
-  lv.setAttribute('aria-label', r === 'like' ? 'J’aime (touche encore : Mitigé)' : r === 'meh' ? 'Mitigé (touche pour nuancer)' : 'J’aime');
+  lv.setAttribute('aria-label', r === 'like' ? _t("J’aime (touche encore : Mitigé)") : r === 'meh' ? _t("Mitigé (touche pour nuancer)") : _t("J’aime"));
   const live = `${it.title}, ${it.artists.join(', ')}`; if (live !== lastLive) { lastLive = live; $('#hLive').textContent = live; }
 }
 export function paintSticker(n) {
   home.rel = n; const s = $('#hSticker'); if (!s) return;
-  s.hidden = !n; if (n) s.innerHTML = n === 1 ? '1<br>sortie' : `${n > 99 ? '99+' : n}<br>sorties`;
+  s.hidden = !n; if (n) s.innerHTML = n === 1 ? `${_t("1<br>sortie")}` : `${_t("{0}<br>sorties", [n > 99 ? '99+' : n])}`;
   paintMondes();
 }
 
@@ -170,14 +175,14 @@ export function paintSticker(n) {
 function etiquettes() {
   const L = lancements(), der = w => L.filter(e => e.world === w).sort((a, b) => b.at - a.at)[0];
   const h = store.get('app.hier', null), dh = der('hier');
-  const hier = h && NAME[h.c] ? { t: `${NAME[h.c]}, ${h.y}`, s: dh ? 'ta dernière radio' : 'réglée sur' } : { t: 'Un pays, une année', s: 'ses tubes à la radio' };
+  const hier = h && NAME[h.c] ? { t: `${NAME[h.c]}, ${h.y}`, s: dh ? _t("ta dernière radio") : _t("réglée sur") } : { t: _t("Un pays, une année"), s: _t("ses tubes à la radio") };
   const pp = Object.keys(store.get('app.passeport', {}) || {}).length, da = der('ailleurs');
-  const ail = da ? { t: nomDe(da).t, s: `dernière escale${pp ? ` · ${pp} tampon${pp > 1 ? 's' : ''}` : ''}` } : pp ? { t: `${pp} tampon${pp > 1 ? 's' : ''}`, s: 'sur ton passeport' } : { t: 'Passeport vierge', s: 'pars où tu veux' };
+  const ail = da ? { t: nomDe(da).t, s: `${_t("dernière escale{0}", [pp ? ` ${_t("· {0} tampon{1}", [pp, pp > 1 ? 's' : ''])}` : ''])}` } : pp ? { t: `${tn(pp, '{n} tampon', '{n} tampons')}`, s: _t("sur ton passeport") } : { t: _t("Passeport vierge"), s: _t("pars où tu veux") };
   const une = store.get('app.auj.une', null), auj0 = new Date().toISOString().slice(0, 10);
-  const auj = home.rel ? { t: `${home.rel} sortie${home.rel > 1 ? 's' : ''} pour toi`, s: 'chez tes artistes' }
-    : une?.jour === auj0 && une.une?.hl ? { t: une.une.hl, s: 'à la une' } : { t: 'L’édition du jour', s: 'les Top 50 du monde' };
-  let dem = { t: 'Radio Passerelle', s: 'tes futurs coups de cœur' };
-  try { const d = demainResume(); dem = { t: `${d.nom}`, s: `${d.fq.toFixed(1).replace('.', ',')} FM · ta station` }; } catch { }
+  const auj = home.rel ? { t: `${_t("{0} sortie{1} pour toi", [home.rel, home.rel > 1 ? 's' : ''])}`, s: _t("chez tes artistes") }
+    : une?.jour === auj0 && une.une?.hl ? { t: une.une.hl, s: _t("à la une") } : { t: _t("L’édition du jour"), s: _t("les Top 50 du monde") };
+  let dem = { t: _t("Radio Passerelle"), s: _t("tes futurs coups de cœur") };
+  try { const d = demainResume(); dem = { t: `${d.nom}`, s: `${_t("{0} FM · ta station", [d.fq.toFixed(1).replace('.', ',')])}` }; } catch { }
   return { hier, ailleurs: ail, aujourdhui: auj, demain: dem };
 }
 function paintMondes() {
@@ -185,7 +190,7 @@ function paintMondes() {
   for (const m of MONDES) {
     const el = $('#et-' + m.k), b = $('#w-' + m.k); if (!el) continue; const e = E[m.k];
     el.textContent = e.t; $('#es-' + m.k).textContent = e.s;
-    b.setAttribute('aria-label', `${m.nom} : ${m.ligne}. ${KICK[m.k]} : ${e.t}, ${e.s}. Entrer`);
+    b.setAttribute('aria-label', `${_t("{0} : {1}. {2} : {3}, {4}. Entrer", [m.nom, m.ligne, KICK[m.k], e.t, e.s])}`);
   }
 }
 
@@ -204,29 +209,29 @@ const GL = {
   profil: '<path d="M12 19.5s-7-4.5-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.1-7 9.6-7 9.6z"/>',
 };
 const glyphe = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL[k] || GL.profil}</g></svg>`;
-const LIB = { jaime: 'Mes notes · J’aime (aléatoire)', likes: 'Playlist · Titres likés (aléatoire)' };
+const LIB = { jaime: fr(_t("Mes notes · J’aime (aléatoire)")), likes: fr(_t("Playlist · Titres likés (aléatoire)")) };
 const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why });
-function listeJaime() { return Object.values(R.rates).filter(e => e.r === 'like').map(e => enItem(e, 'Tes notes · J’aime')); }
-function listeLikes() { return (R.likes || []).map(l => enItem({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }, 'Ta playlist · Titres likés')); }
+function listeJaime() { return Object.values(R.rates).filter(e => e.r === 'like').map(e => enItem(e, _t("Tes notes · J’aime"))); }
+function listeLikes() { return (R.likes || []).map(l => enItem({ key: l.key, spUri: l.uri, title: l.title, artists: l.artists, spArtist: l.spArtist, cover: l.cover, year: l.year }, _t("Ta playlist · Titres likés"))); }
 /** Sources toujours prêtes, proposées tant que l'historique est court. */
 function suggestions(dejaK) {
   const S = [];
   const nJ = Object.values(R.rates).filter(e => e.r === 'like').length;
-  if (nJ >= 3) S.push({ sug: 'jaime', k: cleDe({ label: LIB.jaime }), t: 'Mes J’aime', s: `Tes notes · ${nJ} titres`, world: 'profil', f: 0 });
-  if ((R.likes || []).length >= 3) S.push({ sug: 'likes', k: cleDe({ label: LIB.likes }), t: 'Titres likés', s: `Spotify · ${R.likes.length} titres`, world: 'spotify', f: 0 });
+  if (nJ >= 3) S.push({ sug: 'jaime', k: cleDe({ label: LIB.jaime }), t: _t("Mes J’aime"), s: `${_t("Tes notes · {0} titres", [nJ])}`, world: 'profil', f: 0 });
+  if ((R.likes || []).length >= 3) S.push({ sug: 'likes', k: cleDe({ label: LIB.likes }), t: _t("Titres likés"), s: `${_t("Spotify · {0} titres", [R.likes.length])}`, world: 'spotify', f: 0 });
   return S.filter(x => !dejaK.has(x.k));
 }
-const fois = n => n > 1 ? `${n} écoutes` : n === 1 ? '1 écoute' : 'à graver';
+const fois = n => n > 1 ? `${_t("{0} écoutes", [n])}` : n === 1 ? _t("1 écoute") : _t("à graver");
 function piste(x, n, { big = false, now = false } = {}) {
   const tk = TEINTE[x.world] || 'profil', num = 'A' + n;
-  const pos = big && x.tot ? `titre ${x.pos + 1} sur ${x.tot}` : '';
-  const lab = big ? `Piste ${num}. Reprendre ${x.t} (${x.s})${x.piste ? ', au ' + pos + ' : ' + x.piste : ''}`
-    : `Piste ${num}. ${now ? 'En cours : ' : 'Lancer '}${x.t} (${x.s})${x.n ? ', ' + fois(x.n) : ''}`;
+  const pos = big && x.tot ? `${_t("titre {0} sur {1}", [x.pos + 1, x.tot])}` : '';
+  const lab = big ? `${_t("Piste {0}. Reprendre {1} ({2}){3}", [num, x.t, x.s, x.piste ? ("" + _t(", au") + " ") + pos + ' : ' + x.piste : ''])}`
+    : `${_t("Piste {0}. {1}{2} ({3}){4}", [num, now ? ("" + _t("En cours :") + " ") : ("" + _t("Lancer") + " "), x.t, x.s, x.n ? ', ' + fois(x.n) : ''])}`;
   const p = big && x.tot > 1 ? Math.min(.96, Math.max(.04, x.pos / (x.tot - 1))) : 0;
   return `<button type="button" class="rc t-${tk}${big ? ' big' : ''}${now ? ' joue' : ''}" data-lk="${esc(x.k)}"${x.sug ? ` data-sug="${x.sug}"` : ''} aria-label="${esc(lab)}" style="--f:${(x.f || 0).toFixed(2)}${big ? `;--p:${p.toFixed(3)}` : ''}">
     <span class="sg" aria-hidden="true"></span>
     <span class="n" aria-hidden="true">${num}</span>
-    <span class="tx" aria-hidden="true">${big ? `<span class="kk">Reprendre${pos ? ' · ' + pos : ''}</span>` : ''}<b>${esc(x.t)}</b><small>${glyphe(tk)}<i class="ori">${esc(x.s)}</i>${big && x.piste ? ` · ${esc(x.piste)}` : ''}</small></span>
+    <span class="tx" aria-hidden="true">${big ? `<span class="kk">${_t("Reprendre{0}", [pos ? ' · ' + pos : ''])}</span>` : ''}<b>${esc(x.t)}</b><small>${glyphe(tk)}<i class="ori">${esc(x.s)}</i>${big && x.piste ? ` · ${esc(x.piste)}` : ''}</small></span>
     ${!big && x.n ? `<span class="fq" aria-hidden="true">${x.n}×</span>` : ''}
     <span class="go" aria-hidden="true">${now ? '<span class="eq"><b></b><b></b><b></b></span>' : ic('play')}</span>
     ${big ? '<span class="bras" aria-hidden="true"><span class="lu"></span><span class="tige"></span><span class="tete"></span><span class="pivot"></span></span>' : ''}
@@ -258,10 +263,10 @@ function paintRaccourcis() {
   const items = autres.concat(sug);
   let n = 1, html = r0 ? piste(vue(r0), n++, { big: true }) : '';
   html += items.map(x => piste(x, n++, { now: x.k === cur })).join('');
-  if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">Disque vierge · face A</span><b>Tes sillons se graveront ici.</b> Chaque radio que tu lances devient une piste, à reprendre d’un toucher.</p></div>`;
+  if (!L.length) html += `<div class="vide${items.length ? ' court' : ''}">${VIERGE}<p><span class="kk">${_t("Disque vierge · face A")}</span>${_t("<b>Tes sillons se graveront ici.</b> Chaque radio que tu lances devient une piste, à reprendre d’un toucher.")}</p></div>`;
   g.innerHTML = `<span class="lead" aria-hidden="true"></span>${html}<span class="rim" aria-hidden="true"></span>`;
   g.classList.toggle('vierge', !L.length);
-  $('#hRacS').textContent = L.length ? 'face A · tes plus relancés' : 'face A · à graver';
+  $('#hRacS').textContent = L.length ? _t("face A · tes plus relancés") : _t("face A · à graver");
 }
 // Grands écrans : la place sous « Tes sillons » montre tes derniers J'aime (masqué sur téléphone, cf. accueil.css).
 let recL = [];
@@ -270,7 +275,7 @@ function paintRecents() {
   recL = Object.values(R.rates).filter(e => e.r === 'like' && e.title).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30);
   $('#hRec').hidden = recL.length < 4;
   g.innerHTML = recL.map((e, i) => { const img = safeImg(e.cover || pochetteDe(e)), a = (e.artists || [])[0] || '';
-    return `<li><button type="button" class="rk" data-i="${i}" aria-label="Écouter ${esc(e.title)}${a ? ' de ' + esc(a) : ''}, puis tes autres J’aime"><span class="cv" style="--h:${[...(e.title + a)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<i>${esc((a || e.title)[0] || '♪')}</i>`}</span><span class="t" aria-hidden="true"><b>${esc(e.title)}</b><small>${esc(a)}${e.year ? ' · ' + e.year : ''}</small></span></button></li>`; }).join('');
+    return `<li><button type="button" class="rk" data-i="${i}" aria-label="${(a ? _t("Écouter {0} de {1}, puis tes autres J’aime", [esc(e.title), esc(a)]) : _t("Écouter {0}, puis tes autres J’aime", [esc(e.title)]))}"><span class="cv" style="--h:${[...(e.title + a)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<i>${esc((a || e.title)[0] || '♪')}</i>`}</span><span class="t" aria-hidden="true"><b>${esc(e.title)}</b><small>${esc(a)}${e.year ? ' · ' + e.year : ''}</small></span></button></li>`; }).join('');
 }
 function lancerRecent(i) {
   const L = listeJaime(), k = recL[i]?.key, j = L.findIndex(x => x.key === k); if (j < 0) return;
@@ -289,7 +294,7 @@ function lancerRaccourci(b) {
 // ---------------- liaisons ----------------
 function relancerSurprise() {
   const c = cached();
-  if (c) setQueue(c, { ctx: { label: 'Surprends-moi', world: 'accueil' }, autoplay: true });
+  if (c) setQueue(c, { ctx: { label: fr(_t("Surprends-moi")), world: 'accueil' }, autoplay: true });
   else document.dispatchEvent(new CustomEvent('retry'));
 }
 function toucherDisque() {

@@ -1,3 +1,4 @@
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 // Base Spotify de Sillons : construite chaque jour par le robot (robot/spotify_robot.py) sur la branche « donnees »,
 // lue en https://raw.githubusercontent.com/Stroopies/sillons/donnees/… (CORS ouvert). Format : robot/FORMAT.md.
 //
@@ -76,7 +77,7 @@ export function meta() {
 
 async function download(path, gen) {
   const r = await fetch(BASE_URL + path + (gen ? '?v=' + encodeURIComponent(gen) : ''));
-  if (!r.ok) { const e = new Error('Base : ' + path + ' ' + r.status); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(("" + _t("Base :") + " ") + path + ' ' + r.status); e.status = r.status; throw e; }
   const data = await r.json();
   mem.set(path, data); idbPut({ path, gen, at: Date.now(), data });
   return data;
@@ -235,7 +236,7 @@ export async function reseauFiltre({ dmin = 0, dmax = 5, abonnesMax = Infinity, 
 
 // ---------------- pistes du lecteur ----------------
 /** Écoutes lisibles : « 464 M », « 12 k ». */
-export const ecoutesTxt = n => n == null ? '' : n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',').replace(',0', '') + ' Md' : n >= 1e6 ? Math.round(n / 1e6) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
+export const ecoutesTxt = n => n == null ? '' : n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',').replace(',0', '') + (" " + _t("Md") + "") : n >= 1e6 ? Math.round(n / 1e6) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
 /**
  * Titre de la base → piste du lecteur. Clé « dz<id> » si l'id Deezer est connu (mêmes clés de notes que les
  * titres Deezer), sinon « sp<id> » (mêmes clés que les likes Spotify). L'extrait sera demandé à Deezer par son id

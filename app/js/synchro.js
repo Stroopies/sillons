@@ -4,9 +4,10 @@
 // (pour chaque entrée, la plus récente gagne : note ou suppression datée). Les champs dont la nouvelle appli ne se
 // sert pas (ccov, stars, ren) sont relus et réécrits tels quels ; les liens d'extraits (preview) ne sont jamais écrits.
 // La clé n'est envoyée qu'à api.github.com, jamais affichée ni écrite dans la console.
-import { store } from './store.js?v=2026.12.18-28';
-import { on, emit } from './events.js?v=2026.12.18-28';
-import { R, reindex, flush } from './rates.js?v=2026.12.18-28';
+import { store } from './store.js?v=2026.12.18-30';
+import { on, emit } from './events.js?v=2026.12.18-30';
+import { R, reindex, flush } from './rates.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 export const gh = { repo: store.get('ghRepo', ''), token: store.get('ghToken', ''), sha: null };
 export const S = { ok: false, err: '', at: 0, busy: false };
@@ -59,7 +60,7 @@ export function fusionner(rem) {
 // ---------------- GitHub ----------------
 const b64enc = str => { const by = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(bin); };
 const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
-const ghErr = st => new Error(st === 401 ? 'clé GitHub refusée ou expirée' : st === 403 ? 'la clé n’a pas le droit d’écrire (Contents : Read and write)' : st === 404 ? 'dépôt introuvable, ou la clé n’y a pas accès' : 'erreur GitHub ' + st);
+const ghErr = st => new Error(st === 401 ? _t("clé GitHub refusée ou expirée") : st === 403 ? _t("la clé n’a pas le droit d’écrire (Contents : Read and write)") : st === 404 ? _t("dépôt introuvable, ou la clé n’y a pas accès") : ("" + _t("erreur GitHub") + " ") + st);
 const ghFetch = (url, opt = {}) => fetch(API + gh.repo + url, { ...opt, cache: 'no-store', headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
 async function ghGet() {
   const r = await ghFetch('/contents/notes.json');
@@ -71,7 +72,7 @@ async function ghGet() {
   if (!r2.ok) throw ghErr(r2.status); return JSON.parse(await r2.text());
 }
 async function ghPut(retry = true) {
-  const r = await ghFetch('/contents/notes.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Sillons : notes mises à jour', content: b64enc(JSON.stringify(payload())), ...(gh.sha ? { sha: gh.sha } : {}) }) });
+  const r = await ghFetch('/contents/notes.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: _t("Sillons : notes mises à jour"), content: b64enc(JSON.stringify(payload())), ...(gh.sha ? { sha: gh.sha } : {}) }) });
   if ((r.status === 409 || r.status === 422) && retry) { const rem = await ghGet(); if (rem) fusionner(rem); return ghPut(false); }   // modifié ailleurs entre-temps
   if (!r.ok) throw ghErr(r.status);
   gh.sha = (await r.json()).content?.sha || null;
@@ -117,7 +118,7 @@ export async function connecter(repo, token) {
   gh.repo = repo; gh.token = token; gh.sha = null; store.set('ghRepo', repo); store.set('ghToken', token);
   await tirer(); await saving;
   if (!S.ok) throw new Error(S.err);
-  return `Connecté à ${repo}. ${Object.keys(R.rates).length} notes synchronisées.` + (j.private ? '' : ' Attention : ce dépôt est public, tes notes y sont visibles par tous.');
+  return `${_t("Connecté à {0}. {1} notes synchronisées.", [repo, Object.keys(R.rates).length])}` + (j.private ? '' : (" " + _t("Attention : ce dépôt est public, tes notes y sont visibles par tous.") + ""));
 }
 export function desactiver() { gh.repo = ''; gh.token = ''; gh.sha = null; store.set('ghRepo', null); store.set('ghToken', null); S.ok = false; S.err = ''; S.at = 0; etat(); }
 /** Démarrage : tirage si la synchro est configurée sur cet appareil (par l'appli ou par le Labo). */

@@ -1,9 +1,10 @@
 // Suite sans fin de la file : sources de secours communes à tous les mondes (voir player.js › refill).
 //  1. « dans la lignée » : les artistes proches (réseau Spotify de la base, compact/) des derniers artistes écoutés ;
 //  2. Surprends-moi (tes goûts), en dernier recours.
-import * as base from './base.js?v=2026.12.18-28';
-import { build } from './surprise.js?v=2026.12.18-28';
-import { source } from './player.js?v=2026.12.18-28';
+import * as base from './base.js?v=2026.12.18-30';
+import { build } from './surprise.js?v=2026.12.18-30';
+import { source } from './player.js?v=2026.12.18-30';
+import { t as _t } from './i18n.js?v=2026.12.18-30';
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -23,7 +24,7 @@ export async function voisins(recents, neuf, world = 'accueil') {
   for (const [k, o] of rows) {
     const art = base.compactArtiste(o.row, ids, ix);
     for (const x of T.get(o.t)?.get(k) || []) {
-      const it = { ...base.pisteCompact(x, art), cover: art.image || '', world, why: `Dans la lignée de ${via.get(k)} (artistes proches sur Spotify)` };
+      const it = { ...base.pisteCompact(x, art), cover: art.image || '', world, why: `${_t("Dans la lignée de {0} (artistes proches sur Spotify)", [via.get(k)])}` };
       if (neuf(it)) { out.push(it); break; }
     }
   }
