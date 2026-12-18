@@ -3,14 +3,16 @@
 // tes écoutes dans Sillons (app.listens) et tes artistes les plus écoutés sur Spotify (court et moyen terme) ;
 // tes abonnements Spotify n'entrent pas en compte. Ceux que tu suis déjà dans Sillons sont cochés ; les suggestions
 // ne le sont pas. Valider suit les cases cochées et ne suit plus les cases décochées (dans Sillons seulement).
-import { esc, norm, safeImg } from '../util.js?v=2026.12.18-11';
-import { store } from '../store.js?v=2026.12.18-11';
-import { teinteBarre } from './couches.js?v=2026.12.18-11';
-import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-11';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-11';
-import { titresAimes } from '../origines.js?v=2026.12.18-11';
-import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-11';
-import { toast } from './toast.js?v=2026.12.18-11';
+import { esc, norm, safeImg } from '../util.js?v=2026.12.18-12';
+import { store } from '../store.js?v=2026.12.18-12';
+import { teinteBarre } from './couches.js?v=2026.12.18-12';
+import { R, isExcludedArtist } from '../rates.js?v=2026.12.18-12';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-12';
+import { titresAimes } from '../origines.js?v=2026.12.18-12';
+import { suivi, suivreEnLot, nePlusSuivreEnLot } from './artiste.js?v=2026.12.18-12';
+import { idParNom, artistes as fichesArtistes } from '../base.js?v=2026.12.18-12';
+import { dz } from '../deezer.js?v=2026.12.18-12';
+import { toast } from './toast.js?v=2026.12.18-12';
 
 const FAIT = 'app.suggestionsVues', MAX = 36;
 const pl = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
@@ -51,6 +53,21 @@ async function proposer() {
   return { suivis, sugg };
 }
 
+/** Photos encore manquantes (artistes sans identifiant Spotify, ou Spotify qui refuse) : la base d'artistes du robot
+ *  d'abord, puis Deezer par le nom. Chaque photo trouvée est posée tout de suite sur sa carte. */
+async function completerPhotos(L, poser) {
+  const sans = L.filter(a => !a.img); if (!sans.length) return;
+  const ids = (await Promise.all(sans.map(a => idParNom(a.nom).catch(() => null)))).map(r => r?.[0] || null);
+  const fiches = await fichesArtistes(ids.filter(Boolean), { maxSeaux: 24 }).catch(() => new Map());
+  sans.forEach((a, i) => { const f = ids[i] && fiches.get(ids[i]); const u = safeImg(f?.image); if (u) { a.img = u; poser(a); } });
+  const reste = sans.filter(a => !a.img);
+  for (let i = 0; i < reste.length; i += 6) await Promise.all(reste.slice(i, i + 6).map(async a => {
+    const r = await dz('/search/artist?limit=5&q=' + encodeURIComponent(a.nom)).catch(() => null);
+    const x = (r?.data || []).find(d => norm(d.name) === norm(a.nom)); const u = safeImg(x?.picture_medium);
+    if (u && !/\/artist\/\/|images\/artist\/\//.test(u)) { a.img = u; poser(a); }   // pas l'image vide de Deezer
+  }));
+}
+
 const CHK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4 4 10-10"/></svg>';
 let dlg = null;
 /** Ouvre la proposition. auto : seulement si jamais montrée et Spotify connecté. */
@@ -86,5 +103,6 @@ export async function proposerArtistes({ auto = false } = {}) {
     }
   });
   dlg.addEventListener('close', () => dlg?.remove());
-  document.body.appendChild(dlg); dlg.showModal(); const rend = teinteBarre(); dlg.addEventListener('close', rend);
+  document.body.appendChild(dlg); dlg.showModal();
+  completerPhotos(L, a => { const i = L.indexOf(a), p = dlg?.querySelector(`[data-i="${i}"] .sg-p`); if (p) { p.style.backgroundImage = `url('${a.img}')`; p.textContent = ''; } }).catch(() => { }); const rend = teinteBarre(); dlg.addEventListener('close', rend);
 }
