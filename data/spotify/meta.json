@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-18T11:25:34+00:00",
+ "genere_le": "2026-12-18T11:46:32+00:00",
  "date": "2026-12-18",
  "version": "3.0",
  "spotapi": "2.1.3",
@@ -27,13 +27,13 @@
  },
  "durees": {
   "wikidata_s": 0.0,
-  "classements_s": 12.5,
-  "viral_s": 0.6,
-  "ia_s": 5.4,
-  "perso_s": 28.3,
+  "classements_s": 11.2,
+  "viral_s": 0.5,
+  "ia_s": 5.8,
+  "perso_s": 31.8,
   "sorties_s": 0.1,
-  "construction_deezer_s": 4.9,
+  "construction_deezer_s": 5.9,
   "ecriture_s": 0.0
  },
- "duree_s": 56.4
+ "duree_s": 59.6
 }
