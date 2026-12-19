@@ -3,21 +3,21 @@
 // de tourner pendant que sa matière se fond dans la suivante (0,45 s), et la languette de l'année marque un cran.
 // Pendant un geste rapide, seules les couleurs suivent ; la matière se fond quand le geste ralentit ou s'arrête.
 // Données réelles : archives.js (Wikidata + Deezer, logique de l'ancienne app).
-import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.18-66';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-66';
-import { on as surEvt } from '../events.js?v=2026.12.18-66';
-import { store } from '../store.js?v=2026.12.18-66';
-import { on } from '../events.js?v=2026.12.18-66';
-import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.18-66';
-import { header } from '../ui/header.js?v=2026.12.18-66';
-import { vibreAnnee } from '../ui/details.js?v=2026.12.18-66';
-import { toast } from '../ui/toast.js?v=2026.12.18-66';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-66';
-import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.18-66';
-import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.18-66';
-import * as base from '../base.js?v=2026.12.18-66';
-import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.18-66';
-import { t as _t, tn } from '../i18n.js?v=2026.12.18-66';
+import { $, $$, esc, ic, motion, idle } from '../util.js?v=2026.12.19-2';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.19-2';
+import { on as surEvt } from '../events.js?v=2026.12.19-2';
+import { store } from '../store.js?v=2026.12.19-2';
+import { on } from '../events.js?v=2026.12.19-2';
+import { P, current, setQueue, extend, source } from '../player.js?v=2026.12.19-2';
+import { header } from '../ui/header.js?v=2026.12.19-2';
+import { vibreAnnee } from '../ui/details.js?v=2026.12.19-2';
+import { toast } from '../ui/toast.js?v=2026.12.19-2';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.19-2';
+import { ERAS, eraOf, supHTML, BG, topo, drawViz } from './hier-decor.js?v=2026.12.19-2';
+import { COUNTRIES, NAME, NAME_FR, RICH, Y_MIN, Y_MAX, windows, cachedTitles, fetchTitles } from '../archives.js?v=2026.12.19-2';
+import * as base from '../base.js?v=2026.12.19-2';
+import { want as wantAnalyse, level as audioLevel } from '../sonde-son.js?v=2026.12.19-2';
+import { t as _t, tn } from '../i18n.js?v=2026.12.19-2';
 
 /** Le monde Hier est-il affiché ? (#v-monde est partagé entre les mondes) */
 const hvis = () => !!H.view?.isConnected && !H.view.hidden && H.view.classList.contains('hier');
@@ -361,8 +361,9 @@ function bind(v) {
   $('#hGo', v).onclick = () => ecouter(); $('#hShare', v).onclick = partagerHier;
   // grand écran : l'annuaire est déjà ouvert à côté de la radio, la loupe y place le curseur
   // ordinateur : les panneaux (frise, annuaire) se replient ; la loupe les rouvre, champ de recherche prêt
-  const plier = ferme => { v.classList.toggle('cote-ferme', ferme); store.set('app.hier.cote', ferme ? 'ferme' : 'ouvert'); requestAnimationFrame(() => { dispatchEvent(new Event('resize')); side(true); }); };
-  v.classList.toggle('cote-ferme', store.get('app.hier.cote', 'ouvert') === 'ferme');
+  // repli le temps de la visite seulement : à chaque ouverture de Hier, frise, annuaire et programme sont là
+  const plier = ferme => { v.classList.toggle('cote-ferme', ferme); requestAnimationFrame(() => { dispatchEvent(new Event('resize')); side(true); }); };
+  v.classList.remove('cote-ferme');
   v.addEventListener('click', e => { if (e.target.closest('[data-pli]')) { plier(true); $('#hFind', v)?.focus(); } });
   $('#hFind', v).onclick = e => {
     if (MQ_F.matches && v.classList.contains('cote-ferme')) { plier(false); setTimeout(() => { const q = $('#hAQ', v); q?.focus(); q?.select(); }, 60); return; }

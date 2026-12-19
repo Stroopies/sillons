@@ -1,6 +1,7 @@
 // « Il y a encore des choses plus bas » : dans les panneaux qui défilent (lecteur plein écran, platine, feuilles),
 // un fondu et une flèche en bas tant qu'on n'a pas atteint la fin. Les options du bas ne paraissent plus absentes.
-import { t as _t } from '../i18n.js?v=2026.12.18-66';
+import { anyLayer } from './couches.js?v=2026.12.19-2';
+import { t as _t } from '../i18n.js?v=2026.12.19-2';
 const SEL = '#full, .sheet, .sg-s, dialog.fen, .qlist, .h-alist, .ail-sheet .rows';
 const vus = new WeakSet();
 function majSeul(c) {
@@ -31,5 +32,21 @@ function suivre(el) {
 export function initDefile() {
   const scan = () => document.querySelectorAll(SEL).forEach(suivre);
   scan(); let t = 0;
-  new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 300); }).observe(document.body, { childList: true });
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { scan(); majReg(); }, 300); }).observe(document.body, { childList: true, subtree: true });
+  // Profil : la page défile avec la fenêtre, et les réglages sont tout en bas. Une pastille « Réglages » le signale
+  // tant qu'on ne les voit pas ; un geste y mène.
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'versReg'; b.className = 'vers-reg'; b.hidden = true;
+  b.innerHTML = `<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  b.onclick = () => document.getElementById('pfReg')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  document.body.append(b);
+  let raf = 0; const maj = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; majReg(); }); };
+  addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); addEventListener('hashchange', () => setTimeout(majReg, 400));
+  majReg();
+}
+function majReg() {
+  const b = document.getElementById('versReg'); if (!b) return;
+  const r = document.getElementById('pfReg'), vis = r && r.offsetParent;
+  const cache = !vis || r.getBoundingClientRect().top < innerHeight - 90 || anyLayer() || !!document.querySelector('dialog[open]');
+  b.querySelector('span').textContent = _t("Réglages"); b.setAttribute('aria-label', _t("Aller aux réglages, en bas de la page"));
+  b.hidden = cache;
 }

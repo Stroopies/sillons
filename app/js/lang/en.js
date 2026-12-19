@@ -1722,4 +1722,5 @@ export default {
 "Continents": "Continents",
 "Aucun pays ne correspond.": "No matching country.",
 "Mise à jour du tableau…": "Updating the board…",
+"Aller aux réglages, en bas de la page": "Go to settings, at the bottom of the page",
 };

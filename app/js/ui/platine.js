@@ -1,10 +1,10 @@
 // Platine (ordinateur, ≥ 1100 px) : panneau de droite masquable et redimensionnable, comme les volets de Spotify.
 // Réglage propre à cet appareil (largeur d'écran) : clé locale « app.platine », non synchronisée.
 // Barre du bas (ordinateur, souris) : un bouton volume, utile quand la platine est masquée ou la fenêtre étroite.
-import { $ } from '../util.js?v=2026.12.18-66';
-import { store } from '../store.js?v=2026.12.18-66';
-import { t as _t } from '../i18n.js?v=2026.12.18-66';
-import { setVolume, volume } from '../player.js?v=2026.12.18-66';
+import { $ } from '../util.js?v=2026.12.19-2';
+import { store } from '../store.js?v=2026.12.19-2';
+import { t as _t } from '../i18n.js?v=2026.12.19-2';
+import { setVolume, volume } from '../player.js?v=2026.12.19-2';
 
 const MIN = 300, DEF = 360;
 const bureau = () => matchMedia('(min-width:1100px)').matches;

@@ -172,3 +172,8 @@ dialog.fen::backdrop{background:var(--fen-voile)}
 @media (prefers-reduced-motion:reduce){.d-ind svg{animation:none}}
 /* texte pour lecteurs d'écran seulement (aussi défini dans ailleurs.css, chargé plus tard) */
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+.vers-reg{position:fixed;left:50%;bottom:calc(var(--bar-h,64px) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(18,16,24,.92);color:#fff;font:600 14px/1 var(--f-ui,system-ui);box-shadow:0 8px 22px -6px rgba(0,0,0,.5);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vers-reg[hidden]{display:none}
+.vers-reg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:d-ind 1.8s ease-in-out infinite}
+@media (min-width:1100px){.vers-reg{left:calc(88px + (100vw - 88px - var(--platw,0px)) / 2);bottom:24px}body.sans-platine .vers-reg{bottom:calc(var(--bar-h,64px) + 14px)}}
+@media (prefers-reduced-motion:reduce){.vers-reg svg{animation:none}}

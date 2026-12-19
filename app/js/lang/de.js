@@ -1694,4 +1694,5 @@ export default {
 "Continents": "Kontinente",
 "Aucun pays ne correspond.": "Kein passendes Land.",
 "Mise à jour du tableau…": "Anzeigetafel wird aktualisiert…",
+"Aller aux réglages, en bas de la page": "Zu den Einstellungen, unten auf der Seite",
 };
