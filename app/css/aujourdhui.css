@@ -205,7 +205,7 @@
 .qj .clip .fig .stamp{top:14px;right:10px;font-size:26px;background:rgba(238,230,211,.92)}
 /* le supplément saumon : la cote complète */
 .qj .supp .sheetx{position:relative;min-height:100%;color:#241A14;background:var(--grain),#F4D3BC;padding:16px 14px 20px;transform-origin:0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
-.qj .supp .scroll{padding-top:58px}
+.qj .supp .scroll,.qj .meteoP .scroll{padding-top:58px}
 .qj .supp h2{margin:0;font:400 34px/1 var(--f-mast);text-align:center}
 .qj .supp .sub{text-align:center;font:italic 400 14px/1.2 var(--f-old);border-bottom:3px double #241A14;padding-bottom:6px}
 .qj .supp .ctabs button{border-color:#241A14}
@@ -214,9 +214,9 @@
 .qj .supp .rows .cv{width:36px;height:36px;border:1px solid #241A14}
 .qj .supp .rows .wk{display:block;font:700 12px var(--f-type);color:#5a4334;text-align:right;margin-top:3px}
 /* la page des sorties : on tourne la page */
-.qj .allr .sheetx{position:relative;min-height:100%;color:#1B1714;background:var(--grain),var(--news);padding:16px 14px 20px;transform-origin:0 50%}
-.qj .allr h2{margin:0;font:400 42px/1 var(--f-shout);text-transform:uppercase;text-align:center}
-.qj .allr .sub{text-align:center;font:italic 400 14px/1.2 var(--f-old);border-bottom:3px double #1B1714;padding-bottom:6px;margin-bottom:10px}
+.qj .allr .sheetx,.qj .meteoP .sheetx{position:relative;min-height:100%;color:#1B1714;background:var(--grain),var(--news);padding:16px 14px 20px;transform-origin:0 50%}
+.qj .allr h2,.qj .meteoP h2{margin:0;font:400 42px/1 var(--f-shout);text-transform:uppercase;text-align:center}
+.qj .allr .sub,.qj .meteoP .sub{text-align:center;font:italic 400 14px/1.2 var(--f-old);border-bottom:3px double #1B1714;padding-bottom:6px;margin-bottom:10px}
 
 /* ---------- adaptation à l'appli (plein écran, la page défile, surcouches fixes) ---------- */
 .qj:not(.q-wrap){position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(var(--bar-h) + 34px + var(--safe-b))}
@@ -575,8 +575,8 @@
 
 /* « Toutes les sorties » : la page spéciale prend la largeur de la page du journal qu'elle remplace (--qj-pw posé à
    l'ouverture), pour que la page qui tourne découvre du papier et non la table */
-.qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,760px),100%)}
-@media (max-width:1099px){.qj .ov.allr .scroll>.sheetx{max-width:min(var(--qj-pw,640px),100%)}}
+.qj .ov.allr .scroll>.sheetx,.qj .ov.meteoP .scroll>.sheetx{max-width:min(var(--qj-pw,760px),100%)}
+@media (max-width:1099px){.qj .ov.allr .scroll>.sheetx,.qj .ov.meteoP .scroll>.sheetx{max-width:min(var(--qj-pw,640px),100%)}}
 @media (max-width:360px){.qj .flap{margin:0 -6px;padding:0 6px}}
 
 /* météo : légende, pays cliquables (top au hasard), tous les pays */
@@ -596,3 +596,37 @@
 /* page spéciale météo */
 .qj .meteoP .mmap{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 .qj .meteoP .mleg{max-width:680px;margin:8px auto 14px;text-align:center}
+
+/* « Autres pays » : bouton d'onglet, puis l'index des pays (page d'index du journal, par continent) */
+.qj .ctabs .cAutre{gap:6px;align-items:center;white-space:nowrap}
+.qj .ctabs .cAutre b{font:700 11px/1 var(--f-type);padding:3px 5px;border:1px solid currentColor;border-radius:2px}
+.qj .ctabs .cAutre span{font-size:11px}
+.qj dialog.cIdx{width:min(860px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:0;display:flex;flex-direction:column;overflow:hidden;color:#1B1714;
+  background:var(--grain),#F6F0E4;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px #1B1714;color-scheme:light}
+.qj dialog.cIdx:not([open]){display:none}
+.qj dialog.cIdx::backdrop{background:rgba(20,14,8,.62)}
+.qj .cIdx .ci-t{position:relative;padding:18px 56px 10px 22px;border-bottom:3px double #1B1714;text-align:center}
+.qj .cIdx .ci-k{margin:0;font:500 11.5px/1.3 var(--f-type);letter-spacing:.16em;text-transform:uppercase;color:#5a4334}
+.qj .cIdx h2{margin:2px 0 4px;font:400 40px/1 var(--f-shout);text-transform:uppercase}
+.qj .cIdx .ci-s{margin:0 auto;max-width:560px;font:italic 400 14px/1.35 var(--f-old)}
+.qj .cIdx .ci-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:1.5px solid #1B1714;border-radius:50%;background:none;color:inherit;font-size:16px;cursor:pointer}
+.qj .cIdx .ci-q{display:flex;margin:12px 22px 6px;border:1.5px solid #1B1714;background:#FBF7EE}
+.qj .cIdx .ci-q input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:0;outline:0;background:none;color:#1B1714;font:500 16px/1 var(--f-type);user-select:text;-webkit-user-select:text}
+.qj .cIdx .ci-q:focus-within{outline:3px solid var(--or);outline-offset:2px}
+.qj .cIdx .ci-b{display:flex;gap:6px;overflow-x:auto;padding:6px 22px 10px;scrollbar-width:none;border-bottom:1px solid #1B1714}
+.qj .cIdx .ci-b button{flex:none;min-height:36px;padding:0 12px;border:1.5px solid #1B1714;background:none;color:inherit;font:700 12px/1 var(--f-ui);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.qj .cIdx .ci-b button:hover{background:#1B1714;color:#F6F0E4}
+.qj .cIdx .ci-l{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 22px 22px;columns:1}
+.qj .cIdx section{break-inside:avoid}
+.qj .cIdx h3{margin:16px 0 4px;padding-bottom:3px;border-bottom:2px solid #1B1714;font:400 22px/1.1 var(--f-shout);text-transform:uppercase;letter-spacing:.02em}
+.qj .cIdx ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:22px}
+.qj .cIdx li button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:42px;padding:8px 4px;border:0;border-bottom:1px dotted #9a8a72;background:none;color:inherit;text-align:left;cursor:pointer}
+.qj .cIdx li button:hover,.qj .cIdx li button:focus-visible{background:#EDE3CF}
+.qj .cIdx li button[aria-current]{background:#1B1714;color:#F6F0E4}
+.qj .cIdx .dr{font-size:18px;line-height:1}
+.qj .cIdx .nm{font:600 15.5px/1.2 var(--f-old)}
+.qj .cIdx li i{flex:1;border-bottom:1px dotted currentColor;opacity:.35;transform:translateY(-4px)}
+.qj .cIdx .tp{flex:none;font:700 12.5px/1 var(--f-type);white-space:nowrap}
+.qj .cIdx .ci-v{margin:18px 0;text-align:center;font:italic 400 15px/1.3 var(--f-old)}
+@media (max-width:560px){.qj .cIdx h2{font-size:32px}.qj .cIdx .ci-t{padding:14px 52px 8px 14px}.qj .cIdx .ci-q,.qj .cIdx .ci-b,.qj .cIdx .ci-l{margin-left:0;margin-right:0;padding-left:14px;padding-right:14px}.qj .cIdx .ci-q{margin:10px 14px 6px}}
+.qj .cIdx .ci-t,.qj .cIdx .ci-q,.qj .cIdx .ci-b{flex:none}

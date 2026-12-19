@@ -1,18 +1,23 @@
 // « Il y a encore des choses plus bas » : dans les panneaux qui défilent (lecteur plein écran, platine, feuilles),
 // un fondu et une flèche en bas tant qu'on n'a pas atteint la fin. Les options du bas ne paraissent plus absentes.
-import { t as _t } from '../i18n.js?v=2026.12.18-61';
+import { t as _t } from '../i18n.js?v=2026.12.18-66';
 const SEL = '#full, .sheet, .sg-s, dialog.fen, .qlist, .h-alist, .ail-sheet .rows';
 const vus = new WeakSet();
+function majSeul(c) {
+  const r = c.scrollHeight - c.clientHeight - c.scrollTop, p = c.parentElement?.closest(SEL);
+  c.classList.toggle('d-plus', c.scrollHeight > c.clientHeight + 8 && r > 8 && !p?.classList.contains('d-plus'));
+}
 function maj(el) {
   const reste = el.scrollHeight - el.clientHeight - el.scrollTop;
-  el.classList.toggle('d-plus', el.scrollHeight > el.clientHeight + 8 && reste > 8);
+  // une liste qui défile dans un panneau qui défile aussi : une seule pastille à la fois, celle du panneau d'abord
+  const parent = el.parentElement?.closest(SEL);
+  el.classList.toggle('d-plus', el.scrollHeight > el.clientHeight + 8 && reste > 8 && !parent?.classList.contains('d-plus'));
+  el.querySelectorAll(SEL).forEach(c => { if (vus.has(c) && c !== el) majSeul(c); });
   const ind = el.lastElementChild?.classList?.contains('d-ind') ? el.lastElementChild : null;
   if (ind) { const bg = getComputedStyle(el).backgroundColor; if (bg && bg !== 'rgba(0, 0, 0, 0)') ind.style.setProperty('--d-bg', bg); }
 }
 function suivre(el) {
   if (vus.has(el)) return; vus.add(el);
-  // une liste qui défile dans un panneau qui défile déjà : une seule pastille, celle du panneau
-  if (el.parentElement?.closest(SEL)) return;
   const ind = document.createElement('div'); ind.className = 'd-ind'; ind.setAttribute('aria-hidden', 'true');
   ind.innerHTML = `<button type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${_t("Plus bas")}</button>`;
   ind.querySelector('button').addEventListener('click', e => { e.stopPropagation(); el.scrollBy({ top: el.clientHeight * .7, behavior: 'smooth' }); });

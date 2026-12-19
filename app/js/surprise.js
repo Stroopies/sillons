@@ -9,12 +9,12 @@
 // - la file est mise en cache (sillons.app.surprise) et rejouée instantanément à l'ouverture suivante ;
 // - une nouvelle file est préparée en arrière-plan pour la prochaine fois ;
 // - premier lancement : on prend d'abord les 5 artistes les plus forts pour avoir des titres en ~2 s, puis on complète.
-import { store } from './store.js?v=2026.12.18-61';
-import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-61';
-import { R, alreadyKnown } from './rates.js?v=2026.12.18-61';
-import { norm, keysOf } from './util.js?v=2026.12.18-61';
-import * as base from './base.js?v=2026.12.18-61';
-import { t as _t, LANGUE, LOC } from './i18n.js?v=2026.12.18-61';
+import { store } from './store.js?v=2026.12.18-66';
+import { dz, fromDz, WORLD_CHART } from './deezer.js?v=2026.12.18-66';
+import { R, alreadyKnown } from './rates.js?v=2026.12.18-66';
+import { norm, keysOf } from './util.js?v=2026.12.18-66';
+import * as base from './base.js?v=2026.12.18-66';
+import { t as _t, LANGUE, LOC } from './i18n.js?v=2026.12.18-66';
 
 const CACHE = 'app.surprise';
 // « A et B » dans la langue choisie (Intl.ListFormat), utilisé comme reduce sur la liste des noms

@@ -9,21 +9,22 @@
 // Ni rotative, ni crieur, ni traces de doigts, ni page de jeux (retour du fondateur).
 // Tout vient de la base Spotify du robot ; les mouvements (▲▼, nouvelles entrées, nécrologie) se calculent par
 // rapport au dernier classement vu sur cet appareil (mémoire locale) : rien n'est inventé.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-61';
-import { store } from '../store.js?v=2026.12.18-61';
-import { on } from '../events.js?v=2026.12.18-61';
-import { P, current, setQueue, source } from '../player.js?v=2026.12.18-61';
-import { R, getRate, estIA } from '../rates.js?v=2026.12.18-61';
-import { header } from '../ui/header.js?v=2026.12.18-61';
-import { toast } from '../ui/toast.js?v=2026.12.18-61';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-61';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-61';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-61';
-import { distances } from '../gouts.js?v=2026.12.18-61';
-import * as base from '../base.js?v=2026.12.18-61';
-import { VERSION } from '../version.js?v=2026.12.18-61';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-61';
-import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-61';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-66';
+import { store } from '../store.js?v=2026.12.18-66';
+import { on } from '../events.js?v=2026.12.18-66';
+import { P, current, setQueue, source } from '../player.js?v=2026.12.18-66';
+import { R, getRate, estIA } from '../rates.js?v=2026.12.18-66';
+import { header } from '../ui/header.js?v=2026.12.18-66';
+import { toast } from '../ui/toast.js?v=2026.12.18-66';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-66';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-66';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-66';
+import { distances } from '../gouts.js?v=2026.12.18-66';
+import * as base from '../base.js?v=2026.12.18-66';
+import { VERSION } from '../version.js?v=2026.12.18-66';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-66';
+import { t as _t, fr, tl, LOC, pays, tn } from '../i18n.js?v=2026.12.18-66';
+import { CONTINENTS } from './ailleurs-geo.js?v=2026.12.18-66';
 
 for (const href of [new URL('../../css/aujourdhui.css?v=' + VERSION, import.meta.url).href,
   'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap']) {
@@ -334,7 +335,7 @@ function ongletsPays(sel) {
   // noms dans la langue choisie, triés selon elle (avant : noms du robot en français, triés à la française)
   const autres = Object.keys(g).filter(c => !L.includes(c)).sort((a, b) => nomC(a).localeCompare(nomC(b), LOC));
   return L.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === sel}">${esc(nomC(c))}</button>`).join('')
-    + `<label class="cAutre"><span class="sr">${_t("Autres pays")}</span><select><option value="">${_t("Autres pays…")}</option>${autres.map(c => `<option value="${c}">${esc(nomC(c))}</option>`).join('')}</select></label>`;
+    + (autres.length ? `<button type="button" class="cAutre" data-index aria-haspopup="dialog">${_t("Autres pays")} <b>${autres.length}</b><span aria-hidden="true">▾</span></button>` : '');
 }
 function ligne(code, t, i, grand, pays) {
   const it = pisteDe(code, t), r = getRate(it)?.r, cur = current()?.key === it.key;
@@ -419,15 +420,18 @@ function fermer(w, vite) { if (vite) w._vite = true; closeLayer(w); if (vite) so
 /** Page spéciale : la météo de tous les pays, du plus chaud au plus froid ; un pays ouvre son classement dans le supplément. */
 function ouvrirMeteo(from) {
   const L = meteoCharts(999, true).sort((a, b) => b.temp - a.temp);
-  const w = surcouche('meteo', `<div class="ov allr meteoP" role="dialog" aria-modal="true" aria-label="${_t("Météo des charts")}"><div class="dim"></div><div class="scroll"><div class="sheetx">
+  const w = surcouche('meteo', `<div class="ov meteoP" role="dialog" aria-modal="true" aria-label="${_t("Météo des charts")}"><div class="dim"></div><div class="scroll"><div class="sheetx">
     <div class="kicker" style="text-align:center;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">${_t("Page spéciale")}</div>
     <h2>${_t("Météo des charts")}</h2><div class="sub">${_t("{0} pays, du plus chaud au plus froid", [L.length])}</div>
     <p class="mleg">${_t("La température d’un pays, c’est la part de son top 50 qu’on retrouve dans le top mondial. <b>☀ Chaud</b> : il écoute comme le reste du monde. <b>❄ Froid</b> : il a ses propres tubes, sa scène locale. Touche un pays pour voir son classement.")}</p>
     <div class="meteo"><div class="mmap tous">${mmap(L)}</div></div></div></div>
     <button type="button" class="x" aria-label="${_t("Fermer")}">✕</button></div>`);
   ouvrir(w, from);
-  w.onclick = e => { const mp = e.target.closest('[data-mp]'); if (mp) { J.sCtry = mp.dataset.mp; memoire(J.charts); ouvrirSupp(mp); } };
+  // un pays : la page météo se range, puis le supplément sort de sous le journal comme d'habitude (depuis « La cote complète »)
+  w.onclick = e => { const mp = e.target.closest('[data-mp]'); if (!mp) return; J.sCtry = mp.dataset.mp; memoire(J.charts); fermer(w, true); ouvrirSupp(depuisCote()); };
 }
+/** Le bouton « La cote complète » du journal : le point de départ habituel du supplément. */
+const depuisCote = () => (J.view && $('.openTop', J.view)) || null;
 function ouvrirSupp(from) {
   const w = surcouche('supp', `<div class="ov supp" role="dialog" aria-modal="true" aria-label="${_t("La cote complète, top 50")}"><div class="dim"></div><div class="scroll"><div class="sheetx">
     <div class="kicker" style="text-align:center;color:#5a4334;font:500 12px/1.3 var(--f-type);letter-spacing:.14em;text-transform:uppercase">${_t("Supplément · pages saumon")}</div>
@@ -439,7 +443,7 @@ function ouvrirSupp(from) {
     <button type="button" class="x" aria-label="${_t("Fermer le supplément")}">✕</button></div>`);
   if (!w.hidden && w.classList.contains('on')) { $('.x', w).onclick = () => fermer(w); $('.dim', w).onclick = () => fermer(w); $('.ov', w).classList.add('on'); }
   else ouvrir(w, from);
-  w.onclick = e => { if (e.target.closest('.x,.dim')) return; clicCote(e, true); }; w.onchange = e => { if (e.target.matches('select') && e.target.value) { J.sCtry = e.target.value; memoire(J.charts); ouvrirSupp(); $('.sTabs select', w)?.focus(); } };
+  w.onclick = e => { if (e.target.closest('.x,.dim')) return; clicCote(e, true); };
   w.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('li[data-i]')) clicCote(e, true); };
 }
 function basculerCacher() { J.cacher = !J.cacher; store.set('app.auj.cacher', J.cacher); renderCote(); if (wraps.supp && !wraps.supp.hidden) { ouvrirSupp(); wraps.supp.querySelector('.cacher')?.focus(); } }
@@ -450,9 +454,47 @@ function jouerTopAleatoire(code) {
   for (let i = T.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T[i], T[j]] = [T[j], T[i]]; }
   setQueue(T, { ctx: { label: fr("Aujourd’hui · Top 50 {0}", [nomC(code)]), world: 'aujourdhui', kind: 'chart', code }, start: 0, autoplay: true });
 }
+// ---------------- index des pays (« Autres pays ») : une page d'index du journal, par continent ----------------
+const drap = c => /^[a-z]{2}$/.test(c) ? String.fromCodePoint(...[...c.toUpperCase()].map(x => 127397 + x.charCodeAt(0))) : '🌍';
+function indexPays(btn, supp) {
+  const g = J.charts?.pays || {}, sel = supp ? J.sCtry : J.ctry;
+  const T = new Map(meteoCharts(999, true).map(x => [x.c, x]));
+  const codes = Object.keys(g).filter(c => c !== 'global' && g[c]?.titres?.length);
+  const groupes = CONTINENTS.map(([n, L]) => [n, codes.filter(c => L.includes(c))]).filter(([, L]) => L.length);
+  const reste = codes.filter(c => !CONTINENTS.some(([, L]) => L.includes(c))); if (reste.length) groupes.push(["Ailleurs", reste]);
+  const ligneP = c => { const t = T.get(c); return `<li><button type="button" data-ic="${c}" data-n="${esc(norm(nomC(c) + ' ' + c))}"${c === sel ? ' aria-current="true"' : ''}>
+    <span class="dr" aria-hidden="true">${drap(c)}</span><span class="nm">${esc(nomC(c))}</span><i aria-hidden="true"></i>${t ? `<span class="tp" title="${_t("Météo des charts")}">${t.icon} ${t.temp}°</span>` : ''}</button></li>`; };
+  const d = document.createElement('dialog'); d.className = 'cIdx';
+  d.setAttribute('aria-labelledby', 'cIdxH');
+  d.innerHTML = `<div class="ci-t"><p class="ci-k">${_t("Le Quotidien Sillons · index")}</p><h2 id="cIdxH">${_t("Index des pays")}</h2>
+      <p class="ci-s">${_t("{0} classements du jour, rangés par continent. La météo indique à quel point chaque pays écoute comme le reste du monde.", [codes.length])}</p>
+      <button type="button" class="ci-x" aria-label="${_t("Fermer")}">✕</button></div>
+    <label class="ci-q"><span class="sr">${_t("Chercher un pays")}</span><input type="search" spellcheck="false" autocomplete="off" placeholder="${_t("Chercher un pays…")}"></label>
+    <nav class="ci-b" aria-label="${_t("Continents")}">${groupes.map(([n], i) => `<button type="button" data-ib="${i}">${esc(_t(n))}</button>`).join('')}</nav>
+    <div class="ci-l">${groupes.map(([n, L], i) => `<section id="ciG${i}"><h3>${esc(_t(n))}</h3><ul>${L.sort((a, b) => nomC(a).localeCompare(nomC(b), LOC)).map(ligneP).join('')}</ul></section>`).join('')}<p class="ci-v" hidden>${_t("Aucun pays ne correspond.")}</p></div>`;
+  (J.view || document.body).append(d);
+  const fin = () => { d.close(); };
+  d.addEventListener('close', () => { d.remove(); btn?.isConnected && btn.focus(); });
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('.ci-x')) return fin();
+    const b = e.target.closest('[data-ib]'); if (b) { const sct = $('#ciG' + b.dataset.ib, d), l = $('.ci-l', d); l.scrollTo({ top: sct.offsetTop - l.offsetTop, behavior: motion.reduced ? 'auto' : 'smooth' }); return; }
+    const p = e.target.closest('[data-ic]'); if (!p) return;
+    const c = p.dataset.ic; fin();
+    if (supp) { J.sCtry = c; memoire(J.charts); ouvrirSupp(); encre($('.sRows', wraps.supp)); }
+    else { J.ctry = c; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); J.view.querySelector(`.cTabs [data-c="${c}"]`)?.focus(); }
+  });
+  const q = $('.ci-q input', d);
+  q.addEventListener('input', () => { const v = norm(q.value.trim()); let n = 0;
+    $$('[data-ic]', d).forEach(b => { const ok = !v || b.dataset.n.includes(v); b.parentElement.hidden = !ok; n += ok; });
+    $$('section', d).forEach(x => { x.hidden = !$$('li:not([hidden])', x).length; }); $('.ci-v', d).hidden = n > 0; });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('li:not([hidden]) [data-ic]', d)?.click(); } });
+  d.showModal();
+  if (matchMedia('(pointer:fine)').matches) q.focus(); else $('.ci-x', d).focus();
+}
 function clicCote(e, supp) {
   if (e.target.closest('.cAlea')) return jouerTopAleatoire(supp ? J.sCtry : J.ctry);
   if (e.target.closest('.cacher')) { basculerCacher(); if (!supp) J.view.querySelector('.cacher')?.focus(); return; }
+  if (e.target.closest('[data-index]')) return indexPays(e.target.closest('[data-index]'), supp);
   const tab = e.target.closest('.ctabs button[data-c]');
   if (tab) { if (supp) { J.sCtry = tab.dataset.c; memoire(J.charts); ouvrirSupp(); encre($('.sRows', wraps.supp)); wraps.supp.querySelector(`.sTabs [data-c="${J.sCtry}"]`)?.focus(); } else { J.ctry = tab.dataset.c; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); J.view.querySelector(`.cTabs [data-c="${J.ctry}"]`)?.focus(); } return; }
   const li = e.target.closest('li[data-i]'); if (!li) return;
@@ -839,7 +881,7 @@ function rejouer() {
 /** L'élément du journal d'où sort une surcouche (et où elle retourne). */
 function srcDe(el) {
   if (!el?.closest) return null;
-  return el.closest('.rart') || (el.closest('.lireUne') ? el.closest('.uvis') : null) || el.closest('.unehead') || el.closest('.openTop, .morel') || null;
+  return el.closest('.rart') || (el.closest('.lireUne') ? el.closest('.uvis') : null) || el.closest('.unehead') || el.closest('.openTop, .morel, .mTous') || null;
 }
 const sansT = (el, f) => { const t = el.style.transform; el.style.transform = 'none'; const r = f(); el.style.transform = t; return r; };
 
@@ -849,10 +891,11 @@ function entree(ov) {
   if (motion.reduced) return fondu(ov, 160);
   const src = ov.parentElement?._src?.isConnected ? ov.parentElement._src : null, allr = ov.classList.contains('allr');
   // la lumière baisse autour (la lampe se resserre) ; pour la page, seulement quand elle a fini de tourner
-  anime($('.dim', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: allr ? 300 : 480, delay: allr ? 760 : ov.classList.contains('supp') ? 280 : 0, easing: 'ease-out' });
+  anime($('.dim', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: allr ? 300 : 480, delay: allr ? 760 : ov.classList.contains('supp') || ov.classList.contains('meteoP') ? 280 : 0, easing: 'ease-out' });
   anime($('.x', ov), [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 520, easing: 'ease-out' });
   if (ov.classList.contains('art')) coupure(ov, src);
   else if (ov.classList.contains('supp')) encart(ov, src, false);
+  else if (ov.classList.contains('meteoP')) encart(ov, src, false, true);
   else if (allr && !page(ov, false)) fondu($('.scroll', ov), 200);
 }
 
@@ -910,20 +953,21 @@ function rangerCoupure(ov, src) {
 
 /** Encart saumon : on le tire de sous le journal (il en sort par le bord droit, à la hauteur de la cote), il se soulève
  *  et vient se poser devant soi. Fermeture : le chemin inverse, il se range sous le journal. Renvoie les animations. */
-function encart(ov, src, retour) {
+/** gauche : la page glisse de sous le bord gauche du journal (page météo), sinon du bord droit (supplément). */
+function encart(ov, src, retour, gauche = false) {
   const sh = $('.sheetx', ov), sc = $('.scroll', ov), pa = J.view && $('.paper', J.view)?.getBoundingClientRect();
   if (!src || !pa) return [anime(sh, retour ? [{ transform: 'none' }, { transform: `translate(0px,${px(innerHeight)})` }] : [{ transform: `translate(0px,${px(innerHeight)})` }, { transform: 'none' }], { duration: retour ? 340 : 480, easing: retour ? SORT : ENTRE })];
   const d = sansT(sh, () => sh.getBoundingClientRect()), s = src.getBoundingClientRect(), W = d.width, so = sc.getBoundingClientRect();
   ov.classList.add('tiroir');
-  const dy = s.top - d.top, t0 = pa.right - W - d.left, t1 = pa.right + 16 - d.left;
+  const dy = s.top - d.top, t0 = gauche ? pa.left - d.left : pa.right - W - d.left, t1 = gauche ? pa.left - 16 - W - d.left : pa.right + 16 - d.left;
   // Tout est « composité » (translate, scale) : pas de découpe animée sur l'encart, donc pas de saccade.
   // La découpe est posée sur la zone de défilement, fixe à l'écran : tant que l'encart est sous le journal, on ne voit
   // que la table entre le bord du journal et la platine ; une fois sorti (en t1, il est entièrement à droite du bord),
   // seule la platine le cache. Le changement de découpe à cet instant est donc invisible.
-  const sous = `inset(-100vh 0px -100vh ${px(pa.right - so.left + 1)})`, libre = `inset(-100vh 0px -100vh -100vw)`;
+  const sous = gauche ? `inset(-100vh ${px(so.right - pa.left + 1)} -100vh 0px)` : `inset(-100vh 0px -100vh ${px(pa.right - so.left + 1)})`, libre = gauche ? `inset(-100vh -100vw -100vh 0px)` : `inset(-100vh 0px -100vh -100vw)`;
   const tr = (x, y) => `${px(x)} ${px(y)}`, ES = 'cubic-bezier(.42,0,.2,1)', EO = 'cubic-bezier(.35,0,.25,1)';
-  sh.style.transformOrigin = '100% 50%';
-  const k = innerWidth - pa.right < 60 ? .3 : .4, D = k < .35 ? 800 : 940;
+  sh.style.transformOrigin = gauche ? '0% 50%' : '100% 50%';
+  const k = (gauche ? pa.left - so.left : innerWidth - pa.right) < 60 ? .3 : .4, D = k < .35 ? 800 : 940;
   let L;
   if (!retour) L = [
     anime(sh, [{ translate: tr(t0, dy), easing: ES }, { offset: k, translate: tr(t1, dy - 10), easing: EO }, { translate: tr(0, 0) }], { duration: D }),
@@ -1007,6 +1051,7 @@ function sortie(w) {
     L.push(anime($('.dim', ov), [{ opacity: 0 }], { duration: 340, easing: 'ease-in' }), anime($('.x', ov), [{ opacity: 0 }], { duration: 120 }));
     if (ov.classList.contains('art')) L.push(...rangerCoupure(ov, src));
     else if (ov.classList.contains('supp')) L.push(...encart(ov, src, true));
+    else if (ov.classList.contains('meteoP')) L.push(...encart(ov, src, true, true));
     else if (ov.classList.contains('allr')) L.push(...(page(ov, true) || [anime(ov, [{ opacity: 0 }], { duration: 200, easing: 'ease-in' })]));
   }
   fini(L).then(fin);
@@ -1044,12 +1089,11 @@ function bind() {
     if (b.closest('.coupon')) { toast(_t("Découpé ! Sillons reste gratuit, et tes données restent chez toi.")); return; }
     if (b.closest('.cacher')) { basculerCacher(); J.view.querySelector('.cacher')?.focus(); return; }
     if (b.closest('.cAlea')) return jouerTopAleatoire(J.ctry);
-    const mp = b.closest('[data-mp]'); if (mp) { J.sCtry = mp.dataset.mp; memoire(J.charts); return ouvrirSupp(mp); }
+    const mp = b.closest('[data-mp]'); if (mp) { J.sCtry = mp.dataset.mp; memoire(J.charts); return ouvrirSupp(depuisCote()); }
     const mt = b.closest('.mTous'); if (mt) return ouvrirMeteo(mt);
     const du = b.closest('.durees [data-d]'); if (du) return changerDuree(+du.dataset.d);
     if (b.closest('.cTabs, .cRows, .cxRows')) clicCote(e, false);
   };
-  v.onchange = e => { if (e.target.matches('.cTabs select') && e.target.value) { J.ctry = e.target.value; memoire(J.charts); renderCote(); encre($('.cRows', J.view)); } };
   v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.cRows li[data-i], .cxRows li[data-i]')) clicCote(e, false); };
 }
 

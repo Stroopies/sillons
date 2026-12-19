@@ -1,10 +1,10 @@
 // Musique générée par IA : la liste du robot (ia/liste.json sur la branche donnees, si elle existe) complète
 // les artistes IA reconnus et ceux que tu as signalés (voir rates.js › estIA). Format attendu, décrit pour le robot
 // dans 10-retours2.md : { "genere_le": "…", "artistes": [[idSpotify, nom, raison], …] }.
-import * as base from './base.js?v=2026.12.18-61';
-import { IA } from './rates.js?v=2026.12.18-61';
-import { emit } from './events.js?v=2026.12.18-61';
-import { norm } from './util.js?v=2026.12.18-61';
+import * as base from './base.js?v=2026.12.18-66';
+import { IA } from './rates.js?v=2026.12.18-66';
+import { emit } from './events.js?v=2026.12.18-66';
+import { norm } from './util.js?v=2026.12.18-66';
 
 export async function chargerIA() {
   const m = await base.meta().catch(() => null); if (!m?.ia) return 0;   // le robot l'annonce dans meta.json (« ia »)

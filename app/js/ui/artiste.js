@@ -2,18 +2,18 @@
 // Données : fiche de la base Spotify du robot (artistes/<seau>.json), sinon sa ligne compacte (compact/), puis Deezer.
 // Suivre : clé partagée « follows » (format de l'ancienne app et du Labo, inchangé : clé = id d'artiste Deezer,
 // { id, name, pic, fans, at }, avec « fdels » pour les retraits) et, si Spotify est connecté, le suivi Spotify.
-import { $, esc, norm } from '../util.js?v=2026.12.18-61';
-import { store } from '../store.js?v=2026.12.18-61';
-import { emit, on } from '../events.js?v=2026.12.18-61';
-import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-61';
-import { setQueue, current, P } from '../player.js?v=2026.12.18-61';
-import { dz, fromDz } from '../deezer.js?v=2026.12.18-61';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-61';
-import { toast } from './toast.js?v=2026.12.18-61';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.18-61';
-import * as base from '../base.js?v=2026.12.18-61';
-import { VERSION } from '../version.js?v=2026.12.18-61';
-import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-61';
+import { $, esc, norm } from '../util.js?v=2026.12.18-66';
+import { store } from '../store.js?v=2026.12.18-66';
+import { emit, on } from '../events.js?v=2026.12.18-66';
+import { R, estIA, signalerIA, getRate, isSpLiked } from '../rates.js?v=2026.12.18-66';
+import { setQueue, current, P } from '../player.js?v=2026.12.18-66';
+import { dz, fromDz } from '../deezer.js?v=2026.12.18-66';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-66';
+import { toast } from './toast.js?v=2026.12.18-66';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.18-66';
+import * as base from '../base.js?v=2026.12.18-66';
+import { VERSION } from '../version.js?v=2026.12.18-66';
+import { t as _t, fr, tl, LOC, tn } from '../i18n.js?v=2026.12.18-66';
 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/artiste.css?v=' + VERSION, import.meta.url).href; document.head.appendChild(l); }
 
@@ -284,6 +284,8 @@ function couche() {
   document.body.appendChild(sh);
   sh.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    // dans la discographie complète, la croix ramène à la fiche de l'artiste (pas hors de la fiche)
+    if (b.hasAttribute('data-close') && cur?.vue === 'disco' && pile.length > 1) { pile.pop(); const p = pile.pop(); if (p) rouvrir(p); return; }
     if (b.hasAttribute('data-close')) return closeLayer(sh);
     if (b.hasAttribute('data-back')) { pile.pop(); const p = pile.pop(); if (p) rouvrir(p); return; }
     if (b.hasAttribute('data-suivre')) return basculerSuivi(cur, b);
@@ -581,6 +583,7 @@ export function ouvrirDisco(d) {
   s.innerHTML = `${barre(titre)}<div class="a-ddv"><p class="a-k">${_t("Discographie")}</p><h2 id="artH">${esc(d.nom)}</h2>
     <div class="a-ord dd-f" role="group" aria-label="${_t("Filtrer")}">${F.map(([k, l]) => `<button type="button" data-ddf="${k}" aria-pressed="${DT.f === k}">${l}</button>`).join('')}<span class="dd-o">${_t("Date de sortie")} ↓</span></div>
     <div class="dd-c">${discoBlocs(d.cat)}</div></div>`;
+  { const x = $('[data-close]', s); if (x) x.setAttribute('aria-label', _t("Revenir à {0}", [d.nom])); }
   s.querySelector('[data-close]')?.focus({ preventScroll: true });
   observerDisco(s, g);
 }

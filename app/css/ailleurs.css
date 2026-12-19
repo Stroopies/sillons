@@ -908,7 +908,7 @@ html.rm .ail .ac-ping:before{animation:none;opacity:.5}
 }
 
 /* carte des départs zoomable */
-.ail-sheet .a-term .wall{touch-action:none;cursor:grab}
+.ail-sheet .a-term .wall{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .ail-sheet .a-term .wall:active{cursor:grabbing}
 .ail-sheet .a-term .wall .pt{cursor:pointer}
 .ail-sheet .a-term .wall .zm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:2}

@@ -1687,4 +1687,11 @@ export default {
 "{0}, {1} degrés : voir son top 50": "{0}, {1} grados: ver su top 50",
 "Vue d’ensemble": "Vista general",
 "Replier les panneaux (la loupe les rouvre)": "Plegar los paneles (la lupa los vuelve a abrir)",
+"Le Quotidien Sillons · index": "Le Quotidien Sillons · índice",
+"Index des pays": "Índice de países",
+"{0} classements du jour, rangés par continent. La météo indique à quel point chaque pays écoute comme le reste du monde.": "{0} clasificaciones del día, ordenadas por continente. El tiempo indica hasta qué punto cada país escucha como el resto del mundo.",
+"Chercher un pays…": "Buscar un país…",
+"Continents": "Continentes",
+"Aucun pays ne correspond.": "Ningún país coincide.",
+"Mise à jour du tableau…": "Actualizando el panel…",
 };

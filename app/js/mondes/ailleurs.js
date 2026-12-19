@@ -9,27 +9,27 @@
 //  - le passeport (écran secondaire) : visas conseillés d'après tes goûts, défis par continent, carte du monde de tes écoutes.
 // Données : stock Ailleurs du pays dans la base Spotify (ailleurs/<iso>.json), mélangé ; extraits Deezer par l'id
 // pré-trouvé ; repli sur le Top 50 du pays ou sa case Hier récente si le stock manque.
-import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-61';
-import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-61';
-import { on as surEvt } from '../events.js?v=2026.12.18-61';
-import { store } from '../store.js?v=2026.12.18-61';
-import { canon } from '../synchro.js?v=2026.12.18-61';
-import { on } from '../events.js?v=2026.12.18-61';
-import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-61';
-import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-61';
-import { header } from '../ui/header.js?v=2026.12.18-61';
-import { toast } from '../ui/toast.js?v=2026.12.18-61';
-import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-61';
-import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-61';
-import * as base from '../base.js?v=2026.12.18-61';
-import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-61';
-import { distances } from '../gouts.js?v=2026.12.18-61';
-import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-61';
-import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-61';
-import { NU } from '../nuage.js?v=2026.12.18-61';
-import { spOn, spApi } from '../spotify.js?v=2026.12.18-61';
-import { VERSION } from '../version.js?v=2026.12.18-61';
-import { t as _t, fr, tl, pays, LOC, tn, LANGUE } from '../i18n.js?v=2026.12.18-61';
+import { $, $$, esc, ic, motion, norm } from '../util.js?v=2026.12.18-66';
+import { prendreArg, lienStation, partagerStation, ICONE_PARTAGE } from '../partage.js?v=2026.12.18-66';
+import { on as surEvt } from '../events.js?v=2026.12.18-66';
+import { store } from '../store.js?v=2026.12.18-66';
+import { canon } from '../synchro.js?v=2026.12.18-66';
+import { on } from '../events.js?v=2026.12.18-66';
+import { P, current, upcoming, setQueue, next, source, seekable } from '../player.js?v=2026.12.18-66';
+import { getRate, setRate, isExcludedArtist, profile } from '../rates.js?v=2026.12.18-66';
+import { header } from '../ui/header.js?v=2026.12.18-66';
+import { toast } from '../ui/toast.js?v=2026.12.18-66';
+import { openLayer, closeLayer } from '../ui/couches.js?v=2026.12.18-66';
+import { lienArtiste } from '../ui/artiste.js?v=2026.12.18-66';
+import * as base from '../base.js?v=2026.12.18-66';
+import { GEO, DEPART, CONTINENTS, continentDe, choisirDepart, km, heureLocale } from './ailleurs-geo.js?v=2026.12.18-66';
+import { distances } from '../gouts.js?v=2026.12.18-66';
+import { proj, W as MW, H as MH } from './ailleurs-carte.js?v=2026.12.18-66';
+import { PAYS, SPHERE, GRAT } from './monde-110m.js?v=2026.12.18-66';
+import { NU } from '../nuage.js?v=2026.12.18-66';
+import { spOn, spApi } from '../spotify.js?v=2026.12.18-66';
+import { VERSION } from '../version.js?v=2026.12.18-66';
+import { t as _t, fr, tl, pays, LOC, tn, LANGUE } from '../i18n.js?v=2026.12.18-66';
 
 // feuille de style du monde, chargée une fois (index.html n'est pas modifié)
 for (const href of [new URL('../../css/ailleurs.css?v=' + VERSION, import.meta.url).href, 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:wght@700&display=swap']) {
@@ -635,9 +635,13 @@ function rowsHTML() {
     : `<p class="none">${_t("Aucune destination à ce nom.")}</p>`;
 }
 function paintBoard() {
-  const host = term; if (!host || !A.ix) return;
+  const host = term; if (!host) return;
+  // l'index des destinations n'est pas encore arrivé : le tableau l'annonce (il se remplit tout seul à l'arrivée)
+  if (!A.ix) { if (!host.firstElementChild) host.innerHTML = `<div class="a-term a-att"><div class="hd"><div><h2 id="aTermH">${_t("Départs")}</h2><p>${_t("Mise à jour du tableau…")}</p></div><button type="button" class="x" data-close aria-label="${_t("Fermer")}">✕</button></div></div>`;
+    host.onclick = e => { if (e.target.closest('[data-close]') || e.target === term) closeLayer(term); }; return; }
+  if (host.querySelector('.a-att')) { host.innerHTML = ''; host.onclick = null; }
   if (!host.querySelector('.a-term')) {
-    host.innerHTML = termHTML();
+    host.innerHTML = termHTML(); host._vb = null; host._zoome = false;
     const dots = host.querySelector('.dots');
     dots.innerHTML = destinations().map(i => { const [x, y] = proj(GEO[i][2], GEO[i][1]); return `<circle class="pt" data-iso="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"><title>${esc(nomPays(i))}</title></circle>`; }).join('');
     const [hx, hy] = proj(DEPART.g[2], DEPART.g[1]); const h = host.querySelector('.home'); h.setAttribute('x', hx - 6); h.setAttribute('y', hy - 6);
@@ -676,20 +680,29 @@ function choisir(iso, host, calme) {
 // ---- carte des départs : zoom (molette, pincement, double-clic, boutons) et déplacement (glisser) ----
 const vbDe = svg => svg.getAttribute('viewBox').split(/\s+/).map(Number);
 function poserVB(host, [x, y, w, h]) {
-  const W0 = MW, H0 = MH; w = Math.max(W0 / 12, Math.min(W0 * 1.05, w)); h = w * (vbDe(host.querySelector('.aMap'))[3] / vbDe(host.querySelector('.aMap'))[2]);
+  // la molette et les doigts envoient bien plus d'événements que d'images : on ne redessine la carte qu'une fois par image
+  const svg = host.querySelector('.aMap'), cur = host._vb || vbDe(svg);
+  const W0 = MW, H0 = MH; w = Math.max(W0 / 12, Math.min(W0 * 1.05, w)); h = w * (cur[3] / cur[2]);
   x = Math.max(-W0 * .05, Math.min(W0 * 1.05 - w, x)); y = Math.max(-H0 * .1, Math.min(H0 * 1.1 - h, y));
-  const svg = host.querySelector('.aMap'); svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-  const k = w / W0; host.querySelectorAll('.pt').forEach(c => c.setAttribute('r', Math.max(1.2, 4 * Math.sqrt(k) * 1.6).toFixed(2))); host.querySelector('.dst')?.setAttribute('r', (7 * Math.max(.35, Math.sqrt(k) * 1.4)).toFixed(2));
-  requestAnimationFrame(() => pingTerm(host));
+  host._vb = [x, y, w, h];
+  if (host._rafVB) return;
+  host._rafVB = requestAnimationFrame(() => {
+    host._rafVB = 0; const v = host._vb; if (!v) return; [x, y, w, h] = v;
+    svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    const k = w / W0; host.querySelectorAll('.pt').forEach(c => c.setAttribute('r', Math.max(1.2, 4 * Math.sqrt(k) * 1.6).toFixed(2))); host.querySelector('.dst')?.setAttribute('r', (7 * Math.max(.35, Math.sqrt(k) * 1.4)).toFixed(2));
+    pingTerm(host);
+  });
 }
-/** Zoom autour d'un point de l'écran (px, py) ; f < 1 rapproche. */
+
 function zoomA(host, f, px, py) {
-  const svg = host.querySelector('.aMap'), r = svg.getBoundingClientRect(), [x, y, w, h] = vbDe(svg);
-  const m = svg.getScreenCTM()?.inverse(); const p = m ? new DOMPoint(px ?? r.left + r.width / 2, py ?? r.top + r.height / 2).matrixTransform(m) : { x: x + w / 2, y: y + h / 2 };
+  const svg = host.querySelector('.aMap'), r = svg.getBoundingClientRect(), [x, y, w, h] = host._vb || vbDe(svg);
+  // point visé, en unités de carte, depuis le cadrage voulu (pas celui encore affiché) : xMidYMid meet
+  const s = Math.max(w / r.width, h / r.height), ox = x - (r.width * s - w) / 2, oy = y - (r.height * s - h) / 2;
+  const p = { x: ox + ((px ?? r.left + r.width / 2) - r.left) * s, y: oy + ((py ?? r.top + r.height / 2) - r.top) * s };
   host._zoome = true; poserVB(host, [p.x - (p.x - x) * f, p.y - (p.y - y) * f, w * f, h * f]);
 }
 function zoomPas(host, d) {
-  if (!d) { host._zoome = false; const svg = host.querySelector('.aMap'); svg.setAttribute('viewBox', `0 0 ${MW} ${MH}`); poserVB(host, [0, 0, MW, MH]); host._zoome = false; return choisir(A.pick || A.iso, host, true); }
+  if (!d) { host._zoome = false; host._vb = null; const svg = host.querySelector('.aMap'); svg.setAttribute('viewBox', `0 0 ${MW} ${MH}`); poserVB(host, [0, 0, MW, MH]); host._zoome = false; return choisir(A.pick || A.iso, host, true); }
   zoomA(host, d > 0 ? .6 : 1 / .6);
 }
 function zoomCarte(host) {
@@ -697,7 +710,7 @@ function zoomCarte(host) {
   wall.addEventListener('wheel', e => { e.preventDefault(); zoomA(host, Math.exp(e.deltaY * .0016), e.clientX, e.clientY); }, { passive: false });
   wall.addEventListener('dblclick', e => { e.preventDefault(); zoomA(host, .5, e.clientX, e.clientY); });
   const P = new Map(); let base = null;
-  wall.addEventListener('pointerdown', e => { if (e.target.closest('[data-zm]')) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); base = { vb: vbDe(svg), pts: new Map(P), bouge: 0 }; });
+  wall.addEventListener('pointerdown', e => { if (e.target.closest('[data-zm]')) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); base = { vb: host._vb || vbDe(svg), pts: new Map(P), bouge: 0 }; });
   wall.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId) || !base) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = svg.getBoundingClientRect(), [x, y, w, h] = base.vb, s = Math.max(w / r.width, h / r.height);
@@ -705,13 +718,13 @@ function zoomCarte(host) {
       const a = base.pts.get(e.pointerId); if (!a) return; const dx = e.clientX - a.x, dy = e.clientY - a.y; base.bouge = Math.max(base.bouge, Math.hypot(dx, dy));
       if (base.bouge > 4) { if (!wall.hasPointerCapture(e.pointerId)) wall.setPointerCapture(e.pointerId); host._zoome = true; poserVB(host, [x - dx * s, y - dy * s, w, h]); }
     } else if (P.size === 2) {
-      const [p1, p2] = [...P.values()], [q1, q2] = [...base.pts.values()]; if (!q2) { base = { vb: vbDe(svg), pts: new Map(P), bouge: 9 }; return; }
+      const [p1, p2] = [...P.values()], [q1, q2] = [...base.pts.values()]; if (!q2) { base = { vb: host._vb || vbDe(svg), pts: new Map(P), bouge: 9 }; return; }
       const d0 = Math.hypot(q1.x - q2.x, q1.y - q2.y), d1 = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (!d0 || !d1) return;
       base.bouge = 9; const f = d0 / d1, cx = (q1.x + q2.x) / 2 - r.left, cy = (q1.y + q2.y) / 2 - r.top, px = x + cx * s, py = y + cy * s;
       host._zoome = true; poserVB(host, [px - (px - x) * f, py - (py - y) * f, w * f, h * f]);
     }
   });
-  const fin = e => { P.delete(e.pointerId); if (base?.bouge > 4) host._glisse = true; setTimeout(() => { host._glisse = false; }, 0); base = P.size ? { vb: vbDe(svg), pts: new Map(P), bouge: 9 } : null; };
+  const fin = e => { P.delete(e.pointerId); if (base?.bouge > 4) host._glisse = true; setTimeout(() => { host._glisse = false; }, 0); base = P.size ? { vb: host._vb || vbDe(svg), pts: new Map(P), bouge: 9 } : null; };
   wall.addEventListener('pointerup', fin); wall.addEventListener('pointercancel', fin);
 }
 /** Pulsation de la destination : un élément HTML (transform + opacité, composé) posé sur le point de la carte, plutôt
@@ -725,7 +738,17 @@ function pingTerm(host) {
 addEventListener('resize', () => { if (term && !term.hidden) pingTerm(term); });
 function flap(scope, dur = 650) {
   if (!scope || motion.reduced) return;
-  $$('.c', scope).forEach(el => { const v = el.dataset.v; if (v === ' ') return; let n = 0; const max = 3 + Math.floor(Math.random() * 5); const t = setInterval(() => { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); el.textContent = ++n >= max ? v : CH[Math.floor(Math.random() * CH.length)]; if (n >= max) clearInterval(t); }, dur / 8); });
+  // une seule horloge pour toute la rangée (avant : une par lettre, chacune forçant une mise en page) ; le volet qui
+  // bascule est une animation composée, pas un redémarrage d'animation CSS. La carte reste fluide pendant ce temps.
+  const L = $$('.c', scope).filter(el => el.dataset.v !== ' ').map(el => ({ el, v: el.dataset.v, n: 0, max: 3 + Math.floor(Math.random() * 5) }));
+  if (!L.length) return;
+  clearInterval(scope._flap);
+  scope._flap = setInterval(() => {
+    let reste = 0;
+    for (const c of L) { if (c.n >= c.max) continue; c.n++; c.el.textContent = c.n >= c.max ? c.v : CH[Math.floor(Math.random() * CH.length)];
+      c.el.animate([{ transform: 'none' }, { transform: 'scaleY(.2)' }, { transform: 'none' }], { duration: 90 }); if (c.n < c.max) reste++; }
+    if (!reste) clearInterval(scope._flap);
+  }, dur / 8);
 }
 function monter() {
   const iso = A.pick; if (!iso) return;

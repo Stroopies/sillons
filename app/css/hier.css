@@ -477,6 +477,6 @@ html.rm .h-bul>i{animation:none!important}
   .hier .h-pli:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
   .hier .h-pli svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .hier .h-ph h2{padding-right:40px}
-  .hier.cote-ferme .h-lay{grid-template-columns:minmax(0,1fr) 0;gap:0}
+  .hier.cote-ferme .h-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"sc";gap:0}
   .hier.cote-ferme .h-aside,.hier.cote-ferme .h-ann{display:none}
 }

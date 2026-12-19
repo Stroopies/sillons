@@ -1715,4 +1715,11 @@ export default {
 "{0}, {1} degrés : voir son top 50": "{0}, {1} degrees: see its top 50",
 "Vue d’ensemble": "Overview",
 "Replier les panneaux (la loupe les rouvre)": "Fold the panels (the magnifier reopens them)",
+"Le Quotidien Sillons · index": "Le Quotidien Sillons · index",
+"Index des pays": "Country index",
+"{0} classements du jour, rangés par continent. La météo indique à quel point chaque pays écoute comme le reste du monde.": "{0} charts of the day, sorted by continent. The weather shows how much each country listens like the rest of the world.",
+"Chercher un pays…": "Search for a country…",
+"Continents": "Continents",
+"Aucun pays ne correspond.": "No matching country.",
+"Mise à jour du tableau…": "Updating the board…",
 };
