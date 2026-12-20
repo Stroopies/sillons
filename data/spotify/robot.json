@@ -1,28 +1,28 @@
 {
- "genere_le": "2026-12-19T17:40:19+00:00",
+ "genere_le": "2026-12-19T23:52:52+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3rqtA4GJu8OopYoJjzi7KC : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Écriture : NameError: name 'charts_prec' is not defined"
  ],
  "classements": [
@@ -348,8 +348,8 @@
     },
     {
      "rang": 23,
-     "titre": "The Christmas Song (Merry Christmas To You)",
-     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
+     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
+     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -357,7 +357,7 @@
       }
      ],
      "ecoutes": 828288826,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 24,
@@ -523,7 +523,7 @@
     {
      "rang": 33,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -531,7 +531,7 @@
       }
      ],
      "ecoutes": 1642379355,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     },
     {
      "rang": 34,
@@ -570,7 +570,7 @@
     {
      "rang": 36,
      "titre": "Iris",
-     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -578,7 +578,7 @@
       }
      ],
      "ecoutes": 3945110145,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 37,
@@ -626,7 +626,7 @@
     {
      "rang": 40,
      "titre": "The One That Got Away",
-     "uri": "spotify:track:2009X8GyWTqyxIdzAEYW6N",
+     "uri": "spotify:track:6hkOqJ5mE093AQf2lbZnsG",
      "artistes": [
       {
        "nom": "Katy Perry",
@@ -634,7 +634,7 @@
       }
      ],
      "ecoutes": 2200011962,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511d955011a3ed477dc77865ad"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d20c38f295039520d688a888"
     },
     {
      "rang": 41,
@@ -749,8 +749,8 @@
     },
     {
      "rang": 48,
-     "titre": "Deck The Hall",
-     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
+     "titre": "Deck The Hall - Remastered 1999",
+     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -758,7 +758,7 @@
       }
      ],
      "ecoutes": 388342652,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 49,
@@ -2183,8 +2183,8 @@
     },
     {
      "rang": 46,
-     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
-     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
+     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2196,7 +2196,7 @@
       }
      ],
      "ecoutes": 392734187,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
     },
     {
      "rang": 47,
@@ -2678,7 +2678,7 @@
     {
      "rang": 30,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -2686,7 +2686,7 @@
       }
      ],
      "ecoutes": 1168860451,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 31,
@@ -3224,7 +3224,7 @@
     {
      "rang": 18,
      "titre": "Holly Jolly Christmas",
-     "uri": "spotify:track:6rqn19AqjcM5wgI1hCYciJ",
+     "uri": "spotify:track:6tjituizSxwSmBB5vtgHZE",
      "artistes": [
       {
        "nom": "Michael Bublé",
@@ -3232,7 +3232,7 @@
       }
      ],
      "ecoutes": 989092071,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851811d5066c4493519176fb687"
     },
     {
      "rang": 19,
@@ -3315,7 +3315,7 @@
     {
      "rang": 25,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -3323,7 +3323,7 @@
       }
      ],
      "ecoutes": 1168860451,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 26,
@@ -3512,7 +3512,7 @@
     {
      "rang": 38,
      "titre": "Winter Wonderland",
-     "uri": "spotify:track:4MQOInul4Fa1ymK6ocq0jM",
+     "uri": "spotify:track:6eODMWDVi22dpEZJoqg5h7",
      "artistes": [
       {
        "nom": "Laufey",
@@ -3520,7 +3520,7 @@
       }
      ],
      "ecoutes": 254017656,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c2a2c62937062eeb9465e3dc"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c6aea59379b5012bb5fae434"
     },
     {
      "rang": 39,
@@ -4281,14 +4281,14 @@
      "ecoutes": 89430519
     },
     {
-     "titre": "Noche Buena Y Navidad (Rockin' Around The Christmas Tree)",
-     "uri": "spotify:track:0Kc2fIORyiRgBKIdqOlGOi",
-     "ecoutes": 3702946
-    },
-    {
      "titre": "Rockin' Around The Christmas Tree - Re-Recorded In Stereo",
      "uri": "spotify:track:3uCAiAITsCdMghglyxqqtN",
      "ecoutes": 7867045
+    },
+    {
+     "titre": "Noche Buena Y Navidad (Rockin' Around The Christmas Tree)",
+     "uri": "spotify:track:0Kc2fIORyiRgBKIdqOlGOi",
+     "ecoutes": 3702946
     },
     {
      "titre": "Break It To Me Gently",
@@ -4455,82 +4455,6 @@
    ]
   },
   {
-   "nom": "The Ronettes",
-   "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo",
-   "auditeurs": 43187736,
-   "abonnes": 594449,
-   "rang_mondial": 108,
-   "villes": [
-    {
-     "ville": "London",
-     "pays": "GB",
-     "auditeurs": 623459
-    },
-    {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 351905
-    },
-    {
-     "ville": "Chicago",
-     "pays": "US",
-     "auditeurs": 343222
-    }
-   ],
-   "top": [
-    {
-     "titre": "Sleigh Ride",
-     "uri": "spotify:track:7fUYUcWy853HS8YJn0b3Sr",
-     "ecoutes": 906360160
-    },
-    {
-     "titre": "Be My Baby",
-     "uri": "spotify:track:1WN4uNclrDuczTO3bCr8s1",
-     "ecoutes": 1083031680
-    },
-    {
-     "titre": "Frosty the Snowman",
-     "uri": "spotify:track:0OcpVNf7hnJBPbTFMSG7CI",
-     "ecoutes": 149698971
-    },
-    {
-     "titre": "I Saw Mommy Kissing Santa Claus",
-     "uri": "spotify:track:4h7zzeg7EUP4B7zGPU9Wx1",
-     "ecoutes": 54147010
-    },
-    {
-     "titre": "Baby, I Love You",
-     "uri": "spotify:track:7HfCWnydoXXHYqaGowmF1W",
-     "ecoutes": 24746874
-    },
-    {
-     "titre": "Silent Night",
-     "uri": "spotify:track:0pndHgolnPA4ban4cLUQBy",
-     "ecoutes": 3114471
-    },
-    {
-     "titre": "Walking In the Rain",
-     "uri": "spotify:track:7MJPH9KJ0dCpHFMnDViuiu",
-     "ecoutes": 5813090
-    },
-    {
-     "titre": "Do I Love You?",
-     "uri": "spotify:track:2WnqwGtx6qbD3HFpj4NeJy",
-     "ecoutes": 4477032
-    },
-    {
-     "titre": "You Baby",
-     "uri": "spotify:track:1p8EvgUZmAyGWmpStnN4lu",
-     "ecoutes": 2614946
-    },
-    {
-     "titre": "Chapel Of Love",
-     "uri": "spotify:track:2cSD2iV6RDf3a2pXyITeWW",
-     "ecoutes": 2429906
-    }
-   ]
-  },
-  {
    "nom": "Bobby Helms",
    "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC",
    "auditeurs": 43125196,
@@ -4607,6 +4531,82 @@
    ]
   },
   {
+   "nom": "The Ronettes",
+   "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo",
+   "auditeurs": 42456765,
+   "abonnes": 593522,
+   "rang_mondial": 111,
+   "villes": [
+    {
+     "ville": "London",
+     "pays": "GB",
+     "auditeurs": 604793
+    },
+    {
+     "ville": "Sydney",
+     "pays": "AU",
+     "auditeurs": 344219
+    },
+    {
+     "ville": "Mexico City",
+     "pays": "MX",
+     "auditeurs": 333659
+    }
+   ],
+   "top": [
+    {
+     "titre": "Sleigh Ride",
+     "uri": "spotify:track:7fUYUcWy853HS8YJn0b3Sr",
+     "ecoutes": 902871678
+    },
+    {
+     "titre": "Be My Baby",
+     "uri": "spotify:track:1WN4uNclrDuczTO3bCr8s1",
+     "ecoutes": 1082410317
+    },
+    {
+     "titre": "Frosty the Snowman",
+     "uri": "spotify:track:0OcpVNf7hnJBPbTFMSG7CI",
+     "ecoutes": 149200668
+    },
+    {
+     "titre": "I Saw Mommy Kissing Santa Claus",
+     "uri": "spotify:track:4h7zzeg7EUP4B7zGPU9Wx1",
+     "ecoutes": 53976278
+    },
+    {
+     "titre": "Baby, I Love You",
+     "uri": "spotify:track:7HfCWnydoXXHYqaGowmF1W",
+     "ecoutes": 24739518
+    },
+    {
+     "titre": "Silent Night",
+     "uri": "spotify:track:0pndHgolnPA4ban4cLUQBy",
+     "ecoutes": 3109313
+    },
+    {
+     "titre": "Walking In the Rain",
+     "uri": "spotify:track:7MJPH9KJ0dCpHFMnDViuiu",
+     "ecoutes": 5811464
+    },
+    {
+     "titre": "Do I Love You?",
+     "uri": "spotify:track:2WnqwGtx6qbD3HFpj4NeJy",
+     "ecoutes": 4475522
+    },
+    {
+     "titre": "You Baby",
+     "uri": "spotify:track:1p8EvgUZmAyGWmpStnN4lu",
+     "ecoutes": 2613609
+    },
+    {
+     "titre": "Chapel Of Love",
+     "uri": "spotify:track:2cSD2iV6RDf3a2pXyITeWW",
+     "ecoutes": 2428699
+    }
+   ]
+  },
+  {
    "nom": "Andy Williams",
    "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9",
    "auditeurs": 38874343,
@@ -4656,14 +4656,14 @@
      "ecoutes": 46707972
     },
     {
-     "titre": "It's the Most Wonderful Time of the Year - with The Royal Philharmonic Orchestra",
-     "uri": "spotify:track:0OE1huOwM8j0nUaejlvCiZ",
-     "ecoutes": 4349429
-    },
-    {
      "titre": "Do You Hear What I Hear?",
      "uri": "spotify:track:1KQYogWV1NwJs6shqUHqvN",
      "ecoutes": 19030125
+    },
+    {
+     "titre": "It's the Most Wonderful Time of the Year - with The Royal Philharmonic Orchestra",
+     "uri": "spotify:track:0OE1huOwM8j0nUaejlvCiZ",
+     "ecoutes": 4349429
     },
     {
      "titre": "Silver Bells",
@@ -4676,9 +4676,9 @@
      "ecoutes": 14689850
     },
     {
-     "titre": "The Little Drummer Boy",
-     "uri": "spotify:track:1SkCx8w8y7TWVakdm2tV5m",
-     "ecoutes": 10983572
+     "titre": "O Holy Night",
+     "uri": "spotify:track:2Lk1mO78gqC0CxlNkldTWh",
+     "ecoutes": 12297155
     }
    ]
   },
@@ -6203,6 +6203,6 @@
    ]
   }
  ],
- "duree_s": 2168.3,
+ "duree_s": 2119.4,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
