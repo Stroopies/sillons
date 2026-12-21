@@ -7,14 +7,15 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-1';
-import { store, surEcriture } from './store.js?v=2026.12.21-1';
-import { on, emit } from './events.js?v=2026.12.21-1';
-import { R, IA, flush } from './rates.js?v=2026.12.21-1';
-import { fusionner, canon } from './synchro.js?v=2026.12.21-1';
-import { graines } from './gouts.js?v=2026.12.21-1';
-import { toast } from './ui/toast.js?v=2026.12.21-1';
-import { t as _t } from './i18n.js?v=2026.12.21-1';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-2';
+import { store, surEcriture } from './store.js?v=2026.12.21-2';
+import { on, emit } from './events.js?v=2026.12.21-2';
+import { R, IA, flush } from './rates.js?v=2026.12.21-2';
+import { fusionner, canon } from './synchro.js?v=2026.12.21-2';
+import { graines } from './gouts.js?v=2026.12.21-2';
+import { toast } from './ui/toast.js?v=2026.12.21-2';
+import { t as _t } from './i18n.js?v=2026.12.21-2';
+import { norm } from './util.js?v=2026.12.21-2';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -27,6 +28,10 @@ const REGLAGES = ['app.langue', 'app.recherches', 'app.invites', 'app.auj.duree'
   'app.suggestionsVues', 'app.volume', 'autoLike', 'relSeen', 'spCid', 'app.cleVue', 'app.guideMondes'];  // spCid : Client ID Spotify (pas un secret)
 // états plus lourds : un document chacun, fusionnés (jamais écrasés) pour ne rien perdre quand deux appareils servent en même temps
 const NH_L = 10;
+// Même clé que lancements.js (cleDe) : une même source n'est qu'une seule entrée, ici comme là-bas. Avant, la fusion gardait
+// deux entrées que l'appareil qui joue regroupait aussitôt en une : les deux appareils se renvoyaient la liste sans fin.
+const ALEA_L = /\s*(\(aléatoire\)|·\s*aléatoire)\s*$/i;
+const cleLancement = e => (e.world && e.world !== 'profil' ? e.world : 'profil') + ':' + norm(String(e.label || '').replace(ALEA_L, ''));
 const LOURDS = {
   'app.listens': (a, b) => { const o = { ...(a || {}) }; for (const [k, n] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, n || 0); return o; },
   'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])), ...((n => Object.keys(n).length ? { noms: n } : {})({ ...(b?.noms || {}), ...(a?.noms || {}) })) }; },
@@ -34,8 +39,8 @@ const LOURDS = {
     // Ordre de passage fixe (date, puis forme canonique) : chaque appareil obtient exactement le même résultat, qu'il parte de
     // ses entrées ou de celles de l'autre. La plus récente l'emporte tout entière (pas de champ hérité de l'ancienne : une entrée
     // d'une version sans « lg » ne doit pas en recevoir un selon l'appareil qui fusionne). Sinon les deux se renvoyaient sans fin la liste.
-    const tous = [...(a?.L || []), ...(b?.L || [])].filter(e => e?.label).sort((x, y) => (x.at || 0) - (y.at || 0) || (canon(x) < canon(y) ? -1 : canon(x) > canon(y) ? 1 : 0));
-    const m = new Map(); for (const e of tous) { const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
+    const tous = [...(a?.L || []), ...(b?.L || [])].filter(e => e?.label && Array.isArray(e.items)).map(e => ({ ...e, k: cleLancement(e) })).sort((x, y) => (x.at || 0) - (y.at || 0) || (canon(x) < canon(y) ? -1 : canon(x) > canon(y) ? 1 : 0));
+    const m = new Map(); for (const e of tous) { const k = e.k, o = m.get(k);
       if (!o) { m.set(k, { ...e }); continue; }
       // même date : champ par champ, la valeur canonique la plus grande (même résultat sur chaque appareil, quel que soit l'ordre)
       const r = (e.at || 0) !== (o.at || 0) ? ((e.at || 0) > (o.at || 0) ? { ...e } : { ...o })

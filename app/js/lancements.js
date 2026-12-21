@@ -3,11 +3,11 @@
 // avec un instantané de sa file pour la relancer en un geste depuis l'accueil, au titre où on s'était arrêté.
 // Nouvelle clé, ajout seulement : aucun format existant n'est touché. Format :
 //   { v: 1, L: [ { k, label, world, ctx, n, at, h: [dates], last, items: [titres allégés] } ] }
-import { store } from './store.js?v=2026.12.21-1';
-import { on, emit } from './events.js?v=2026.12.21-1';
-import { P, current, setQueue } from './player.js?v=2026.12.21-1';
-import { norm } from './util.js?v=2026.12.21-1';
-import { t as _t, fr, tl, LANGUE } from './i18n.js?v=2026.12.21-1';
+import { store } from './store.js?v=2026.12.21-2';
+import { on, emit } from './events.js?v=2026.12.21-2';
+import { P, current, setQueue } from './player.js?v=2026.12.21-2';
+import { norm } from './util.js?v=2026.12.21-2';
+import { t as _t, fr, tl, LANGUE } from './i18n.js?v=2026.12.21-2';
 
 const KEY = 'app.lancements', MAX = 14, NIT = 40, NH = 10, DEMI_VIE = 12 * 864e5;
 export const cleDe = ctx => (ctx.world || 'profil') + ':' + norm(String(ctx.label || '').replace(ALEA, ''));

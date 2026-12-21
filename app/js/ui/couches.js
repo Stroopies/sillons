@@ -1,6 +1,6 @@
 // Couches modales (plein écran mobile, feuilles, guide) : focus déplacé puis rendu, Échap pour fermer,
 // le reste de la page devient inerte (ni clic ni tabulation derrière la couche).
-import { $ } from '../util.js?v=2026.12.21-1';
+import { $ } from '../util.js?v=2026.12.21-2';
 
 const stack = [];
 // ---- barre d'état du téléphone (meta theme-color) : chaque couche lui donne sa couleur, rendue à la fermeture ----
