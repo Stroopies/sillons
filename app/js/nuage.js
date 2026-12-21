@@ -7,15 +7,16 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-2';
-import { store, surEcriture } from './store.js?v=2026.12.21-2';
-import { on, emit } from './events.js?v=2026.12.21-2';
-import { R, IA, flush } from './rates.js?v=2026.12.21-2';
-import { fusionner, canon } from './synchro.js?v=2026.12.21-2';
-import { graines } from './gouts.js?v=2026.12.21-2';
-import { toast } from './ui/toast.js?v=2026.12.21-2';
-import { t as _t } from './i18n.js?v=2026.12.21-2';
-import { norm } from './util.js?v=2026.12.21-2';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-3';
+import { store, surEcriture } from './store.js?v=2026.12.21-3';
+import { on, emit } from './events.js?v=2026.12.21-3';
+import { R, IA, flush } from './rates.js?v=2026.12.21-3';
+import { fusionner, canon } from './synchro.js?v=2026.12.21-3';
+import { graines } from './gouts.js?v=2026.12.21-3';
+import { toast } from './ui/toast.js?v=2026.12.21-3';
+import { t as _t } from './i18n.js?v=2026.12.21-3';
+import { norm } from './util.js?v=2026.12.21-3';
+import { VERSION as VERSION_APP } from './version.js?v=2026.12.21-3';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -313,7 +314,14 @@ const lisJson = x => { try { return typeof x === 'string' ? JSON.parse(x) : x; }
 function ecarts(a, b, pre = '', n = 0, out = []) {
   a = lisJson(a); b = lisJson(b);
   if (out.length >= 6 || canon(a ?? null) === canon(b ?? null)) return out;
-  if (n < 3 && a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+  // listes : élément par élément (repérés par leur clé « k » quand elles en ont), pour voir quelle entrée diffère
+  if (n < 5 && Array.isArray(a) && Array.isArray(b)) {
+    const cle = (x, i) => (x && typeof x === 'object' && x.k) || '#' + i, A = new Map(a.map((x, i) => [cle(x, i), x])), B = new Map(b.map((x, i) => [cle(x, i), x]));
+    if (canon([...A.keys()]) !== canon([...B.keys()])) out.push({ champ: (pre || '(tout)') + '[ordre]', recu: JSON.stringify([...A.keys()]).slice(0, 400), envoye: JSON.stringify([...B.keys()]).slice(0, 400) });
+    for (const k of new Set([...A.keys(), ...B.keys()])) ecarts(A.get(k), B.get(k), (pre || '') + '[' + k + ']', n + 1, out);
+    return out;
+  }
+  if (n < 5 && a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) ecarts(a[k], b[k], pre ? pre + '.' + k : k, n + 1, out);
   } else out.push({ champ: pre || '(tout)', recu: JSON.stringify(a ?? null).slice(0, 160), envoye: JSON.stringify(b ?? null).slice(0, 160) });
   return out;
@@ -331,7 +339,8 @@ function surveiller(id, d) {
   const top = Object.entries(ecr).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const diag = { at: t, doc: id, ecarts: ec, ecritures: Object.fromEntries(top) };
   store.set('app.nuage.boucle', diag); console.warn('Sillons · boucle de synchro', diag);
-  toast(`${_t("Synchro : deux appareils se renvoient « {0}{1} ». Écrit ici en 1 min : {2}. Envois ralentis ; envoie une capture au créateur.", [id, diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : '', top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'])}`, { err: true, ms: 15000 });
+  toast(`${_t("Synchro : deux appareils se renvoient « {0}{1} ». Écrit ici en 1 min : {2}. Envois ralentis ; envoie une capture au créateur.", [id, diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : '', top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'])}`, { err: true, ms: 30000,
+    actions: [{ label: _t("Copier le diagnostic"), u: true, fn: () => navigator.clipboard?.writeText(JSON.stringify({ v: VERSION_APP, ...diag }, null, 1)).then(() => toast(_t("Diagnostic copié : colle-le au créateur.")), () => toast(_t("Copie impossible sur cet appareil."), { err: true })) }] });
 }
 on('rates', () => { if (!applique) planifier(); });
 on('follows', () => { if (!applique) planifier(); });

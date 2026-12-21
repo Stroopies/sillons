@@ -1698,4 +1698,6 @@ export default {
 "lecteur : oublié par Spotify, reconnexion": "reproductor: olvidado por Spotify, reconectando",
 "suite confiée à Spotify :": "siguiente entregada a Spotify:",
 "suite non confiée :": "siguiente no entregada:",
+"Diagnostic copié : colle-le au créateur.": "Diagnóstico copiado: pégalo al creador.",
+"Copie impossible sur cet appareil.": "No se puede copiar en este dispositivo.",
 };

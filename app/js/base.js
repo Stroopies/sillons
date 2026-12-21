@@ -1,4 +1,4 @@
-import { t as _t } from './i18n.js?v=2026.12.21-2';
+import { t as _t } from './i18n.js?v=2026.12.21-3';
 // Base Spotify de Sillons : construite chaque jour par le robot (robot/spotify_robot.py) sur la branche « donnees »,
 // lue en https://raw.githubusercontent.com/Stroopies/sillons/donnees/… (CORS ouvert). Format : robot/FORMAT.md.
 //
