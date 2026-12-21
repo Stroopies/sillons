@@ -2,16 +2,16 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.21-3';
-import { store } from '../store.js?v=2026.12.21-3';
-import { on } from '../events.js?v=2026.12.21-3';
-import { MONDES } from '../mondes/index.js?v=2026.12.21-3';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.21-3';
-import { ouvrirCle } from './cle.js?v=2026.12.21-3';
-import { spOn } from '../spotify.js?v=2026.12.21-3';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.21-3';
-import { t as _t } from '../i18n.js?v=2026.12.21-3';
-const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.21-3').then(m => m.replierJournal());
+import { $, $$, esc, motion } from '../util.js?v=2026.12.21-4';
+import { store } from '../store.js?v=2026.12.21-4';
+import { on } from '../events.js?v=2026.12.21-4';
+import { MONDES } from '../mondes/index.js?v=2026.12.21-4';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.21-4';
+import { ouvrirCle } from './cle.js?v=2026.12.21-4';
+import { spOn } from '../spotify.js?v=2026.12.21-4';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.21-4';
+import { t as _t } from '../i18n.js?v=2026.12.21-4';
+const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.21-4').then(m => m.replierJournal());
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };

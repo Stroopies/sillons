@@ -1,7 +1,7 @@
 // « Il y a encore des choses plus bas » : dans les panneaux qui défilent (lecteur plein écran, platine, feuilles),
 // un fondu et une flèche en bas tant qu'on n'a pas atteint la fin. Les options du bas ne paraissent plus absentes.
-import { anyLayer } from './couches.js?v=2026.12.21-3';
-import { t as _t } from '../i18n.js?v=2026.12.21-3';
+import { anyLayer } from './couches.js?v=2026.12.21-4';
+import { t as _t } from '../i18n.js?v=2026.12.21-4';
 const SEL = '#full, .sheet, .sg-s, dialog.fen, .qlist, .h-alist, .ail-sheet .rows';
 const vus = new WeakSet();
 function majSeul(c) {

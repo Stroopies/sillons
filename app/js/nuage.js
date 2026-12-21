@@ -7,16 +7,16 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-3';
-import { store, surEcriture } from './store.js?v=2026.12.21-3';
-import { on, emit } from './events.js?v=2026.12.21-3';
-import { R, IA, flush } from './rates.js?v=2026.12.21-3';
-import { fusionner, canon } from './synchro.js?v=2026.12.21-3';
-import { graines } from './gouts.js?v=2026.12.21-3';
-import { toast } from './ui/toast.js?v=2026.12.21-3';
-import { t as _t } from './i18n.js?v=2026.12.21-3';
-import { norm } from './util.js?v=2026.12.21-3';
-import { VERSION as VERSION_APP } from './version.js?v=2026.12.21-3';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-4';
+import { store, surEcriture } from './store.js?v=2026.12.21-4';
+import { on, emit } from './events.js?v=2026.12.21-4';
+import { R, IA, flush } from './rates.js?v=2026.12.21-4';
+import { fusionner, canon } from './synchro.js?v=2026.12.21-4';
+import { graines } from './gouts.js?v=2026.12.21-4';
+import { toast } from './ui/toast.js?v=2026.12.21-4';
+import { t as _t } from './i18n.js?v=2026.12.21-4';
+import { norm } from './util.js?v=2026.12.21-4';
+import { VERSION as VERSION_APP } from './version.js?v=2026.12.21-4';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -49,6 +49,8 @@ const LOURDS = {
     return { v: 1, L: [...m.values()].sort((x, y) => (y.at || 0) - (x.at || 0) || (canon(x) < canon(y) ? -1 : 1)).slice(0, 14) };
   },
 };
+// stockage plein malgré le ménage : la version fusionnée reste en mémoire, pour ne pas renvoyer l'ancienne
+const memLourds = new Map();
 const docLourd = k => 'x_' + k.replace(/\./g, '_');
 // Firestore refuse les tableaux imbriqués : les valeurs libres (réglages, états lourds, station d'Ailleurs) voyagent en JSON.
 const enJ = v => canon(v ?? null), deJ = e => e && typeof e.j === 'string' ? (() => { try { return JSON.parse(e.j); } catch { return null; } })() : e?.v;
@@ -211,7 +213,7 @@ function documents() {
   D.stars = { stars: store.get('stars', {}) };
   D.ren = { ren: store.get('ren', {}) };
   D.perso = perso();
-  for (const k of Object.keys(LOURDS)) { const v = store.get(k, null); if (v != null) D[docLourd(k)] = { k, j: enJ(LOURDS[k](v, null)) }; }   // forme rangée : la même que celle d'une fusion
+  for (const k of Object.keys(LOURDS)) { const v = memLourds.get(k) ?? store.get(k, null); if (v != null) D[docLourd(k)] = { k, j: enJ(LOURDS[k](v, null)) }; }   // forme rangée : la même que celle d'une fusion
   return D;
 }
 // tables propres à la nouvelle appli : entrées datées + suppressions datées (supp)
@@ -250,7 +252,7 @@ function appliquer(docs) {
       else if (id === 'stars') rem.stars = d.stars || {};
       else if (id === 'ren') ren = d.ren || null;
       else if (id === 'perso') p = d;
-      else if (id.startsWith('x_') && LOURDS[d?.k]) { const loc = store.get(d.k, null), f = LOURDS[d.k](loc, deJ(d)); if (loc == null || canon(f) !== canon(LOURDS[d.k](loc, null))) { store.set(d.k, f); emit('sync', d.k); } }
+      else if (id.startsWith('x_') && LOURDS[d?.k]) { const loc = memLourds.get(d.k) ?? store.get(d.k, null), f = LOURDS[d.k](loc, deJ(d)); if (loc == null || canon(f) !== canon(LOURDS[d.k](loc, null))) { store.set(d.k, f); if (store.plein) memLourds.set(d.k, f); else memLourds.delete(d.k); emit('sync', d.k); } }
     }
     if (ren) rem.ren = ren;
     fusionner(rem);
@@ -337,7 +339,8 @@ function surveiller(id, d) {
   // qui écrit sur cet appareil ? les données suivies écrites localement depuis une minute (hors réception)
   const ecr = {}; for (const [k, x] of traces) if (t - x < 60e3) ecr[k] = (ecr[k] || 0) + 1;
   const top = Object.entries(ecr).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const diag = { at: t, doc: id, ecarts: ec, ecritures: Object.fromEntries(top) };
+  let taille = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); taille += k.length + (localStorage.getItem(k) || '').length; } } catch { }
+  const diag = { at: t, doc: id, ecarts: ec, ecritures: Object.fromEntries(top), stockage: { plein: !!store.plein, ko: Math.round(taille * 2 / 1024) } };
   store.set('app.nuage.boucle', diag); console.warn('Sillons · boucle de synchro', diag);
   toast(`${_t("Synchro : deux appareils se renvoient « {0}{1} ». Écrit ici en 1 min : {2}. Envois ralentis ; envoie une capture au créateur.", [id, diag.ecarts[0] ? ' · ' + diag.ecarts[0].champ : '', top.map(([k, n]) => `${k} ×${n}`).join(', ') || 'rien'])}`, { err: true, ms: 30000,
     actions: [{ label: _t("Copier le diagnostic"), u: true, fn: () => navigator.clipboard?.writeText(JSON.stringify({ v: VERSION_APP, ...diag }, null, 1)).then(() => toast(_t("Diagnostic copié : colle-le au créateur.")), () => toast(_t("Copie impossible sur cet appareil."), { err: true })) }] });

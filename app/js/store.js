@@ -6,11 +6,28 @@
 const ecoute = new Set();
 /** Être prévenu de chaque écriture (synchro entre appareils). */
 export const surEcriture = f => ecoute.add(f);
+/** Retire la moitié la plus ancienne des caches reconstructibles ; false s'il n'y a plus rien à retirer. */
+function faireDeLaPlace() {
+  const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sillons\.(dz2|wd)\./.test(k)) ks.push(k); }
+  if (!ks.length) return false;
+  const age = k => { try { return JSON.parse(localStorage.getItem(k))?.t || 0; } catch { return 0; } };
+  ks.map(k => [k, age(k)]).sort((a, b) => a[1] - b[1]).slice(0, Math.ceil(ks.length / 2)).forEach(([k]) => { try { localStorage.removeItem(k); } catch { } });
+  return true;
+}
 export const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('sillons.' + k)) ?? d; } catch { return d; } },
   set(k, v) {
-    try { v === null ? localStorage.removeItem('sillons.' + k) : localStorage.setItem('sillons.' + k, JSON.stringify(v)); }
-    catch (e) { console.warn('Stockage local plein ou indisponible', k); }
+    if (v === null) { try { localStorage.removeItem('sillons.' + k); } catch { } }
+    else {
+      // stockage plein : on fait de la place dans les caches qui se reconstruisent seuls (Deezer, Wikidata), puis on réessaie.
+      // Avant, l'écriture échouait sans bruit : une donnée synchronisée reçue d'un autre appareil n'était jamais gardée, et
+      // cet appareil renvoyait sans fin son ancienne version (aller-retour de synchro).
+      const txt = JSON.stringify(v);
+      for (let essai = 0; ; essai++) {
+        try { localStorage.setItem('sillons.' + k, txt); store.plein = false; break; }
+        catch (e) { if (essai >= 4 || !faireDeLaPlace()) { store.plein = true; console.warn('Stockage local plein ou indisponible', k); break; } }
+      }
+    }
     for (const f of ecoute) try { f(k); } catch { }
   },
 };

@@ -1,4 +1,4 @@
-import { t as _t } from '../i18n.js?v=2026.12.21-3';
+import { t as _t } from '../i18n.js?v=2026.12.21-4';
 // Géographie des destinations d'Ailleurs : pour chaque pays de la base (code ISO), une ville d'arrivée,
 // ses coordonnées, un code d'aéroport (pour la carte d'embarquement) et son fuseau horaire (heure locale, hublot).
 // Ce ne sont pas des données de la base Spotify : seulement de quoi dessiner le voyage.
