@@ -1,31 +1,32 @@
 {
- "genere_le": "2026-12-21T00:24:16+00:00",
+ "genere_le": "2026-12-21T12:54:55+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3rqtA4GJu8OopYoJjzi7KC : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 0E9vzecg75Thz2ekrGIaF6 : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 1E8w172gkuT5htpwaIEsEl : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 44BwcqsS9V20HWSeql39ah : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 1YznSk5tLLp9BnzuNgghrZ : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 501jUQ5hTudaK2sZO3xeAD : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 2Lku5fIu2jo19qXhz82Qio : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 0MqXw0plXKIaJtM342hIag : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 1tRsdSvjwp34PDvcmix6SJ : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 10m1IUzj0bLppauMoA0vkR : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 4Qqa9umpoJmCeht0eJFRTV : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 2K9qsrYnsu1EWt7ZQkkuXb : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 0ycHhPwPvoaO4VGzmMnXGq : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 5FKchcZpQOkqFvXBj1aCvb : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 64mecceQewFCKwCK6JBW0o : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 4L0gz16xuM1as1OgYzh1SR : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 3O0kLS5sLZ41XZRxjBKmLF : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 2he5ORo9A5pwwRKEa1u0jw : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 0xW1QQBD5O09HptO2fEaI4 : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 4YBUQMplVU1jactDrM9s8d : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 1yQ8S4xdGOGbUcpaPR6hCM : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Classements : recherche « Texas Hold 'Em » : BaseClientError: searchDesktop: missing searchV2 response",
   "Découvert sur (0EB0hKeqlNsvs9odYyDIqN) : BaseClientError: Artist response contains an invalid discovered-on playlist",
+  "Découvert sur (0WRdR5OBXWtkOHZrOsf5Zq) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Découvert sur (4YcotSTsnWhSSizEgJlH5k) : BaseClientError: Artist response contains an invalid discovered-on playlist",
-  "Découvert sur (4vICqNWZlcu4zoSfTG05RY) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Écriture : NameError: name 'charts_prec' is not defined"
  ],
  "classements": [
@@ -258,7 +259,7 @@
     {
      "rang": 17,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -266,7 +267,7 @@
       }
      ],
      "ecoutes": 1176294710,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 18,
@@ -283,8 +284,8 @@
     },
     {
      "rang": 19,
-     "titre": "The Christmas Song (Merry Christmas To You)",
-     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
+     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
+     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -292,7 +293,7 @@
       }
      ],
      "ecoutes": 816434388,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 20,
@@ -542,8 +543,8 @@
     },
     {
      "rang": 34,
-     "titre": "Deck The Hall",
-     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
+     "titre": "Deck The Hall - Remastered 1999",
+     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -551,7 +552,7 @@
       }
      ],
      "ecoutes": 393498494,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
     },
     {
      "rang": 35,
@@ -672,7 +673,7 @@
     {
      "rang": 43,
      "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -680,7 +681,7 @@
       }
      ],
      "ecoutes": 1647527465,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
     },
     {
      "rang": 44,
@@ -1796,7 +1797,7 @@
     {
      "rang": 19,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -1804,7 +1805,7 @@
       }
      ],
      "ecoutes": 1176294710,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 20,
@@ -2109,8 +2110,8 @@
     },
     {
      "rang": 41,
-     "titre": "You Make It Feel Like Christmas (with Blake Shelton)",
-     "uri": "spotify:track:3SjaE7SExrVnRZi45KXT3O",
+     "titre": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+     "uri": "spotify:track:2OQ6a4CfUeYskpTTgyawyJ",
      "artistes": [
       {
        "nom": "Gwen Stefani",
@@ -2122,7 +2123,7 @@
       }
      ],
      "ecoutes": 396580926,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b66011c60568cca5a2da9f5"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1ead165a7504b97e66ea7c4"
     },
     {
      "rang": 42,
@@ -3681,7 +3682,7 @@
    "nom": "Ariana Grande",
    "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR",
    "auditeurs": 121517735,
-   "abonnes": 117532696,
+   "abonnes": 117563847,
    "rang_mondial": 3,
    "villes": [
     {
@@ -3757,7 +3758,7 @@
    "nom": "Sia",
    "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN",
    "auditeurs": 92746883,
-   "abonnes": 32611919,
+   "abonnes": 32617487,
    "rang_mondial": 10,
    "villes": [
     {
@@ -3798,14 +3799,14 @@
      "ecoutes": 1164032208
     },
     {
-     "titre": "Chandelier",
-     "uri": "spotify:track:2s1sdSqGcKxpPr5lCl7jAV",
-     "ecoutes": 2419193167
-    },
-    {
      "titre": "Dusk Till Dawn (feat. Sia) - Radio Edit",
      "uri": "spotify:track:3e7sxremeOE3wTySiOhGiP",
      "ecoutes": 2352964915
+    },
+    {
+     "titre": "Chandelier",
+     "uri": "spotify:track:2s1sdSqGcKxpPr5lCl7jAV",
+     "ecoutes": 2419193167
     },
     {
      "titre": "Wild Ones (feat. Sia)",
@@ -3833,7 +3834,7 @@
    "nom": "Mariah Carey",
    "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ",
    "auditeurs": 90617411,
-   "abonnes": 13650148,
+   "abonnes": 13655525,
    "rang_mondial": 12,
    "villes": [
     {
@@ -3889,14 +3890,14 @@
      "ecoutes": 546362283
     },
     {
-     "titre": "All I Want For Christmas Is You (SuperFestive!) Duet with Mariah Carey",
-     "uri": "spotify:track:1IUtgwxLYzDVd41EgbKUjX",
-     "ecoutes": 153196964
-    },
-    {
      "titre": "Oh Santa! (feat. Ariana Grande & Jennifer Hudson)",
      "uri": "spotify:track:2VkuxjlbnbaBiWYpdBGVol",
      "ecoutes": 148485974
+    },
+    {
+     "titre": "All I Want For Christmas Is You (SuperFestive!) Duet with Mariah Carey",
+     "uri": "spotify:track:1IUtgwxLYzDVd41EgbKUjX",
+     "ecoutes": 153196964
     },
     {
      "titre": "O Holy Night",
@@ -3909,7 +3910,7 @@
    "nom": "Wham!",
    "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM",
    "auditeurs": 68023098,
-   "abonnes": 3574647,
+   "abonnes": 3576810,
    "rang_mondial": 34,
    "villes": [
     {
@@ -3985,7 +3986,7 @@
    "nom": "Elton John",
    "uri": "spotify:artist:3PhoLpVuITZKcymswpck5b",
    "auditeurs": 67643085,
-   "abonnes": 17489387,
+   "abonnes": 17494752,
    "rang_mondial": 36,
    "villes": [
     {
@@ -4061,7 +4062,7 @@
    "nom": "Kelly Clarkson",
    "uri": "spotify:artist:3BmGtnKgCSGYIUhmivXKWX",
    "auditeurs": 63248767,
-   "abonnes": 11599572,
+   "abonnes": 11601188,
    "rang_mondial": 38,
    "villes": [
     {
@@ -4137,7 +4138,7 @@
    "nom": "Brenda Lee",
    "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W",
    "auditeurs": 52947040,
-   "abonnes": 561080,
+   "abonnes": 561679,
    "rang_mondial": 67,
    "villes": [
     {
@@ -4213,7 +4214,7 @@
    "nom": "Bobby Helms",
    "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC",
    "auditeurs": 47557431,
-   "abonnes": 116661,
+   "abonnes": 116986,
    "rang_mondial": 85,
    "villes": [
     {
@@ -4259,14 +4260,14 @@
      "ecoutes": 7092682
     },
     {
-     "titre": "Jingle Bell Rock (Special Nashville Edition)",
-     "uri": "spotify:track:3Ka8XHwkF9kAtUWoeyuoXX",
-     "ecoutes": 1186059
-    },
-    {
      "titre": "Jingle Bell Rock - Rerecorded",
      "uri": "spotify:track:7pSmRIpYll2v65IXV0QpiT",
      "ecoutes": 857385
+    },
+    {
+     "titre": "Jingle Bell Rock (Special Nashville Edition)",
+     "uri": "spotify:track:3Ka8XHwkF9kAtUWoeyuoXX",
+     "ecoutes": 1186059
     },
     {
      "titre": "The Bell That Couldn't Jingle",
@@ -4289,7 +4290,7 @@
    "nom": "Dean Martin",
    "uri": "spotify:artist:49e4v89VmlDcFCMyDv9wQ9",
    "auditeurs": 47020455,
-   "abonnes": 2195706,
+   "abonnes": 2196492,
    "rang_mondial": 88,
    "villes": [
     {
@@ -4335,14 +4336,14 @@
      "ecoutes": 81744420
     },
     {
-     "titre": "The Christmas Blues",
-     "uri": "spotify:track:4NbcR9h7LcJPaxmKtphAG5",
-     "ecoutes": 59144640
-    },
-    {
      "titre": "Let It Snow! Let It Snow! Let It Snow!",
      "uri": "spotify:track:1dQPM6NTmRjDHFiXQpwEOi",
      "ecoutes": 25154069
+    },
+    {
+     "titre": "The Christmas Blues",
+     "uri": "spotify:track:4NbcR9h7LcJPaxmKtphAG5",
+     "ecoutes": 59144640
     },
     {
      "titre": "I've Got My Love To Keep Me Warm",
@@ -4365,7 +4366,7 @@
    "nom": "The Ronettes",
    "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo",
    "auditeurs": 45189607,
-   "abonnes": 595034,
+   "abonnes": 595577,
    "rang_mondial": 97,
    "villes": [
     {
@@ -4441,7 +4442,7 @@
    "nom": "Ashe",
    "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM",
    "auditeurs": 43893724,
-   "abonnes": 3521003,
+   "abonnes": 3527864,
    "rang_mondial": 106,
    "villes": [
     {
@@ -4517,7 +4518,7 @@
    "nom": "Andy Williams",
    "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9",
    "auditeurs": 41052595,
-   "abonnes": 671223,
+   "abonnes": 671657,
    "rang_mondial": 123,
    "villes": [
     {
@@ -4593,7 +4594,7 @@
    "nom": "Nat King Cole",
    "uri": "spotify:artist:7v4imS0moSyGdXyLgVTIV7",
    "auditeurs": 40492247,
-   "abonnes": 2824860,
+   "abonnes": 2825957,
    "rang_mondial": 129,
    "villes": [
     {
@@ -4668,76 +4669,76 @@
   {
    "nom": "José Feliciano",
    "uri": "spotify:artist:7K78lVZ8XzkjfRSI7570FF",
-   "auditeurs": 39899691,
-   "abonnes": 540342,
-   "rang_mondial": 134,
+   "auditeurs": 36673676,
+   "abonnes": 539362,
+   "rang_mondial": 163,
    "villes": [
     {
      "ville": "London",
      "pays": "GB",
-     "auditeurs": 578886
+     "auditeurs": 503358
     },
     {
      "ville": "Mexico City",
      "pays": "MX",
-     "auditeurs": 456571
+     "auditeurs": 430053
     },
     {
      "ville": "Berlin",
      "pays": "DE",
-     "auditeurs": 372161
+     "auditeurs": 342669
     }
    ],
    "top": [
     {
      "titre": "Feliz Navidad",
      "uri": "spotify:track:0oPdaY4dXtc3ZsaG17V972",
-     "ecoutes": 1089938251
+     "ecoutes": 1076143593
     },
     {
      "titre": "El Ultimo Adiós - Varios Artistas Version",
      "uri": "spotify:track:0tzixmHNQfE6S6SirSToxW",
-     "ecoutes": 328975220
+     "ecoutes": 328793706
     },
     {
      "titre": "Por Qué Te Tengo Que Olvidar?",
      "uri": "spotify:track:508EP9b39XB8Ly6y4ghFZA",
-     "ecoutes": 46465108
+     "ecoutes": 46340671
     },
     {
      "titre": "El Tango De Roxanne - From \"Moulin Rouge\" Soundtrack",
      "uri": "spotify:track:606WoZeEY2gs7wCne8VPUN",
-     "ecoutes": 89941940
+     "ecoutes": 89852508
     },
     {
      "titre": "Para Decir Adiós",
      "uri": "spotify:track:6AGi9TAhNcdvCZyaA9rUsu",
-     "ecoutes": 37925108
+     "ecoutes": 37885869
     },
     {
      "titre": "Paso La Vida Pensando",
      "uri": "spotify:track:47pC0Npm3kOILDrOuLU37A",
-     "ecoutes": 30888588
+     "ecoutes": 30853281
     },
     {
      "titre": "Cuando Pienso En Ti",
      "uri": "spotify:track:1mRMYz3nPpXvM4HjvqMMeH",
-     "ecoutes": 18969917
+     "ecoutes": 18927775
     },
     {
      "titre": "Un Veneno - G-Mix",
      "uri": "spotify:track:4wNxcizGKSTfKm1emmO4yk",
-     "ecoutes": 37539582
+     "ecoutes": 37518982
     },
     {
      "titre": "Por Ella (with José José)",
      "uri": "spotify:track:3Fjb5Yl5QmxiLpzLoZl0uM",
-     "ecoutes": 22822020
+     "ecoutes": 22794743
     },
     {
      "titre": "Qué Será",
      "uri": "spotify:track:6idfK1mtEHiow7mHGnqhAd",
-     "ecoutes": 18724346
+     "ecoutes": 18701919
     }
    ]
   },
@@ -4745,7 +4746,7 @@
    "nom": "Justice",
    "uri": "spotify:artist:1gR0gsQYfi6joyO1dlp76N",
    "auditeurs": 36558818,
-   "abonnes": 1637534,
+   "abonnes": 1639627,
    "rang_mondial": 166,
    "villes": [
     {
@@ -4821,7 +4822,7 @@
    "nom": "Jamie Miller",
    "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6",
    "auditeurs": 26030049,
-   "abonnes": 973135,
+   "abonnes": 975921,
    "rang_mondial": 327,
    "villes": [
     {
@@ -4897,7 +4898,7 @@
    "nom": "The Pogues",
    "uri": "spotify:artist:2wzMOQwNT6ZvVB4amvhFAH",
    "auditeurs": 17288522,
-   "abonnes": 733457,
+   "abonnes": 733903,
    "rang_mondial": null,
    "villes": [
     {
@@ -4973,7 +4974,7 @@
    "nom": "Aya Nakamura",
    "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg",
    "auditeurs": 15800162,
-   "abonnes": 6780190,
+   "abonnes": 6784606,
    "rang_mondial": null,
    "villes": [
     {
@@ -5049,7 +5050,7 @@
    "nom": "Mauvais djo",
    "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9",
    "auditeurs": 11861610,
-   "abonnes": 407495,
+   "abonnes": 410743,
    "rang_mondial": null,
    "villes": [
     {
@@ -5095,14 +5096,14 @@
      "ecoutes": 36024469
     },
     {
-     "titre": "Pilé - Gospel",
-     "uri": "spotify:track:1yOrvnfHb2t8CmMdfcBHTl",
-     "ecoutes": 90342352
-    },
-    {
      "titre": "VIVE LA MONNAIE",
      "uri": "spotify:track:1wNmBZcYBdIf3Dp6P96Vn8",
      "ecoutes": 36133768
+    },
+    {
+     "titre": "Pilé - Gospel",
+     "uri": "spotify:track:1yOrvnfHb2t8CmMdfcBHTl",
+     "ecoutes": 90342352
     },
     {
      "titre": "Uber",
@@ -5125,7 +5126,7 @@
    "nom": "Jul",
    "uri": "spotify:artist:3IW7ScrzXmPvZhB27hmfgy",
    "auditeurs": 10769894,
-   "abonnes": 15276931,
+   "abonnes": 15283228,
    "rang_mondial": null,
    "villes": [
     {
@@ -5201,7 +5202,7 @@
    "nom": "Tiakola",
    "uri": "spotify:artist:3vUMXQ9kPnZAQkMkZZ7Hfh",
    "auditeurs": 10065436,
-   "abonnes": 4995715,
+   "abonnes": 5002915,
    "rang_mondial": null,
    "villes": [
     {
@@ -5277,7 +5278,7 @@
    "nom": "Damso",
    "uri": "spotify:artist:2UwqpfQtNuhBwviIC0f2ie",
    "auditeurs": 6098769,
-   "abonnes": 6370733,
+   "abonnes": 6372246,
    "rang_mondial": null,
    "villes": [
     {
@@ -5353,7 +5354,7 @@
    "nom": "Vacra",
    "uri": "spotify:artist:5OLkn5GT6EcMuJzjwgvQnu",
    "auditeurs": 5871303,
-   "abonnes": 264917,
+   "abonnes": 265333,
    "rang_mondial": null,
    "villes": [
     {
@@ -5429,7 +5430,7 @@
    "nom": "L2B",
    "uri": "spotify:artist:4hYxvgmTzS29XAXlo5adgM",
    "auditeurs": 5672584,
-   "abonnes": 1668866,
+   "abonnes": 1671014,
    "rang_mondial": null,
    "villes": [
     {
@@ -5455,14 +5456,14 @@
      "ecoutes": 15069462
     },
     {
-     "titre": "CYBERTESLA",
-     "uri": "spotify:track:2rLDfXnO47C98ph5NdZLEV",
-     "ecoutes": 13200943
-    },
-    {
      "titre": "À l'aise",
      "uri": "spotify:track:3XzwTdwcIz67nPOE6sitEo",
      "ecoutes": 51705734
+    },
+    {
+     "titre": "CYBERTESLA",
+     "uri": "spotify:track:2rLDfXnO47C98ph5NdZLEV",
+     "ecoutes": 13200943
     },
     {
      "titre": "Pélican",
@@ -5505,7 +5506,7 @@
    "nom": "PNL",
    "uri": "spotify:artist:3NH8t45zOTqzlZgBvZRjvB",
    "auditeurs": 5471996,
-   "abonnes": 11385333,
+   "abonnes": 11388983,
    "rang_mondial": null,
    "villes": [
     {
@@ -5581,7 +5582,7 @@
    "nom": "Booba",
    "uri": "spotify:artist:58wXmynHaAWI5hwlPZP3qL",
    "auditeurs": 5152169,
-   "abonnes": 4190341,
+   "abonnes": 4191369,
    "rang_mondial": null,
    "villes": [
     {
@@ -5657,7 +5658,7 @@
    "nom": "Le Crime",
    "uri": "spotify:artist:00edlcHg3ILdHtrYL54bxX",
    "auditeurs": 3273464,
-   "abonnes": 188585,
+   "abonnes": 189252,
    "rang_mondial": null,
    "villes": [
     {
@@ -5718,9 +5719,9 @@
      "ecoutes": 21455252
     },
     {
-     "titre": "Trivago",
-     "uri": "spotify:track:54xaeZD9ya5jd1YJ0LiYew",
-     "ecoutes": 2267426
+     "titre": "Zone rouge (bonus track)",
+     "uri": "spotify:track:2xrqmUbV6RhD1FDmGfpk35",
+     "ecoutes": 716214
     },
     {
      "titre": "Labess",
@@ -5733,7 +5734,7 @@
    "nom": "Orelsan",
    "uri": "spotify:artist:4FpJcNgOvIpSBeJgRg3OfN",
    "auditeurs": 2809107,
-   "abonnes": 2764901,
+   "abonnes": 2765333,
    "rang_mondial": null,
    "villes": [
     {
@@ -5809,7 +5810,7 @@
    "nom": "Laylow",
    "uri": "spotify:artist:0LnhY2fzptb0QEs5Q5gM7S",
    "auditeurs": 1961724,
-   "abonnes": 927357,
+   "abonnes": 927505,
    "rang_mondial": null,
    "villes": [
     {
@@ -5885,7 +5886,7 @@
    "nom": "IAM",
    "uri": "spotify:artist:56Q6weEROZ1RsVrTak8Bm7",
    "auditeurs": 1088212,
-   "abonnes": 788823,
+   "abonnes": 789039,
    "rang_mondial": null,
    "villes": [
     {
@@ -5961,7 +5962,7 @@
    "nom": "Akhenaton",
    "uri": "spotify:artist:4ddg7PH5OuSossiSBWgueu",
    "auditeurs": 556715,
-   "abonnes": 254188,
+   "abonnes": 254242,
    "rang_mondial": null,
    "villes": [
     {
@@ -6034,6 +6035,6 @@
    ]
   }
  ],
- "duree_s": 2880.9,
+ "duree_s": 2881.0,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
