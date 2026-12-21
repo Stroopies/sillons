@@ -1,4 +1,4 @@
-import { t as _t } from '../i18n.js?v=2026.12.21-5';
+import { t as _t } from '../i18n.js?v=2026.12.21-7';
 // Décor du monde Hier : les sept époques (disques, fonds, visualiseur), repris de la maquette hier-v2.html (v3.6).
 // Fichier généré une fois à partir de la maquette puis adapté : années 50 = piste B « le diner » (retenue).
 // Données de décor uniquement (aucun artiste ni titre).

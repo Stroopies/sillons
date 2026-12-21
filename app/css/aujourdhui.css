@@ -35,6 +35,8 @@
 .qj .mhead{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;align-items:stretch}
 .qj .ear{border:1.5px solid #1B1714;padding:4px 3px;text-align:center;font:400 12px/1.15 var(--f-body);display:flex;flex-direction:column;justify-content:center;gap:2px}
 .qj .ear small{font:700 12px/1.1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase}
+.qj .ear{min-width:0}
+:lang(en) .qj .ear small,:lang(de) .qj .ear small,:lang(es) .qj .ear small,:lang(pt) .qj .ear small{letter-spacing:0;font-size:10.5px}
 .qj .ear b{font:400 22px/1 var(--f-shout);color:var(--red)}
 .qj .ear i{font:italic 400 12px/1.1 var(--f-old)}
 .qj .mt{text-align:center;min-width:0}
@@ -274,7 +276,7 @@
 .qj .uvis .more{width:auto;border-radius:0}
 .qj .idx .ne{flex-basis:100%;font:italic 400 12px/1.2 var(--f-old);color:#3B342C}
 .qj .idx{flex-wrap:wrap}
-.qj .g4 b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.qj .g4 b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .qj .g4 div{overflow:hidden;min-width:0}
 .qj .ctabs button,.qj .ctabs select{min-height:44px}
 .qj .clip .tl i{color:var(--news)}
