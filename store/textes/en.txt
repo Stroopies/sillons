@@ -1,0 +1,35 @@
+Sillons is a turntable for traveling through music: pick a country or an era and let it play. Hits from the 1950s to today, daily charts from more than 70 countries and artists you haven't heard yet, all in one music discovery app.
+
+<b>How to listen</b>
+Sillons connects to your Spotify Premium account to play full tracks: that's the complete experience. It takes a one-time setup: you create your own Spotify developer key. It costs nothing, takes a few minutes and the app walks you through it. Without Spotify Premium, Sillons still works with 30-second previews.
+Sillons also runs on your computer, right in your browser at stroopies.github.io/sillons. Sign in with Google and your taste follows you from one device to another.
+
+<b>Yesterday: the vintage radio</b>
+Pick a country and a decade, from the 50s to the 2020s, and hear the hits that were playing there at the time. 80s hits from Italy, 70s Brazilian pop, French rap from the 2000s: browse the station directory and travel along the timeline of decades.
+
+<b>Elsewhere: music from around the world</b>
+A world map and an airport-style departures board. Change destination and hear what's playing in that country, sung by its own artists. Every stop leaves you a postcard.
+
+<b>Today: the world charts</b>
+The Sillons Daily, your music newspaper: today's top 50 country by country, new releases and the full chart in the supplement. The chart weather report shows which countries listen like the rest of the planet and which keep a local scene of their own.
+
+<b>Tomorrow: artists to discover</b>
+A synthwave car radio that only plays artists you don't know yet, picked from your taste. Slide the sun to aim at well-known acts or true hidden gems, and choose how far to stray from your habits. Every track tells you why it is there.
+
+<b>Your taste, your Side B</b>
+• Rate each track (Like, So-so, Dislike) to sharpen the suggestions as you listen.
+• "Surprise me" when you don't know what to play.
+• Artist pages: top tracks, discography, chart positions.
+• Search for tracks, albums and artists.
+• Your Side B profile: liked tracks, stats and a map of the countries you've listened to.
+• Optional Google sign-in to keep your taste in sync between your phone and your computer.
+
+<b>Made for</b>
+Oldies lovers and retro radio fans, anyone curious about music from other countries, chart addicts and everyone looking for new sounds beyond their usual playlists.
+
+<b>An independent project</b>
+Sillons is made by one music lover in France. No ads, no ad tracking. Available in English, French, Spanish, German and Portuguese.
+
+An idea, a bug, a missing country? Email contact.sillons.app@gmail.com.
+
+Sillons is not affiliated with Spotify or Deezer. Previews provided by Deezer.

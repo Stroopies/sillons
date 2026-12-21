@@ -1,0 +1,35 @@
+O Sillons é um toca-discos para viajar pela música: escolha um país ou uma época e deixe tocar. Os sucessos dos anos 50 até hoje, as paradas do dia de mais de 70 países e artistas que você ainda não conhece, tudo em um só app para descobrir música.
+
+<b>Como ouvir</b>
+O Sillons se conecta à sua conta Spotify Premium para tocar as músicas inteiras: essa é a experiência completa. Para isso, você só precisa criar, uma única vez, sua própria chave de desenvolvedor do Spotify. É gratuito, leva alguns minutos e o app guia você passo a passo. Sem Spotify Premium, o Sillons funciona mesmo assim, com trechos de 30 segundos.
+O Sillons também funciona no computador, direto no navegador, em stroopies.github.io/sillons. Com o login do Google, seus gostos acompanham você de um aparelho para outro.
+
+<b>Ontem: o rádio de época</b>
+Escolha um país e uma década, dos anos 50 aos anos 2020, e ouça os sucessos que tocavam lá naquela época. Os hits dos anos 80 na Itália, o pop brasileiro dos anos 70, o rap francês dos anos 2000: folheie o guia de estações e percorra a linha do tempo das décadas.
+
+<b>Longe: música do mundo inteiro</b>
+Um mapa-múndi e um painel de partidas de aeroporto. Mude de destino e ouça o que faz sucesso naquele país, na voz dos artistas de lá. Cada escala deixa um cartão-postal para você.
+
+<b>Hoje: as paradas do mundo</b>
+O Diário Sillons, seu jornal de música: as 50 músicas mais ouvidas do dia, país por país, os lançamentos recentes e a parada completa no caderno especial. O clima das paradas mostra quais países ouvem o mesmo que o resto do planeta e quais mantêm uma cena local própria.
+
+<b>Amanhã: artistas para descobrir</b>
+Um rádio de carro no estilo synthwave que só toca artistas que você ainda não conhece, escolhidos a partir dos seus gostos. Mova o sol para mirar em artistas conhecidos ou em verdadeiras joias escondidas, e escolha o quanto quer se afastar dos seus hábitos. Cada música diz por que está ali.
+
+<b>Seus gostos, seu Lado B</b>
+• Avalie cada música (Curti, Mais ou menos, Não curti): as sugestões ficam mais certeiras conforme você ouve.
+• “Me surpreenda” para quando você não sabe o que ouvir.
+• Páginas de artista: principais músicas, discografia, posições nas paradas.
+• Busca de músicas, álbuns e artistas.
+• Seu perfil Lado B: músicas curtidas, estatísticas e o mapa dos países que você já explorou.
+• Login opcional com o Google para ter seus gostos no celular e no computador.
+
+<b>Para quem?</b>
+Para quem tem saudade dos sucessos retrô e do rádio de antigamente, para os curiosos por música de outros países, para os fãs de paradas e para todo mundo que procura sons diferentes sem ficar preso às mesmas playlists.
+
+<b>Um projeto independente</b>
+O Sillons é desenvolvido por um apaixonado por música na França. Sem anúncios, sem rastreamento publicitário. Disponível em português, francês, inglês, espanhol e alemão.
+
+Uma ideia, um bug, um país que falta? Escreva para contact.sillons.app@gmail.com.
+
+O Sillons não é afiliado ao Spotify nem ao Deezer. Trechos fornecidos pelo Deezer.

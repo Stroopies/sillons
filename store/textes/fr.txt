@@ -1,0 +1,35 @@
+Sillons est une platine pour voyager dans la musique : choisis un pays ou une époque, et laisse-toi porter. Les tubes des années 50 à aujourd'hui, les classements du jour dans plus de 70 pays et des artistes que tu ne connais pas encore, réunis dans une seule appli de découverte musicale.
+
+<b>Comment écouter</b>
+Sillons se branche sur ton compte Spotify Premium pour jouer les titres en entier : c'est l'expérience complète. Il faut pour cela créer une fois ta propre clé développeur Spotify. C'est gratuit, ça prend quelques minutes et l'appli te guide pas à pas. Sans Spotify Premium, Sillons fonctionne quand même avec des extraits de 30 secondes.
+Sillons existe aussi sur ordinateur, directement dans ton navigateur à l'adresse stroopies.github.io/sillons. Avec la connexion Google, tes goûts te suivent d'un appareil à l'autre.
+
+<b>Hier : la radio d'époque</b>
+Choisis un pays et une décennie, des années 50 aux années 2020, et écoute les tubes qui passaient là-bas à ce moment-là. Les hits des années 80 en Italie, la pop brésilienne des années 70, le rap français des années 2000 : feuillette l'annuaire des stations et remonte la frise des décennies.
+
+<b>Ailleurs : la musique du monde entier</b>
+Une carte du monde et un tableau des départs façon aéroport. Change de destination et entends ce qui est populaire dans ce pays, chanté par ses propres artistes. Chaque escale te laisse une carte postale.
+
+<b>Aujourd'hui : les charts du monde</b>
+Le Quotidien Sillons, ton journal musical : le top 50 du jour pays par pays, les sorties récentes et le classement complet en supplément. La météo des charts montre quels pays écoutent comme le reste de la planète et lesquels gardent une scène locale bien à eux.
+
+<b>Demain : des artistes à découvrir</b>
+Un autoradio synthwave qui ne joue que des artistes que tu ne connais pas encore, choisis à partir de tes goûts. Règle le soleil pour viser des artistes connus ou de vraies pépites confidentielles, et choisis jusqu'où t'éloigner de tes habitudes. Chaque titre te dit pourquoi il est là.
+
+<b>Tes goûts, ta Face B</b>
+• Note chaque titre (J'aime, Mitigé, J'aime pas) : les suggestions s'affinent au fil de l'écoute.
+• « Surprends-moi » quand tu ne sais pas quoi écouter.
+• Fiches artistes : titres phares, discographie, classements.
+• Recherche de titres, d'albums et d'artistes.
+• Ton profil Face B : titres aimés, statistiques et carte des pays que tu as écoutés.
+• Connexion Google facultative pour retrouver tes goûts sur ton téléphone et ton ordinateur.
+
+<b>Pour qui ?</b>
+Pour les nostalgiques des tubes rétro et des radios d'antan, les curieux de musique étrangère, les fans de classements et de top 50, et tous ceux qui cherchent de nouveaux sons sans tourner en rond dans leurs playlists.
+
+<b>Un projet indépendant</b>
+Sillons est développé par un passionné en France. Pas de publicité, pas de pistage publicitaire. L'appli est disponible en français, anglais, espagnol, allemand et portugais.
+
+Une idée, un bug, un pays qui manque ? Écris à contact.sillons.app@gmail.com.
+
+Sillons n'est affilié ni à Spotify ni à Deezer. Les extraits sont fournis par Deezer.

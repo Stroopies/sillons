@@ -1,0 +1,35 @@
+Sillons ist ein Plattenspieler für Reisen durch die Musik: Wähle ein Land oder eine Epoche und lass dich treiben. Hits von den 50ern bis heute, die Tagescharts aus mehr als 70 Ländern und Künstler, die du noch nicht kennst – alles in einer App, um Musik zu entdecken.
+
+<b>So hörst du</b>
+Sillons verbindet sich mit deinem Spotify-Premium-Konto und spielt ganze Titel ab – so erlebst du Sillons am besten. Dafür erstellst du einmalig deinen eigenen Spotify-Entwicklerschlüssel. Das kostet nichts, dauert ein paar Minuten, und die App begleitet dich Schritt für Schritt. Auch ohne Spotify Premium funktioniert Sillons – dann mit 30-Sekunden-Ausschnitten.
+Sillons läuft auch auf dem Computer, direkt im Browser unter stroopies.github.io/sillons. Mit der Google-Anmeldung folgt dir dein Geschmack von Gerät zu Gerät.
+
+<b>Gestern: das Radio von damals</b>
+Wähle ein Land und ein Jahrzehnt, von den 50ern bis zu den 2020ern, und hör die Hits, die dort damals liefen. Italienische Hits der 80er, brasilianischer Pop der 70er, französischer Rap der 2000er: Blättere im Senderverzeichnis und reise über die Zeitleiste durch die Jahrzehnte.
+
+<b>Anderswo: Musik aus aller Welt</b>
+Eine Weltkarte und eine Abflugtafel wie am Flughafen. Wechsle das Reiseziel und hör, was in diesem Land läuft, gesungen von seinen eigenen Künstlern. Jeder Titel kommt als Postkarte zu dir.
+
+<b>Heute: die Charts der Welt</b>
+Die Sillons-Zeitung, deine Musikzeitung: die 50 meistgehörten Titel des Tages, Land für Land, die Neuerscheinungen deiner Künstler und die vollständige Liste in der Beilage. Das Charts-Wetter zeigt, welche Länder dasselbe hören wie der Rest der Welt und welche ihre eigene lokale Szene pflegen.
+
+<b>Morgen: Künstler zum Entdecken</b>
+Ein Synthwave-Autoradio, das nur Künstler spielt, die du noch nicht kennst – ausgewählt nach deinem Geschmack. Schieb die Sonne, um bekannte Namen oder echte Geheimtipps anzusteuern, und wähle, wie weit du dich von deinen Gewohnheiten entfernst. Jeder Titel sagt dir, warum er da ist.
+
+<b>Dein Geschmack, deine B-Seite</b>
+• Bewerte jeden Titel (Mag ich, Geht so, Mag ich nicht): Die Vorschläge werden beim Hören immer genauer.
+• „Überrasch mich“, wenn du nicht weißt, was du hören willst.
+• Künstlerseiten: wichtigste Titel, Diskografie, Chartplatzierungen.
+• Suche nach Titeln, Alben und Künstlern.
+• Deine B-Seite: deine Mag-ich-Titel, Statistiken und eine Karte der Länder, die du gehört hast.
+• Optionale Google-Anmeldung, damit dein Geschmack auf Handy und Computer gleich bleibt.
+
+<b>Für wen?</b>
+Für alle, die Retro-Hits und das Radio von früher vermissen, die neugierig auf Musik aus anderen Ländern sind, Charts lieben oder einfach andere Klänge suchen, statt sich in ihren Playlists im Kreis zu drehen.
+
+<b>Ein unabhängiges Projekt</b>
+Sillons wird von einem Musikliebhaber in Frankreich entwickelt. Keine Werbung, kein Werbe-Tracking. Verfügbar auf Deutsch, Französisch, Englisch, Spanisch und Portugiesisch.
+
+Eine Idee, ein Fehler, ein fehlendes Land? Schreib an contact.sillons.app@gmail.com.
+
+Sillons steht in keiner Verbindung zu Spotify oder Deezer. Die 30-Sekunden-Ausschnitte stellt Deezer bereit.

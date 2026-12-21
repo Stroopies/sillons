@@ -1,0 +1,35 @@
+Sillons es un tocadiscos para viajar por la música: elige un país o una época y déjate llevar. Los éxitos desde los años 50 hasta hoy, las listas del día de más de 70 países y artistas que aún no conoces, reunidos en una sola app para descubrir música.
+
+<b>Cómo escuchar</b>
+Sillons se conecta a tu cuenta de Spotify Premium para reproducir las canciones enteras: esa es la experiencia completa. Para ello, solo tienes que crear una vez tu propia clave de desarrollador de Spotify. Es gratis, lleva unos minutos y la app te guía paso a paso. Sin Spotify Premium, Sillons funciona igualmente con fragmentos de 30 segundos.
+Sillons también funciona en el ordenador, directamente en tu navegador, en stroopies.github.io/sillons. Si inicias sesión con Google, tus gustos te acompañan de un dispositivo a otro.
+
+<b>Ayer: la radio de época</b>
+Elige un país y una década, de los años 50 a los 2020, y escucha los éxitos que sonaban allí en aquel momento. Los hits de los 80 en Italia, el pop brasileño de los 70, el rap francés de los 2000: hojea la guía de emisoras y recorre las décadas en la línea de tiempo.
+
+<b>Lejos: música de todo el mundo</b>
+Un mapa del mundo y un panel de salidas de aeropuerto. Cambia de destino y escucha lo que suena en ese país, cantado por sus propios artistas. Cada escala te deja una postal.
+
+<b>Hoy: las listas del mundo</b>
+El Diario Sillons, tu periódico musical: las 50 canciones más escuchadas del día, país por país, los lanzamientos recientes y la lista completa en el suplemento. Su sección «El tiempo de las listas» muestra qué países escuchan lo mismo que el resto del planeta y cuáles conservan una escena local propia.
+
+<b>Mañana: artistas por descubrir</b>
+Una radio de coche con estética synthwave que solo pone artistas que aún no conoces, elegidos a partir de tus gustos. Mueve el sol para elegir entre artistas conocidos y joyas escondidas, y decide cuánto quieres alejarte de lo que sueles escuchar. Cada canción te dice por qué está ahí.
+
+<b>Tus gustos, tu Cara B</b>
+• Valora cada canción (Me gusta, Regular, No me gusta): las sugerencias se afinan mientras escuchas.
+• Pulsa «Sorpréndeme» cuando no sepas qué escuchar.
+• Fichas de artista: canciones destacadas, discografía, listas.
+• Búsqueda de canciones, álbumes y artistas.
+• Tu perfil Cara B: canciones que te gustan, estadísticas y mapa de los países que has escuchado.
+• Inicio de sesión opcional con Google para tener tus gustos en el móvil y en el ordenador.
+
+<b>¿Para quién?</b>
+Para los nostálgicos de los éxitos de siempre y de la radio de antes, para quienes sienten curiosidad por la música de otros países, para los fans de las listas y para todos los que buscan sonidos distintos sin escuchar siempre las mismas playlists.
+
+<b>Un proyecto independiente</b>
+Sillons es obra de un apasionado de la música desde Francia. Sin publicidad ni seguimiento publicitario. Disponible en español, francés, inglés, alemán y portugués.
+
+¿Una idea, un error, un país que falta? Escribe a contact.sillons.app@gmail.com.
+
+Sillons no está afiliado a Spotify ni a Deezer. Fragmentos proporcionados por Deezer.
