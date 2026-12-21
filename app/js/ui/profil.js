@@ -3,28 +3,28 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.21-4';
-import { on, emit } from '../events.js?v=2026.12.21-4';
-import { store, session } from '../store.js?v=2026.12.21-4';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.21-4';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.21-4';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.21-4';
-import { lancements } from '../lancements.js?v=2026.12.21-4';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.21-4';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.21-4';
-import { header } from './header.js?v=2026.12.21-4';
-import { toast } from './toast.js?v=2026.12.21-4';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.21-4';
-import { openGuide, revoirMondes } from './guide.js?v=2026.12.21-4';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.21-4';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.21-4';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.21-4';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.21-4';
-import { proposerArtistes } from './suggestions.js?v=2026.12.21-4';
-import { discHtml } from './lecteur.js?v=2026.12.21-4';
-import { cachedCount } from '../releases.js?v=2026.12.21-4';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.21-4';
-import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.21-4';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.21-5';
+import { on, emit } from '../events.js?v=2026.12.21-5';
+import { store, session } from '../store.js?v=2026.12.21-5';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.21-5';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.21-5';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.21-5';
+import { lancements } from '../lancements.js?v=2026.12.21-5';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.21-5';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.21-5';
+import { header } from './header.js?v=2026.12.21-5';
+import { toast } from './toast.js?v=2026.12.21-5';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.21-5';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.21-5';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.21-5';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.21-5';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.21-5';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.21-5';
+import { proposerArtistes } from './suggestions.js?v=2026.12.21-5';
+import { discHtml } from './lecteur.js?v=2026.12.21-5';
+import { cachedCount } from '../releases.js?v=2026.12.21-5';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.21-5';
+import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.21-5';
 
 const LAB = { like: _t("J’aime"), meh: _t("Mitigé"), dislike: _t("J’aime pas") };
 // les quatre mondes, aux couleurs du logo
@@ -438,7 +438,7 @@ async function ouvrirPlaylist(i) {
 /** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
 function ouvrirPays(iso) {
   if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso });
-  import('../mondes/ailleurs.js?v=2026.12.21-4').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
+  import('../mondes/ailleurs.js?v=2026.12.21-5').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 

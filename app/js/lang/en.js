@@ -1728,4 +1728,6 @@ export default {
 "suite non confiée :": "next up not handed over:",
 "Diagnostic copié : colle-le au créateur.": "Diagnostics copied: paste them to the creator.",
 "Copie impossible sur cet appareil.": "Can't copy on this device.",
+"L’aiguille et les quatre boutons sous le cadran règlent la même chose : chaque station est un degré d’éloignement. « Comme d’habitude » : des voisins directs de tes artistes. Jusqu’à « inconnu total » : aucun lien avec ce que tu écoutes.": "The needle and the four buttons under the dial set the same thing: each station is a degree of distance. “Your usual”: close neighbours of your artists. All the way to “Total unknown”: no link to what you listen to.",
+"Glisse l’aiguille ou touche un bouton, ▶ pour écouter. Chaque titre dit pourquoi il est là.": "Slide the needle or tap a button, ▶ to listen. Each song says why it’s there.",
 };

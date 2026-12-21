@@ -1700,4 +1700,6 @@ export default {
 "suite non confiée :": "nicht übergeben:",
 "Diagnostic copié : colle-le au créateur.": "Diagnose kopiert: schick sie dem Entwickler.",
 "Copie impossible sur cet appareil.": "Kopieren auf diesem Gerät nicht möglich.",
+"L’aiguille et les quatre boutons sous le cadran règlent la même chose : chaque station est un degré d’éloignement. « Comme d’habitude » : des voisins directs de tes artistes. Jusqu’à « inconnu total » : aucun lien avec ce que tu écoutes.": "Die Nadel und die vier Tasten unter der Skala stellen dasselbe ein: Jeder Sender ist ein Grad der Entfernung. „Wie immer“: direkte Nachbarn deiner Künstler. Bis „Völlig unbekannt“: keine Verbindung zu dem, was du hörst.",
+"Glisse l’aiguille ou touche un bouton, ▶ pour écouter. Chaque titre dit pourquoi il est là.": "Schieb die Nadel oder tipp auf eine Taste, ▶ zum Hören. Jeder Titel sagt, warum er da ist.",
 };

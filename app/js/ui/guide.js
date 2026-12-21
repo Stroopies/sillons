@@ -2,16 +2,16 @@
 // - Accueil (premier lancement) : six étapes, la dernière propose Spotify (assistant de clé) et la synchro Google.
 // - Chaque monde : quelques étapes à la première entrée (app.guideMondes, synchronisé).
 // « Passer » toujours visible, Échap ferme ; se revoit avec le « ? » de l'accueil et dans Profil › Réglages.
-import { $, $$, esc, motion } from '../util.js?v=2026.12.21-4';
-import { store } from '../store.js?v=2026.12.21-4';
-import { on } from '../events.js?v=2026.12.21-4';
-import { MONDES } from '../mondes/index.js?v=2026.12.21-4';
-import { openLayer, closeLayer } from './couches.js?v=2026.12.21-4';
-import { ouvrirCle } from './cle.js?v=2026.12.21-4';
-import { spOn } from '../spotify.js?v=2026.12.21-4';
-import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.21-4';
-import { t as _t } from '../i18n.js?v=2026.12.21-4';
-const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.21-4').then(m => m.replierJournal());
+import { $, $$, esc, motion } from '../util.js?v=2026.12.21-5';
+import { store } from '../store.js?v=2026.12.21-5';
+import { on } from '../events.js?v=2026.12.21-5';
+import { MONDES } from '../mondes/index.js?v=2026.12.21-5';
+import { openLayer, closeLayer } from './couches.js?v=2026.12.21-5';
+import { ouvrirCle } from './cle.js?v=2026.12.21-5';
+import { spOn } from '../spotify.js?v=2026.12.21-5';
+import { NU, connecter as nuConnecter } from '../nuage.js?v=2026.12.21-5';
+import { t as _t } from '../i18n.js?v=2026.12.21-5';
+const replierJournal = () => import('../mondes/aujourdhui.js?v=2026.12.21-5').then(m => m.replierJournal());
 
 /** Premier élément visible parmi des sélecteurs (le rail sur ordinateur, l'en-tête sur téléphone…). */
 const vis = (...sel) => { for (const s of sel) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
@@ -63,8 +63,7 @@ const MONDE = {
   demain: { pret: () => !!vis('.dem .d-rail'), etapes: [
     { el: () => null, k: _t('Demain'), h: _t("La route de tes futurs coups de cœur."), b: `<p>${_t("Une autoradio qui ne passe que des artistes que tu ne connais pas encore, choisis à partir de tes goûts. Plus tu gardes et écartes de titres, plus elle tombe juste.")}</p>` },
     { el: () => vis('.dem .d-rail'), k: _t('Demain'), h: _t("Le soleil règle la notoriété."), b: `<p>${_t("Plus il est bas, plus les artistes sont confidentiels : de plus d’un million d’abonnés à moins de 5 000.")}</p>` },
-    { el: () => vis('.dem .pre'), k: _t('Demain'), h: _t("Jusqu’où t’éloigner ?"), b: `<p>${_t("« Comme d’habitude » : des voisins directs de tes artistes. Jusqu’à « inconnu total » : aucun lien avec ce que tu écoutes.")}</p>` },
-    { el: () => vis('.dem .dial'), k: _t('Demain'), h: _t("Cherche ta station."), b: `<p>${_t("Glisse l’aiguille pour changer de station, ▶ pour écouter. Chaque titre dit pourquoi il est là.")}</p>` },
+    { el: () => vis('.dem .radio'), k: _t('Demain'), h: _t("Jusqu’où t’éloigner ?"), b: `<p>${_t("L’aiguille et les quatre boutons sous le cadran règlent la même chose : chaque station est un degré d’éloignement. « Comme d’habitude » : des voisins directs de tes artistes. Jusqu’à « inconnu total » : aucun lien avec ce que tu écoutes.")}</p><p>${_t("Glisse l’aiguille ou touche un bouton, ▶ pour écouter. Chaque titre dit pourquoi il est là.")}</p>` },
     { el: () => null, k: _t('Demain'), h: _t("Bonne route."), b: `<p>${_t("Plus bas, les prochains titres et ton carnet de route. ♥ un titre, et son artiste rejoint tes goûts.")}</p>` },
   ] },
 };

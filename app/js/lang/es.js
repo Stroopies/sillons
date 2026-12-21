@@ -1700,4 +1700,6 @@ export default {
 "suite non confiée :": "siguiente no entregada:",
 "Diagnostic copié : colle-le au créateur.": "Diagnóstico copiado: pégalo al creador.",
 "Copie impossible sur cet appareil.": "No se puede copiar en este dispositivo.",
+"L’aiguille et les quatre boutons sous le cadran règlent la même chose : chaque station est un degré d’éloignement. « Comme d’habitude » : des voisins directs de tes artistes. Jusqu’à « inconnu total » : aucun lien avec ce que tu écoutes.": "La aguja y los cuatro botones bajo el dial ajustan lo mismo: cada emisora es un grado de alejamiento. «Lo de siempre»: vecinos directos de tus artistas. Hasta «Desconocido total»: ningún vínculo con lo que escuchas.",
+"Glisse l’aiguille ou touche un bouton, ▶ pour écouter. Chaque titre dit pourquoi il est là.": "Desliza la aguja o toca un botón, ▶ para escuchar. Cada canción dice por qué está ahí.",
 };
