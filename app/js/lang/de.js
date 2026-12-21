@@ -284,7 +284,7 @@ export default {
 "Tes sorties.": "Deine Neuerscheinungen.",
 "Page 3 : les nouveautés des artistes que tu suis, en coupures de presse. « Toutes les sorties » tourne la page vers la liste complète. Plus tu suis d’artistes, plus elle est riche.": "Seite 3: die Neuheiten der Künstler, denen du folgst, als Zeitungsausschnitte. „Alle Neuerscheinungen“ blättert zur kompletten Liste. Je mehr Künstlern du folgst, desto reicher wird sie.",
 "Météo et carnet.": "Wetter und Anzeigen.",
-"Page 4 : la météo des charts (quels pays s’ouvrent au top mondial) et le carnet des titres qui quittent le top.": "Seite 4: das Chart-Wetter (welche Länder in die globalen Top aufsteigen) und die Traueranzeigen für Titel, die aus den Charts fallen.",
+"Page 4 : la météo des charts (quels pays s’ouvrent au top mondial) et le carnet des titres qui quittent le top.": "Seite 4: das Charts-Wetter (welche Länder in die globalen Top aufsteigen) und die Traueranzeigen für Titel, die aus den Charts fallen.",
 "Les petites annonces.": "Die Kleinanzeigen.",
 "Page 5 : des pépites à découvrir, toutes à écouter. Bonne lecture !": "Seite 5: Perlen zum Entdecken, alle anhörbar. Viel Spaß beim Lesen!",
 "La route de tes futurs coups de cœur.": "Die Straße zu deinen künftigen Lieblingen.",

@@ -7,16 +7,16 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-7';
-import { store, surEcriture } from './store.js?v=2026.12.21-7';
-import { on, emit } from './events.js?v=2026.12.21-7';
-import { R, IA, flush } from './rates.js?v=2026.12.21-7';
-import { fusionner, canon } from './synchro.js?v=2026.12.21-7';
-import { graines } from './gouts.js?v=2026.12.21-7';
-import { toast } from './ui/toast.js?v=2026.12.21-7';
-import { t as _t } from './i18n.js?v=2026.12.21-7';
-import { norm } from './util.js?v=2026.12.21-7';
-import { VERSION as VERSION_APP } from './version.js?v=2026.12.21-7';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-8';
+import { store, surEcriture } from './store.js?v=2026.12.21-8';
+import { on, emit } from './events.js?v=2026.12.21-8';
+import { R, IA, flush } from './rates.js?v=2026.12.21-8';
+import { fusionner, canon } from './synchro.js?v=2026.12.21-8';
+import { graines } from './gouts.js?v=2026.12.21-8';
+import { toast } from './ui/toast.js?v=2026.12.21-8';
+import { t as _t } from './i18n.js?v=2026.12.21-8';
+import { norm } from './util.js?v=2026.12.21-8';
+import { VERSION as VERSION_APP } from './version.js?v=2026.12.21-8';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
