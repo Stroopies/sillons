@@ -3,28 +3,28 @@
 // tes goûts, puis les réglages en 5 groupes repliés (Écoute ; Ce que je ne veux pas entendre ; Aujourd'hui ; Appli ;
 // Avancé : GitHub, diagnostic Spotify, le Labo). Tout est calculé à partir de tes vraies données ; aucun format
 // localStorage n'est modifié et aucune nouvelle préférence n'est créée (l'état replié/ouvert reste dans la page).
-import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.19-2';
-import { on, emit } from '../events.js?v=2026.12.19-2';
-import { store, session } from '../store.js?v=2026.12.19-2';
-import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.19-2';
-import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.19-2';
-import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.19-2';
-import { lancements } from '../lancements.js?v=2026.12.19-2';
-import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.19-2';
-import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.19-2';
-import { header } from './header.js?v=2026.12.19-2';
-import { toast } from './toast.js?v=2026.12.19-2';
-import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.19-2';
-import { openGuide, revoirMondes } from './guide.js?v=2026.12.19-2';
-import { ouvrirCle, aCle } from './cle.js?v=2026.12.19-2';
-import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.19-2';
-import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.19-2';
-import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.19-2';
-import { proposerArtistes } from './suggestions.js?v=2026.12.19-2';
-import { discHtml } from './lecteur.js?v=2026.12.19-2';
-import { cachedCount } from '../releases.js?v=2026.12.19-2';
-import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.19-2';
-import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.19-2';
+import { $, esc, ic, nfr, motion, safeImg, idle, norm } from '../util.js?v=2026.12.21-1';
+import { on, emit } from '../events.js?v=2026.12.21-1';
+import { store, session } from '../store.js?v=2026.12.21-1';
+import { R, IA, signalerIA, counts, decades, portrait, setRate, unexclude, profile } from '../rates.js?v=2026.12.21-1';
+import { spOn, spLogin, spLogout, syncLikes, canSpotify, spErrMsg, spJournal, spPlaylists, spPlaylistTitres, spApi } from '../spotify.js?v=2026.12.21-1';
+import { origineDe, paysAimes, analyser } from '../origines.js?v=2026.12.21-1';
+import { lancements } from '../lancements.js?v=2026.12.21-1';
+import { DEPART, GEO } from '../mondes/ailleurs-geo.js?v=2026.12.21-1';
+import { P, setSource, defaultSource, setQueue } from '../player.js?v=2026.12.21-1';
+import { header } from './header.js?v=2026.12.21-1';
+import { toast } from './toast.js?v=2026.12.21-1';
+import { choisirExportSpotify } from '../import-spotify.js?v=2026.12.21-1';
+import { openGuide, revoirMondes } from './guide.js?v=2026.12.21-1';
+import { ouvrirCle, aCle } from './cle.js?v=2026.12.21-1';
+import { brancherRecherche, basculerSuivi } from './artiste.js?v=2026.12.21-1';
+import { gh, S as SY, ghOn, connecter, desactiver, tirer } from '../synchro.js?v=2026.12.21-1';
+import { NU, connecter as nuConnecter, deconnecter as nuDeconnecter, synchroniserMaintenant, supprimerCompte, exporterDonnees } from '../nuage.js?v=2026.12.21-1';
+import { proposerArtistes } from './suggestions.js?v=2026.12.21-1';
+import { discHtml } from './lecteur.js?v=2026.12.21-1';
+import { cachedCount } from '../releases.js?v=2026.12.21-1';
+import { inst, install, platform, VERSION, checkUpdate } from './maj.js?v=2026.12.21-1';
+import { t as _t, fr, tl, LOC, tn, PRETES, LANGUES, changerLangue } from '../i18n.js?v=2026.12.21-1';
 
 const LAB = { like: _t("J’aime"), meh: _t("Mitigé"), dislike: _t("J’aime pas") };
 // les quatre mondes, aux couleurs du logo
@@ -58,6 +58,8 @@ const filtre = (L, q) => { q = nf(q).trim(); return q ? L.filter(e => nf(e.title
 const notesListe = () => filtre(Object.values(R.rates).filter(e => e.r === ui.tab).sort((a, b) => (b.at || 0) - (a.at || 0)), ui.nq);
 const melange = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 /** Joue le titre choisi, puis le reste de la liste dans un ordre aléatoire. */
+/** Dans une liste rangée (titres likés, playlist) : le titre touché, puis la suite de la liste dans son ordre, comme Spotify. */
+function jouerDansLOrdre(L, i, label) { const it = L[i]; if (!it) return; setQueue(L.slice(i), { ctx: { label, tout: true }, autoplay: true }); }
 function jouerChoisi(L, i, label) { const it = L[i]; if (!it) return; setQueue([it, ...melange(L.filter((_, j) => j !== i))], { ctx: { label, tout: true }, autoplay: true }); }
 const enItem = (x, why) => ({ ...x, spUri: x.spUri || x.uri, preview: '', why });
 /** B1 · tout ce que tu aimes : tes J'aime (les plus récents d'abord), puis tes likes Spotify pas encore notés. */
@@ -436,7 +438,7 @@ async function ouvrirPlaylist(i) {
 /** Tes pays › un pays : sa station dans Ailleurs (même enregistrement que « embarquer »). */
 function ouvrirPays(iso) {
   if (store.get('app.ailleurs', null)?.iso !== iso) store.set('app.ailleurs', { iso });
-  import('../mondes/ailleurs.js?v=2026.12.19-2').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
+  import('../mondes/ailleurs.js?v=2026.12.21-1').then(({ ailleursState: A }) => { if (A.iso !== iso) { A.iso = iso; A.num = 1; A.pool = []; } location.hash = '#/ailleurs'; });
 }
 const regler = (k, v) => { store.set(k, v); emit('sync', k); };
 
@@ -456,12 +458,12 @@ function bind() {
     else if (t.dataset.k && t.dataset.r) { const e2 = R.rates[t.dataset.k]; if (!e2) return; setRate(e2, e2.r === t.dataset.r ? null : t.dataset.r); }
     else if (t.dataset.play != null) { const L = notesListe().map(e => enItem(e, ("" + _t("Tes notes ·") + " ") + LAB[ui.tab])); jouerChoisi(L, +t.dataset.play, ("" + _t("Mes notes ·") + " ") + LAB[ui.tab]); }
     else if (t.id === 'notesPlay' || t.id === 'notesShuffle') { const L = melange(notesListe().map(e => enItem(e, ("" + _t("Tes notes ·") + " ") + LAB[ui.tab]))); if (L.length) setQueue(L, { ctx: { label: ("" + fr("Mes notes ·") + " ") + LAB[ui.tab] + (" " + fr("(aléatoire)") + ""), tout: true }, autoplay: true }); else toast(_t("Aucune note ici pour l’instant.")); }
-    else if (t.dataset.lk != null) { jouerChoisi(likesListe(), +t.dataset.lk, _t("Mes titres likés")); }
+    else if (t.dataset.lk != null) { jouerDansLOrdre(likesListe(), +t.dataset.lk, _t("Mes titres likés")); }
     else if (t.id === 'likesPlay') { const L = melange(likesListe()); if (L.length) setQueue(L, { ctx: { label: fr("Mes titres likés (aléatoire)"), tout: true }, autoplay: true }); }
     else if (t.id === 'likesMore') { ui.lkShown += 100; draw(); }
     else if (t.dataset.pl != null) { await ouvrirPlaylist(t.dataset.pl); }
     else if (t.id === 'plBack') { ui.plOpen = null; ui.plT = null; ui.plQ = ''; draw(); $('[data-pl]', view)?.focus(); }
-    else if (t.dataset.plt != null) { const L = filtre(ui.plT || [], ui.plQ); jouerChoisi(L, +t.dataset.plt, ("" + _t("Playlist ·") + " ") + ui.plNom); }
+    else if (t.dataset.plt != null) { const L = filtre(ui.plT || [], ui.plQ); jouerDansLOrdre(L, +t.dataset.plt, ("" + _t("Playlist ·") + " ") + ui.plNom); }
     else if (t.id === 'plShuffle') { const L = melange(filtre(ui.plT || [], ui.plQ)); if (L.length) setQueue(L, { ctx: { label: ("" + fr("Playlist ·") + " ") + ui.plNom + (" " + fr("(aléatoire)") + ""), tout: true }, autoplay: true }); }
     else if (t.id === 'suggBtn') { t.disabled = true; await proposerArtistes(); t.disabled = false; }
     else if (t.id === 'notesMore') { ui.shown += 50; draw(); }

@@ -3,11 +3,11 @@
 // avec un instantané de sa file pour la relancer en un geste depuis l'accueil, au titre où on s'était arrêté.
 // Nouvelle clé, ajout seulement : aucun format existant n'est touché. Format :
 //   { v: 1, L: [ { k, label, world, ctx, n, at, h: [dates], last, items: [titres allégés] } ] }
-import { store } from './store.js?v=2026.12.19-2';
-import { on, emit } from './events.js?v=2026.12.19-2';
-import { P, current, setQueue } from './player.js?v=2026.12.19-2';
-import { norm } from './util.js?v=2026.12.19-2';
-import { t as _t, fr, tl, LANGUE } from './i18n.js?v=2026.12.19-2';
+import { store } from './store.js?v=2026.12.21-1';
+import { on, emit } from './events.js?v=2026.12.21-1';
+import { P, current, setQueue } from './player.js?v=2026.12.21-1';
+import { norm } from './util.js?v=2026.12.21-1';
+import { t as _t, fr, tl, LANGUE } from './i18n.js?v=2026.12.21-1';
 
 const KEY = 'app.lancements', MAX = 14, NIT = 40, NH = 10, DEMI_VIE = 12 * 864e5;
 export const cleDe = ctx => (ctx.world || 'profil') + ':' + norm(String(ctx.label || '').replace(ALEA, ''));
@@ -19,7 +19,7 @@ function lire() {
     if (!e || !e.label || !Array.isArray(e.items)) continue;
     const k = cleDe({ label: e.label, world: e.world === 'profil' ? undefined : e.world }), o = out.get(k);
     if (!o) out.set(k, { ...e, k });
-    else { o.n += e.n || 0; o.h = [...(o.h || []), ...(e.h || [])].sort((a, b) => b - a).slice(0, NH); if (e.at > o.at) Object.assign(o, { at: e.at, last: e.last, items: e.items, lg: e.lg }); }
+    else { o.n = Math.max(o.n || 0, e.n || 0); o.h = [...new Set([...(o.h || []), ...(e.h || [])])].sort((a, b) => b - a).slice(0, NH); if (e.at > o.at) Object.assign(o, { at: e.at, last: e.last, items: e.items, lg: e.lg }); }   // max, pas somme : relire deux fois ne change rien
   }
   return [...out.values()];
 }

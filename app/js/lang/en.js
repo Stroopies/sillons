@@ -1723,4 +1723,7 @@ export default {
 "Aucun pays ne correspond.": "No matching country.",
 "Mise à jour du tableau…": "Updating the board…",
 "Aller aux réglages, en bas de la page": "Go to settings, at the bottom of the page",
+"lecteur : oublié par Spotify, reconnexion": "player: forgotten by Spotify, reconnecting",
+"suite confiée à Spotify :": "next up handed to Spotify:",
+"suite non confiée :": "next up not handed over:",
 };

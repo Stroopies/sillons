@@ -7,14 +7,14 @@
 //   comprises), dans les deux sens ; écoute en temps réel ; écritures mises en file hors ligne (cache IndexedDB).
 // - Profil de goûts anonyme pour le robot : utilisateurs/{uid}/gouts/resume (artistes + poids, ni nom ni e-mail),
 //   au plus une fois par jour.
-import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.19-2';
-import { store, surEcriture } from './store.js?v=2026.12.19-2';
-import { on, emit } from './events.js?v=2026.12.19-2';
-import { R, IA, flush } from './rates.js?v=2026.12.19-2';
-import { fusionner, canon } from './synchro.js?v=2026.12.19-2';
-import { graines } from './gouts.js?v=2026.12.19-2';
-import { toast } from './ui/toast.js?v=2026.12.19-2';
-import { t as _t } from './i18n.js?v=2026.12.19-2';
+import { firebaseConfig, SDK, APP_CHECK } from './firebase-config.js?v=2026.12.21-1';
+import { store, surEcriture } from './store.js?v=2026.12.21-1';
+import { on, emit } from './events.js?v=2026.12.21-1';
+import { R, IA, flush } from './rates.js?v=2026.12.21-1';
+import { fusionner, canon } from './synchro.js?v=2026.12.21-1';
+import { graines } from './gouts.js?v=2026.12.21-1';
+import { toast } from './ui/toast.js?v=2026.12.21-1';
+import { t as _t } from './i18n.js?v=2026.12.21-1';
 
 const N = 32;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -31,10 +31,14 @@ const LOURDS = {
   'app.listens': (a, b) => { const o = { ...(a || {}) }; for (const [k, n] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, n || 0); return o; },
   'app.auj.hist': (a, b) => { const j = { ...(a?.jours || {}) }; for (const [d, v] of Object.entries(b?.jours || {})) { const o = { ...(j[d] || {}) }; for (const [c, x] of Object.entries(v || {})) if (!(c in o) || canon(x) > canon(o[c])) o[c] = x; j[d] = o; } const garde = Object.keys(j).sort().slice(-3); return { ...(a || {}), jours: Object.fromEntries(garde.map(d => [d, j[d]])), ...((n => Object.keys(n).length ? { noms: n } : {})({ ...(b?.noms || {}), ...(a?.noms || {}) })) }; },
   'app.lancements': (a, b) => {
-    const m = new Map(); for (const e of [...(a?.L || []), ...(b?.L || [])]) { if (!e?.label) continue; const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
+    // Ordre de passage fixe (date, puis forme canonique) : chaque appareil obtient exactement le même résultat, qu'il parte de
+    // ses entrées ou de celles de l'autre. La plus récente l'emporte tout entière (pas de champ hérité de l'ancienne : une entrée
+    // d'une version sans « lg » ne doit pas en recevoir un selon l'appareil qui fusionne). Sinon les deux se renvoyaient sans fin la liste.
+    const tous = [...(a?.L || []), ...(b?.L || [])].filter(e => e?.label).sort((x, y) => (x.at || 0) - (y.at || 0) || (canon(x) < canon(y) ? -1 : canon(x) > canon(y) ? 1 : 0));
+    const m = new Map(); for (const e of tous) { const k = e.k || (e.world || 'profil') + ':' + e.label, o = m.get(k);
       if (!o) { m.set(k, { ...e }); continue; }
       // même date : champ par champ, la valeur canonique la plus grande (même résultat sur chaque appareil, quel que soit l'ordre)
-      const r = (e.at || 0) !== (o.at || 0) ? ((e.at || 0) > (o.at || 0) ? { ...o, ...e } : { ...e, ...o })
+      const r = (e.at || 0) !== (o.at || 0) ? ((e.at || 0) > (o.at || 0) ? { ...e } : { ...o })
         : Object.fromEntries([...new Set([...Object.keys(o), ...Object.keys(e)])].map(c => [c, !(c in o) ? e[c] : !(c in e) ? o[c] : canon(e[c]) > canon(o[c]) ? e[c] : o[c]])); r.n = Math.max(o.n || 0, e.n || 0); r.h = [...new Set([...(o.h || []), ...(e.h || [])])].sort((x, y) => y - x).slice(0, NH_L); m.set(k, r); }
     return { v: 1, L: [...m.values()].sort((x, y) => (y.at || 0) - (x.at || 0) || (canon(x) < canon(y) ? -1 : 1)).slice(0, 14) };
   },
@@ -220,6 +224,9 @@ function perso() {
   const reg = store.get('app.nuage.reg', {});
   for (const k of REGLAGES) { const v = store.get(k, null); if (canon(v) !== canon(reg[k]?.v ?? null)) reg[k] = { v, at: k === 'app.auj.une' ? datUne(v, now) : now }; }
   store.set('app.nuage.miroir', miroir); store.set('app.nuage.supp', supp); store.set('app.nuage.reg', reg);
+  // seulement les réglages que cette version suit : un réglage retiré (ex. ordre de la discographie) n'est plus envoyé, sinon
+  // deux appareils gardaient chacun sa vieille valeur et se la renvoyaient sans fin
+  for (const k of Object.keys(reg)) if (!REGLAGES.includes(k)) delete reg[k];
   out.reglages = Object.fromEntries(Object.entries(reg).map(([k, e]) => [k, { j: enJ(e.v), at: e.at || 0 }])); out.supp = supp; out.ailleurs = !ailleursLocal && distant.get('perso')?.ailleurs !== undefined ? distant.get('perso').ailleurs : enJ(store.get('app.ailleurs', null));   // station d'Ailleurs : renvoyée seulement si elle a changé ici (sinon on garde celle du compte : pas de ping-pong, même si les horloges diffèrent)
   return out;
 }

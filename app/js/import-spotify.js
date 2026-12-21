@@ -1,10 +1,10 @@
 // Importer ses likes Spotify sans compte Premium ni connexion : le fichier de « Télécharger tes données » de Spotify
 // (Compte › Confidentialité). On accepte le .zip reçu par e-mail tel quel, ou YourLibrary.json déjà extrait.
 // Les titres aimés deviennent des J'aime (comme la synchro Spotify) ; rien n'est envoyé nulle part.
-import { store } from './store.js?v=2026.12.19-2';
-import { emit } from './events.js?v=2026.12.19-2';
-import { R, getRate } from './rates.js?v=2026.12.19-2';
-import { t as _t, LOC } from './i18n.js?v=2026.12.19-2';
+import { store } from './store.js?v=2026.12.21-1';
+import { emit } from './events.js?v=2026.12.21-1';
+import { R, getRate } from './rates.js?v=2026.12.21-1';
+import { t as _t, LOC } from './i18n.js?v=2026.12.21-1';
 
 /** Lit un .zip (en-tête central) et rend le contenu texte du premier fichier dont le nom finit par `fin`. */
 async function dansLeZip(buf, fin) {

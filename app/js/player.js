@@ -2,15 +2,15 @@
 // - « 30 s » : extraits Deezer dans un élément <audio>, enchaînement automatique ;
 // - « Spotify » : on pilote l'appareil Spotify actif (titres entiers, compte Premium), comme l'ancienne app.
 // La source par défaut se règle dans Profil › Écoute (sillons.app.source) ; le plein écran la change pour la session.
-import { store, session } from './store.js?v=2026.12.19-2';
-import { emit, on } from './events.js?v=2026.12.19-2';
-import { freshPreview, genreOf } from './deezer.js?v=2026.12.19-2';
-import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.19-2';
-import { keysOf } from './util.js?v=2026.12.19-2';
-import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.19-2';
-import { safeImg } from './util.js?v=2026.12.19-2';
-import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.19-2';
-import { t as _t, fr, tl } from './i18n.js?v=2026.12.19-2';
+import { store, session } from './store.js?v=2026.12.21-1';
+import { emit, on } from './events.js?v=2026.12.21-1';
+import { freshPreview, genreOf } from './deezer.js?v=2026.12.21-1';
+import { getRate, isExcludedArtist, hasGenreExcl, isExcludedGenre, alreadyKnown } from './rates.js?v=2026.12.21-1';
+import { keysOf } from './util.js?v=2026.12.21-1';
+import { spOn, spUri, spPlayUris, spApi, spState, spErrMsg, preparerSon, spLog, spVolume } from './spotify.js?v=2026.12.21-1';
+import { safeImg } from './util.js?v=2026.12.21-1';
+import { A as AN, corsLoad, attach } from './sonde-son.js?v=2026.12.21-1';
+import { t as _t, fr, tl } from './i18n.js?v=2026.12.21-1';
 
 export const P = {
   queue: [], i: -1,
@@ -155,6 +155,7 @@ async function playSpotify(it, g) {
     spLog(("" + _t("demandé :") + " ") + it.title + ' — ' + (it.artists || []).join(', ') + ' → ' + (it.spUri ? _t("trouvé") : 'introuvable') + (uris[0] && uris[0] !== it.spUri ? (" " + _t("(1er envoyé ≠ demandé)") + "") : ''));
     if (!it.spUri) { P.loading = false; toast(`${_t("« {0} » est introuvable sur Spotify : on passe au suivant.", [it.title])}`); return play(P.i + 1); }
     await spPlayUris(uris, session.get('spDevice', null));
+    P.spDernier = P.queue.findIndex(x => x.spUri === uris[uris.length - 1]);   // dernier titre confié à Spotify
     P.playing = true; P.loading = false; P.dur = 0; changed(); media();
     setTimeout(poll, 900);
   } catch (e) { if (g !== gen) return; P.loading = false; P.playing = false; changed(); toast(spErrMsg(e), true); }
@@ -205,8 +206,27 @@ audio.addEventListener('ended', () => {
 
 // ---------- Spotify : on lit l'état de l'appareil toutes les 5 s quand la page est visible ----------
 let lastPoll = 0;
+// Spotify ne joue que les titres qu'on lui a confiés (10 à la fois). Avant qu'il arrive au bout, on lui ajoute la suite
+// de la file Sillons dans sa liste d'attente, sinon la musique s'arrêtait au bout d'une dizaine de titres (Hier, Ailleurs…).
+let ajout = null;
+function confierSuite() {
+  if (ajout || P.spDernier == null || P.spDernier < 0) return ajout;
+  ajout = (async () => {
+    if (P.queue.length - P.spDernier - 1 < 5) await refill({ min: 8 }).catch(() => 0);
+    let n = 0;
+    for (let i = P.spDernier + 1; i < P.queue.length && n < 5; i++) {
+      const it = P.queue[i];
+      if (!(await playable(it))) { P.spDernier = i; continue; }
+      const uri = await spUri(it).catch(() => null);
+      if (uri) { await spApi('/me/player/queue?uri=' + encodeURIComponent(uri), { method: 'POST' }); n++; spLog(_t("suite confiée à Spotify :") + ' ' + it.title); }
+      P.spDernier = i;
+    }
+  })().catch(e => spLog(_t("suite non confiée :") + ' ' + (e.message || e))).finally(() => { ajout = null; });
+  return ajout;
+}
 export async function poll() {
-  if (P.src !== 'spotify' || !spOn() || document.hidden) return;
+  if (P.src !== 'spotify' || !spOn()) return;
+  if (document.hidden && Date.now() - lastPoll < 20000) return;   // écran éteint : un coup d'œil de temps en temps suffit
   try {
     const j = await spState(); lastPoll = Date.now();
     if (!j || !j.item) { P.playing = false; P.device = j?.device?.name || P.device; changed(); return; }
@@ -215,7 +235,7 @@ export async function poll() {
     // juste après un « suivant » : Spotify renvoie encore l'ancien titre pendant une ou deux secondes ; s'y recaler
     // ferait revenir la carte postale (et le lecteur) en arrière, puis repartir : on attend le titre demandé
     const att = P.attendu; if (att && Date.now() - att.t < 6000) { if (P.queue[k]?.key !== att.key) { P.t = 0; changed(); return; } P.attendu = null; }
-    if (k >= 0) { P.i = k; P.ext = null; }
+    if (k >= 0) { P.i = k; P.ext = null; if (P.spDernier != null && k >= P.spDernier - 2) confierSuite(); }
     else { const im = j.item.album?.images || []; P.ext = { key: 'sp' + j.item.id, spUri: j.item.uri, title: j.item.name, artists: (j.item.artists || []).map(a => a.name), spArtist: j.item.artists?.[0]?.id || '', cover: safeImg((im[1] || im[0])?.url), year: +(j.item.album?.release_date || '').slice(0, 4) || 0, why: _t("Joué depuis Spotify") }; }
     changed(); media();
   } catch (e) { if (e.status === 401 || /expirée/.test(e.message)) toast(e.message, true); }

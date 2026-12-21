@@ -3,12 +3,12 @@
 // ajout à une playlist par /playlists/{id}/items.
 // La connexion part de /app/ mais l'adresse de retour enregistrée chez Spotify est la racine : on y envoie
 // l'utilisateur avec state=app ; l'ancienne app échange le code puis renvoie vers app/.
-import { store } from './store.js?v=2026.12.19-2';
-import { norm } from './util.js?v=2026.12.19-2';
-import { emit, on } from './events.js?v=2026.12.19-2';
-import { dz } from './deezer.js?v=2026.12.19-2';
-import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.19-2';
-import { t as _t, LOC } from './i18n.js?v=2026.12.19-2';
+import { store } from './store.js?v=2026.12.21-1';
+import { norm } from './util.js?v=2026.12.21-1';
+import { emit, on } from './events.js?v=2026.12.21-1';
+import { dz } from './deezer.js?v=2026.12.21-1';
+import { R, setLikes, getRate, isSpLiked, flush } from './rates.js?v=2026.12.21-1';
+import { t as _t, LOC } from './i18n.js?v=2026.12.21-1';
 
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-top-read user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public user-follow-read user-follow-modify streaming user-read-email user-read-private';
 const CID_DEFAULT = 'f39828c48f0e40f58ef7233e6df8d266';
@@ -138,7 +138,16 @@ export async function spPlayUris(uris, deviceId) {
     // ordinateur : le lecteur intégré d'abord (jamais deux appareils qui se disputent le son)
     if (!W.id) emit('toast', { msg: _t("Préparation du lecteur Spotify…") });
     const web = await lecteurWeb();
-    if (web && (!deviceId || deviceId === web)) { await go(web); return; }
+    if (web && (!deviceId || deviceId === web)) {
+      try { await go(web); return; }
+      catch (e) {
+        if (e.status !== 404) throw e;
+        // page restée ouverte longtemps sans musique : Spotify a oublié le lecteur intégré sans prévenir (aucun « not_ready »).
+        // On le reconnecte et on relance, au lieu de demander de recharger la page.
+        const w2 = await relancerLecteurWeb();
+        if (w2) { await go(w2); return; }
+      }
+    }
     try { await go(deviceId); return; } catch (e) { if (e.status !== 404) throw e; }
     const dev = (await spDevices().catch(() => []))[0];
     if (dev) { await go(dev.id); return; }
@@ -150,6 +159,13 @@ export async function spPlayUris(uris, deviceId) {
   if (dev) { await go(dev.id); return; }
   // téléphone : on lance l'appli Spotify, puis on reprend dès qu'elle apparaît
   await reveillerSpotify(uris, go);
+}
+/** Reconnecte le lecteur intégré (nouvel identifiant d'appareil) ; null s'il ne revient pas. */
+async function relancerLecteurWeb() {
+  spLog(_t("lecteur : oublié par Spotify, reconnexion"));
+  W.id = null; W.pret = null; W.err = '';
+  try { await W.player?.disconnect(); } catch { }
+  return lecteurWeb();
 }
 /** À appeler pendant le geste de l'utilisateur (toucher ▶) : le navigateur autorise alors le son du lecteur intégré. */
 export function preparerSon() { try { W.player?.activateElement?.(); } catch { } }
@@ -201,6 +217,15 @@ export function lecteurWeb(attendre = 20000) {
   // on attend le lecteur au plus « attendre » ms, sans l'abandonner : s'il arrive plus tard, il servira au prochain titre
   return Promise.race([W.pret, new Promise(r => setTimeout(() => { if (!W.id && !W.err) { W.err = 'lent'; W.errAt = Date.now(); } r(W.id); }, attendre))]);
 }
+// retour sur la page après plus de 20 min : on reconnecte le lecteur intégré tout de suite, avant même le prochain ▶
+let cache = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { cache = Date.now(); return; }
+  if (!mobile && W.player && cache && Date.now() - cache > 20 * 6e4) {
+    cache = 0;   // jamais pendant que la musique joue (onglet caché pendant l'écoute)
+    W.player.getCurrentState().then(st => { if (!st || st.paused) return relancerLecteurWeb(); }).catch(() => { });
+  }
+});
 // le navigateur n'autorise le son qu'après un geste : on « débloque » le lecteur au premier toucher
 addEventListener('pointerdown', () => { try { W.player?.activateElement?.(); } catch { } }, { capture: true });
 // sur ordinateur, on prépare le lecteur intégré dès que Spotify est connecté (il apparaît alors comme appareil)

@@ -1695,4 +1695,7 @@ export default {
 "Aucun pays ne correspond.": "Nenhum país corresponde.",
 "Mise à jour du tableau…": "Atualizando o painel…",
 "Aller aux réglages, en bas de la page": "Ir para as configurações, no fim da página",
+"lecteur : oublié par Spotify, reconnexion": "player: esquecido pelo Spotify, reconectando",
+"suite confiée à Spotify :": "próxima entregue ao Spotify:",
+"suite non confiée :": "próxima não entregue:",
 };
