@@ -1,31 +1,31 @@
 {
- "genere_le": "2026-12-24T01:29:28+00:00",
+ "genere_le": "2026-12-24T12:23:57+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Découvert sur (0EB0hKeqlNsvs9odYyDIqN) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Découvert sur (7avo0PmlW8O1YLEt9DnWQT) : BaseClientError: Artist response contains an invalid discovered-on playlist",
-  "Découvert sur (6oYf3YTP3CaTNPlUqAK7xJ) : BaseClientError: Artist response contains an invalid discovered-on playlist",
+  "Découvert sur (7avo0PmlW8O1YLEt9DnWQT) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Écriture : NameError: name 'charts_prec' is not defined"
  ],
  "classements": [
@@ -246,7 +246,7 @@
     {
      "rang": 17,
      "titre": "Mistletoe",
-     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -254,7 +254,7 @@
       }
      ],
      "ecoutes": 1187400906,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
     },
     {
      "rang": 18,
@@ -668,7 +668,7 @@
     {
      "rang": 43,
      "titre": "Iris",
-     "uri": "spotify:track:4DPdJvSMB6hmrjgC5eC85d",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
       {
        "nom": "The Goo Goo Dolls",
@@ -676,7 +676,7 @@
       }
      ],
      "ecoutes": 3957147725,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519858a6eb4467d1916fe1d569"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
      "rang": 44,
@@ -724,7 +724,7 @@
     {
      "rang": 47,
      "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
      "artistes": [
       {
        "nom": "Olivia Dean",
@@ -732,7 +732,7 @@
       }
      ],
      "ecoutes": 1654617906,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
      "rang": 48,
@@ -1478,7 +1478,7 @@
     {
      "rang": 47,
      "titre": "Lettre à une femme",
-     "uri": "spotify:track:10rwyGbKAWZ8JZbL7uHl28",
+     "uri": "spotify:track:5HEtuK03ygUzqca6yfgOYZ",
      "artistes": [
       {
        "nom": "Ninho",
@@ -1486,7 +1486,7 @@
       }
      ],
      "ecoutes": 276081768,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512684a8a4bd3f6813ff594e36"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c87301272483342e22c8233c"
     },
     {
      "rang": 48,
@@ -1653,8 +1653,8 @@
     },
     {
      "rang": 9,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
+     "titre": "The Christmas Song (Merry Christmas To You)",
+     "uri": "spotify:track:6LKD8vAApYGpDBBXRgXBsO",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1662,7 +1662,7 @@
       }
      ],
      "ecoutes": 826883399,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 10,
@@ -1779,7 +1779,7 @@
     {
      "rang": 18,
      "titre": "Mistletoe",
-     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
+     "uri": "spotify:track:54K9GOVJqIaDZNXLnnxiKc",
      "artistes": [
       {
        "nom": "Justin Bieber",
@@ -1787,7 +1787,7 @@
       }
      ],
      "ecoutes": 1187400906,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851af0aff7f601df9ed6d2d531d"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851150735e299793260f515b194"
     },
     {
      "rang": 19,
@@ -1804,8 +1804,8 @@
     },
     {
      "rang": 20,
-     "titre": "Deck The Hall - Remastered 1999",
-     "uri": "spotify:track:0gEB9vrVVCyXInp9BTY5Bf",
+     "titre": "Deck The Hall",
+     "uri": "spotify:track:6K3w9IsUVZ71tfd7OJaQbz",
      "artistes": [
       {
        "nom": "Nat King Cole",
@@ -1813,7 +1813,7 @@
       }
      ],
      "ecoutes": 401224916,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
+     "pochette": "https://i.scdn.co/image/ab67616d0000485135a0455defef176fd6f85bc5"
     },
     {
      "rang": 21,
@@ -3039,7 +3039,7 @@
     {
      "rang": 6,
      "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
+     "uri": "spotify:track:3YZE5qDV7u1ZD1gZc47ZeR",
      "artistes": [
       {
        "nom": "Kelly Clarkson",
@@ -3047,7 +3047,7 @@
       }
      ],
      "ecoutes": 1173524084,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bd7d6900edd4d3f7d0f160a1"
     },
     {
      "rang": 7,
@@ -3657,7 +3657,7 @@
    "nom": "Ariana Grande",
    "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR",
    "auditeurs": 124252581,
-   "abonnes": 117624278,
+   "abonnes": 117656351,
    "rang_mondial": 2,
    "villes": [
     {
@@ -3733,7 +3733,7 @@
    "nom": "Sia",
    "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN",
    "auditeurs": 95678560,
-   "abonnes": 32628660,
+   "abonnes": 32635026,
    "rang_mondial": 8,
    "villes": [
     {
@@ -3809,7 +3809,7 @@
    "nom": "Mariah Carey",
    "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ",
    "auditeurs": 94696369,
-   "abonnes": 13666402,
+   "abonnes": 13672656,
    "rang_mondial": 9,
    "villes": [
     {
@@ -3845,14 +3845,14 @@
      "ecoutes": 1039665786
     },
     {
-     "titre": "We Belong Together",
-     "uri": "spotify:track:3LmvfNUQtglbTrydsdIqFU",
-     "ecoutes": 1016411386
-    },
-    {
      "titre": "Santa Claus Is Comin' to Town",
      "uri": "spotify:track:1f2lkuLldqRzvaFjJdjGXX",
      "ecoutes": 146576485
+    },
+    {
+     "titre": "We Belong Together",
+     "uri": "spotify:track:3LmvfNUQtglbTrydsdIqFU",
+     "ecoutes": 1016411386
     },
     {
      "titre": "Fantasy",
@@ -3865,14 +3865,14 @@
      "ecoutes": 150217468
     },
     {
-     "titre": "I Know What You Want (feat. Flipmode Squad)",
-     "uri": "spotify:track:0YImOCkIJ2PWhCXaURCZnY",
-     "ecoutes": 547430746
-    },
-    {
      "titre": "All I Want For Christmas Is You (SuperFestive!) Duet with Mariah Carey",
      "uri": "spotify:track:1IUtgwxLYzDVd41EgbKUjX",
      "ecoutes": 154863547
+    },
+    {
+     "titre": "I Know What You Want (feat. Flipmode Squad)",
+     "uri": "spotify:track:0YImOCkIJ2PWhCXaURCZnY",
+     "ecoutes": 547430746
     },
     {
      "titre": "O Holy Night",
@@ -3885,7 +3885,7 @@
    "nom": "Wham!",
    "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM",
    "auditeurs": 72323620,
-   "abonnes": 3580993,
+   "abonnes": 3583690,
    "rang_mondial": 29,
    "villes": [
     {
@@ -3961,7 +3961,7 @@
    "nom": "Kelly Clarkson",
    "uri": "spotify:artist:3BmGtnKgCSGYIUhmivXKWX",
    "auditeurs": 66350581,
-   "abonnes": 11604485,
+   "abonnes": 11606521,
    "rang_mondial": 37,
    "villes": [
     {
@@ -4037,7 +4037,7 @@
    "nom": "Brenda Lee",
    "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W",
    "auditeurs": 56607497,
-   "abonnes": 562775,
+   "abonnes": 563505,
    "rang_mondial": 55,
    "villes": [
     {
@@ -4103,9 +4103,9 @@
      "ecoutes": 41153232
     },
     {
-     "titre": "Frosty The Snowman",
-     "uri": "spotify:track:1EWKkEW5hcAjtPfwO5un30",
-     "ecoutes": 5236086
+     "titre": "Papa Noel",
+     "uri": "spotify:track:37kx54WM0z2DsZspdu6CyO",
+     "ecoutes": 2294111
     }
    ]
   },
@@ -4113,7 +4113,7 @@
    "nom": "Tate McRae",
    "uri": "spotify:artist:45dkTj5sMRSjrmBSBeiHym",
    "auditeurs": 51038646,
-   "abonnes": 12232495,
+   "abonnes": 12242014,
    "rang_mondial": 75,
    "villes": [
     {
@@ -4189,7 +4189,7 @@
    "nom": "Bobby Helms",
    "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC",
    "auditeurs": 50950406,
-   "abonnes": 117550,
+   "abonnes": 117972,
    "rang_mondial": 76,
    "villes": [
     {
@@ -4225,24 +4225,24 @@
      "ecoutes": 2105521
     },
     {
-     "titre": "Jingle Bell Rock",
-     "uri": "spotify:track:0BZXTq0L1hjT3jfORhXFyo",
-     "ecoutes": 164450
-    },
-    {
      "titre": "Jingle Bell Rock - Rerecorded",
      "uri": "spotify:track:7pSmRIpYll2v65IXV0QpiT",
      "ecoutes": 949875
     },
     {
-     "titre": "My Special Angel",
-     "uri": "spotify:track:6cen3TFIPFBq2VkUM4Fod8",
-     "ecoutes": 7100380
+     "titre": "Jingle Bell Rock",
+     "uri": "spotify:track:0BZXTq0L1hjT3jfORhXFyo",
+     "ecoutes": 164450
     },
     {
      "titre": "Jingle Bell Rock (Special Nashville Edition)",
      "uri": "spotify:track:3Ka8XHwkF9kAtUWoeyuoXX",
      "ecoutes": 1213276
+    },
+    {
+     "titre": "My Special Angel",
+     "uri": "spotify:track:6cen3TFIPFBq2VkUM4Fod8",
+     "ecoutes": 7100380
     },
     {
      "titre": "The Bell That Couldn't Jingle",
@@ -4265,7 +4265,7 @@
    "nom": "Dean Martin",
    "uri": "spotify:artist:49e4v89VmlDcFCMyDv9wQ9",
    "auditeurs": 50226182,
-   "abonnes": 2197968,
+   "abonnes": 2198837,
    "rang_mondial": 79,
    "villes": [
     {
@@ -4341,7 +4341,7 @@
    "nom": "The Ronettes",
    "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo",
    "auditeurs": 47929778,
-   "abonnes": 596534,
+   "abonnes": 597187,
    "rang_mondial": 87,
    "villes": [
     {
@@ -4417,7 +4417,7 @@
    "nom": "Andy Williams",
    "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9",
    "auditeurs": 44390576,
-   "abonnes": 672511,
+   "abonnes": 673026,
    "rang_mondial": 105,
    "villes": [
     {
@@ -4493,7 +4493,7 @@
    "nom": "Ashe",
    "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM",
    "auditeurs": 43873220,
-   "abonnes": 3540652,
+   "abonnes": 3547363,
    "rang_mondial": 109,
    "villes": [
     {
@@ -4569,7 +4569,7 @@
    "nom": "Nat King Cole",
    "uri": "spotify:artist:7v4imS0moSyGdXyLgVTIV7",
    "auditeurs": 43369057,
-   "abonnes": 2827944,
+   "abonnes": 2829117,
    "rang_mondial": 112,
    "villes": [
     {
@@ -4645,7 +4645,7 @@
    "nom": "José Feliciano",
    "uri": "spotify:artist:7K78lVZ8XzkjfRSI7570FF",
    "auditeurs": 43154649,
-   "abonnes": 541408,
+   "abonnes": 541840,
    "rang_mondial": 114,
    "villes": [
     {
@@ -4721,7 +4721,7 @@
    "nom": "Darlene Love",
    "uri": "spotify:artist:391oLRVmoTkumiN79HkTWu",
    "auditeurs": 36340730,
-   "abonnes": 86154,
+   "abonnes": 86393,
    "rang_mondial": 171,
    "villes": [
     {
@@ -4797,7 +4797,7 @@
    "nom": "Justice",
    "uri": "spotify:artist:1gR0gsQYfi6joyO1dlp76N",
    "auditeurs": 36219227,
-   "abonnes": 1643467,
+   "abonnes": 1645288,
    "rang_mondial": 172,
    "villes": [
     {
@@ -4873,7 +4873,7 @@
    "nom": "Shakin' Stevens",
    "uri": "spotify:artist:0wi4yTYlGtEnbGo4ltZTib",
    "auditeurs": 27557250,
-   "abonnes": 204715,
+   "abonnes": 204922,
    "rang_mondial": 301,
    "villes": [
     {
@@ -4919,14 +4919,14 @@
      "ecoutes": 1067917
     },
     {
-     "titre": "Because I Love You",
-     "uri": "spotify:track:2Q0vnDYHgq4M9Ax3pahjPz",
-     "ecoutes": 15335054
-    },
-    {
      "titre": "The Best Christmas of Them All",
      "uri": "spotify:track:5UPN95Tr3XqdGZVRHIQIWq",
      "ecoutes": 1605147
+    },
+    {
+     "titre": "Because I Love You",
+     "uri": "spotify:track:2Q0vnDYHgq4M9Ax3pahjPz",
+     "ecoutes": 15335054
     },
     {
      "titre": "Rockin' Little Christmas",
@@ -4934,14 +4934,14 @@
      "ecoutes": 2162324
     },
     {
+     "titre": "It's Gonna Be a Lonely Christmas",
+     "uri": "spotify:track:2Oi6po5tlgsujEBiKlZ8g6",
+     "ecoutes": 531917
+    },
+    {
      "titre": "This Ole House",
      "uri": "spotify:track:1Fovcw2l65GDnf3utzqdGC",
      "ecoutes": 17557923
-    },
-    {
-     "titre": "Blue Christmas",
-     "uri": "spotify:track:69eUeyCH0RLndNbdBVNXfD",
-     "ecoutes": 2016607
     }
    ]
   },
@@ -4949,7 +4949,7 @@
    "nom": "Jamie Miller",
    "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6",
    "auditeurs": 26281674,
-   "abonnes": 980887,
+   "abonnes": 983195,
    "rang_mondial": 324,
    "villes": [
     {
@@ -5005,14 +5005,14 @@
      "ecoutes": 9139237
     },
     {
-     "titre": "Long Way Home",
-     "uri": "spotify:track:6YG4gGjVGf2IzNmxZUOLsV",
-     "ecoutes": 13390820
-    },
-    {
      "titre": "It’s Beginning to Look a Lot Like Christmas",
      "uri": "spotify:track:4ryiqhPWIIyPEpVRj3CLIj",
      "ecoutes": 1782073
+    },
+    {
+     "titre": "Long Way Home",
+     "uri": "spotify:track:6YG4gGjVGf2IzNmxZUOLsV",
+     "ecoutes": 13390820
     },
     {
      "titre": "Here’s Your Perfect (with salem ilese)",
@@ -5025,7 +5025,7 @@
    "nom": "The Pogues",
    "uri": "spotify:artist:2wzMOQwNT6ZvVB4amvhFAH",
    "auditeurs": 19064201,
-   "abonnes": 734774,
+   "abonnes": 735338,
    "rang_mondial": null,
    "villes": [
     {
@@ -5061,14 +5061,14 @@
      "ecoutes": 27063962
     },
     {
-     "titre": "Sally MacLennane",
-     "uri": "spotify:track:2779hybiMKwid1gcrFVMzH",
-     "ecoutes": 39563723
-    },
-    {
      "titre": "Fairytale of New York - Live at the Brixton Academy, 2001",
      "uri": "spotify:track:1r8Da7fAxW5VB5lqwix5z8",
      "ecoutes": 4571035
+    },
+    {
+     "titre": "Sally MacLennane",
+     "uri": "spotify:track:2779hybiMKwid1gcrFVMzH",
+     "ecoutes": 39563723
     },
     {
      "titre": "Love You 'Till the End - 2006 Remaster",
@@ -5081,14 +5081,14 @@
      "ecoutes": 19781175
     },
     {
-     "titre": "If I Should Fall from Grace with God",
-     "uri": "spotify:track:1Z5rTFsClLFgsIGuZ7Ymt2",
-     "ecoutes": 19121014
-    },
-    {
      "titre": "A Rainy Night in Soho",
      "uri": "spotify:track:2oeakh0vBUinEUYxMKPqoI",
      "ecoutes": 420981
+    },
+    {
+     "titre": "If I Should Fall from Grace with God",
+     "uri": "spotify:track:1Z5rTFsClLFgsIGuZ7Ymt2",
+     "ecoutes": 19121014
     },
     {
      "titre": "The Irish Rover",
@@ -5101,7 +5101,7 @@
    "nom": "Aya Nakamura",
    "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg",
    "auditeurs": 15730650,
-   "abonnes": 6792548,
+   "abonnes": 6796590,
    "rang_mondial": null,
    "villes": [
     {
@@ -5132,14 +5132,14 @@
      "ecoutes": 123437751
     },
     {
-     "titre": "La pétasse",
-     "uri": "spotify:track:2FGUvuu07YxBUcK4fQ0nom",
-     "ecoutes": 46093429
-    },
-    {
      "titre": "Tchiki",
      "uri": "spotify:track:4aWNY7a5Zi25pZ18Nm1R30",
      "ecoutes": 13093153
+    },
+    {
+     "titre": "La pétasse",
+     "uri": "spotify:track:2FGUvuu07YxBUcK4fQ0nom",
+     "ecoutes": 46093429
     },
     {
      "titre": "Djadja",
@@ -5177,7 +5177,7 @@
    "nom": "Mauvais djo",
    "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9",
    "auditeurs": 12019171,
-   "abonnes": 416563,
+   "abonnes": 419504,
    "rang_mondial": null,
    "villes": [
     {
@@ -5253,7 +5253,7 @@
    "nom": "Jul",
    "uri": "spotify:artist:3IW7ScrzXmPvZhB27hmfgy",
    "auditeurs": 10754726,
-   "abonnes": 15294916,
+   "abonnes": 15300984,
    "rang_mondial": null,
    "villes": [
     {
@@ -5329,7 +5329,7 @@
    "nom": "Tiakola",
    "uri": "spotify:artist:3vUMXQ9kPnZAQkMkZZ7Hfh",
    "auditeurs": 10237637,
-   "abonnes": 5016914,
+   "abonnes": 5024168,
    "rang_mondial": null,
    "villes": [
     {
@@ -5405,7 +5405,7 @@
    "nom": "Damso",
    "uri": "spotify:artist:2UwqpfQtNuhBwviIC0f2ie",
    "auditeurs": 6137314,
-   "abonnes": 6375316,
+   "abonnes": 6376834,
    "rang_mondial": null,
    "villes": [
     {
@@ -5481,7 +5481,7 @@
    "nom": "Vacra",
    "uri": "spotify:artist:5OLkn5GT6EcMuJzjwgvQnu",
    "auditeurs": 5904709,
-   "abonnes": 266162,
+   "abonnes": 266533,
    "rang_mondial": null,
    "villes": [
     {
@@ -5557,7 +5557,7 @@
    "nom": "L2B",
    "uri": "spotify:artist:4hYxvgmTzS29XAXlo5adgM",
    "auditeurs": 5781617,
-   "abonnes": 1675187,
+   "abonnes": 1677354,
    "rang_mondial": null,
    "villes": [
     {
@@ -5633,7 +5633,7 @@
    "nom": "PNL",
    "uri": "spotify:artist:3NH8t45zOTqzlZgBvZRjvB",
    "auditeurs": 5509963,
-   "abonnes": 11396089,
+   "abonnes": 11399731,
    "rang_mondial": null,
    "villes": [
     {
@@ -5709,7 +5709,7 @@
    "nom": "Booba",
    "uri": "spotify:artist:58wXmynHaAWI5hwlPZP3qL",
    "auditeurs": 5228210,
-   "abonnes": 4193353,
+   "abonnes": 4194329,
    "rang_mondial": null,
    "villes": [
     {
@@ -5785,7 +5785,7 @@
    "nom": "Jok'air",
    "uri": "spotify:artist:2kIs76sEGiulKeqetZq6ua",
    "auditeurs": 3777472,
-   "abonnes": 1903616,
+   "abonnes": 1904314,
    "rang_mondial": null,
    "villes": [
     {
@@ -5861,7 +5861,7 @@
    "nom": "Le Crime",
    "uri": "spotify:artist:00edlcHg3ILdHtrYL54bxX",
    "auditeurs": 3422944,
-   "abonnes": 190542,
+   "abonnes": 191166,
    "rang_mondial": null,
    "villes": [
     {
@@ -5937,7 +5937,7 @@
    "nom": "Orelsan",
    "uri": "spotify:artist:4FpJcNgOvIpSBeJgRg3OfN",
    "auditeurs": 2798780,
-   "abonnes": 2765920,
+   "abonnes": 2766255,
    "rang_mondial": null,
    "villes": [
     {
@@ -5988,14 +5988,14 @@
      "ecoutes": 74684387
     },
     {
-     "titre": "Ça fait mal (feat. L2B)",
-     "uri": "spotify:track:2AYGusyyjwqhD1vghWgd3f",
-     "ecoutes": 1231761
-    },
-    {
      "titre": "Soleil levant",
      "uri": "spotify:track:3UYNXXLHetyPKhX0vwF0d1",
      "ecoutes": 17110602
+    },
+    {
+     "titre": "Ça fait mal (feat. L2B)",
+     "uri": "spotify:track:2AYGusyyjwqhD1vghWgd3f",
+     "ecoutes": 1231761
     },
     {
      "titre": "Jour meilleur",
@@ -6003,9 +6003,9 @@
      "ecoutes": 106229667
     },
     {
-     "titre": "XXX",
-     "uri": "spotify:track:5mtzwk6cwqNgxCS6TCtOrv",
-     "ecoutes": 1692366
+     "titre": "Boss",
+     "uri": "spotify:track:2UjBFkDWYNx3PDJz5brZac",
+     "ecoutes": 11336694
     }
    ]
   },
@@ -6013,7 +6013,7 @@
    "nom": "Laylow",
    "uri": "spotify:artist:0LnhY2fzptb0QEs5Q5gM7S",
    "auditeurs": 1984125,
-   "abonnes": 927777,
+   "abonnes": 927939,
    "rang_mondial": null,
    "villes": [
     {
@@ -6074,14 +6074,14 @@
      "ecoutes": 1083240
     },
     {
-     "titre": "WATA",
-     "uri": "spotify:track:2jH00QsIL2zcAgSPpdU0uu",
-     "ecoutes": 1080859
-    },
-    {
      "titre": "4EVER",
      "uri": "spotify:track:05LYaatG59VIW7HVCU6t8e",
      "ecoutes": 1059123
+    },
+    {
+     "titre": "WATA",
+     "uri": "spotify:track:2jH00QsIL2zcAgSPpdU0uu",
+     "ecoutes": 1080859
     }
    ]
   },
@@ -6089,7 +6089,7 @@
    "nom": "IAM",
    "uri": "spotify:artist:56Q6weEROZ1RsVrTak8Bm7",
    "auditeurs": 1102004,
-   "abonnes": 789369,
+   "abonnes": 789542,
    "rang_mondial": null,
    "villes": [
     {
@@ -6165,7 +6165,7 @@
    "nom": "Akhenaton",
    "uri": "spotify:artist:4ddg7PH5OuSossiSBWgueu",
    "auditeurs": 559292,
-   "abonnes": 254352,
+   "abonnes": 254401,
    "rang_mondial": null,
    "villes": [
     {
@@ -6238,6 +6238,6 @@
    ]
   }
  ],
- "duree_s": 2880.6,
+ "duree_s": 2880.7,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
