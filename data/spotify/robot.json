@@ -1,33 +1,32 @@
 {
- "genere_le": "2026-12-29T13:29:00+00:00",
+ "genere_le": "2026-12-29T20:48:58+00:00",
  "spotapi": "2.1.3",
  "ok": true,
  "erreurs": [
-  "Artiste 40WIa01eubnEVkxUHeDZyF : BaseClientError: Pathfinder queryArtistOverview returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/artistUnion/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line': 1, 'column': 234})], 'path': ['a",
+  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 7yGQgQiiKpg2k00JXf8hJk : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 27sm0uEhyGG6PIjd5xc3H9 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 26ycUCO6mpGAZPw9yHzhon : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6UOWxLJy8qFyfTdNOSFB6N : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 5gKwsdptlG7kQAmfXUYcNq : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6tGKQkLp560zv3etAmCLDm : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 3YJlj0WCWoCuv1eTyc822M : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 3GlCTpkvYItP16MDPC1Gnd : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 01sQUSbS6xBP6VMph8GJuV : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1t3sXc68XewRk3pB1S4A9e : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1trxIdSWT17BoKETp2q5oP : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 4OkdrhMOkTtv8BAHtnZwmT : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ARJNCZXJdkEXKSrXBKE2Q : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1ygnFQb0wvgWFS4P020EaY : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 4NJ2eWSorunY9uE7pOUcOR : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 6FzYQfym1Nd56YpdleT87Z : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 2FBFGW4Ut7WAMOaf8AQKQ2 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 6LVorEOkuHbCVeiyXKBKi3 : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
+  "Artiste 2lfQbjZQ22dOUxNeBlCaHG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
   "Artiste 1SeE5tZZVc8Wb5P33M1IOG : BaseClientError: queryArtistOverview: missing resource in GraphQL response",
-  "Classements : piste spotify:track:3LBik9Fp8tZiJLqerkFEJ1 : BaseClientError: Pathfinder getTrack returned no object data; errors=[ObjectDict({'message': 'Exception while fetching data (/trackUnion/firstArtist/items[0]/discography/popularReleasesAlbums) : Server error', 'locations': [ObjectDict({'line",
   "Découvert sur (0EB0hKeqlNsvs9odYyDIqN) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Découvert sur (7w0t8O8nbirfLvGJgKK0xk) : BaseClientError: Artist response contains an invalid discovered-on playlist",
   "Découvert sur (3E12tRURRvPfHz0hAMCFYc) : BaseClientError: Artist response contains an invalid discovered-on playlist",
-  "Ailleurs vn : playlist 37i9dQZF1EIfPvUFmPqGLO : BaseClientError: Spotify pagination response has an invalid item collection",
+  "Ailleurs au : recherche « Australie » : HTTPError: HTTP transport failed; check the connection and client settings",
   "Écriture : NameError: name 'charts_prec' is not defined"
  ],
  "classements": [
@@ -99,16 +98,16 @@
     },
     {
      "rang": 5,
-     "titre": "Last Christmas",
-     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
+     "titre": "Babydoll",
+     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
      "artistes": [
       {
-       "nom": "Wham!",
-       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
+       "nom": "Jamie Miller",
+       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
       }
      ],
-     "ecoutes": 2570659322,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
+     "ecoutes": 258683973,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
     },
     {
      "rang": 6,
@@ -125,32 +124,6 @@
     },
     {
      "rang": 7,
-     "titre": "Babydoll",
-     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
-     "artistes": [
-      {
-       "nom": "Jamie Miller",
-       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
-      }
-     ],
-     "ecoutes": 258683973,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
-    },
-    {
-     "rang": 8,
-     "titre": "All I Want for Christmas Is You",
-     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
-     "artistes": [
-      {
-       "nom": "Mariah Carey",
-       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
-      }
-     ],
-     "ecoutes": 2842645208,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
-    },
-    {
-     "rang": 9,
      "titre": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
      "uri": "spotify:track:0WEuqfPZ0VKCcvywq4BVEd",
      "artistes": [
@@ -179,7 +152,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5"
     },
     {
-     "rang": 10,
+     "rang": 8,
      "titre": "back to friends",
      "uri": "spotify:track:7qjZnBKE73H4Oxkopwulqe",
      "artistes": [
@@ -192,7 +165,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
     },
     {
-     "rang": 11,
+     "rang": 9,
      "titre": "Ain't In LA",
      "uri": "spotify:track:6U9VpmP3dEinuezxCJ2Zg9",
      "artistes": [
@@ -205,7 +178,93 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
     },
     {
+     "rang": 10,
+     "titre": "Beauty And A Beat",
+     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
+     "artistes": [
+      {
+       "nom": "Justin Bieber",
+       "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s"
+      },
+      {
+       "nom": "Nicki Minaj",
+       "uri": "spotify:artist:0hCNtLu0JehylgoiP8L4Gh"
+      }
+     ],
+     "ecoutes": 2566699596,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1d02a6cec967f8b6b78f76e"
+    },
+    {
+     "rang": 11,
+     "titre": "Die With A Smile",
+     "uri": "spotify:track:7so0lgd0zP2Sbgs2d7a1SZ",
+     "artistes": [
+      {
+       "nom": "Lady Gaga",
+       "uri": "spotify:artist:1HY2Jd0NmPuamShAr6KMms"
+      },
+      {
+       "nom": "Bruno Mars",
+       "uri": "spotify:artist:0du5cEVh5yTK9QJze8zA0C"
+      }
+     ],
+     "ecoutes": 4248958075,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b0860cf0a98e09663c82290c"
+    },
+    {
      "rang": 12,
+     "titre": "The One That Got Away",
+     "uri": "spotify:track:2009X8GyWTqyxIdzAEYW6N",
+     "artistes": [
+      {
+       "nom": "Katy Perry",
+       "uri": "spotify:artist:6jJ0s89eD6GaHleKKya26X"
+      }
+     ],
+     "ecoutes": 2223829673,
+     "pochette": "https://i.scdn.co/image/ab67616d000048511d955011a3ed477dc77865ad"
+    },
+    {
+     "rang": 13,
+     "titre": "Do I Wanna Know?",
+     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
+     "artistes": [
+      {
+       "nom": "Arctic Monkeys",
+       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+      }
+     ],
+     "ecoutes": 3297629652,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
+    },
+    {
+     "rang": 14,
+     "titre": "Nicole Kidman",
+     "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
+     "artistes": [
+      {
+       "nom": "ADÉLA",
+       "uri": "spotify:artist:2qanRMyA5bNuTvz1dK45OP"
+      }
+     ],
+     "ecoutes": 409517938,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
+    },
+    {
+     "rang": 15,
+     "titre": "Man I Need",
+     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 1664922230,
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+    },
+    {
+     "rang": 16,
      "titre": "Resenha 011",
      "uri": "spotify:track:5pgi3SjJBTZWKBZ7wj0ZCc",
      "artistes": [
@@ -254,132 +313,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851c92c4e9886cd10bc559149e9"
     },
     {
-     "rang": 13,
-     "titre": "Snowman",
-     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
-     "artistes": [
-      {
-       "nom": "Sia",
-       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
-      }
-     ],
-     "ecoutes": 1727003182,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
-    },
-    {
-     "rang": 14,
-     "titre": "Beauty And A Beat",
-     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
-     "artistes": [
-      {
-       "nom": "Justin Bieber",
-       "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s"
-      },
-      {
-       "nom": "Nicki Minaj",
-       "uri": "spotify:artist:0hCNtLu0JehylgoiP8L4Gh"
-      }
-     ],
-     "ecoutes": 2566699596,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f1d02a6cec967f8b6b78f76e"
-    },
-    {
-     "rang": 15,
-     "titre": "The One That Got Away",
-     "uri": "spotify:track:2009X8GyWTqyxIdzAEYW6N",
-     "artistes": [
-      {
-       "nom": "Katy Perry",
-       "uri": "spotify:artist:6jJ0s89eD6GaHleKKya26X"
-      }
-     ],
-     "ecoutes": 2223829673,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511d955011a3ed477dc77865ad"
-    },
-    {
-     "rang": 16,
-     "titre": "Die With A Smile",
-     "uri": "spotify:track:7so0lgd0zP2Sbgs2d7a1SZ",
-     "artistes": [
-      {
-       "nom": "Lady Gaga",
-       "uri": "spotify:artist:1HY2Jd0NmPuamShAr6KMms"
-      },
-      {
-       "nom": "Bruno Mars",
-       "uri": "spotify:artist:0du5cEVh5yTK9QJze8zA0C"
-      }
-     ],
-     "ecoutes": 4248958075,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0860cf0a98e09663c82290c"
-    },
-    {
      "rang": 17,
-     "titre": "Do I Wanna Know?",
-     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
-     "artistes": [
-      {
-       "nom": "Arctic Monkeys",
-       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
-      }
-     ],
-     "ecoutes": 3297629652,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
-    },
-    {
-     "rang": 18,
-     "titre": "Nicole Kidman",
-     "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
-     "artistes": [
-      {
-       "nom": "ADÉLA",
-       "uri": "spotify:artist:2qanRMyA5bNuTvz1dK45OP"
-      }
-     ],
-     "ecoutes": 409517938,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
-    },
-    {
-     "rang": 19,
-     "titre": "Man I Need",
-     "uri": "spotify:track:0mYXRQpTGjaLJt1l9MY4ps",
-     "artistes": [
-      {
-       "nom": "Olivia Dean",
-       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
-      }
-     ],
-     "ecoutes": 1664922230,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
-    },
-    {
-     "rang": 20,
-     "titre": "Earrings",
-     "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
-     "artistes": [
-      {
-       "nom": "Malcolm Todd",
-       "uri": "spotify:artist:7eKkW1zo5uzW8kUntiiBvz"
-      }
-     ],
-     "ecoutes": 964376643,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512c1f34ecc1929fb59908aad1"
-    },
-    {
-     "rang": 21,
-     "titre": "Love Me Not",
-     "uri": "spotify:track:4WFgvKVfEhb3IUAFGrutTR",
-     "artistes": [
-      {
-       "nom": "Ravyn Lenae",
-       "uri": "spotify:artist:5RTLRtXjbXI2lSXc6jxlAz"
-      }
-     ],
-     "ecoutes": 1702143167,
-     "pochette": "https://i.scdn.co/image/ab67616d000048510e62daaea2c7b94053e1c142"
-    },
-    {
-     "rang": 22,
      "titre": "Treat You Better",
      "uri": "spotify:track:3QGsuHI8jO1Rx4JWLUh9jd",
      "artistes": [
@@ -392,20 +326,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048511376b4b16f4bfcba02dc571b"
     },
     {
-     "rang": 23,
-     "titre": "Sweater Weather",
-     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
-     "artistes": [
-      {
-       "nom": "The Neighbourhood",
-       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
-      }
-     ],
-     "ecoutes": 5133053832,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
-    },
-    {
-     "rang": 24,
+     "rang": 18,
      "titre": "Vuelve",
      "uri": "spotify:track:4ahIZE1DJMjXcbw2DbXn3l",
      "artistes": [
@@ -418,37 +339,46 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b7a7358892930f2e6f92aca2"
     },
     {
-     "rang": 25,
-     "titre": "deja vu",
-     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
+     "rang": 19,
+     "titre": "Sweater Weather",
+     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
      "artistes": [
       {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+       "nom": "The Neighbourhood",
+       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
       }
      ],
-     "ecoutes": 2561750585,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
+     "ecoutes": 5133053832,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
     },
     {
-     "rang": 26,
-     "titre": "Olimpo",
-     "uri": "spotify:track:0vGKL7wzfkhzGEJScbYt7N",
+     "rang": 20,
+     "titre": "Love Me Not",
+     "uri": "spotify:track:4WFgvKVfEhb3IUAFGrutTR",
      "artistes": [
       {
-       "nom": "Neton Vega",
-       "uri": "spotify:artist:6pV5zH2LzjOUHaAvENdMMa"
-      },
-      {
-       "nom": "Fuerza Regida",
-       "uri": "spotify:artist:0ys2OFYzWYB5hRDLCsBqxt"
+       "nom": "Ravyn Lenae",
+       "uri": "spotify:artist:5RTLRtXjbXI2lSXc6jxlAz"
       }
      ],
-     "ecoutes": 124800358,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512e1ad864f2e476cdd9ebc42b"
+     "ecoutes": 1702143167,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510e62daaea2c7b94053e1c142"
     },
     {
-     "rang": 27,
+     "rang": 21,
+     "titre": "Earrings",
+     "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
+     "artistes": [
+      {
+       "nom": "Malcolm Todd",
+       "uri": "spotify:artist:7eKkW1zo5uzW8kUntiiBvz"
+      }
+     ],
+     "ecoutes": 964376643,
+     "pochette": "https://i.scdn.co/image/ab67616d000048512c1f34ecc1929fb59908aad1"
+    },
+    {
+     "rang": 22,
      "titre": "Suzuki (from GTAVI: The Album)",
      "uri": "spotify:track:6VDw2mGBIa4csypjOhS6JT",
      "artistes": [
@@ -465,7 +395,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485180028ec6e7fb8f21fb3ba153"
     },
     {
-     "rang": 28,
+     "rang": 23,
      "titre": "Iris",
      "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
@@ -478,20 +408,37 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
-     "rang": 29,
-     "titre": "Alice",
-     "uri": "spotify:track:576L6N4UaPBzO3toaiLN5a",
+     "rang": 24,
+     "titre": "Olimpo",
+     "uri": "spotify:track:0vGKL7wzfkhzGEJScbYt7N",
      "artistes": [
       {
-       "nom": "GDEE",
-       "uri": "spotify:artist:2VHxdmlEtPaC9BIWOSTeon"
+       "nom": "Neton Vega",
+       "uri": "spotify:artist:6pV5zH2LzjOUHaAvENdMMa"
+      },
+      {
+       "nom": "Fuerza Regida",
+       "uri": "spotify:artist:0ys2OFYzWYB5hRDLCsBqxt"
       }
      ],
-     "ecoutes": 48300045,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b8abc868cccbe000198081f8"
+     "ecoutes": 124800358,
+     "pochette": "https://i.scdn.co/image/ab67616d000048512e1ad864f2e476cdd9ebc42b"
     },
     {
-     "rang": 30,
+     "rang": 25,
+     "titre": "deja vu",
+     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
+     "artistes": [
+      {
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+      }
+     ],
+     "ecoutes": 2561750585,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
+    },
+    {
+     "rang": 26,
      "titre": "stupid song",
      "uri": "spotify:track:49j6SvuvWfbEKZKzsHCdLJ",
      "artistes": [
@@ -504,20 +451,33 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048516949b83f85d782b21ce70583"
     },
     {
-     "rang": 31,
-     "titre": "Every Breath You Take",
-     "uri": "spotify:track:1JSTJqkT5qHq8MDJnJbRE1",
+     "rang": 27,
+     "titre": "Last Christmas",
+     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
      "artistes": [
       {
-       "nom": "The Police",
-       "uri": "spotify:artist:5NGO30tJxFlKixkPSgXcFE"
+       "nom": "Wham!",
+       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
       }
      ],
-     "ecoutes": 3963708698,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c8e97cafeb2acb85b21a777e"
+     "ecoutes": 2570659322,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
     },
     {
-     "rang": 32,
+     "rang": 28,
+     "titre": "Self Aware",
+     "uri": "spotify:track:4qW3BbQAwZsrnu8a3ZRdyT",
+     "artistes": [
+      {
+       "nom": "Temper City",
+       "uri": "spotify:artist:5mHUmlJWkcoOk1NbjfrXWz"
+      }
+     ],
+     "ecoutes": 743201327,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d6c26d2ae723f7ab553d64cc"
+    },
+    {
+     "rang": 29,
      "titre": "Just Give Me a Reason (feat. Nate Ruess)",
      "uri": "spotify:track:1mKXFLRA179hdOWQBwUk9e",
      "artistes": [
@@ -534,46 +494,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485124a1ac503b55e6eef9a7bb8c"
     },
     {
-     "rang": 33,
-     "titre": "Self Aware",
-     "uri": "spotify:track:4qW3BbQAwZsrnu8a3ZRdyT",
+     "rang": 30,
+     "titre": "Every Breath You Take",
+     "uri": "spotify:track:1JSTJqkT5qHq8MDJnJbRE1",
      "artistes": [
       {
-       "nom": "Temper City",
-       "uri": "spotify:artist:5mHUmlJWkcoOk1NbjfrXWz"
+       "nom": "The Police",
+       "uri": "spotify:artist:5NGO30tJxFlKixkPSgXcFE"
       }
      ],
-     "ecoutes": 743201327,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d6c26d2ae723f7ab553d64cc"
+     "ecoutes": 3963708698,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c8e97cafeb2acb85b21a777e"
     },
     {
-     "rang": 34,
-     "titre": "Great Expectation",
-     "uri": "spotify:track:7ujApz6iFP3PmKIDGcaGbe",
-     "artistes": [
-      {
-       "nom": "SIENNA SPIRO",
-       "uri": "spotify:artist:02gSuSAWEdWa5UOvqzjX6v"
-      }
-     ],
-     "ecoutes": 358199099,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b09eea420767969b6729962b"
-    },
-    {
-     "rang": 35,
-     "titre": "I Wanna Be Yours",
-     "uri": "spotify:track:5XeFesFbtLpXzIVDNQP22n",
-     "artistes": [
-      {
-       "nom": "Arctic Monkeys",
-       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
-      }
-     ],
-     "ecoutes": 4201174380,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
-    },
-    {
-     "rang": 36,
+     "rang": 31,
      "titre": "End of Beginning",
      "uri": "spotify:track:3qhlB30KknSejmIvZZLjOD",
      "artistes": [
@@ -586,7 +520,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851987466cc3363ea26094ca3c4"
     },
     {
-     "rang": 37,
+     "rang": 32,
+     "titre": "Great Expectation",
+     "uri": "spotify:track:7ujApz6iFP3PmKIDGcaGbe",
+     "artistes": [
+      {
+       "nom": "SIENNA SPIRO",
+       "uri": "spotify:artist:02gSuSAWEdWa5UOvqzjX6v"
+      }
+     ],
+     "ecoutes": 358199099,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b09eea420767969b6729962b"
+    },
+    {
+     "rang": 33,
      "titre": "Mr. Brightside",
      "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
      "artistes": [
@@ -599,7 +546,180 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
     },
     {
+     "rang": 34,
+     "titre": "I Wanna Be Yours",
+     "uri": "spotify:track:5XeFesFbtLpXzIVDNQP22n",
+     "artistes": [
+      {
+       "nom": "Arctic Monkeys",
+       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+      }
+     ],
+     "ecoutes": 4201174380,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
+    },
+    {
+     "rang": 35,
+     "titre": "Snowman",
+     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
+     "artistes": [
+      {
+       "nom": "Sia",
+       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
+      }
+     ],
+     "ecoutes": 1727003182,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
+    },
+    {
+     "rang": 36,
+     "titre": "UNETHICAL",
+     "uri": "spotify:track:7G8EmDx7L5zRHb6rBJDqEG",
+     "artistes": [
+      {
+       "nom": "Faouzia",
+       "uri": "spotify:artist:5NhgsV7qPWHZqYEMKzbYvo"
+      }
+     ],
+     "ecoutes": 245413991,
+     "pochette": "https://i.scdn.co/image/ab67616d000048516224a61efd4fe783c1832bd7"
+    },
+    {
+     "rang": 37,
+     "titre": "Sailor Song",
+     "uri": "spotify:track:21IYMdzTrzSe191Cy5eMap",
+     "artistes": [
+      {
+       "nom": "Gigi Perez",
+       "uri": "spotify:artist:1iCnM8foFssWlPRLfAbIwo"
+      }
+     ],
+     "ecoutes": 2423169635,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485149c26270052e1671add569c1"
+    },
+    {
      "rang": 38,
+     "titre": "BIRDS OF A FEATHER",
+     "uri": "spotify:track:6dOtVTDdiauQNBQEDOtlAB",
+     "artistes": [
+      {
+       "nom": "Billie Eilish",
+       "uri": "spotify:artist:6qqNVTkY8uBg9cP3Jd7DAH"
+      }
+     ],
+     "ecoutes": 4188490791,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485171d62ea7ea8a5be92d3c1f62"
+    },
+    {
+     "rang": 39,
+     "titre": "So Easy (To Fall In Love)",
+     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 1244928444,
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
+    },
+    {
+     "rang": 40,
+     "titre": "Creep",
+     "uri": "spotify:track:70LcF31zb1H0PyJoS1Sx1r",
+     "artistes": [
+      {
+       "nom": "Radiohead",
+       "uri": "spotify:artist:4Z8W4fKeB5YxbusRsdQVPb"
+      }
+     ],
+     "ecoutes": 3339847869,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ec548c00d3ac2f10be73366d"
+    },
+    {
+     "rang": 41,
+     "titre": "Choosin' Texas",
+     "uri": "spotify:track:7scFxt9VhL4FJwuPSfRlfN",
+     "artistes": [
+      {
+       "nom": "Ella Langley",
+       "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8"
+      }
+     ],
+     "ecoutes": 932211804,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518606848da949bbaddf447d87"
+    },
+    {
+     "rang": 42,
+     "titre": "SWIM",
+     "uri": "spotify:track:68lbSrXDORS51pmyjZv712",
+     "artistes": [
+      {
+       "nom": "BTS",
+       "uri": "spotify:artist:3Nrfpe0tUJi4K4DXYWgMUX"
+      }
+     ],
+     "ecoutes": 1155699704,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851dfa17fad7f190c901603270e"
+    },
+    {
+     "rang": 43,
+     "titre": "Alice",
+     "uri": "spotify:track:576L6N4UaPBzO3toaiLN5a",
+     "artistes": [
+      {
+       "nom": "GDEE",
+       "uri": "spotify:artist:2VHxdmlEtPaC9BIWOSTeon"
+      }
+     ],
+     "ecoutes": 48300045,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b8abc868cccbe000198081f8"
+    },
+    {
+     "rang": 44,
+     "titre": "Sign of the Times",
+     "uri": "spotify:track:5Ohxk2dO5COHF1krpoPigN",
+     "artistes": [
+      {
+       "nom": "Harry Styles",
+       "uri": "spotify:artist:6KImCVD70vtIoJWnq6nGn3"
+      }
+     ],
+     "ecoutes": 2635547023,
+     "pochette": "https://i.scdn.co/image/ab67616d000048513f8b8a9c71b2bd2f3019940b"
+    },
+    {
+     "rang": 45,
+     "titre": "ATRAVESAO",
+     "uri": "spotify:track:6U7pLc5fR5ksO2Ljl7Bgjo",
+     "artistes": [
+      {
+       "nom": "Rey Quinto",
+       "uri": "spotify:artist:7EpdzasUopr1eDw9i66Of0"
+      },
+      {
+       "nom": "Peso Pluma",
+       "uri": "spotify:artist:12GqGscKJx3aE4t07u7eVZ"
+      }
+     ],
+     "ecoutes": 57848285,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510b70237f762198c2ae219fa9"
+    },
+    {
+     "rang": 46,
+     "titre": "Coming Up Roses",
+     "uri": "spotify:track:0QPdjsMOUhwouq1NS3HwfQ",
+     "artistes": [
+      {
+       "nom": "Harry Styles",
+       "uri": "spotify:artist:6KImCVD70vtIoJWnq6nGn3"
+      }
+     ],
+     "ecoutes": 302496959,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485174959140f550b11049c18a38"
+    },
+    {
+     "rang": 47,
      "titre": "Alfaaz",
      "uri": "spotify:track:0tW2gwaRzFQQrgr2UCO56G",
      "artistes": [
@@ -616,134 +736,17 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048516e9e64025043feb3999aa13b"
     },
     {
-     "rang": 39,
-     "titre": "Rockin' Around The Christmas Tree",
-     "uri": "spotify:track:2EjXfH91m7f8HiJN1yQg97",
-     "artistes": [
-      {
-       "nom": "Brenda Lee",
-       "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W"
-      }
-     ],
-     "ecoutes": 1794989499,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517845f74d6db14b400fa61cd3"
-    },
-    {
-     "rang": 40,
-     "titre": "Sailor Song",
-     "uri": "spotify:track:21IYMdzTrzSe191Cy5eMap",
-     "artistes": [
-      {
-       "nom": "Gigi Perez",
-       "uri": "spotify:artist:1iCnM8foFssWlPRLfAbIwo"
-      }
-     ],
-     "ecoutes": 2423169635,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485149c26270052e1671add569c1"
-    },
-    {
-     "rang": 41,
-     "titre": "Jingle Bell Rock",
-     "uri": "spotify:track:7vQbuQcyTflfCIOu3Uzzya",
-     "artistes": [
-      {
-       "nom": "Bobby Helms",
-       "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC"
-      }
-     ],
-     "ecoutes": 1692834647,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fd56f3c7a294f5cfe51c7b17"
-    },
-    {
-     "rang": 42,
-     "titre": "Creep",
-     "uri": "spotify:track:70LcF31zb1H0PyJoS1Sx1r",
-     "artistes": [
-      {
-       "nom": "Radiohead",
-       "uri": "spotify:artist:4Z8W4fKeB5YxbusRsdQVPb"
-      }
-     ],
-     "ecoutes": 3339847869,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ec548c00d3ac2f10be73366d"
-    },
-    {
-     "rang": 43,
-     "titre": "Santa Tell Me",
-     "uri": "spotify:track:0lizgQ7Qw35od7CYaoMBZb",
-     "artistes": [
-      {
-       "nom": "Ariana Grande",
-       "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR"
-      }
-     ],
-     "ecoutes": 1734067549,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a1db745e63940bc06985dea5"
-    },
-    {
-     "rang": 44,
-     "titre": "Choosin' Texas",
-     "uri": "spotify:track:7scFxt9VhL4FJwuPSfRlfN",
-     "artistes": [
-      {
-       "nom": "Ella Langley",
-       "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8"
-      }
-     ],
-     "ecoutes": 932211804,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518606848da949bbaddf447d87"
-    },
-    {
-     "rang": 45,
-     "titre": "So Easy (To Fall In Love)",
-     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
-     "artistes": [
-      {
-       "nom": "Olivia Dean",
-       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
-      }
-     ],
-     "ecoutes": 1244928444,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
-    },
-    {
-     "rang": 46,
-     "titre": "UNETHICAL",
-     "uri": "spotify:track:4a1UyRSEwOgQFTjW0QnSTD",
-     "artistes": [
-      {
-       "nom": "Faouzia",
-       "uri": "spotify:artist:5NhgsV7qPWHZqYEMKzbYvo"
-      }
-     ],
-     "ecoutes": 245413991,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517cb4eb94da6d724a29538b90"
-    },
-    {
-     "rang": 47,
-     "titre": "Pós - Ao Vivo",
-     "uri": "spotify:track:2XCT6boK7AFba6av4NOIj7",
-     "artistes": [
-      {
-       "nom": "Felipe e Rodrigo",
-       "uri": "spotify:artist:7gZu6kPnY9enEi5FvgTO4F"
-      }
-     ],
-     "ecoutes": 165194130,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a59608eb6c89f0f618b4e128"
-    },
-    {
      "rang": 48,
-     "titre": "BIRDS OF A FEATHER",
-     "uri": "spotify:track:6dOtVTDdiauQNBQEDOtlAB",
+     "titre": "All I Want for Christmas Is You",
+     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
      "artistes": [
       {
-       "nom": "Billie Eilish",
-       "uri": "spotify:artist:6qqNVTkY8uBg9cP3Jd7DAH"
+       "nom": "Mariah Carey",
+       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
       }
      ],
-     "ecoutes": 4188490791,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485171d62ea7ea8a5be92d3c1f62"
+     "ecoutes": 2842645208,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
     },
     {
      "rang": 49,
@@ -760,16 +763,16 @@
     },
     {
      "rang": 50,
-     "titre": "SWIM",
-     "uri": "spotify:track:68lbSrXDORS51pmyjZv712",
+     "titre": "Loser",
+     "uri": "spotify:track:7bxaFZ1O3cHkgLKMsdC3xR",
      "artistes": [
       {
-       "nom": "BTS",
-       "uri": "spotify:artist:3Nrfpe0tUJi4K4DXYWgMUX"
+       "nom": "Tame Impala",
+       "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
       }
      ],
-     "ecoutes": 1155699704,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851dfa17fad7f190c901603270e"
+     "ecoutes": 485273944,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851208500450dcd0fd294d7bd3b"
     }
    ]
   },
@@ -897,36 +900,6 @@
     },
     {
      "rang": 9,
-     "titre": "Nouméa",
-     "uri": "spotify:track:6bTiBd9SYQxF4MbELTekG7",
-     "artistes": [
-      {
-       "nom": "Jok'air",
-       "uri": "spotify:artist:2kIs76sEGiulKeqetZq6ua"
-      },
-      {
-       "nom": "Linema",
-       "uri": "spotify:artist:1JLLmatqNVWI9Ta5bIEvbl"
-      }
-     ],
-     "ecoutes": 16252254,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bac38bd1e9607cae4434f996"
-    },
-    {
-     "rang": 10,
-     "titre": "BIR HAKEIM",
-     "uri": "spotify:track:20AoADOeIlKHKTB9BmIwez",
-     "artistes": [
-      {
-       "nom": "Cherry Pie",
-       "uri": "spotify:artist:6CLK013UumRbFXYJIYvRnz"
-      }
-     ],
-     "ecoutes": 21925632,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e0ababf28958db86d2307c59"
-    },
-    {
-     "rang": 11,
      "titre": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
      "uri": "spotify:track:0WEuqfPZ0VKCcvywq4BVEd",
      "artistes": [
@@ -955,6 +928,36 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5"
     },
     {
+     "rang": 10,
+     "titre": "Nouméa",
+     "uri": "spotify:track:6bTiBd9SYQxF4MbELTekG7",
+     "artistes": [
+      {
+       "nom": "Jok'air",
+       "uri": "spotify:artist:2kIs76sEGiulKeqetZq6ua"
+      },
+      {
+       "nom": "Linema",
+       "uri": "spotify:artist:1JLLmatqNVWI9Ta5bIEvbl"
+      }
+     ],
+     "ecoutes": 16252254,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bac38bd1e9607cae4434f996"
+    },
+    {
+     "rang": 11,
+     "titre": "Chaussures Roses",
+     "uri": "spotify:track:2PFHIvrZjUsJ79KIOKxdXk",
+     "artistes": [
+      {
+       "nom": "TeddyBear",
+       "uri": "spotify:artist:2wMA0cyQGggqKOjMfUNenu"
+      }
+     ],
+     "ecoutes": 23024293,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e8cec4e8608137a302dbdc78"
+    },
+    {
      "rang": 12,
      "titre": "La Nocturne",
      "uri": "spotify:track:2fsZNGcGb7KVfcp3PlXgcD",
@@ -973,16 +976,16 @@
     },
     {
      "rang": 13,
-     "titre": "Chaussures Roses",
-     "uri": "spotify:track:2PFHIvrZjUsJ79KIOKxdXk",
+     "titre": "BIR HAKEIM",
+     "uri": "spotify:track:20AoADOeIlKHKTB9BmIwez",
      "artistes": [
       {
-       "nom": "TeddyBear",
-       "uri": "spotify:artist:2wMA0cyQGggqKOjMfUNenu"
+       "nom": "Cherry Pie",
+       "uri": "spotify:artist:6CLK013UumRbFXYJIYvRnz"
       }
      ],
-     "ecoutes": 23024293,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e8cec4e8608137a302dbdc78"
+     "ecoutes": 21925632,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e0ababf28958db86d2307c59"
     },
     {
      "rang": 14,
@@ -999,6 +1002,19 @@
     },
     {
      "rang": 15,
+     "titre": "J'assume",
+     "uri": "spotify:track:35dxj0V4UJLHh5f062fCma",
+     "artistes": [
+      {
+       "nom": "RnBoi",
+       "uri": "spotify:artist:4yPFe6ZiSjH5mgjDwiYZgc"
+      }
+     ],
+     "ecoutes": 20106613,
+     "pochette": "https://i.scdn.co/image/ab67616d000048516094ca11f30e906dd53174b0"
+    },
+    {
+     "rang": 16,
      "titre": "Sexy Nana",
      "uri": "spotify:track:6MSgVHt9pS3z20DNtBonCc",
      "artistes": [
@@ -1015,19 +1031,6 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512f694bf86d4a7975d6c2bdc4"
     },
     {
-     "rang": 16,
-     "titre": "J'assume",
-     "uri": "spotify:track:35dxj0V4UJLHh5f062fCma",
-     "artistes": [
-      {
-       "nom": "RnBoi",
-       "uri": "spotify:artist:4yPFe6ZiSjH5mgjDwiYZgc"
-      }
-     ],
-     "ecoutes": 20106613,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516094ca11f30e906dd53174b0"
-    },
-    {
      "rang": 17,
      "titre": "Pilé",
      "uri": "spotify:track:0PMhBcbq0a5EDngAlVQLAy",
@@ -1042,6 +1045,19 @@
     },
     {
      "rang": 18,
+     "titre": "ÇA CHAUFFE",
+     "uri": "spotify:track:5zj2b4dFoGXkpsxV2BkN5x",
+     "artistes": [
+      {
+       "nom": "SDM",
+       "uri": "spotify:artist:0LKAV3zJ8a8AIGnyc5OvfB"
+      }
+     ],
+     "ecoutes": 10333012,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851454bcfab37d763eb077bf03d"
+    },
+    {
+     "rang": 19,
      "titre": "melodrama",
      "uri": "spotify:track:55vPnuXfuzXNW75JpuSczF",
      "artistes": [
@@ -1058,7 +1074,59 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851690365cf88e5be15e0f91652"
     },
     {
-     "rang": 19,
+     "rang": 20,
+     "titre": "LOVE YOU",
+     "uri": "spotify:track:0SYGJCm9PpTvO7g14EZQex",
+     "artistes": [
+      {
+       "nom": "Nono La Grinta",
+       "uri": "spotify:artist:4P2HohWBtvSxxwabNDdYXN"
+      }
+     ],
+     "ecoutes": 156502302,
+     "pochette": "https://i.scdn.co/image/ab67616d000048513250bc8f253c45d0a96ff5b4"
+    },
+    {
+     "rang": 21,
+     "titre": "Naomi Campbell",
+     "uri": "spotify:track:1VClVW9jBWCuggaSXvakPJ",
+     "artistes": [
+      {
+       "nom": "Bouss",
+       "uri": "spotify:artist:3hWQDRr1PqwvnHeiZlucBq"
+      }
+     ],
+     "ecoutes": 3268369,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485184529020ece11541f62d3a67"
+    },
+    {
+     "rang": 22,
+     "titre": "La vie qu'on mène",
+     "uri": "spotify:track:0Jh6iWjna1wk5le0Ahn7No",
+     "artistes": [
+      {
+       "nom": "Ninho",
+       "uri": "spotify:artist:6Te49r3A6f5BiIgBRxH7FH"
+      }
+     ],
+     "ecoutes": 414223815,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518c7e885a89abd9500f39a1d0"
+    },
+    {
+     "rang": 23,
+     "titre": "Roulette Russe",
+     "uri": "spotify:track:3RgVZ2FbE42vJvpXWsdHFl",
+     "artistes": [
+      {
+       "nom": "Lagui",
+       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
+      }
+     ],
+     "ecoutes": 6955660,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517085f93985c97f99b1134efc"
+    },
+    {
+     "rang": 24,
      "titre": "Amiri",
      "uri": "spotify:track:7GvUVtvpRmxlun1sUnAHNt",
      "artistes": [
@@ -1075,20 +1143,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514aaef5426cdc44542d1c8a69"
     },
     {
-     "rang": 20,
-     "titre": "Roulette Russe",
-     "uri": "spotify:track:3RgVZ2FbE42vJvpXWsdHFl",
-     "artistes": [
-      {
-       "nom": "Lagui",
-       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
-      }
-     ],
-     "ecoutes": 6955660,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517085f93985c97f99b1134efc"
-    },
-    {
-     "rang": 21,
+     "rang": 25,
      "titre": "Scuba",
      "uri": "spotify:track:3p1NIjk7tUKV57RJlMZtTT",
      "artistes": [
@@ -1105,7 +1160,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048511bb2a56618d058302a4ee372"
     },
     {
-     "rang": 22,
+     "rang": 26,
      "titre": "Wagyu",
      "uri": "spotify:track:1OwIgOyy1hJuQ6ZSMpg2MU",
      "artistes": [
@@ -1118,46 +1173,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048511d33718d1150939186d262d8"
     },
     {
-     "rang": 23,
-     "titre": "La vie qu'on mène",
-     "uri": "spotify:track:0Jh6iWjna1wk5le0Ahn7No",
-     "artistes": [
-      {
-       "nom": "Ninho",
-       "uri": "spotify:artist:6Te49r3A6f5BiIgBRxH7FH"
-      }
-     ],
-     "ecoutes": 414223815,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518c7e885a89abd9500f39a1d0"
-    },
-    {
-     "rang": 24,
-     "titre": "ÇA CHAUFFE",
-     "uri": "spotify:track:5zj2b4dFoGXkpsxV2BkN5x",
-     "artistes": [
-      {
-       "nom": "SDM",
-       "uri": "spotify:artist:0LKAV3zJ8a8AIGnyc5OvfB"
-      }
-     ],
-     "ecoutes": 10333012,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851454bcfab37d763eb077bf03d"
-    },
-    {
-     "rang": 25,
-     "titre": "LOVE YOU",
-     "uri": "spotify:track:0SYGJCm9PpTvO7g14EZQex",
-     "artistes": [
-      {
-       "nom": "Nono La Grinta",
-       "uri": "spotify:artist:4P2HohWBtvSxxwabNDdYXN"
-      }
-     ],
-     "ecoutes": 156502302,
-     "pochette": "https://i.scdn.co/image/ab67616d000048513250bc8f253c45d0a96ff5b4"
-    },
-    {
-     "rang": 26,
+     "rang": 27,
      "titre": "Pocahontas",
      "uri": "spotify:track:6P0oYDUPYf2CNJxcokIH09",
      "artistes": [
@@ -1170,76 +1186,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485181e87c483fb4f5448e3b5539"
     },
     {
-     "rang": 27,
-     "titre": "Olivia Valere",
-     "uri": "spotify:track:6UThEXDDl7N3CWeFxYTMnm",
-     "artistes": [
-      {
-       "nom": "Lagui",
-       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
-      }
-     ],
-     "ecoutes": 26567528,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bad6432f093635a43f4a7777"
-    },
-    {
      "rang": 28,
-     "titre": "Paris",
-     "uri": "spotify:track:3kql0qldZ3x5qUxwmUgYGa",
+     "titre": "Spow",
+     "uri": "spotify:track:1ONnmvl60PYW2jyq2SD98R",
      "artistes": [
       {
-       "nom": "Nono La Grinta",
-       "uri": "spotify:artist:4P2HohWBtvSxxwabNDdYXN"
+       "nom": "JKSN",
+       "uri": "spotify:artist:7IHsnK4J6QJQTjFNAxwERE"
       }
      ],
-     "ecoutes": 169812482,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d51502fea36c21429432c88c"
+     "ecoutes": 541181,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d96d938c9793d68832f8ccb9"
     },
     {
      "rang": 29,
-     "titre": "Gandhi",
-     "uri": "spotify:track:4ApPNtwTmw8FKyUGaWXZKi",
-     "artistes": [
-      {
-       "nom": "Mous-K",
-       "uri": "spotify:artist:3Gcn7eKPiTv6jwqoyIhVMO"
-      },
-      {
-       "nom": "Lagui",
-       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
-      }
-     ],
-     "ecoutes": 4047021,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b644fd9dd22de0d627711c68"
-    },
-    {
-     "rang": 30,
-     "titre": "La pétasse",
-     "uri": "spotify:track:2FGUvuu07YxBUcK4fQ0nom",
-     "artistes": [
-      {
-       "nom": "Aya Nakamura",
-       "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg"
-      }
-     ],
-     "ecoutes": 47022267,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512f694bf86d4a7975d6c2bdc4"
-    },
-    {
-     "rang": 31,
-     "titre": "Ε. Signaler",
-     "uri": "spotify:track:0z0izoGFPCoPJKFi41azyb",
-     "artistes": [
-      {
-       "nom": "Damso",
-       "uri": "spotify:artist:2UwqpfQtNuhBwviIC0f2ie"
-      }
-     ],
-     "ecoutes": 217285943,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d8ab9910c70f649f1498ff61"
-    },
-    {
-     "rang": 32,
      "titre": "Séminaire",
      "uri": "spotify:track:2m0OFkYLkK2SysSwje4xAd",
      "artistes": [
@@ -1252,20 +1212,46 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac496ec72329a774430963ce"
     },
     {
-     "rang": 33,
-     "titre": "Naomi Campbell",
-     "uri": "spotify:track:1VClVW9jBWCuggaSXvakPJ",
+     "rang": 30,
+     "titre": "Te rencontrer encore",
+     "uri": "spotify:track:5SqwlP6o9AjDRO1yNu7b09",
      "artistes": [
       {
-       "nom": "Bouss",
-       "uri": "spotify:artist:3hWQDRr1PqwvnHeiZlucBq"
+       "nom": "ESTL",
+       "uri": "spotify:artist:06iezeOUHGb86SaoYTyexg"
       }
      ],
-     "ecoutes": 3268369,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485184529020ece11541f62d3a67"
+     "ecoutes": 19386588,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851923bd42b69d51dff8de8c78e"
     },
     {
-     "rang": 34,
+     "rang": 31,
+     "titre": "Olivia Valere",
+     "uri": "spotify:track:6UThEXDDl7N3CWeFxYTMnm",
+     "artistes": [
+      {
+       "nom": "Lagui",
+       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
+      }
+     ],
+     "ecoutes": 26567528,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bad6432f093635a43f4a7777"
+    },
+    {
+     "rang": 32,
+     "titre": "Babydoll",
+     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
+     "artistes": [
+      {
+       "nom": "Jamie Miller",
+       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
+      }
+     ],
+     "ecoutes": 258683973,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
+    },
+    {
+     "rang": 33,
      "titre": "Pineapple",
      "uri": "spotify:track:4nSweEUxbfUssea5Hj1yw4",
      "artistes": [
@@ -1276,6 +1262,19 @@
      ],
      "ecoutes": 83351647,
      "pochette": "https://i.scdn.co/image/ab67616d00004851fad4c9ef1ddb1752d0a82ca3"
+    },
+    {
+     "rang": 34,
+     "titre": "La pétasse",
+     "uri": "spotify:track:2FGUvuu07YxBUcK4fQ0nom",
+     "artistes": [
+      {
+       "nom": "Aya Nakamura",
+       "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg"
+      }
+     ],
+     "ecoutes": 47022267,
+     "pochette": "https://i.scdn.co/image/ab67616d000048512f694bf86d4a7975d6c2bdc4"
     },
     {
      "rang": 35,
@@ -1296,16 +1295,20 @@
     },
     {
      "rang": 36,
-     "titre": "Te rencontrer encore",
-     "uri": "spotify:track:5SqwlP6o9AjDRO1yNu7b09",
+     "titre": "Gandhi",
+     "uri": "spotify:track:4ApPNtwTmw8FKyUGaWXZKi",
      "artistes": [
       {
-       "nom": "ESTL",
-       "uri": "spotify:artist:06iezeOUHGb86SaoYTyexg"
+       "nom": "Mous-K",
+       "uri": "spotify:artist:3Gcn7eKPiTv6jwqoyIhVMO"
+      },
+      {
+       "nom": "Lagui",
+       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
       }
      ],
-     "ecoutes": 19386588,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851923bd42b69d51dff8de8c78e"
+     "ecoutes": 4047021,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851b644fd9dd22de0d627711c68"
     },
     {
      "rang": 37,
@@ -1330,6 +1333,79 @@
     },
     {
      "rang": 38,
+     "titre": "Ε. Signaler",
+     "uri": "spotify:track:0z0izoGFPCoPJKFi41azyb",
+     "artistes": [
+      {
+       "nom": "Damso",
+       "uri": "spotify:artist:2UwqpfQtNuhBwviIC0f2ie"
+      }
+     ],
+     "ecoutes": 217285943,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d8ab9910c70f649f1498ff61"
+    },
+    {
+     "rang": 39,
+     "titre": "Chemin d'or",
+     "uri": "spotify:track:5kfAx6phDHPpz5g8IAPyc2",
+     "artistes": [
+      {
+       "nom": "Werenoi",
+       "uri": "spotify:artist:3YBJLs7RqR0aPGBgU27nDh"
+      }
+     ],
+     "ecoutes": 231207076,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851454178915a2bb0bb78cfebaf"
+    },
+    {
+     "rang": 40,
+     "titre": "Criminel",
+     "uri": "spotify:track:6JAezQjLfd5CopZ5klhzHu",
+     "artistes": [
+      {
+       "nom": "Bramsito",
+       "uri": "spotify:artist:1WDkNp8Duv9QhO246S4dDa"
+      },
+      {
+       "nom": "Niska",
+       "uri": "spotify:artist:7CUFPNi1TU8RowpnFRSsZV"
+      }
+     ],
+     "ecoutes": 51997838,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517930486e26f6564be75ac84f"
+    },
+    {
+     "rang": 41,
+     "titre": "Paris",
+     "uri": "spotify:track:3kql0qldZ3x5qUxwmUgYGa",
+     "artistes": [
+      {
+       "nom": "Nono La Grinta",
+       "uri": "spotify:artist:4P2HohWBtvSxxwabNDdYXN"
+      }
+     ],
+     "ecoutes": 169812482,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d51502fea36c21429432c88c"
+    },
+    {
+     "rang": 42,
+     "titre": "VIVE LA MONNAIE",
+     "uri": "spotify:track:1wNmBZcYBdIf3Dp6P96Vn8",
+     "artistes": [
+      {
+       "nom": "GIMS",
+       "uri": "spotify:artist:0GOx72r5AAEKRGQFn3xqXK"
+      },
+      {
+       "nom": "Mauvais djo",
+       "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9"
+      }
+     ],
+     "ecoutes": 37690221,
+     "pochette": "https://i.scdn.co/image/ab67616d000048515213f3f1cfd85a16eddcb720"
+    },
+    {
+     "rang": 43,
      "titre": "Allo Doudou",
      "uri": "spotify:track:7ifMy6is2OsYKY21l12BKk",
      "artistes": [
@@ -1350,119 +1426,41 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b5daeb86002d99981b6806c7"
     },
     {
-     "rang": 39,
-     "titre": "Babydoll",
-     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
-     "artistes": [
-      {
-       "nom": "Jamie Miller",
-       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
-      }
-     ],
-     "ecoutes": 258683973,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
-    },
-    {
-     "rang": 40,
-     "titre": "VIVE LA MONNAIE",
-     "uri": "spotify:track:1wNmBZcYBdIf3Dp6P96Vn8",
-     "artistes": [
-      {
-       "nom": "GIMS",
-       "uri": "spotify:artist:0GOx72r5AAEKRGQFn3xqXK"
-      },
-      {
-       "nom": "Mauvais djo",
-       "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9"
-      }
-     ],
-     "ecoutes": 37690221,
-     "pochette": "https://i.scdn.co/image/ab67616d000048515213f3f1cfd85a16eddcb720"
-    },
-    {
-     "rang": 41,
-     "titre": "Lettre à une femme",
-     "uri": "spotify:track:5HEtuK03ygUzqca6yfgOYZ",
-     "artistes": [
-      {
-       "nom": "Ninho",
-       "uri": "spotify:artist:6Te49r3A6f5BiIgBRxH7FH"
-      }
-     ],
-     "ecoutes": 276934152,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87301272483342e22c8233c"
-    },
-    {
-     "rang": 42,
-     "titre": "Criminel",
-     "uri": "spotify:track:6JAezQjLfd5CopZ5klhzHu",
-     "artistes": [
-      {
-       "nom": "Bramsito",
-       "uri": "spotify:artist:1WDkNp8Duv9QhO246S4dDa"
-      },
-      {
-       "nom": "Niska",
-       "uri": "spotify:artist:7CUFPNi1TU8RowpnFRSsZV"
-      }
-     ],
-     "ecoutes": 51997838,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517930486e26f6564be75ac84f"
-    },
-    {
-     "rang": 43,
-     "titre": "Sicario",
-     "uri": "spotify:track:7CQW2QMr6WGaksSqn5Y4Lf",
-     "artistes": [
-      {
-       "nom": "Timal",
-       "uri": "spotify:artist:2ptKt4yP4mYRZmvi09JYyi"
-      }
-     ],
-     "ecoutes": 42561303,
-     "pochette": "https://i.scdn.co/image/ab67616d000048510d5b13db07b016b05c5db198"
-    },
-    {
      "rang": 44,
-     "titre": "Été avec toi",
-     "uri": "spotify:track:0I6ak8nLMqI4k233VOBVCd",
-     "artistes": [
-      {
-       "nom": "Adèle Castillon",
-       "uri": "spotify:artist:4ueh4hmRvt62k4BgP8dIS0"
-      }
-     ],
-     "ecoutes": 25597901,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519e05ef9292400bcdf98d1de2"
-    },
-    {
-     "rang": 45,
-     "titre": "Spow",
-     "uri": "spotify:track:1ONnmvl60PYW2jyq2SD98R",
-     "artistes": [
-      {
-       "nom": "JKSN",
-       "uri": "spotify:artist:7IHsnK4J6QJQTjFNAxwERE"
-      }
-     ],
-     "ecoutes": 541181,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d278649991f3b662a3737f00"
-    },
-    {
-     "rang": 46,
-     "titre": "Chemin d'or",
-     "uri": "spotify:track:5kfAx6phDHPpz5g8IAPyc2",
+     "titre": "Jalouse",
+     "uri": "spotify:track:5M6bU1A2VHwWoKmHiYjrdU",
      "artistes": [
       {
        "nom": "Werenoi",
        "uri": "spotify:artist:3YBJLs7RqR0aPGBgU27nDh"
+      },
+      {
+       "nom": "SDM",
+       "uri": "spotify:artist:0LKAV3zJ8a8AIGnyc5OvfB"
+      },
+      {
+       "nom": "Vacra",
+       "uri": "spotify:artist:5OLkn5GT6EcMuJzjwgvQnu"
       }
      ],
-     "ecoutes": 231207076,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851454178915a2bb0bb78cfebaf"
+     "ecoutes": 74772241,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f4aec0b976368624d9281ace"
     },
     {
-     "rang": 47,
+     "rang": 45,
+     "titre": "CARTIER SANTOS",
+     "uri": "spotify:track:1Mzg6bu3hkCwJKEf7v49MN",
+     "artistes": [
+      {
+       "nom": "SDM",
+       "uri": "spotify:artist:0LKAV3zJ8a8AIGnyc5OvfB"
+      }
+     ],
+     "ecoutes": 206386505,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485170f8508745ea2e7fff2f510f"
+    },
+    {
+     "rang": 46,
      "titre": "Argent Sale - A COLORS SHOW",
      "uri": "spotify:track:0UbEeYuehzUktmPlhMtfA8",
      "artistes": [
@@ -1479,43 +1477,60 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851e18339fa86707ccf2cd59eab"
     },
     {
+     "rang": 47,
+     "titre": "Été avec toi",
+     "uri": "spotify:track:0I6ak8nLMqI4k233VOBVCd",
+     "artistes": [
+      {
+       "nom": "Adèle Castillon",
+       "uri": "spotify:artist:4ueh4hmRvt62k4BgP8dIS0"
+      }
+     ],
+     "ecoutes": 25597901,
+     "pochette": "https://i.scdn.co/image/ab67616d000048519e05ef9292400bcdf98d1de2"
+    },
+    {
      "rang": 48,
-     "titre": "Un Poco",
-     "uri": "spotify:track:3MVTefqbeNX5yHFOmnHy3X",
+     "titre": "Dis-moi que tu m'aimes",
+     "uri": "spotify:track:0u6HzAVFUBiKslzPF9G9vd",
      "artistes": [
       {
        "nom": "Ninho",
        "uri": "spotify:artist:6Te49r3A6f5BiIgBRxH7FH"
       }
      ],
-     "ecoutes": 168729685,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b2b45ba815670e92164581c5"
+     "ecoutes": 172636003,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851775d5bf4358f40d20471fafe"
     },
     {
      "rang": 49,
-     "titre": "CARTIER SANTOS",
-     "uri": "spotify:track:1Mzg6bu3hkCwJKEf7v49MN",
+     "titre": "La donneuse",
+     "uri": "spotify:track:2hocDO698zG9XvNBlAYiqs",
      "artistes": [
       {
-       "nom": "SDM",
-       "uri": "spotify:artist:0LKAV3zJ8a8AIGnyc5OvfB"
+       "nom": "Lagui",
+       "uri": "spotify:artist:3TP2Ucsow6rW1s24aq9gb4"
+      },
+      {
+       "nom": "Gazo",
+       "uri": "spotify:artist:5gqmbbfjcikQBzPB5Hv13I"
       }
      ],
-     "ecoutes": 206386505,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485170f8508745ea2e7fff2f510f"
+     "ecoutes": 10204646,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851bad6432f093635a43f4a7777"
     },
     {
      "rang": 50,
-     "titre": "Habiba",
-     "uri": "spotify:track:1ixnGkLXZJuEueqJioIjmm",
+     "titre": "Sicario",
+     "uri": "spotify:track:7CQW2QMr6WGaksSqn5Y4Lf",
      "artistes": [
       {
-       "nom": "Theodora",
-       "uri": "spotify:artist:3PpJbrAbphauEun8Xf9tD2"
+       "nom": "Timal",
+       "uri": "spotify:artist:2ptKt4yP4mYRZmvi09JYyi"
       }
      ],
-     "ecoutes": 34661181,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516f083f74c0d3f8a76c509f23"
+     "ecoutes": 42561303,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510d5b13db07b016b05c5db198"
     }
    ]
   },
@@ -1540,19 +1555,6 @@
     },
     {
      "rang": 2,
-     "titre": "the cure",
-     "uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
-     "artistes": [
-      {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
-      }
-     ],
-     "ecoutes": 769813135,
-     "pochette": "https://i.scdn.co/image/ab67616d000048515cf234eeb7a2edf44bf64a46"
-    },
-    {
-     "rang": 3,
      "titre": "Stop The Wedding!",
      "uri": "spotify:track:7MOO89Qv9AV7VZkt5mcqA8",
      "artistes": [
@@ -1563,6 +1565,19 @@
      ],
      "ecoutes": 409850621,
      "pochette": "https://i.scdn.co/image/ab67616d00004851efe09b635b15763133198101"
+    },
+    {
+     "rang": 3,
+     "titre": "the cure",
+     "uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
+     "artistes": [
+      {
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+      }
+     ],
+     "ecoutes": 769813135,
+     "pochette": "https://i.scdn.co/image/ab67616d000048515cf234eeb7a2edf44bf64a46"
     },
     {
      "rang": 4,
@@ -1579,6 +1594,97 @@
     },
     {
      "rang": 5,
+     "titre": "Mr. Brightside",
+     "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
+     "artistes": [
+      {
+       "nom": "The Killers",
+       "uri": "spotify:artist:0C0XlULifJtAgn6ZNCW2eu"
+      }
+     ],
+     "ecoutes": 3691758112,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
+    },
+    {
+     "rang": 6,
+     "titre": "The End Of The World - From “Avengers: Doomsday”",
+     "uri": "spotify:track:5TD9DWILo3k2FG7GmxyXML",
+     "artistes": [
+      {
+       "nom": "SIENNA SPIRO",
+       "uri": "spotify:artist:02gSuSAWEdWa5UOvqzjX6v"
+      }
+     ],
+     "ecoutes": 62672121,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485130f4e9f1df826d5d2da6af34"
+    },
+    {
+     "rang": 7,
+     "titre": "stupid song",
+     "uri": "spotify:track:49j6SvuvWfbEKZKzsHCdLJ",
+     "artistes": [
+      {
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+      }
+     ],
+     "ecoutes": 599010538,
+     "pochette": "https://i.scdn.co/image/ab67616d000048516949b83f85d782b21ce70583"
+    },
+    {
+     "rang": 8,
+     "titre": "Earrings",
+     "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
+     "artistes": [
+      {
+       "nom": "Malcolm Todd",
+       "uri": "spotify:artist:7eKkW1zo5uzW8kUntiiBvz"
+      }
+     ],
+     "ecoutes": 964376643,
+     "pochette": "https://i.scdn.co/image/ab67616d000048512c1f34ecc1929fb59908aad1"
+    },
+    {
+     "rang": 9,
+     "titre": "nothing",
+     "uri": "spotify:track:3lIHa4fUwNKOCSS5k3Za0i",
+     "artistes": [
+      {
+       "nom": "Steve Lacy",
+       "uri": "spotify:artist:57vWImR43h4CaDao012Ofp"
+      }
+     ],
+     "ecoutes": 144868950,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ea9ba86cd9506a004bab042"
+    },
+    {
+     "rang": 10,
+     "titre": "Man I Need",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 1664922230,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+    },
+    {
+     "rang": 11,
+     "titre": "deja vu",
+     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
+     "artistes": [
+      {
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+      }
+     ],
+     "ecoutes": 2561750585,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
+    },
+    {
+     "rang": 12,
      "titre": "VOGUE (feat. Tame Impala & FKA Twigs)",
      "uri": "spotify:track:0KZi2EIPlUGzm75Mcp9MGo",
      "artistes": [
@@ -1599,111 +1705,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048517daa0908e25a26eb577f6f26"
     },
     {
-     "rang": 6,
-     "titre": "Earrings",
-     "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
-     "artistes": [
-      {
-       "nom": "Malcolm Todd",
-       "uri": "spotify:artist:7eKkW1zo5uzW8kUntiiBvz"
-      }
-     ],
-     "ecoutes": 964376643,
-     "pochette": "https://i.scdn.co/image/ab67616d000048512c1f34ecc1929fb59908aad1"
-    },
-    {
-     "rang": 7,
-     "titre": "stupid song",
-     "uri": "spotify:track:49j6SvuvWfbEKZKzsHCdLJ",
-     "artistes": [
-      {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
-      }
-     ],
-     "ecoutes": 599010538,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516949b83f85d782b21ce70583"
-    },
-    {
-     "rang": 8,
-     "titre": "Mr. Brightside",
-     "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
-     "artistes": [
-      {
-       "nom": "The Killers",
-       "uri": "spotify:artist:0C0XlULifJtAgn6ZNCW2eu"
-      }
-     ],
-     "ecoutes": 3691758112,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
-    },
-    {
-     "rang": 9,
-     "titre": "The End Of The World - From “Avengers: Doomsday”",
-     "uri": "spotify:track:5TD9DWILo3k2FG7GmxyXML",
-     "artistes": [
-      {
-       "nom": "SIENNA SPIRO",
-       "uri": "spotify:artist:02gSuSAWEdWa5UOvqzjX6v"
-      }
-     ],
-     "ecoutes": 62672121,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485130f4e9f1df826d5d2da6af34"
-    },
-    {
-     "rang": 10,
-     "titre": "nothing",
-     "uri": "spotify:track:3lIHa4fUwNKOCSS5k3Za0i",
-     "artistes": [
-      {
-       "nom": "Steve Lacy",
-       "uri": "spotify:artist:57vWImR43h4CaDao012Ofp"
-      }
-     ],
-     "ecoutes": 144868950,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514ea9ba86cd9506a004bab042"
-    },
-    {
-     "rang": 11,
-     "titre": "deja vu",
-     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
-     "artistes": [
-      {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
-      }
-     ],
-     "ecoutes": 2561750585,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
-    },
-    {
-     "rang": 12,
-     "titre": "Last Christmas",
-     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
-     "artistes": [
-      {
-       "nom": "Wham!",
-       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
-      }
-     ],
-     "ecoutes": 2570659322,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
-    },
-    {
      "rang": 13,
-     "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
-     "artistes": [
-      {
-       "nom": "Olivia Dean",
-       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
-      }
-     ],
-     "ecoutes": 1664922230,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
-    },
-    {
-     "rang": 14,
      "titre": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
      "uri": "spotify:track:0WEuqfPZ0VKCcvywq4BVEd",
      "artistes": [
@@ -1732,7 +1734,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5"
     },
     {
-     "rang": 15,
+     "rang": 14,
      "titre": "Broken Window Serenade",
      "uri": "spotify:track:1VOSSXuWRcBj2rpfxNdX9v",
      "artistes": [
@@ -1745,7 +1747,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512a56fbcf4c26d35d6e0bd9f1"
     },
     {
-     "rang": 16,
+     "rang": 15,
      "titre": "Nicole Kidman",
      "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
      "artistes": [
@@ -1758,33 +1760,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
     },
     {
-     "rang": 17,
-     "titre": "Rockin' Around The Christmas Tree",
-     "uri": "spotify:track:2EjXfH91m7f8HiJN1yQg97",
-     "artistes": [
-      {
-       "nom": "Brenda Lee",
-       "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W"
-      }
-     ],
-     "ecoutes": 1794989499,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517845f74d6db14b400fa61cd3"
-    },
-    {
-     "rang": 18,
-     "titre": "Jingle Bell Rock",
-     "uri": "spotify:track:7vQbuQcyTflfCIOu3Uzzya",
-     "artistes": [
-      {
-       "nom": "Bobby Helms",
-       "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC"
-      }
-     ],
-     "ecoutes": 1692834647,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fd56f3c7a294f5cfe51c7b17"
-    },
-    {
-     "rang": 19,
+     "rang": 16,
      "titre": "the feeling",
      "uri": "spotify:track:1OWBh1eVxUdA1Z6UA8r4nh",
      "artistes": [
@@ -1797,20 +1773,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514ea9ba86cd9506a004bab042"
     },
     {
-     "rang": 20,
-     "titre": "All I Want for Christmas Is You",
-     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
-     "artistes": [
-      {
-       "nom": "Mariah Carey",
-       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
-      }
-     ],
-     "ecoutes": 2842645208,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
-    },
-    {
-     "rang": 21,
+     "rang": 17,
      "titre": "BbY WOW",
      "uri": "spotify:track:3h5T5JypYU7huFiVYhv1dr",
      "artistes": [
@@ -1831,7 +1794,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485121deb742375f88edfb2e7368"
     },
     {
-     "rang": 22,
+     "rang": 18,
      "titre": "Ain't In LA",
      "uri": "spotify:track:6U9VpmP3dEinuezxCJ2Zg9",
      "artistes": [
@@ -1844,20 +1807,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
     },
     {
-     "rang": 23,
-     "titre": "Sweater Weather",
-     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
+     "rang": 19,
+     "titre": "Babydoll",
+     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
      "artistes": [
       {
-       "nom": "The Neighbourhood",
-       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
+       "nom": "Jamie Miller",
+       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
       }
      ],
-     "ecoutes": 5133053832,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
+     "ecoutes": 258683973,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
     },
     {
-     "rang": 24,
+     "rang": 20,
      "titre": "back to friends",
      "uri": "spotify:track:7qjZnBKE73H4Oxkopwulqe",
      "artistes": [
@@ -1870,59 +1833,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
     },
     {
-     "rang": 25,
-     "titre": "505",
-     "uri": "spotify:track:0BxE4FqsDD1Ot4YuBXwAPp",
+     "rang": 21,
+     "titre": "Sweater Weather",
+     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
      "artistes": [
       {
-       "nom": "Arctic Monkeys",
-       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+       "nom": "The Neighbourhood",
+       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
       }
      ],
-     "ecoutes": 3208556991,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b1f8da74f225fa1225cdface"
+     "ecoutes": 5133053832,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
     },
     {
-     "rang": 26,
-     "titre": "Do I Wanna Know?",
-     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
-     "artistes": [
-      {
-       "nom": "Arctic Monkeys",
-       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
-      }
-     ],
-     "ecoutes": 3297629652,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
-    },
-    {
-     "rang": 27,
-     "titre": "Creep",
-     "uri": "spotify:track:70LcF31zb1H0PyJoS1Sx1r",
-     "artistes": [
-      {
-       "nom": "Radiohead",
-       "uri": "spotify:artist:4Z8W4fKeB5YxbusRsdQVPb"
-      }
-     ],
-     "ecoutes": 3339847869,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ec548c00d3ac2f10be73366d"
-    },
-    {
-     "rang": 28,
-     "titre": "Willing and Able",
-     "uri": "spotify:track:6pk6E0SZxILzfaAGFngxEs",
-     "artistes": [
-      {
-       "nom": "Noah Kahan",
-       "uri": "spotify:artist:2RQXRUsr4IW1f3mKyKsy4B"
-      }
-     ],
-     "ecoutes": 256803766,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d879855b819250d3d00a1a38"
-    },
-    {
-     "rang": 29,
+     "rang": 22,
      "titre": "Be Her",
      "uri": "spotify:track:13HD3tYTiz8oSRxWzXEq7g",
      "artistes": [
@@ -1935,20 +1859,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048518606848da949bbaddf447d87"
     },
     {
-     "rang": 30,
-     "titre": "Boston",
-     "uri": "spotify:track:2QihEF7BIfPCJjkB0c4Rrv",
-     "artistes": [
-      {
-       "nom": "STELLA LEFTY",
-       "uri": "spotify:artist:6hp2uD84OrQ3u3ukmTjLz2"
-      }
-     ],
-     "ecoutes": 337041823,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b6c2112750367e20464b6b7"
-    },
-    {
-     "rang": 31,
+     "rang": 23,
      "titre": "So Easy (To Fall In Love)",
      "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
      "artistes": [
@@ -1961,20 +1872,111 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
-     "rang": 32,
-     "titre": "Snowman",
-     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
+     "rang": 24,
+     "titre": "Willing and Able",
+     "uri": "spotify:track:6pk6E0SZxILzfaAGFngxEs",
      "artistes": [
       {
-       "nom": "Sia",
-       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
+       "nom": "Noah Kahan",
+       "uri": "spotify:artist:2RQXRUsr4IW1f3mKyKsy4B"
       }
      ],
-     "ecoutes": 1727003182,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
+     "ecoutes": 256803766,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d879855b819250d3d00a1a38"
     },
     {
-     "rang": 33,
+     "rang": 25,
+     "titre": "Do I Wanna Know?",
+     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
+     "artistes": [
+      {
+       "nom": "Arctic Monkeys",
+       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+      }
+     ],
+     "ecoutes": 3297629652,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
+    },
+    {
+     "rang": 26,
+     "titre": "505",
+     "uri": "spotify:track:58ge6dfP91o9oXMzq3XkIS",
+     "artistes": [
+      {
+       "nom": "Arctic Monkeys",
+       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+      }
+     ],
+     "ecoutes": 3208556991,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510c8ac83035e9588e8ad34b90"
+    },
+    {
+     "rang": 27,
+     "titre": "Boston",
+     "uri": "spotify:track:2QihEF7BIfPCJjkB0c4Rrv",
+     "artistes": [
+      {
+       "nom": "STELLA LEFTY",
+       "uri": "spotify:artist:6hp2uD84OrQ3u3ukmTjLz2"
+      }
+     ],
+     "ecoutes": 337041823,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b6c2112750367e20464b6b7"
+    },
+    {
+     "rang": 28,
+     "titre": "Creep",
+     "uri": "spotify:track:70LcF31zb1H0PyJoS1Sx1r",
+     "artistes": [
+      {
+       "nom": "Radiohead",
+       "uri": "spotify:artist:4Z8W4fKeB5YxbusRsdQVPb"
+      }
+     ],
+     "ecoutes": 3339847869,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ec548c00d3ac2f10be73366d"
+    },
+    {
+     "rang": 29,
+     "titre": "Iris",
+     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
+     "artistes": [
+      {
+       "nom": "The Goo Goo Dolls",
+       "uri": "spotify:artist:2sil8z5kiy4r76CRTXxBCA"
+      }
+     ],
+     "ecoutes": 3967362495,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
+    },
+    {
+     "rang": 30,
+     "titre": "My Body Isn't Ready",
+     "uri": "spotify:track:79RJg6MqIJlBuedcMqB9F0",
+     "artistes": [
+      {
+       "nom": "sombr",
+       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
+      }
+     ],
+     "ecoutes": 231485688,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485155615e9242bd96706c68a743"
+    },
+    {
+     "rang": 31,
+     "titre": "Orbiter",
+     "uri": "spotify:track:77fL8ATR0dpUDLI0XLmDBV",
+     "artistes": [
+      {
+       "nom": "Noah Kahan",
+       "uri": "spotify:artist:2RQXRUsr4IW1f3mKyKsy4B"
+      }
+     ],
+     "ecoutes": 304946849,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c39789e2dbdad5af5736e07a"
+    },
+    {
+     "rang": 32,
      "titre": "Cinderella (feat. Ty Dolla $ign)",
      "uri": "spotify:track:2lpygKqzPFtItQ4ss3cgfb",
      "artistes": [
@@ -1991,150 +1993,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512e92f776279eaf45d14a33fd"
     },
     {
-     "rang": 34,
-     "titre": "Iris",
-     "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
-     "artistes": [
-      {
-       "nom": "The Goo Goo Dolls",
-       "uri": "spotify:artist:2sil8z5kiy4r76CRTXxBCA"
-      }
-     ],
-     "ecoutes": 3967362495,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
-    },
-    {
-     "rang": 35,
-     "titre": "Babydoll",
-     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
-     "artistes": [
-      {
-       "nom": "Jamie Miller",
-       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
-      }
-     ],
-     "ecoutes": 258683973,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
-    },
-    {
-     "rang": 36,
-     "titre": "Everlong",
-     "uri": "spotify:track:5UWwZ5lm5PKu6eKsHAGxOk",
-     "artistes": [
-      {
-       "nom": "Foo Fighters",
-       "uri": "spotify:artist:7jy3rLJdDQY21OgRLCZ9sD"
-      }
-     ],
-     "ecoutes": 1943174582,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514bc9bcdbdc9ac34e37d8b6bb"
-    },
-    {
-     "rang": 37,
-     "titre": "It's the Most Wonderful Time of the Year",
-     "uri": "spotify:track:5hslUAKq9I9CG2bAulFkHN",
-     "artistes": [
-      {
-       "nom": "Andy Williams",
-       "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9"
-      }
-     ],
-     "ecoutes": 1371672528,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bc5b8079eaec602335cc6e5d"
-    },
-    {
-     "rang": 38,
-     "titre": "Orbiter",
-     "uri": "spotify:track:77fL8ATR0dpUDLI0XLmDBV",
-     "artistes": [
-      {
-       "nom": "Noah Kahan",
-       "uri": "spotify:artist:2RQXRUsr4IW1f3mKyKsy4B"
-      }
-     ],
-     "ecoutes": 304946849,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c39789e2dbdad5af5736e07a"
-    },
-    {
-     "rang": 39,
-     "titre": "Janice STFU",
-     "uri": "spotify:track:514joG57v4yKTsfQmz7stz",
-     "artistes": [
-      {
-       "nom": "Drake",
-       "uri": "spotify:artist:3TVXtAsR1Inumwj472S9r4"
-      }
-     ],
-     "ecoutes": 463782066,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fe9d3ab9adb1d3b59835b81c"
-    },
-    {
-     "rang": 40,
-     "titre": "My Body Isn't Ready",
-     "uri": "spotify:track:79RJg6MqIJlBuedcMqB9F0",
-     "artistes": [
-      {
-       "nom": "sombr",
-       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
-      }
-     ],
-     "ecoutes": 231485688,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485155615e9242bd96706c68a743"
-    },
-    {
-     "rang": 41,
-     "titre": "Babydoll",
-     "uri": "spotify:track:7yNf9YjeO5JXUE3JEBgnYc",
-     "artistes": [
-      {
-       "nom": "Dominic Fike",
-       "uri": "spotify:artist:6USv9qhCn6zfxlBQIYJ9qs"
-      }
-     ],
-     "ecoutes": 2040652124,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b1b6f41c1645af9757d5616"
-    },
-    {
-     "rang": 42,
-     "titre": "The Christmas Song (Merry Christmas To You) - Remastered 1999",
-     "uri": "spotify:track:1fzIMn5fBCUIQuSYqc7VCw",
-     "artistes": [
-      {
-       "nom": "Nat King Cole",
-       "uri": "spotify:artist:7v4imS0moSyGdXyLgVTIV7"
-      }
-     ],
-     "ecoutes": 855937212,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851949c89eb8a7466785716df04"
-    },
-    {
-     "rang": 43,
-     "titre": "Santa Tell Me",
-     "uri": "spotify:track:0lizgQ7Qw35od7CYaoMBZb",
-     "artistes": [
-      {
-       "nom": "Ariana Grande",
-       "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR"
-      }
-     ],
-     "ecoutes": 1734067549,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a1db745e63940bc06985dea5"
-    },
-    {
-     "rang": 44,
-     "titre": "Novacane",
-     "uri": "spotify:track:4osgfFTICMkcGbbigdsa53",
-     "artistes": [
-      {
-       "nom": "Frank Ocean",
-       "uri": "spotify:artist:2h93pZq0e7k5yf4dywlkpM"
-      }
-     ],
-     "ecoutes": 1139474616,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485159a428dc7ef8e0c12b0fe18a"
-    },
-    {
-     "rang": 45,
+     "rang": 33,
      "titre": "weren't for the wind",
      "uri": "spotify:track:2A22iI0x4EYAVXNpKPhNEM",
      "artistes": [
@@ -2147,7 +2006,72 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851edf9ec71330d53881ee0c2d9"
     },
     {
-     "rang": 46,
+     "rang": 34,
+     "titre": "Everlong",
+     "uri": "spotify:track:5UWwZ5lm5PKu6eKsHAGxOk",
+     "artistes": [
+      {
+       "nom": "Foo Fighters",
+       "uri": "spotify:artist:7jy3rLJdDQY21OgRLCZ9sD"
+      }
+     ],
+     "ecoutes": 1943174582,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514bc9bcdbdc9ac34e37d8b6bb"
+    },
+    {
+     "rang": 35,
+     "titre": "Janice STFU",
+     "uri": "spotify:track:514joG57v4yKTsfQmz7stz",
+     "artistes": [
+      {
+       "nom": "Drake",
+       "uri": "spotify:artist:3TVXtAsR1Inumwj472S9r4"
+      }
+     ],
+     "ecoutes": 463782066,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851fe9d3ab9adb1d3b59835b81c"
+    },
+    {
+     "rang": 36,
+     "titre": "brand new chanel$",
+     "uri": "spotify:track:0Tz4SUJBcaw7F90HfZXmyy",
+     "artistes": [
+      {
+       "nom": "Slayyyter",
+       "uri": "spotify:artist:4QM5QCHicznALtX885CnZC"
+      }
+     ],
+     "ecoutes": 106122118,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ae88eba898aaa0458dc2806b"
+    },
+    {
+     "rang": 37,
+     "titre": "Babydoll",
+     "uri": "spotify:track:7yNf9YjeO5JXUE3JEBgnYc",
+     "artistes": [
+      {
+       "nom": "Dominic Fike",
+       "uri": "spotify:artist:6USv9qhCn6zfxlBQIYJ9qs"
+      }
+     ],
+     "ecoutes": 2040652124,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b1b6f41c1645af9757d5616"
+    },
+    {
+     "rang": 38,
+     "titre": "Novacane",
+     "uri": "spotify:track:4osgfFTICMkcGbbigdsa53",
+     "artistes": [
+      {
+       "nom": "Frank Ocean",
+       "uri": "spotify:artist:2h93pZq0e7k5yf4dywlkpM"
+      }
+     ],
+     "ecoutes": 1139474616,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485159a428dc7ef8e0c12b0fe18a"
+    },
+    {
+     "rang": 39,
      "titre": "Leave You Alone",
      "uri": "spotify:track:5GOqOUVv7vk0jWDdNToHtA",
      "artistes": [
@@ -2164,7 +2088,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485143c17e4cf83437c7892db001"
     },
     {
-     "rang": 47,
+     "rang": 40,
      "titre": "Les",
      "uri": "spotify:track:7ghKr0pCYyPPyp7t1FH8k4",
      "artistes": [
@@ -2177,20 +2101,63 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048516182cfe2e2a090d125c81dc0"
     },
     {
-     "rang": 48,
-     "titre": "brand new chanel$",
-     "uri": "spotify:track:0Tz4SUJBcaw7F90HfZXmyy",
+     "rang": 41,
+     "titre": "Dreams - 2004 Remaster",
+     "uri": "spotify:track:0ofHAoxe9vBkTCp2UQIavz",
      "artistes": [
       {
-       "nom": "Slayyyter",
-       "uri": "spotify:artist:4QM5QCHicznALtX885CnZC"
+       "nom": "Fleetwood Mac",
+       "uri": "spotify:artist:08GQAI4eElDnROBrJRGE0X"
       }
      ],
-     "ecoutes": 106122118,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ae88eba898aaa0458dc2806b"
+     "ecoutes": 3087911563,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e52a59a28efa4773dd2bfe1b"
     },
     {
-     "rang": 49,
+     "rang": 42,
+     "titre": "Sailor Song",
+     "uri": "spotify:track:21IYMdzTrzSe191Cy5eMap",
+     "artistes": [
+      {
+       "nom": "Gigi Perez",
+       "uri": "spotify:artist:1iCnM8foFssWlPRLfAbIwo"
+      }
+     ],
+     "ecoutes": 2423169635,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485149c26270052e1671add569c1"
+    },
+    {
+     "rang": 43,
+     "titre": "No Role Modelz",
+     "uri": "spotify:track:68Dni7IE4VyPkTOH9mRWHr",
+     "artistes": [
+      {
+       "nom": "J. Cole",
+       "uri": "spotify:artist:6l3HvQ5sa6mXTsMTB19rO5"
+      }
+     ],
+     "ecoutes": 3145348799,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c6e0948bbb0681ff29cdbae8"
+    },
+    {
+     "rang": 44,
+     "titre": "Beauty And A Beat",
+     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
+     "artistes": [
+      {
+       "nom": "Justin Bieber",
+       "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s"
+      },
+      {
+       "nom": "Nicki Minaj",
+       "uri": "spotify:artist:0hCNtLu0JehylgoiP8L4Gh"
+      }
+     ],
+     "ecoutes": 2566699596,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1d02a6cec967f8b6b78f76e"
+    },
+    {
+     "rang": 45,
      "titre": "bloodstream",
      "uri": "spotify:track:2oWFJJW9d1bIra3zHjR6GO",
      "artistes": [
@@ -2203,54 +2170,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048519c031feeff1647deb7577309"
     },
     {
-     "rang": 50,
-     "titre": "No Role Modelz",
-     "uri": "spotify:track:68Dni7IE4VyPkTOH9mRWHr",
+     "rang": 46,
+     "titre": "drop dead",
+     "uri": "spotify:track:3fRCAPMMZ8l8P9YKI6OCzD",
      "artistes": [
       {
-       "nom": "J. Cole",
-       "uri": "spotify:artist:6l3HvQ5sa6mXTsMTB19rO5"
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
       }
      ],
-     "ecoutes": 3145348799,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c6e0948bbb0681ff29cdbae8"
-    }
-   ]
-  },
-  {
-   "cle": "be",
-   "nom": "Belgique",
-   "playlist": "Top 50 Belgique",
-   "uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB",
-   "titres": [
-    {
-     "rang": 1,
-     "titre": "Stop The Wedding!",
-     "uri": "spotify:track:7MOO89Qv9AV7VZkt5mcqA8",
-     "artistes": [
-      {
-       "nom": "Ashe",
-       "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM"
-      }
-     ],
-     "ecoutes": 409850621,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851efe09b635b15763133198101"
+     "ecoutes": 691609648,
+     "pochette": "https://i.scdn.co/image/ab67616d000048516949b83f85d782b21ce70583"
     },
     {
-     "rang": 2,
-     "titre": "Babydoll",
-     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
-     "artistes": [
-      {
-       "nom": "Jamie Miller",
-       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
-      }
-     ],
-     "ecoutes": 258683973,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
-    },
-    {
-     "rang": 3,
+     "rang": 47,
      "titre": "Last Christmas",
      "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
      "artistes": [
@@ -2263,7 +2196,84 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
     },
     {
-     "rang": 4,
+     "rang": 48,
+     "titre": "oh yeah?",
+     "uri": "spotify:track:22NHkFYbgxB2Zirj29Gbp8",
+     "artistes": [
+      {
+       "nom": "Steve Lacy",
+       "uri": "spotify:artist:57vWImR43h4CaDao012Ofp"
+      }
+     ],
+     "ecoutes": 253000929,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ea9ba86cd9506a004bab042"
+    },
+    {
+     "rang": 49,
+     "titre": "Thinkin Bout You",
+     "uri": "spotify:track:7DfFc7a6Rwfi3YQMRbDMau",
+     "artistes": [
+      {
+       "nom": "Frank Ocean",
+       "uri": "spotify:artist:2h93pZq0e7k5yf4dywlkpM"
+      }
+     ],
+     "ecoutes": 1779521335,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517aede4855f6d0d738012e2e5"
+    },
+    {
+     "rang": 50,
+     "titre": "Rein Me In (with Olivia Dean)",
+     "uri": "spotify:track:0MUXBhPUDF8or0kfQ0EHwV",
+     "artistes": [
+      {
+       "nom": "Sam Fender",
+       "uri": "spotify:artist:6zlR5ttMfMNmwf2lecU9Cc"
+      },
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 627660280,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485170722c52a53ef4a56f0c2eb0"
+    }
+   ]
+  },
+  {
+   "cle": "be",
+   "nom": "Belgique",
+   "playlist": "Top 50 Belgique",
+   "uri": "spotify:playlist:37i9dQZEVXbJNSeeHswcKB",
+   "titres": [
+    {
+     "rang": 1,
+     "titre": "Babydoll",
+     "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
+     "artistes": [
+      {
+       "nom": "Jamie Miller",
+       "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6"
+      }
+     ],
+     "ecoutes": 258683973,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851762978a11f6ddee8c55781e7"
+    },
+    {
+     "rang": 2,
+     "titre": "Stop The Wedding!",
+     "uri": "spotify:track:7MOO89Qv9AV7VZkt5mcqA8",
+     "artistes": [
+      {
+       "nom": "Ashe",
+       "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM"
+      }
+     ],
+     "ecoutes": 409850621,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851efe09b635b15763133198101"
+    },
+    {
+     "rang": 3,
      "titre": "Housewife",
      "uri": "spotify:track:2sFepQNyl1WjpROruP8bJ0",
      "artistes": [
@@ -2276,20 +2286,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f2d3185e46b03c243f60ce53"
     },
     {
-     "rang": 5,
-     "titre": "All I Want for Christmas Is You",
-     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
-     "artistes": [
-      {
-       "nom": "Mariah Carey",
-       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
-      }
-     ],
-     "ecoutes": 2842645208,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
-    },
-    {
-     "rang": 6,
+     "rang": 4,
      "titre": "Dedans",
      "uri": "spotify:track:76afFB8dlUYFhW1INRfi01",
      "artistes": [
@@ -2302,20 +2299,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485197c0edcaf6d3feabe7ffe69f"
     },
     {
-     "rang": 7,
-     "titre": "Snowman",
-     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
-     "artistes": [
-      {
-       "nom": "Sia",
-       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
-      }
-     ],
-     "ecoutes": 1727003182,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
-    },
-    {
-     "rang": 8,
+     "rang": 5,
      "titre": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
      "uri": "spotify:track:0WEuqfPZ0VKCcvywq4BVEd",
      "artistes": [
@@ -2344,7 +2328,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5"
     },
     {
-     "rang": 9,
+     "rang": 6,
      "titre": "Chaussures Roses",
      "uri": "spotify:track:2PFHIvrZjUsJ79KIOKxdXk",
      "artistes": [
@@ -2357,7 +2341,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851e8cec4e8608137a302dbdc78"
     },
     {
-     "rang": 10,
+     "rang": 7,
+     "titre": "UNETHICAL",
+     "uri": "spotify:track:7G8EmDx7L5zRHb6rBJDqEG",
+     "artistes": [
+      {
+       "nom": "Faouzia",
+       "uri": "spotify:artist:5NhgsV7qPWHZqYEMKzbYvo"
+      }
+     ],
+     "ecoutes": 245413991,
+     "pochette": "https://i.scdn.co/image/ab67616d000048516224a61efd4fe783c1832bd7"
+    },
+    {
+     "rang": 8,
      "titre": "Great Expectation",
      "uri": "spotify:track:7ujApz6iFP3PmKIDGcaGbe",
      "artistes": [
@@ -2370,7 +2367,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b09eea420767969b6729962b"
     },
     {
-     "rang": 11,
+     "rang": 9,
      "titre": "Jet Lag",
      "uri": "spotify:track:5CYfZNnRoSRzMwaLyl4ey1",
      "artistes": [
@@ -2387,7 +2384,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851df0dc3baa35a92fc787e6e33"
     },
     {
-     "rang": 12,
+     "rang": 10,
      "titre": "Music All Over Her Body",
      "uri": "spotify:track:6oR9Lb8TWwZ60ybem3SHF8",
      "artistes": [
@@ -2400,7 +2397,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851c548437152c8caf875ffec6b"
     },
     {
-     "rang": 13,
+     "rang": 11,
      "titre": "Self Aware",
      "uri": "spotify:track:4qW3BbQAwZsrnu8a3ZRdyT",
      "artistes": [
@@ -2413,30 +2410,60 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851d6c26d2ae723f7ab553d64cc"
     },
     {
-     "rang": 14,
-     "titre": "UNETHICAL",
-     "uri": "spotify:track:7G8EmDx7L5zRHb6rBJDqEG",
+     "rang": 12,
+     "titre": "My Body Isn't Ready",
+     "uri": "spotify:track:79RJg6MqIJlBuedcMqB9F0",
      "artistes": [
       {
-       "nom": "Faouzia",
-       "uri": "spotify:artist:5NhgsV7qPWHZqYEMKzbYvo"
+       "nom": "sombr",
+       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
       }
      ],
-     "ecoutes": 245413991,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516224a61efd4fe783c1832bd7"
+     "ecoutes": 231485688,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485155615e9242bd96706c68a743"
+    },
+    {
+     "rang": 13,
+     "titre": "Dai Dai",
+     "uri": "spotify:track:0kosUz0jePvjiz4ctmR6wL",
+     "artistes": [
+      {
+       "nom": "Shakira",
+       "uri": "spotify:artist:0EmeFodog0BfCgMzAIvKQp"
+      },
+      {
+       "nom": "Burna Boy",
+       "uri": "spotify:artist:3wcj11K77LjEY1PkEazffa"
+      }
+     ],
+     "ecoutes": 643524296,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485103cadf1b3fe324c1dc710ed4"
+    },
+    {
+     "rang": 14,
+     "titre": "Last Christmas",
+     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
+     "artistes": [
+      {
+       "nom": "Wham!",
+       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
+      }
+     ],
+     "ecoutes": 2570659322,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
     },
     {
      "rang": 15,
-     "titre": "Rockin' Around The Christmas Tree",
-     "uri": "spotify:track:2EjXfH91m7f8HiJN1yQg97",
+     "titre": "All I Want for Christmas Is You",
+     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
      "artistes": [
       {
-       "nom": "Brenda Lee",
-       "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W"
+       "nom": "Mariah Carey",
+       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
       }
      ],
-     "ecoutes": 1794989499,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517845f74d6db14b400fa61cd3"
+     "ecoutes": 2842645208,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
     },
     {
      "rang": 16,
@@ -2457,62 +2484,6 @@
     },
     {
      "rang": 17,
-     "titre": "Dai Dai",
-     "uri": "spotify:track:0kosUz0jePvjiz4ctmR6wL",
-     "artistes": [
-      {
-       "nom": "Shakira",
-       "uri": "spotify:artist:0EmeFodog0BfCgMzAIvKQp"
-      },
-      {
-       "nom": "Burna Boy",
-       "uri": "spotify:artist:3wcj11K77LjEY1PkEazffa"
-      }
-     ],
-     "ecoutes": 643524296,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485103cadf1b3fe324c1dc710ed4"
-    },
-    {
-     "rang": 18,
-     "titre": "My Body Isn't Ready",
-     "uri": "spotify:track:79RJg6MqIJlBuedcMqB9F0",
-     "artistes": [
-      {
-       "nom": "sombr",
-       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
-      }
-     ],
-     "ecoutes": 231485688,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485155615e9242bd96706c68a743"
-    },
-    {
-     "rang": 19,
-     "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
-     "artistes": [
-      {
-       "nom": "Kelly Clarkson",
-       "uri": "spotify:artist:3BmGtnKgCSGYIUhmivXKWX"
-      }
-     ],
-     "ecoutes": 1214544024,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
-    },
-    {
-     "rang": 20,
-     "titre": "It's the Most Wonderful Time of the Year",
-     "uri": "spotify:track:5hslUAKq9I9CG2bAulFkHN",
-     "artistes": [
-      {
-       "nom": "Andy Williams",
-       "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9"
-      }
-     ],
-     "ecoutes": 1371672528,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bc5b8079eaec602335cc6e5d"
-    },
-    {
-     "rang": 21,
      "titre": "12",
      "uri": "spotify:track:7C6qjGYDI7h28Nh4lQWYDo",
      "artistes": [
@@ -2525,20 +2496,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048511d33718d1150939186d262d8"
     },
     {
-     "rang": 22,
-     "titre": "Jingle Bell Rock",
-     "uri": "spotify:track:7vQbuQcyTflfCIOu3Uzzya",
+     "rang": 18,
+     "titre": "Shotta's.",
+     "uri": "spotify:track:1ApUYfDejOBvrTnar2Wyf3",
      "artistes": [
       {
-       "nom": "Bobby Helms",
-       "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC"
+       "nom": "Season 25",
+       "uri": "spotify:artist:1WtceoonufhxRc6AnUSbat"
       }
      ],
-     "ecoutes": 1692834647,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fd56f3c7a294f5cfe51c7b17"
+     "ecoutes": 111099143,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851cc268ffcfdf387d7bfb56de3"
     },
     {
-     "rang": 23,
+     "rang": 19,
      "titre": "Bodycount",
      "uri": "spotify:track:4tJWZr9CkDDbiUPOShhvZY",
      "artistes": [
@@ -2555,33 +2526,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514aaef5426cdc44542d1c8a69"
     },
     {
-     "rang": 24,
-     "titre": "Shotta's.",
-     "uri": "spotify:track:1ApUYfDejOBvrTnar2Wyf3",
+     "rang": 20,
+     "titre": "Snowman",
+     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
      "artistes": [
       {
-       "nom": "Season 25",
-       "uri": "spotify:artist:1WtceoonufhxRc6AnUSbat"
+       "nom": "Sia",
+       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
       }
      ],
-     "ecoutes": 111099143,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851cc268ffcfdf387d7bfb56de3"
+     "ecoutes": 1727003182,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
     },
     {
-     "rang": 25,
-     "titre": "Sleigh Ride",
-     "uri": "spotify:track:7fUYUcWy853HS8YJn0b3Sr",
-     "artistes": [
-      {
-       "nom": "The Ronettes",
-       "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo"
-      }
-     ],
-     "ecoutes": 963311062,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511f0d5a8ff630fd5944c3936d"
-    },
-    {
-     "rang": 26,
+     "rang": 21,
      "titre": "Fille à Papa",
      "uri": "spotify:track:2x7ItKbPQXhqXad1SwVnwS",
      "artistes": [
@@ -2598,46 +2556,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851aba4577db2879cde6f4c70ba"
     },
     {
-     "rang": 27,
-     "titre": "Feliz Navidad",
-     "uri": "spotify:track:0oPdaY4dXtc3ZsaG17V972",
-     "artistes": [
-      {
-       "nom": "José Feliciano",
-       "uri": "spotify:artist:7K78lVZ8XzkjfRSI7570FF"
-      }
-     ],
-     "ecoutes": 1144146527,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ddf52275ffabcc1151c65cae"
-    },
-    {
-     "rang": 28,
-     "titre": "Santa Tell Me",
-     "uri": "spotify:track:0lizgQ7Qw35od7CYaoMBZb",
-     "artistes": [
-      {
-       "nom": "Ariana Grande",
-       "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR"
-      }
-     ],
-     "ecoutes": 1734067549,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a1db745e63940bc06985dea5"
-    },
-    {
-     "rang": 29,
-     "titre": "Mr. Brightside",
-     "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
-     "artistes": [
-      {
-       "nom": "The Killers",
-       "uri": "spotify:artist:0C0XlULifJtAgn6ZNCW2eu"
-      }
-     ],
-     "ecoutes": 3691758112,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
-    },
-    {
-     "rang": 30,
+     "rang": 22,
      "titre": "Tchiki",
      "uri": "spotify:track:4aWNY7a5Zi25pZ18Nm1R30",
      "artistes": [
@@ -2650,33 +2569,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512f694bf86d4a7975d6c2bdc4"
     },
     {
-     "rang": 31,
-     "titre": "It's Beginning to Look a Lot like Christmas",
-     "uri": "spotify:track:3it2BvJfyhPEWF3kD2TZJ1",
+     "rang": 23,
+     "titre": "Mr. Brightside",
+     "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
      "artistes": [
       {
-       "nom": "Michael Bublé",
-       "uri": "spotify:artist:1GxkXlMwML1oSg5eLPiAz3"
+       "nom": "The Killers",
+       "uri": "spotify:artist:0C0XlULifJtAgn6ZNCW2eu"
       }
      ],
-     "ecoutes": 1522819445,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
+     "ecoutes": 3691758112,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
     },
     {
-     "rang": 32,
-     "titre": "Mélo Décalé",
-     "uri": "spotify:track:7u9rlQE3TbZPjNCQFdoLvO",
-     "artistes": [
-      {
-       "nom": "Tiakola",
-       "uri": "spotify:artist:3vUMXQ9kPnZAQkMkZZ7Hfh"
-      }
-     ],
-     "ecoutes": 71730951,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851df0dc3baa35a92fc787e6e33"
-    },
-    {
-     "rang": 33,
+     "rang": 24,
      "titre": "Lush Life",
      "uri": "spotify:track:1rIKgCH4H52lrvDcz50hS8",
      "artistes": [
@@ -2689,7 +2595,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b53c29ba99cee67851903feb"
     },
     {
-     "rang": 34,
+     "rang": 25,
      "titre": "Ain't In LA",
      "uri": "spotify:track:6U9VpmP3dEinuezxCJ2Zg9",
      "artistes": [
@@ -2702,20 +2608,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
     },
     {
-     "rang": 35,
-     "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
-     "artistes": [
-      {
-       "nom": "Olivia Dean",
-       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
-      }
-     ],
-     "ecoutes": 1664922230,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
-    },
-    {
-     "rang": 36,
+     "rang": 26,
      "titre": "back to friends",
      "uri": "spotify:track:7qjZnBKE73H4Oxkopwulqe",
      "artistes": [
@@ -2728,7 +2621,33 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
     },
     {
-     "rang": 37,
+     "rang": 27,
+     "titre": "Mélo Décalé",
+     "uri": "spotify:track:7u9rlQE3TbZPjNCQFdoLvO",
+     "artistes": [
+      {
+       "nom": "Tiakola",
+       "uri": "spotify:artist:3vUMXQ9kPnZAQkMkZZ7Hfh"
+      }
+     ],
+     "ecoutes": 71730951,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851df0dc3baa35a92fc787e6e33"
+    },
+    {
+     "rang": 28,
+     "titre": "Man I Need",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 1664922230,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e3d69e17dde129037a1f09e2"
+    },
+    {
+     "rang": 29,
      "titre": "Pilé",
      "uri": "spotify:track:0PMhBcbq0a5EDngAlVQLAy",
      "artistes": [
@@ -2741,20 +2660,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048518d3669de09658a80e28e5c2f"
     },
     {
-     "rang": 38,
-     "titre": "Maladie",
-     "uri": "spotify:track:33Plu4Rq3ZmOfLLNQcAGva",
+     "rang": 30,
+     "titre": "Mr. Know It All",
+     "uri": "spotify:track:2g5kPQh1EexoG8kGZH2nOZ",
      "artistes": [
       {
-       "nom": "Mauvais djo",
-       "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9"
+       "nom": "Teddy Swims",
+       "uri": "spotify:artist:33qOK5uJ8AR2xuQQAhHump"
       }
      ],
-     "ecoutes": 181708604,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518d3669de09658a80e28e5c2f"
+     "ecoutes": 220381218,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ecf61285415fd9c2a3f7d384"
     },
     {
-     "rang": 39,
+     "rang": 31,
      "titre": "Ordinary",
      "uri": "spotify:track:2RkZ5LkEzeHGRsmDqKwmaJ",
      "artistes": [
@@ -2767,33 +2686,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048518d18d73bbfc8985d52865edf"
     },
     {
-     "rang": 40,
-     "titre": "4",
-     "uri": "spotify:track:2IEzETw6a4UmDVw0j0hjJt",
+     "rang": 32,
+     "titre": "Maladie",
+     "uri": "spotify:track:33Plu4Rq3ZmOfLLNQcAGva",
      "artistes": [
       {
        "nom": "Mauvais djo",
        "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9"
       }
      ],
-     "ecoutes": 28628336,
+     "ecoutes": 181708604,
      "pochette": "https://i.scdn.co/image/ab67616d000048518d3669de09658a80e28e5c2f"
     },
     {
-     "rang": 41,
-     "titre": "the cure",
-     "uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
-     "artistes": [
-      {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
-      }
-     ],
-     "ecoutes": 769813135,
-     "pochette": "https://i.scdn.co/image/ab67616d000048515cf234eeb7a2edf44bf64a46"
-    },
-    {
-     "rang": 42,
+     "rang": 33,
      "titre": "Iris",
      "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
@@ -2806,20 +2712,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
-     "rang": 43,
-     "titre": "Love Me Not",
-     "uri": "spotify:track:4WFgvKVfEhb3IUAFGrutTR",
-     "artistes": [
-      {
-       "nom": "Ravyn Lenae",
-       "uri": "spotify:artist:5RTLRtXjbXI2lSXc6jxlAz"
-      }
-     ],
-     "ecoutes": 1702143167,
-     "pochette": "https://i.scdn.co/image/ab67616d000048510e62daaea2c7b94053e1c142"
-    },
-    {
-     "rang": 44,
+     "rang": 34,
      "titre": "Movin' To The Sun",
      "uri": "spotify:track:4vTsKN15Kqo3Geo9r7FhAN",
      "artistes": [
@@ -2836,46 +2729,84 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851e4d17d7e6cf481caaac75484"
     },
     {
-     "rang": 45,
-     "titre": "Holly Jolly Christmas",
-     "uri": "spotify:track:6rqn19AqjcM5wgI1hCYciJ",
+     "rang": 35,
+     "titre": "the cure",
+     "uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
      "artistes": [
       {
-       "nom": "Michael Bublé",
-       "uri": "spotify:artist:1GxkXlMwML1oSg5eLPiAz3"
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
       }
      ],
-     "ecoutes": 1042354662,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851b0e67635ab4a1bc52847cfc2"
+     "ecoutes": 769813135,
+     "pochette": "https://i.scdn.co/image/ab67616d000048515cf234eeb7a2edf44bf64a46"
     },
     {
-     "rang": 46,
-     "titre": "Mr. Know It All",
-     "uri": "spotify:track:2g5kPQh1EexoG8kGZH2nOZ",
+     "rang": 36,
+     "titre": "Love Me Not",
+     "uri": "spotify:track:4WFgvKVfEhb3IUAFGrutTR",
      "artistes": [
       {
-       "nom": "Teddy Swims",
-       "uri": "spotify:artist:33qOK5uJ8AR2xuQQAhHump"
+       "nom": "Ravyn Lenae",
+       "uri": "spotify:artist:5RTLRtXjbXI2lSXc6jxlAz"
       }
      ],
-     "ecoutes": 220381218,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ecf61285415fd9c2a3f7d384"
+     "ecoutes": 1702143167,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510e62daaea2c7b94053e1c142"
     },
     {
-     "rang": 47,
-     "titre": "Riptide",
-     "uri": "spotify:track:2uXlHCUbq9OMUwx3hrk06o",
+     "rang": 37,
+     "titre": "4",
+     "uri": "spotify:track:2IEzETw6a4UmDVw0j0hjJt",
      "artistes": [
       {
-       "nom": "Vance Joy",
-       "uri": "spotify:artist:10exVja0key0uqUkk6LJRT"
+       "nom": "Mauvais djo",
+       "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9"
       }
      ],
-     "ecoutes": 4075975570,
-     "pochette": "https://i.scdn.co/image/ab67616d0000485105d081cbdc2f67d37a364d63"
+     "ecoutes": 28628336,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518d3669de09658a80e28e5c2f"
     },
     {
-     "rang": 48,
+     "rang": 38,
+     "titre": "Spijt Komt Later",
+     "uri": "spotify:track:4vAhRwKWmeAXaoRuoyz9GX",
+     "artistes": [
+      {
+       "nom": "Isabèl Usher",
+       "uri": "spotify:artist:66Q9dkZ7EXdwU2h6tEkUdC"
+      },
+      {
+       "nom": "Kraantje Pappie",
+       "uri": "spotify:artist:5yDkaiPTFbHGWCMXAEBt5Q"
+      }
+     ],
+     "ecoutes": 11313164,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851d11611677fe3206a446b1541"
+    },
+    {
+     "rang": 39,
+     "titre": "BbY WOW",
+     "uri": "spotify:track:3h5T5JypYU7huFiVYhv1dr",
+     "artistes": [
+      {
+       "nom": "KAROL G",
+       "uri": "spotify:artist:790FomKkXshlbRYZFtlgla"
+      },
+      {
+       "nom": "Judeline",
+       "uri": "spotify:artist:1H6X7yhnXZg73f9bssaj1Q"
+      },
+      {
+       "nom": "rusowsky",
+       "uri": "spotify:artist:1XEVu7gdRFfzEFqsPrancH"
+      }
+     ],
+     "ecoutes": 663349964,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485121deb742375f88edfb2e7368"
+    },
+    {
+     "rang": 40,
      "titre": "Can't Hold Us (feat. Ray Dalton)",
      "uri": "spotify:track:22skzmqfdWrjJylampe0kt",
      "artistes": [
@@ -2900,7 +2831,46 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512a6b364528b128a4a17d100d"
     },
     {
-     "rang": 49,
+     "rang": 41,
+     "titre": "Riptide",
+     "uri": "spotify:track:2uXlHCUbq9OMUwx3hrk06o",
+     "artistes": [
+      {
+       "nom": "Vance Joy",
+       "uri": "spotify:artist:10exVja0key0uqUkk6LJRT"
+      }
+     ],
+     "ecoutes": 4075975570,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485105d081cbdc2f67d37a364d63"
+    },
+    {
+     "rang": 42,
+     "titre": "End of Beginning",
+     "uri": "spotify:track:3qhlB30KknSejmIvZZLjOD",
+     "artistes": [
+      {
+       "nom": "Djo",
+       "uri": "spotify:artist:5p9HO3XC5P3BLxJs5Mtrhm"
+      }
+     ],
+     "ecoutes": 3169108713,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851987466cc3363ea26094ca3c4"
+    },
+    {
+     "rang": 43,
+     "titre": "Loser",
+     "uri": "spotify:track:7bxaFZ1O3cHkgLKMsdC3xR",
+     "artistes": [
+      {
+       "nom": "Tame Impala",
+       "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
+      }
+     ],
+     "ecoutes": 485273944,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851208500450dcd0fd294d7bd3b"
+    },
+    {
+     "rang": 44,
      "titre": "Another Love",
      "uri": "spotify:track:3JvKfv6T31zO0ini8iNItO",
      "artistes": [
@@ -2913,17 +2883,94 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048511917a0f3f4152622a040913f"
     },
     {
-     "rang": 50,
-     "titre": "Let It Snow! Let It Snow! Let It Snow!",
-     "uri": "spotify:track:2uFaJJtFpPDc5Pa95XzTvg",
+     "rang": 45,
+     "titre": "Sweater Weather",
+     "uri": "spotify:track:2QjOHCTQ1Jl3zawyYOpxh6",
      "artistes": [
       {
-       "nom": "Dean Martin",
-       "uri": "spotify:artist:49e4v89VmlDcFCMyDv9wQ9"
+       "nom": "The Neighbourhood",
+       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
       }
      ],
-     "ecoutes": 1157301490,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516d88028a85c771f37374c8ea"
+     "ecoutes": 5133053832,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518265a736a1eb838ad5a0b921"
+    },
+    {
+     "rang": 46,
+     "titre": "Beauty And A Beat",
+     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
+     "artistes": [
+      {
+       "nom": "Justin Bieber",
+       "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s"
+      },
+      {
+       "nom": "Nicki Minaj",
+       "uri": "spotify:artist:0hCNtLu0JehylgoiP8L4Gh"
+      }
+     ],
+     "ecoutes": 2566699596,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1d02a6cec967f8b6b78f76e"
+    },
+    {
+     "rang": 47,
+     "titre": "Sexy Nana",
+     "uri": "spotify:track:6MSgVHt9pS3z20DNtBonCc",
+     "artistes": [
+      {
+       "nom": "Aya Nakamura",
+       "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg"
+      },
+      {
+       "nom": "La Rvfleuze",
+       "uri": "spotify:artist:6k9F0oaxCXxbdTFDTdZihN"
+      }
+     ],
+     "ecoutes": 124822748,
+     "pochette": "https://i.scdn.co/image/ab67616d000048512f694bf86d4a7975d6c2bdc4"
+    },
+    {
+     "rang": 48,
+     "titre": "Sign of the Times",
+     "uri": "spotify:track:5Ohxk2dO5COHF1krpoPigN",
+     "artistes": [
+      {
+       "nom": "Harry Styles",
+       "uri": "spotify:artist:6KImCVD70vtIoJWnq6nGn3"
+      }
+     ],
+     "ecoutes": 2635547023,
+     "pochette": "https://i.scdn.co/image/ab67616d000048513f8b8a9c71b2bd2f3019940b"
+    },
+    {
+     "rang": 49,
+     "titre": "The End Of The World - From “Avengers: Doomsday”",
+     "uri": "spotify:track:5TD9DWILo3k2FG7GmxyXML",
+     "artistes": [
+      {
+       "nom": "SIENNA SPIRO",
+       "uri": "spotify:artist:02gSuSAWEdWa5UOvqzjX6v"
+      }
+     ],
+     "ecoutes": 62672121,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485130f4e9f1df826d5d2da6af34"
+    },
+    {
+     "rang": 50,
+     "titre": "Go Easy (from GTAVI: The Album)",
+     "uri": "spotify:track:7koaKeYj2Xkw1vItkRUlX4",
+     "artistes": [
+      {
+       "nom": "Dua Lipa",
+       "uri": "spotify:artist:6M2wZ9GZgrQXHCFfjv46we"
+      },
+      {
+       "nom": "Grand Theft Auto VI",
+       "uri": "spotify:artist:15o7qdDTBzs6xWRUYUtZc1"
+      }
+     ],
+     "ecoutes": 55691852,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c8b29eb380509bdaee35e15c"
     }
    ]
   },
@@ -2991,16 +3038,16 @@
     },
     {
      "rang": 5,
-     "titre": "Last Christmas",
-     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
+     "titre": "Music All Over Her Body",
+     "uri": "spotify:track:6oR9Lb8TWwZ60ybem3SHF8",
      "artistes": [
       {
-       "nom": "Wham!",
-       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
+       "nom": "Finn Askew",
+       "uri": "spotify:artist:0ZYv8jRFp5YAC29bfjaP9X"
       }
      ],
-     "ecoutes": 2570659322,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
+     "ecoutes": 43494722,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c548437152c8caf875ffec6b"
     },
     {
      "rang": 6,
@@ -3017,19 +3064,6 @@
     },
     {
      "rang": 7,
-     "titre": "Music All Over Her Body",
-     "uri": "spotify:track:6oR9Lb8TWwZ60ybem3SHF8",
-     "artistes": [
-      {
-       "nom": "Finn Askew",
-       "uri": "spotify:artist:0ZYv8jRFp5YAC29bfjaP9X"
-      }
-     ],
-     "ecoutes": 43494722,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c548437152c8caf875ffec6b"
-    },
-    {
-     "rang": 8,
      "titre": "the cure",
      "uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
      "artistes": [
@@ -3042,7 +3076,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048515cf234eeb7a2edf44bf64a46"
     },
     {
-     "rang": 9,
+     "rang": 8,
      "titre": "Great Expectation",
      "uri": "spotify:track:7ujApz6iFP3PmKIDGcaGbe",
      "artistes": [
@@ -3055,20 +3089,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b09eea420767969b6729962b"
     },
     {
-     "rang": 10,
-     "titre": "All I Want for Christmas Is You",
-     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
-     "artistes": [
-      {
-       "nom": "Mariah Carey",
-       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
-      }
-     ],
-     "ecoutes": 2842645208,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
-    },
-    {
-     "rang": 11,
+     "rang": 9,
      "titre": "My Body Isn't Ready",
      "uri": "spotify:track:79RJg6MqIJlBuedcMqB9F0",
      "artistes": [
@@ -3081,7 +3102,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485155615e9242bd96706c68a743"
     },
     {
-     "rang": 12,
+     "rang": 10,
      "titre": "stupid song",
      "uri": "spotify:track:49j6SvuvWfbEKZKzsHCdLJ",
      "artistes": [
@@ -3094,7 +3115,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048516949b83f85d782b21ce70583"
     },
     {
-     "rang": 13,
+     "rang": 11,
      "titre": "The End Of The World - From “Avengers: Doomsday”",
      "uri": "spotify:track:5TD9DWILo3k2FG7GmxyXML",
      "artistes": [
@@ -3107,7 +3128,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485130f4e9f1df826d5d2da6af34"
     },
     {
-     "rang": 14,
+     "rang": 12,
      "titre": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
      "uri": "spotify:track:0WEuqfPZ0VKCcvywq4BVEd",
      "artistes": [
@@ -3136,7 +3157,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5"
     },
     {
-     "rang": 15,
+     "rang": 13,
      "titre": "Mr. Brightside",
      "uri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
      "artistes": [
@@ -3149,17 +3170,43 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ccdddd46119a4ff53eaf1f5d"
     },
     {
-     "rang": 16,
-     "titre": "Snowman",
-     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
+     "rang": 14,
+     "titre": "Choosin' Texas",
+     "uri": "spotify:track:7scFxt9VhL4FJwuPSfRlfN",
      "artistes": [
       {
-       "nom": "Sia",
-       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
+       "nom": "Ella Langley",
+       "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8"
       }
      ],
-     "ecoutes": 1727003182,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
+     "ecoutes": 932211804,
+     "pochette": "https://i.scdn.co/image/ab67616d000048518606848da949bbaddf447d87"
+    },
+    {
+     "rang": 15,
+     "titre": "Do I Wanna Know?",
+     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
+     "artistes": [
+      {
+       "nom": "Arctic Monkeys",
+       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
+      }
+     ],
+     "ecoutes": 3297629652,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
+    },
+    {
+     "rang": 16,
+     "titre": "So Easy (To Fall In Love)",
+     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 1244928444,
+     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
     },
     {
      "rang": 17,
@@ -3176,101 +3223,6 @@
     },
     {
      "rang": 18,
-     "titre": "Choosin' Texas",
-     "uri": "spotify:track:7scFxt9VhL4FJwuPSfRlfN",
-     "artistes": [
-      {
-       "nom": "Ella Langley",
-       "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8"
-      }
-     ],
-     "ecoutes": 932211804,
-     "pochette": "https://i.scdn.co/image/ab67616d000048518606848da949bbaddf447d87"
-    },
-    {
-     "rang": 19,
-     "titre": "Rockin' Around The Christmas Tree",
-     "uri": "spotify:track:2EjXfH91m7f8HiJN1yQg97",
-     "artistes": [
-      {
-       "nom": "Brenda Lee",
-       "uri": "spotify:artist:4cPHsZM98sKzmV26wlwD2W"
-      }
-     ],
-     "ecoutes": 1794989499,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517845f74d6db14b400fa61cd3"
-    },
-    {
-     "rang": 20,
-     "titre": "Jingle Bell Rock",
-     "uri": "spotify:track:7vQbuQcyTflfCIOu3Uzzya",
-     "artistes": [
-      {
-       "nom": "Bobby Helms",
-       "uri": "spotify:artist:38EmEgXkgK51MT2tPY0EoC"
-      }
-     ],
-     "ecoutes": 1692834647,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fd56f3c7a294f5cfe51c7b17"
-    },
-    {
-     "rang": 21,
-     "titre": "Do I Wanna Know?",
-     "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
-     "artistes": [
-      {
-       "nom": "Arctic Monkeys",
-       "uri": "spotify:artist:7Ln80lUS6He07XvHI8qqHH"
-      }
-     ],
-     "ecoutes": 3297629652,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514ae1c4c5c45aabe565499163"
-    },
-    {
-     "rang": 22,
-     "titre": "So Easy (To Fall In Love)",
-     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
-     "artistes": [
-      {
-       "nom": "Olivia Dean",
-       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
-      }
-     ],
-     "ecoutes": 1244928444,
-     "pochette": "https://i.scdn.co/image/ab67616d000048519a336bfb6d40bbd90a507417"
-    },
-    {
-     "rang": 23,
-     "titre": "Fairytale of New York (feat. Kirsty MacColl)",
-     "uri": "spotify:track:3VTNVsTTu05dmTsVFrmGpK",
-     "artistes": [
-      {
-       "nom": "The Pogues",
-       "uri": "spotify:artist:2wzMOQwNT6ZvVB4amvhFAH"
-      },
-      {
-       "nom": "Kirsty MacColl",
-       "uri": "spotify:artist:6UlNIFEuWlBqb4TvlVCekq"
-      }
-     ],
-     "ecoutes": 612199494,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d78a4f4946cd9081bd6b57b5"
-    },
-    {
-     "rang": 24,
-     "titre": "Underneath the Tree",
-     "uri": "spotify:track:3nAp4IvdMPPWEH9uuXFFV5",
-     "artistes": [
-      {
-       "nom": "Kelly Clarkson",
-       "uri": "spotify:artist:3BmGtnKgCSGYIUhmivXKWX"
-      }
-     ],
-     "ecoutes": 1214544024,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851c87992b7588879f66d192905"
-    },
-    {
-     "rang": 25,
      "titre": "Shotta's.",
      "uri": "spotify:track:1ApUYfDejOBvrTnar2Wyf3",
      "artistes": [
@@ -3283,7 +3235,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851cc268ffcfdf387d7bfb56de3"
     },
     {
-     "rang": 26,
+     "rang": 19,
      "titre": "Raindance (feat. Tems)",
      "uri": "spotify:track:3oTuTpF1F3A7rEC6RKsMRz",
      "artistes": [
@@ -3300,20 +3252,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851fecaa7826bb0cbe139a8cb83"
     },
     {
-     "rang": 27,
-     "titre": "deja vu",
-     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
+     "rang": 20,
+     "titre": "Last Christmas",
+     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
      "artistes": [
       {
-       "nom": "Olivia Rodrigo",
-       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
+       "nom": "Wham!",
+       "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM"
       }
      ],
-     "ecoutes": 2561750585,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
+     "ecoutes": 2570659322,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f2d2adaa21ad616df6241e7d"
     },
     {
-     "rang": 28,
+     "rang": 21,
      "titre": "Willing and Able",
      "uri": "spotify:track:6pk6E0SZxILzfaAGFngxEs",
      "artistes": [
@@ -3326,59 +3278,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851d879855b819250d3d00a1a38"
     },
     {
-     "rang": 29,
-     "titre": "Santa Tell Me",
-     "uri": "spotify:track:0lizgQ7Qw35od7CYaoMBZb",
-     "artistes": [
-      {
-       "nom": "Ariana Grande",
-       "uri": "spotify:artist:66CXWjxzNUsdJxJ2JdwvnR"
-      }
-     ],
-     "ecoutes": 1734067549,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851a1db745e63940bc06985dea5"
-    },
-    {
-     "rang": 30,
-     "titre": "back to friends",
-     "uri": "spotify:track:7qjZnBKE73H4Oxkopwulqe",
-     "artistes": [
-      {
-       "nom": "sombr",
-       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
-      }
-     ],
-     "ecoutes": 2506081918,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
-    },
-    {
-     "rang": 31,
-     "titre": "Boston",
-     "uri": "spotify:track:2QihEF7BIfPCJjkB0c4Rrv",
-     "artistes": [
-      {
-       "nom": "STELLA LEFTY",
-       "uri": "spotify:artist:6hp2uD84OrQ3u3ukmTjLz2"
-      }
-     ],
-     "ecoutes": 337041823,
-     "pochette": "https://i.scdn.co/image/ab67616d000048517b6c2112750367e20464b6b7"
-    },
-    {
-     "rang": 32,
-     "titre": "It's the Most Wonderful Time of the Year",
-     "uri": "spotify:track:5hslUAKq9I9CG2bAulFkHN",
-     "artistes": [
-      {
-       "nom": "Andy Williams",
-       "uri": "spotify:artist:4sj6D0zlMOl25nprDJBiU9"
-      }
-     ],
-     "ecoutes": 1371672528,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851bc5b8079eaec602335cc6e5d"
-    },
-    {
-     "rang": 33,
+     "rang": 22,
      "titre": "Homewrecker",
      "uri": "spotify:track:7tICCrK3CcyRFKza7yrR0z",
      "artistes": [
@@ -3391,7 +3291,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048519a8d41dca4c7d0ef23d76dd7"
     },
     {
-     "rang": 34,
+     "rang": 23,
      "titre": "Die On This Hill",
      "uri": "spotify:track:7gkZNvBHfI30qG7hA0eopT",
      "artistes": [
@@ -3404,7 +3304,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851b09eea420767969b6729962b"
     },
     {
-     "rang": 35,
+     "rang": 24,
+     "titre": "back to friends",
+     "uri": "spotify:track:7qjZnBKE73H4Oxkopwulqe",
+     "artistes": [
+      {
+       "nom": "sombr",
+       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
+      }
+     ],
+     "ecoutes": 2506081918,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
+    },
+    {
+     "rang": 25,
      "titre": "Ain't In LA",
      "uri": "spotify:track:6U9VpmP3dEinuezxCJ2Zg9",
      "artistes": [
@@ -3417,20 +3330,33 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
     },
     {
-     "rang": 36,
-     "titre": "Feliz Navidad",
-     "uri": "spotify:track:0oPdaY4dXtc3ZsaG17V972",
+     "rang": 26,
+     "titre": "deja vu",
+     "uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
      "artistes": [
       {
-       "nom": "José Feliciano",
-       "uri": "spotify:artist:7K78lVZ8XzkjfRSI7570FF"
+       "nom": "Olivia Rodrigo",
+       "uri": "spotify:artist:1McMsnEElThX1knmY4oliG"
       }
      ],
-     "ecoutes": 1144146527,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ddf52275ffabcc1151c65cae"
+     "ecoutes": 2561750585,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a91c10fe9472d9bd89802e5a"
     },
     {
-     "rang": 37,
+     "rang": 27,
+     "titre": "Boston",
+     "uri": "spotify:track:2QihEF7BIfPCJjkB0c4Rrv",
+     "artistes": [
+      {
+       "nom": "STELLA LEFTY",
+       "uri": "spotify:artist:6hp2uD84OrQ3u3ukmTjLz2"
+      }
+     ],
+     "ecoutes": 337041823,
+     "pochette": "https://i.scdn.co/image/ab67616d000048517b6c2112750367e20464b6b7"
+    },
+    {
+     "rang": 28,
      "titre": "Iris",
      "uri": "spotify:track:6Qyc6fS4DsZjB2mRW9DsQs",
      "artistes": [
@@ -3443,7 +3369,20 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851eda9478c39a21e1cdc6609ca"
     },
     {
-     "rang": 38,
+     "rang": 29,
+     "titre": "Run Away With Me",
+     "uri": "spotify:track:7xGfFoTpQ2E7fRF5lN10tr",
+     "artistes": [
+      {
+       "nom": "Carly Rae Jepsen",
+       "uri": "spotify:artist:6sFIWsNpZYqfjUpaCgueju"
+      }
+     ],
+     "ecoutes": 239232799,
+     "pochette": "https://i.scdn.co/image/ab67616d000048515618ee6467c0becf0dd23d68"
+    },
+    {
+     "rang": 30,
      "titre": "Ordinary",
      "uri": "spotify:track:2RkZ5LkEzeHGRsmDqKwmaJ",
      "artistes": [
@@ -3456,59 +3395,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048518d18d73bbfc8985d52865edf"
     },
     {
-     "rang": 39,
-     "titre": "Run Away With Me",
-     "uri": "spotify:track:0Jirkb7LGNWyVhKOsKFdZ2",
-     "artistes": [
-      {
-       "nom": "Carly Rae Jepsen",
-       "uri": "spotify:artist:6sFIWsNpZYqfjUpaCgueju"
-      }
-     ],
-     "ecoutes": 239232799,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851554f127136aa7945ce442617"
-    },
-    {
-     "rang": 40,
-     "titre": "Step Into Christmas - Remastered 1995",
-     "uri": "spotify:track:6sBWmE23q6xQHlnEZ8jYPT",
-     "artistes": [
-      {
-       "nom": "Elton John",
-       "uri": "spotify:artist:3PhoLpVuITZKcymswpck5b"
-      }
-     ],
-     "ecoutes": 506258649,
-     "pochette": "https://i.scdn.co/image/ab67616d000048514d005d6881d80313c1127580"
-    },
-    {
-     "rang": 41,
-     "titre": "Sleigh Ride",
-     "uri": "spotify:track:7fUYUcWy853HS8YJn0b3Sr",
-     "artistes": [
-      {
-       "nom": "The Ronettes",
-       "uri": "spotify:artist:7CyeXFnOrfC1N6z4naIpgo"
-      }
-     ],
-     "ecoutes": 963311062,
-     "pochette": "https://i.scdn.co/image/ab67616d000048511f0d5a8ff630fd5944c3936d"
-    },
-    {
-     "rang": 42,
-     "titre": "Merry Christmas Everyone",
-     "uri": "spotify:track:2TE4xW3ImvpltVU0cPcKUn",
-     "artistes": [
-      {
-       "nom": "Shakin' Stevens",
-       "uri": "spotify:artist:0wi4yTYlGtEnbGo4ltZTib"
-      }
-     ],
-     "ecoutes": 736136578,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851d962f3b4235f8c6429a829fb"
-    },
-    {
-     "rang": 43,
+     "rang": 31,
      "titre": "iloveitiloveitiloveit",
      "uri": "spotify:track:4ek0oGBCJal4Gxz8zEnMjn",
      "artistes": [
@@ -3521,7 +3408,50 @@
      "pochette": "https://i.scdn.co/image/ab67616d00004851c87a43601aa7a2f54c41a73c"
     },
     {
-     "rang": 44,
+     "rang": 32,
+     "titre": "Nicole Kidman",
+     "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
+     "artistes": [
+      {
+       "nom": "ADÉLA",
+       "uri": "spotify:artist:2qanRMyA5bNuTvz1dK45OP"
+      }
+     ],
+     "ecoutes": 409517938,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
+    },
+    {
+     "rang": 33,
+     "titre": "All I Want for Christmas Is You",
+     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
+     "artistes": [
+      {
+       "nom": "Mariah Carey",
+       "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ"
+      }
+     ],
+     "ecoutes": 2842645208,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c0862332847213b151ffab31"
+    },
+    {
+     "rang": 34,
+     "titre": "Beauty And A Beat",
+     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
+     "artistes": [
+      {
+       "nom": "Justin Bieber",
+       "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s"
+      },
+      {
+       "nom": "Nicki Minaj",
+       "uri": "spotify:artist:0hCNtLu0JehylgoiP8L4Gh"
+      }
+     ],
+     "ecoutes": 2566699596,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851f1d02a6cec967f8b6b78f76e"
+    },
+    {
+     "rang": 35,
      "titre": "Just Give Me a Reason (feat. Nate Ruess)",
      "uri": "spotify:track:1mKXFLRA179hdOWQBwUk9e",
      "artistes": [
@@ -3538,20 +3468,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d0000485124a1ac503b55e6eef9a7bb8c"
     },
     {
-     "rang": 45,
-     "titre": "Nicole Kidman",
-     "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
-     "artistes": [
-      {
-       "nom": "ADÉLA",
-       "uri": "spotify:artist:2qanRMyA5bNuTvz1dK45OP"
-      }
-     ],
-     "ecoutes": 409517938,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851ac9d5d5263e9f03802d6864c"
-    },
-    {
-     "rang": 46,
+     "rang": 36,
      "titre": "Earrings",
      "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
      "artistes": [
@@ -3564,20 +3481,7 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048512c1f34ecc1929fb59908aad1"
     },
     {
-     "rang": 47,
-     "titre": "Dreams - 2004 Remaster",
-     "uri": "spotify:track:0ofHAoxe9vBkTCp2UQIavz",
-     "artistes": [
-      {
-       "nom": "Fleetwood Mac",
-       "uri": "spotify:artist:08GQAI4eElDnROBrJRGE0X"
-      }
-     ],
-     "ecoutes": 3087911563,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851e52a59a28efa4773dd2bfe1b"
-    },
-    {
-     "rang": 48,
+     "rang": 37,
      "titre": "bloodstream",
      "uri": "spotify:track:2oWFJJW9d1bIra3zHjR6GO",
      "artistes": [
@@ -3590,260 +3494,251 @@
      "pochette": "https://i.scdn.co/image/ab67616d000048519c031feeff1647deb7577309"
     },
     {
-     "rang": 49,
-     "titre": "Let It Snow! Let It Snow! Let It Snow!",
-     "uri": "spotify:track:2uFaJJtFpPDc5Pa95XzTvg",
+     "rang": 38,
+     "titre": "12 to 12",
+     "uri": "spotify:track:05od2qm2MTSKCHxy1GBp5W",
      "artistes": [
       {
-       "nom": "Dean Martin",
-       "uri": "spotify:artist:49e4v89VmlDcFCMyDv9wQ9"
+       "nom": "sombr",
+       "uri": "spotify:artist:4G9NDjRyZFDlJKMRL8hx3S"
       }
      ],
-     "ecoutes": 1157301490,
-     "pochette": "https://i.scdn.co/image/ab67616d000048516d88028a85c771f37374c8ea"
+     "ecoutes": 932928035,
+     "pochette": "https://i.scdn.co/image/ab67616d000048514229702de91cb3d3a4383302"
+    },
+    {
+     "rang": 39,
+     "titre": "WHERE IS MY HUSBAND!",
+     "uri": "spotify:track:7eYzn1CuiJK6VvUhf8zA6k",
+     "artistes": [
+      {
+       "nom": "RAYE",
+       "uri": "spotify:artist:5KKpBU5eC2tJDzf0wmlRp2"
+      }
+     ],
+     "ecoutes": 1181372764,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485197c0928704e5a2bd8d4c5b90"
+    },
+    {
+     "rang": 40,
+     "titre": "Sweater Weather",
+     "uri": "spotify:track:0cQVqPuHQP4KEwc7ZUQmj6",
+     "artistes": [
+      {
+       "nom": "The Neighbourhood",
+       "uri": "spotify:artist:77SW9BnxLY8rJ0RciFqkHh"
+      }
+     ],
+     "ecoutes": 5133053832,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c91ed3bc3c8d484f532fab2f"
+    },
+    {
+     "rang": 41,
+     "titre": "Dreams - 2004 Remaster",
+     "uri": "spotify:track:0ofHAoxe9vBkTCp2UQIavz",
+     "artistes": [
+      {
+       "nom": "Fleetwood Mac",
+       "uri": "spotify:artist:08GQAI4eElDnROBrJRGE0X"
+      }
+     ],
+     "ecoutes": 3087911563,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851e52a59a28efa4773dd2bfe1b"
+    },
+    {
+     "rang": 42,
+     "titre": "Nice To Each Other",
+     "uri": "spotify:track:7gKxCvTDWwV9wBhdeBbr3l",
+     "artistes": [
+      {
+       "nom": "Olivia Dean",
+       "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+      }
+     ],
+     "ecoutes": 663142164,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a9e75099d7065c71cc7ede72"
+    },
+    {
+     "rang": 43,
+     "titre": "Snowman",
+     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
+     "artistes": [
+      {
+       "nom": "Sia",
+       "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN"
+      }
+     ],
+     "ecoutes": 1727003182,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851a75e532b61dac3ddafd022ef"
+    },
+    {
+     "rang": 44,
+     "titre": "Love Me Not",
+     "uri": "spotify:track:4WFgvKVfEhb3IUAFGrutTR",
+     "artistes": [
+      {
+       "nom": "Ravyn Lenae",
+       "uri": "spotify:artist:5RTLRtXjbXI2lSXc6jxlAz"
+      }
+     ],
+     "ecoutes": 1702143167,
+     "pochette": "https://i.scdn.co/image/ab67616d000048510e62daaea2c7b94053e1c142"
+    },
+    {
+     "rang": 45,
+     "titre": "Lush Life",
+     "uri": "spotify:track:2kvgmr5CFhSvleQqTjB3eP",
+     "artistes": [
+      {
+       "nom": "Zara Larsson",
+       "uri": "spotify:artist:1Xylc3o4UrD53lo9CvFvVg"
+      }
+     ],
+     "ecoutes": 2746454255,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851262de76c691f87a957de5692"
+    },
+    {
+     "rang": 46,
+     "titre": "No Scrubs",
+     "uri": "spotify:track:1KGi9sZVMeszgZOWivFpxs",
+     "artistes": [
+      {
+       "nom": "TLC",
+       "uri": "spotify:artist:0TImkz4nPqjegtVSMZnMRq"
+      }
+     ],
+     "ecoutes": 1854527440,
+     "pochette": "https://i.scdn.co/image/ab67616d0000485161ffafd5e31a37336531cf95"
+    },
+    {
+     "rang": 47,
+     "titre": "Orbiter",
+     "uri": "spotify:track:77fL8ATR0dpUDLI0XLmDBV",
+     "artistes": [
+      {
+       "nom": "Noah Kahan",
+       "uri": "spotify:artist:2RQXRUsr4IW1f3mKyKsy4B"
+      }
+     ],
+     "ecoutes": 304946849,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851c39789e2dbdad5af5736e07a"
+    },
+    {
+     "rang": 48,
+     "titre": "Everywhere - 2017 Remaster",
+     "uri": "spotify:track:254bXAqt3zP6P50BdQvEsq",
+     "artistes": [
+      {
+       "nom": "Fleetwood Mac",
+       "uri": "spotify:artist:08GQAI4eElDnROBrJRGE0X"
+      }
+     ],
+     "ecoutes": 1634706242,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851aaba065944cd82a6f15c86b6"
+    },
+    {
+     "rang": 49,
+     "titre": "Linger - Remastered 2026",
+     "uri": "spotify:track:1WYrTfvKjQYaYfVziGG1ET",
+     "artistes": [
+      {
+       "nom": "The Cranberries",
+       "uri": "spotify:artist:7t0rwkOPGlDPEhaOcVtOt9"
+      }
+     ],
+     "ecoutes": 1594760441,
+     "pochette": "https://i.scdn.co/image/ab67616d00004851753dbf92830094154a21b193"
     },
     {
      "rang": 50,
-     "titre": "Christmas (Baby Please Come Home)",
-     "uri": "spotify:track:2ggxtMt8Y6kFkoJonQ1gSO",
+     "titre": "Sign of the Times",
+     "uri": "spotify:track:5Ohxk2dO5COHF1krpoPigN",
      "artistes": [
       {
-       "nom": "Darlene Love",
-       "uri": "spotify:artist:391oLRVmoTkumiN79HkTWu"
+       "nom": "Harry Styles",
+       "uri": "spotify:artist:6KImCVD70vtIoJWnq6nGn3"
       }
      ],
-     "ecoutes": 659671312,
-     "pochette": "https://i.scdn.co/image/ab67616d00004851fd7a4fa3bc9f9ce069a647f4"
+     "ecoutes": 2635547023,
+     "pochette": "https://i.scdn.co/image/ab67616d000048513f8b8a9c71b2bd2f3019940b"
     }
    ]
   }
  ],
  "artistes": [
   {
-   "nom": "Mariah Carey",
-   "uri": "spotify:artist:4iHNK0tOyZPYnBU7nGAgpQ",
-   "auditeurs": 109201205,
-   "abonnes": 13705532,
-   "rang_mondial": 6,
+   "nom": "Justin Bieber",
+   "uri": "spotify:artist:1uNFoZAHBGtllmzznpCI3s",
+   "auditeurs": 126037669,
+   "abonnes": 99164122,
+   "rang_mondial": 1,
    "villes": [
+    {
+     "ville": "São Paulo",
+     "pays": "BR",
+     "auditeurs": 1634700
+    },
     {
      "ville": "London",
      "pays": "GB",
-     "auditeurs": 1540071
+     "auditeurs": 1432316
     },
     {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 1143366
-    },
-    {
-     "ville": "Mexico City",
-     "pays": "MX",
-     "auditeurs": 977439
+     "ville": "Quezon City",
+     "pays": "PH",
+     "auditeurs": 1313483
     }
    ],
    "top": [
     {
-     "titre": "All I Want for Christmas Is You",
-     "uri": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
-     "ecoutes": 2842645208
+     "titre": "Beauty And A Beat",
+     "uri": "spotify:track:6QFCMUUq1T2Vf5sFUXcuQ7",
+     "ecoutes": 2537458468
     },
     {
-     "titre": "Christmas (Baby Please Come Home)",
-     "uri": "spotify:track:3PIDciSFdrQxSQSihim3hN",
-     "ecoutes": 480338910
+     "titre": "Mistletoe",
+     "uri": "spotify:track:7xapw9Oy21WpfEcib2ErSA",
+     "ecoutes": 1162959729
     },
     {
-     "titre": "Obsessed",
-     "uri": "spotify:track:3IcIIZMMS7UArJJPtEHXG8",
-     "ecoutes": 1044031721
+     "titre": "DAISIES",
+     "uri": "spotify:track:5BZsQlgw21vDOAjoqkNgKb",
+     "ecoutes": 1108340409
     },
     {
-     "titre": "Santa Claus Is Comin' to Town",
-     "uri": "spotify:track:1f2lkuLldqRzvaFjJdjGXX",
-     "ecoutes": 150765984
+     "titre": "Confident",
+     "uri": "spotify:track:3JsydWaf2Ev4ehaLUjj3SY",
+     "ecoutes": 1508990883
     },
     {
-     "titre": "Oh Santa! (feat. Ariana Grande & Jennifer Hudson)",
-     "uri": "spotify:track:2VkuxjlbnbaBiWYpdBGVol",
-     "ecoutes": 154211715
+     "titre": "Love Yourself",
+     "uri": "spotify:track:50kpGaPAhYJ3sGmk6vplg0",
+     "ecoutes": 3460990229
     },
     {
-     "titre": "All I Want For Christmas Is You (SuperFestive!) Duet with Mariah Carey",
-     "uri": "spotify:track:1IUtgwxLYzDVd41EgbKUjX",
-     "ecoutes": 158888657
+     "titre": "Sorry",
+     "uri": "spotify:track:09CtPGIpYB4BrO8qb1RGsF",
+     "ecoutes": 3175280627
     },
     {
-     "titre": "We Belong Together",
-     "uri": "spotify:track:3LmvfNUQtglbTrydsdIqFU",
-     "ecoutes": 1018516110
+     "titre": "Baby",
+     "uri": "spotify:track:6epn3r7S14KUqlReYr77hA",
+     "ecoutes": 1881509331
     },
     {
-     "titre": "O Holy Night",
-     "uri": "spotify:track:3B7FO3kJ5kv3mX7yiaB7sT",
-     "ecoutes": 183815458
+     "titre": "STAY (with Justin Bieber)",
+     "uri": "spotify:track:567e29TDzLwZwfDuEpGTwo",
+     "ecoutes": 4167654946
     },
     {
-     "titre": "Fantasy",
-     "uri": "spotify:track:6xkryXuiZU360Lngd4sx13",
-     "ecoutes": 678451933
+     "titre": "Ghost",
+     "uri": "spotify:track:6I3mqTwhRpn34SLVafSH7G",
+     "ecoutes": 2456075422
     },
     {
-     "titre": "I Know What You Want (feat. Flipmode Squad)",
-     "uri": "spotify:track:0YImOCkIJ2PWhCXaURCZnY",
-     "ecoutes": 549041211
-    }
-   ]
-  },
-  {
-   "nom": "Sia",
-   "uri": "spotify:artist:5WUlDfRSoLAfcVSX1WnrxN",
-   "auditeurs": 104010190,
-   "abonnes": 32671824,
-   "rang_mondial": 7,
-   "villes": [
-    {
-     "ville": "London",
-     "pays": "GB",
-     "auditeurs": 1278685
-    },
-    {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 1030099
-    },
-    {
-     "ville": "Mexico City",
-     "pays": "MX",
-     "auditeurs": 1016113
-    }
-   ],
-   "top": [
-    {
-     "titre": "Snowman",
-     "uri": "spotify:track:7uoFMmxln0GPXQ0AcCBXRq",
-     "ecoutes": 1727003182
-    },
-    {
-     "titre": "Titanium (feat. Sia)",
-     "uri": "spotify:track:0lHAMNU8RGiIObScrsRgmP",
-     "ecoutes": 2539156313
-    },
-    {
-     "titre": "Santa's Coming for Us",
-     "uri": "spotify:track:1N1ZpYUJc9fwrqk53FGgWv",
-     "ecoutes": 360662904
-    },
-    {
-     "titre": "Unstoppable",
-     "uri": "spotify:track:1yvMUkIOTeUNtNWlWRgANS",
-     "ecoutes": 2127993707
-    },
-    {
-     "titre": "Cheap Thrills (feat. Sean Paul)",
-     "uri": "spotify:track:2ONIJ40u0Attbm3miIIpNO",
-     "ecoutes": 1168584284
-    },
-    {
-     "titre": "Candy Cane Lane",
-     "uri": "spotify:track:4KevTcBXEIYxXVyPE78XXm",
-     "ecoutes": 147591232
-    },
-    {
-     "titre": "Dusk Till Dawn (feat. Sia) - Radio Edit",
-     "uri": "spotify:track:3e7sxremeOE3wTySiOhGiP",
-     "ecoutes": 2357833417
-    },
-    {
-     "titre": "Chandelier",
-     "uri": "spotify:track:2s1sdSqGcKxpPr5lCl7jAV",
-     "ecoutes": 2423333360
-    },
-    {
-     "titre": "Wild Ones (feat. Sia)",
-     "uri": "spotify:track:1NpW5kyvO4XrNJ3rnfcNy3",
-     "ecoutes": 1361926791
-    },
-    {
-     "titre": "Elastic Heart",
-     "uri": "spotify:track:5S9lfZu1YF8xKkgSsqL2Bd",
-     "ecoutes": 1376257405
-    }
-   ]
-  },
-  {
-   "nom": "Wham!",
-   "uri": "spotify:artist:5lpH0xAS4fVfLkACg9DAuM",
-   "auditeurs": 88284810,
-   "abonnes": 3598545,
-   "rang_mondial": 15,
-   "villes": [
-    {
-     "ville": "London",
-     "pays": "GB",
-     "auditeurs": 1442571
-    },
-    {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 885459
-    },
-    {
-     "ville": "Mexico City",
-     "pays": "MX",
-     "auditeurs": 793124
-    }
-   ],
-   "top": [
-    {
-     "titre": "Last Christmas",
-     "uri": "spotify:track:2FRnf9qhLbvw8fu4IBXx78",
-     "ecoutes": 2570659322
-    },
-    {
-     "titre": "Last Christmas - Single Version",
-     "uri": "spotify:track:5Qicor4jFNgZQxSf6UxEzw",
-     "ecoutes": 66930837
-    },
-    {
-     "titre": "Wake Me Up Before You Go-Go",
-     "uri": "spotify:track:0ikz6tENMONtK6qGkOrU3c",
-     "ecoutes": 1340046012
-    },
-    {
-     "titre": "Last Christmas - Pudding Mix",
-     "uri": "spotify:track:73OZT1XgLleDwperqGjWH4",
-     "ecoutes": 51380308
-    },
-    {
-     "titre": "Everything She Wants",
-     "uri": "spotify:track:5hXEcqQhEjfZdbIZLO8mf2",
-     "ecoutes": 225408416
-    },
-    {
-     "titre": "Everything She Wants",
-     "uri": "spotify:track:4GSIXi1NcsvfWQtZXyPYfy",
-     "ecoutes": 10155609
-    },
-    {
-     "titre": "Club Tropicana",
-     "uri": "spotify:track:6tASfEUyB7lE2r6DLzURji",
-     "ecoutes": 164662717
-    },
-    {
-     "titre": "Everything She Wants - Remix",
-     "uri": "spotify:track:54ujCgwE4qTm8iRFmw0S5j",
-     "ecoutes": 37389574
-    },
-    {
-     "titre": "Freedom",
-     "uri": "spotify:track:0PhU6i6Kei6x0CH3jocvA3",
-     "ecoutes": 75144806
-    },
-    {
-     "titre": "Last Christmas - Live at Wembley Arena, December 2006",
-     "uri": "spotify:track:6jC6X8c6lF1RBiyX2NrKy2",
-     "ecoutes": 2457958
+     "titre": "Eenie Meenie - Radio Version",
+     "uri": "spotify:track:4Yaw2PmyOETOnEM3TCf98I",
+     "ecoutes": 1314416770
     }
    ]
   },
@@ -3926,152 +3821,76 @@
   {
    "nom": "KAROL G",
    "uri": "spotify:artist:790FomKkXshlbRYZFtlgla",
-   "auditeurs": 72947078,
-   "abonnes": 69574289,
-   "rang_mondial": 30,
+   "auditeurs": 72540954,
+   "abonnes": 69175474,
+   "rang_mondial": 28,
    "villes": [
     {
      "ville": "Mexico City",
      "pays": "MX",
-     "auditeurs": 3675832
+     "auditeurs": 3530987
     },
     {
      "ville": "Bogotá",
      "pays": "CO",
-     "auditeurs": 2400680
+     "auditeurs": 2366558
     },
     {
      "ville": "Santiago",
      "pays": "CL",
-     "auditeurs": 2344312
+     "auditeurs": 2344746
     }
    ],
    "top": [
     {
      "titre": "BbY WOW",
      "uri": "spotify:track:3h5T5JypYU7huFiVYhv1dr",
-     "ecoutes": 663349964
+     "ecoutes": 617603468
     },
     {
      "titre": "Si Antes Te Hubiera Conocido",
      "uri": "spotify:track:73scB4Q4fcOmnsBVZPmk32",
-     "ecoutes": 2058357967
+     "ecoutes": 2043605365
     },
     {
      "titre": "Coleccionando Heridas",
      "uri": "spotify:track:3ddJ8Vbc5tYPxq5zKRVke6",
-     "ecoutes": 439078124
+     "ecoutes": 430045652
     },
     {
      "titre": "PROVENZA",
      "uri": "spotify:track:3HqcNJdZ2seoGxhn0wVNDK",
-     "ecoutes": 1864317952
+     "ecoutes": 1858492043
     },
     {
      "titre": "China",
      "uri": "spotify:track:0KkIkfsLEJbrcIhYsCL7L5",
-     "ecoutes": 1500953459
-    },
-    {
-     "titre": "TQG",
-     "uri": "spotify:track:0DWdj2oZMBFSzRsi2Cvfzf",
-     "ecoutes": 1604191851
-    },
-    {
-     "titre": "AMARGURA",
-     "uri": "spotify:track:505v13epFXodT9fVAJ6h8k",
-     "ecoutes": 1311372291
+     "ecoutes": 1493927025
     },
     {
      "titre": "MATADORA",
      "uri": "spotify:track:04d5HlcQX6zH5MMqffXOon",
-     "ecoutes": 120927585
+     "ecoutes": 115701758
+    },
+    {
+     "titre": "TQG",
+     "uri": "spotify:track:0DWdj2oZMBFSzRsi2Cvfzf",
+     "ecoutes": 1598796379
+    },
+    {
+     "titre": "AMARGURA",
+     "uri": "spotify:track:505v13epFXodT9fVAJ6h8k",
+     "ecoutes": 1305680625
+    },
+    {
+     "titre": "Ahí",
+     "uri": "spotify:track:6DoUDG1GJrJf6eGQLUBBnm",
+     "ecoutes": 86079338
     },
     {
      "titre": "LATINA FOREVA",
      "uri": "spotify:track:2KrQbq3aqGOFGnkTKnN2XA",
-     "ecoutes": 379229030
-    },
-    {
-     "titre": "QLONA",
-     "uri": "spotify:track:5RqSsdzTNPX1uzkmlHCFvK",
-     "ecoutes": 1535341293
-    }
-   ]
-  },
-  {
-   "nom": "Olivia Dean",
-   "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW",
-   "auditeurs": 63729892,
-   "abonnes": 6014571,
-   "rang_mondial": 46,
-   "villes": [
-    {
-     "ville": "London",
-     "pays": "GB",
-     "auditeurs": 1462607
-    },
-    {
-     "ville": "Sydney",
-     "pays": "AU",
-     "auditeurs": 1181766
-    },
-    {
-     "ville": "Melbourne",
-     "pays": "AU",
-     "auditeurs": 977425
-    }
-   ],
-   "top": [
-    {
-     "titre": "Man I Need",
-     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
-     "ecoutes": 1664922230
-    },
-    {
-     "titre": "So Easy (To Fall In Love)",
-     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
-     "ecoutes": 1244928444
-    },
-    {
-     "titre": "Rein Me In (with Olivia Dean)",
-     "uri": "spotify:track:0MUXBhPUDF8or0kfQ0EHwV",
-     "ecoutes": 627660280
-    },
-    {
-     "titre": "The Christmas Song",
-     "uri": "spotify:track:4WRb5qAPnvMbUIrnjLaggC",
-     "ecoutes": 54952799
-    },
-    {
-     "titre": "A Couple Minutes",
-     "uri": "spotify:track:312z6PZ8wwREck8613PkJk",
-     "ecoutes": 491123585
-    },
-    {
-     "titre": "Nice To Each Other",
-     "uri": "spotify:track:7gKxCvTDWwV9wBhdeBbr3l",
-     "ecoutes": 663142164
-    },
-    {
-     "titre": "The Hardest Part",
-     "uri": "spotify:track:3cPoiK69oQ1SdbB2j2ulGm",
-     "ecoutes": 509290132
-    },
-    {
-     "titre": "Dive",
-     "uri": "spotify:track:36vmaZyO0iAE6FZ7287fg2",
-     "ecoutes": 583653402
-    },
-    {
-     "titre": "Baby Steps",
-     "uri": "spotify:track:5SruEBX3KpgpDvEcIuN53P",
-     "ecoutes": 347165292
-    },
-    {
-     "titre": "Let Alone The One You Love",
-     "uri": "spotify:track:3Vd4fHzwS6pBS3muymjiDi",
-     "ecoutes": 333017380
+     "ecoutes": 373655272
     }
    ]
   },
@@ -4152,78 +3971,78 @@
    ]
   },
   {
-   "nom": "Don Toliver",
-   "uri": "spotify:artist:4Gso3d4CscCijv0lmajZWs",
-   "auditeurs": 51658404,
-   "abonnes": 10639947,
-   "rang_mondial": 69,
+   "nom": "Olivia Dean",
+   "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW",
+   "auditeurs": 57083799,
+   "abonnes": 5894965,
+   "rang_mondial": 51,
    "villes": [
-    {
-     "ville": "New York City",
-     "pays": "US",
-     "auditeurs": 789969
-    },
-    {
-     "ville": "Los Angeles",
-     "pays": "US",
-     "auditeurs": 749793
-    },
     {
      "ville": "London",
      "pays": "GB",
-     "auditeurs": 722761
+     "auditeurs": 1395655
+    },
+    {
+     "ville": "Sydney",
+     "pays": "AU",
+     "auditeurs": 1098579
+    },
+    {
+     "ville": "Melbourne",
+     "pays": "AU",
+     "auditeurs": 884931
     }
    ],
    "top": [
     {
-     "titre": "VOGUE (feat. Tame Impala & FKA Twigs)",
-     "uri": "spotify:track:0KZi2EIPlUGzm75Mcp9MGo",
-     "ecoutes": 34806554
+     "titre": "Man I Need",
+     "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX",
+     "ecoutes": 1637107092
     },
     {
-     "titre": "No Pole",
-     "uri": "spotify:track:0eaVIYo2zeOaGJeqZ5TwYz",
-     "ecoutes": 1111399038
+     "titre": "So Easy (To Fall In Love)",
+     "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397",
+     "ecoutes": 1221207007
     },
     {
-     "titre": "E85",
-     "uri": "spotify:track:3B4cjvGlPvyBLNG3AzEgkZ",
-     "ecoutes": 433551852
+     "titre": "Rein Me In (with Olivia Dean)",
+     "uri": "spotify:track:0MUXBhPUDF8or0kfQ0EHwV",
+     "ecoutes": 611444194
     },
     {
-     "titre": "Party With The Boys",
-     "uri": "spotify:track:2NnVx5oq7NJTn1ofKYxfvW",
-     "ecoutes": 32278769
+     "titre": "A Couple Minutes",
+     "uri": "spotify:track:312z6PZ8wwREck8613PkJk",
+     "ecoutes": 478928631
     },
     {
-     "titre": "Secondhand (feat. Rema)",
-     "uri": "spotify:track:4Z5KKoBGxpJo8YbDcGQXd5",
-     "ecoutes": 231227371
+     "titre": "Nice To Each Other",
+     "uri": "spotify:track:7gKxCvTDWwV9wBhdeBbr3l",
+     "ecoutes": 653285483
     },
     {
-     "titre": "MSG (feat. SZA)",
-     "uri": "spotify:track:2CFsjQ7l5naH1TDFchGMgy",
-     "ecoutes": 16177979
+     "titre": "The Hardest Part",
+     "uri": "spotify:track:3cPoiK69oQ1SdbB2j2ulGm",
+     "ecoutes": 502589706
     },
     {
-     "titre": "$100,000,000",
-     "uri": "spotify:track:2dOVZMi5IdroToRUyyJFjl",
-     "ecoutes": 15330588
+     "titre": "Dive",
+     "uri": "spotify:track:36vmaZyO0iAE6FZ7287fg2",
+     "ecoutes": 578073859
     },
     {
-     "titre": "CENTERSTAGE (feat. Roy Blair)",
-     "uri": "spotify:track:2i5lgqIvDL1zbt4csn7QLB",
-     "ecoutes": 14932726
+     "titre": "Baby Steps",
+     "uri": "spotify:track:5SruEBX3KpgpDvEcIuN53P",
+     "ecoutes": 341954930
     },
     {
-     "titre": "Solar Eclipse (feat. Don Toliver)",
-     "uri": "spotify:track:4IAWZw00ZI9DLKDjesx86u",
-     "ecoutes": 64013946
+     "titre": "Let Alone The One You Love",
+     "uri": "spotify:track:3Vd4fHzwS6pBS3muymjiDi",
+     "ecoutes": 327419191
     },
     {
-     "titre": "DONCHELLA",
-     "uri": "spotify:track:13fUM5NlTCRV5qjZpVsjBC",
-     "ecoutes": 13044468
+     "titre": "The Christmas Song",
+     "uri": "spotify:track:4WRb5qAPnvMbUIrnjLaggC",
+     "ecoutes": 35847730
     }
    ]
   },
@@ -4456,78 +4275,154 @@
    ]
   },
   {
+   "nom": "ADÉLA",
+   "uri": "spotify:artist:2qanRMyA5bNuTvz1dK45OP",
+   "auditeurs": 41386801,
+   "abonnes": 2207974,
+   "rang_mondial": 134,
+   "villes": [
+    {
+     "ville": "Quezon City",
+     "pays": "PH",
+     "auditeurs": 600851
+    },
+    {
+     "ville": "London",
+     "pays": "GB",
+     "auditeurs": 493910
+    },
+    {
+     "ville": "Sydney",
+     "pays": "AU",
+     "auditeurs": 473525
+    }
+   ],
+   "top": [
+    {
+     "titre": "Nicole Kidman",
+     "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J",
+     "ecoutes": 409517938
+    },
+    {
+     "titre": "Ain't In LA",
+     "uri": "spotify:track:6U9VpmP3dEinuezxCJ2Zg9",
+     "ecoutes": 460730166
+    },
+    {
+     "titre": "Superscar",
+     "uri": "spotify:track:1UymCJrYWtsFFg70YUvh6K",
+     "ecoutes": 122533858
+    },
+    {
+     "titre": "KGB",
+     "uri": "spotify:track:3eXYltBvZSCOs6fM1La6ho",
+     "ecoutes": 75550666
+    },
+    {
+     "titre": "Red Bottoms",
+     "uri": "spotify:track:0PE0oNY68UvONzSEWZtRK4",
+     "ecoutes": 57706158
+    },
+    {
+     "titre": "I'm The Man",
+     "uri": "spotify:track:3XcBnNDlch48NLxfPTl4ju",
+     "ecoutes": 37126361
+    },
+    {
+     "titre": "Boys",
+     "uri": "spotify:track:5QHdBMFvD4ow4ePzZRNZQB",
+     "ecoutes": 33233778
+    },
+    {
+     "titre": "Marijuana",
+     "uri": "spotify:track:3PtGzlgwAUUDm9k6wMxSx3",
+     "ecoutes": 22583702
+    },
+    {
+     "titre": "Fantasize",
+     "uri": "spotify:track:4aEUKbIJk6NL95J2AEpilr",
+     "ecoutes": 21331209
+    },
+    {
+     "titre": "Starving Artist",
+     "uri": "spotify:track:5WRQmtpZooo01ZB7UTVlm3",
+     "ecoutes": 18958535
+    }
+   ]
+  },
+  {
    "nom": "Malcolm Todd",
    "uri": "spotify:artist:7eKkW1zo5uzW8kUntiiBvz",
-   "auditeurs": 37291524,
-   "abonnes": 3716953,
-   "rang_mondial": 174,
+   "auditeurs": 37557629,
+   "abonnes": 3617497,
+   "rang_mondial": 151,
    "villes": [
     {
      "ville": "Los Angeles",
      "pays": "US",
-     "auditeurs": 455487
+     "auditeurs": 444310
+    },
+    {
+     "ville": "Quezon City",
+     "pays": "PH",
+     "auditeurs": 425004
     },
     {
      "ville": "Bangkok",
      "pays": "TH",
-     "auditeurs": 425283
-    },
-    {
-     "ville": "Chicago",
-     "pays": "US",
-     "auditeurs": 408417
+     "auditeurs": 411655
     }
    ],
    "top": [
     {
      "titre": "Earrings",
      "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ",
-     "ecoutes": 964376643
+     "ecoutes": 936582073
     },
     {
      "titre": "Sweet Boy",
      "uri": "spotify:track:59c2xv2kMzYM6HR9oY6BIa",
-     "ecoutes": 458168840
-    },
-    {
-     "titre": "Roommates",
-     "uri": "spotify:track:5vPUv0xziXbV4lnWeVNXNq",
-     "ecoutes": 401351489
-    },
-    {
-     "titre": "Chest Pain (I Love)",
-     "uri": "spotify:track:2XUx8PCXGpP1XhZJMGiUol",
-     "ecoutes": 452478673
+     "ecoutes": 449618918
     },
     {
      "titre": "Obsessica",
      "uri": "spotify:track:77Jy02wGI2iU5HCcynsBmS",
-     "ecoutes": 97839594
+     "ecoutes": 91300822
+    },
+    {
+     "titre": "Roommates",
+     "uri": "spotify:track:5vPUv0xziXbV4lnWeVNXNq",
+     "ecoutes": 393531844
+    },
+    {
+     "titre": "Chest Pain (I Love)",
+     "uri": "spotify:track:2XUx8PCXGpP1XhZJMGiUol",
+     "ecoutes": 445263723
     },
     {
      "titre": "Leave This Moment (feat. Malcolm Todd)",
      "uri": "spotify:track:03UUWh1zXdjA5e5HTSIqiN",
-     "ecoutes": 15524426
+     "ecoutes": 10980536
     },
     {
      "titre": "4Me 4Me",
      "uri": "spotify:track:7uEFboafVLvROPYTqdMi0n",
-     "ecoutes": 135685503
+     "ecoutes": 132775712
     },
     {
      "titre": "You Owe Me",
      "uri": "spotify:track:0fVL6EBaQ2X12qQLiFgyg2",
-     "ecoutes": 103709405
+     "ecoutes": 101025307
     },
     {
      "titre": "I Saw Your Face",
      "uri": "spotify:track:3B3eD9Mo22YTke9AuOirzn",
-     "ecoutes": 90204797
+     "ecoutes": 87816806
     },
     {
      "titre": "Mr. Incorrect",
      "uri": "spotify:track:1JOUKim8ZlHaM5N43sQ9dq",
-     "ecoutes": 114263515
+     "ecoutes": 112309525
     }
    ]
   },
@@ -4762,152 +4657,152 @@
   {
    "nom": "Ella Langley",
    "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8",
-   "auditeurs": 31215016,
-   "abonnes": 3038927,
-   "rang_mondial": 239,
+   "auditeurs": 31978767,
+   "abonnes": 2955810,
+   "rang_mondial": 215,
    "villes": [
     {
      "ville": "Sydney",
      "pays": "AU",
-     "auditeurs": 687392
+     "auditeurs": 685737
     },
     {
      "ville": "Dallas",
      "pays": "US",
-     "auditeurs": 638291
+     "auditeurs": 649830
     },
     {
      "ville": "Brisbane",
      "pays": "AU",
-     "auditeurs": 567431
+     "auditeurs": 558575
     }
    ],
    "top": [
     {
      "titre": "Choosin' Texas",
      "uri": "spotify:track:7scFxt9VhL4FJwuPSfRlfN",
-     "ecoutes": 932211804
+     "ecoutes": 910410059
     },
     {
      "titre": "Be Her",
      "uri": "spotify:track:13HD3tYTiz8oSRxWzXEq7g",
-     "ecoutes": 354621098
+     "ecoutes": 346059073
     },
     {
      "titre": "weren't for the wind",
      "uri": "spotify:track:2A22iI0x4EYAVXNpKPhNEM",
-     "ecoutes": 563116821
+     "ecoutes": 555489376
     },
     {
      "titre": "I Can't Love You Anymore",
      "uri": "spotify:track:61rwYQu9An4QWrcCUyFUyq",
-     "ecoutes": 186677124
+     "ecoutes": 181648152
     },
     {
      "titre": "you look like you love me (feat. Riley Green)",
      "uri": "spotify:track:2PyJAiQjp1OPkow2FJZKHR",
-     "ecoutes": 491992765
+     "ecoutes": 486649188
     },
     {
      "titre": "Hell At Night (feat. Ella Langley)",
      "uri": "spotify:track:3pAVk6Ydn0dcGpG8gDyxSJ",
-     "ecoutes": 294202157
+     "ecoutes": 289152631
     },
     {
      "titre": "Loving Life Again",
      "uri": "spotify:track:7sSmQ1OuQqmOabSxLnOnT5",
-     "ecoutes": 145048220
+     "ecoutes": 140981884
     },
     {
      "titre": "Jaded (feat. Ella Langley)",
      "uri": "spotify:track:0j7cf4wWPAvvvLPbCA6nBC",
-     "ecoutes": 57705088
+     "ecoutes": 54372675
     },
     {
      "titre": "Dandelion",
      "uri": "spotify:track:34D5CH3DKBGpAj8ktFOAUH",
-     "ecoutes": 143295883
+     "ecoutes": 140657637
     },
     {
      "titre": "girl you're taking home",
      "uri": "spotify:track:13TtTCE6v8vwTSgWJPjwLl",
-     "ecoutes": 168828905
+     "ecoutes": 166596663
     }
    ]
   },
   {
    "nom": "Jamie Miller",
    "uri": "spotify:artist:2LkkwxA19J8C52wPQl5bG6",
-   "auditeurs": 26458429,
-   "abonnes": 994716,
-   "rang_mondial": 335,
+   "auditeurs": 25675427,
+   "abonnes": 962436,
+   "rang_mondial": 333,
    "villes": [
     {
      "ville": "London",
      "pays": "GB",
-     "auditeurs": 569178
+     "auditeurs": 599245
     },
     {
      "ville": "Quezon City",
      "pays": "PH",
-     "auditeurs": 458849
+     "auditeurs": 424168
     },
     {
      "ville": "Sydney",
      "pays": "AU",
-     "auditeurs": 423440
+     "auditeurs": 413738
     }
    ],
    "top": [
     {
      "titre": "Babydoll",
      "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard",
-     "ecoutes": 258683973
+     "ecoutes": 221728173
     },
     {
      "titre": "Here's Your Perfect",
      "uri": "spotify:track:2aTKrdenCq5qBOoJPFdn4P",
-     "ecoutes": 605012850
+     "ecoutes": 602006471
     },
     {
      "titre": "It Is What It Is",
      "uri": "spotify:track:2kHcMUgIqU3t87wjoGhrd6",
-     "ecoutes": 106060243
+     "ecoutes": 104798129
     },
     {
      "titre": "Maybe Next Time",
      "uri": "spotify:track:32r7xn09FoylHoSOatv4dy",
-     "ecoutes": 79500459
+     "ecoutes": 78649486
     },
     {
      "titre": "Nothing To Miss",
      "uri": "spotify:track:2264klqDDh5HKRrKhuVrJx",
-     "ecoutes": 13603928
-    },
-    {
-     "titre": "It’s Beginning to Look a Lot Like Christmas",
-     "uri": "spotify:track:4ryiqhPWIIyPEpVRj3CLIj",
-     "ecoutes": 2179529
+     "ecoutes": 12750259
     },
     {
      "titre": "I Lost Myself In Loving You",
      "uri": "spotify:track:3PhzwF9SOkkMIoUSIxFtwo",
-     "ecoutes": 79549180
-    },
-    {
-     "titre": "Only Place",
-     "uri": "spotify:track:3gM1niIIDvVwfbm4fsvFjS",
-     "ecoutes": 9386981
-    },
-    {
-     "titre": "Long Way Home",
-     "uri": "spotify:track:6YG4gGjVGf2IzNmxZUOLsV",
-     "ecoutes": 13623616
+     "ecoutes": 78920876
     },
     {
      "titre": "Here’s Your Perfect (with salem ilese)",
      "uri": "spotify:track:4Cw1fQBX3TaiZQwOAyddnj",
-     "ecoutes": 91684171
+     "ecoutes": 90945041
+    },
+    {
+     "titre": "Long Way Home",
+     "uri": "spotify:track:6YG4gGjVGf2IzNmxZUOLsV",
+     "ecoutes": 12946098
+    },
+    {
+     "titre": "Only Place",
+     "uri": "spotify:track:3gM1niIIDvVwfbm4fsvFjS",
+     "ecoutes": 8587430
+    },
+    {
+     "titre": "It’s Beginning to Look a Lot Like Christmas",
+     "uri": "spotify:track:4ryiqhPWIIyPEpVRj3CLIj",
+     "ecoutes": 1328827
     }
    ]
   },
@@ -4990,152 +4885,228 @@
   {
    "nom": "Aya Nakamura",
    "uri": "spotify:artist:7IlRNXHjoOCgEAWN5qYksg",
-   "auditeurs": 15817507,
-   "abonnes": 6825199,
+   "auditeurs": 16027750,
+   "abonnes": 6765767,
    "rang_mondial": null,
    "villes": [
     {
      "ville": "Paris",
      "pays": "FR",
-     "auditeurs": 538014
+     "auditeurs": 467891
     },
     {
      "ville": "Lyon",
      "pays": "FR",
-     "auditeurs": 215306
+     "auditeurs": 198329
     },
     {
-     "ville": "Marseille",
-     "pays": "FR",
-     "auditeurs": 197994
+     "ville": "Montreal",
+     "pays": "CA",
+     "auditeurs": 198216
     }
    ],
    "top": [
     {
      "titre": "Copines",
      "uri": "spotify:track:1Bhm5HNO1cq8olDbBmokyL",
-     "ecoutes": 721486709
+     "ecoutes": 715549489
     },
     {
      "titre": "Sexy Nana",
      "uri": "spotify:track:6MSgVHt9pS3z20DNtBonCc",
-     "ecoutes": 124822748
-    },
-    {
-     "titre": "Tchiki",
-     "uri": "spotify:track:4aWNY7a5Zi25pZ18Nm1R30",
-     "ecoutes": 14964998
+     "ecoutes": 121381582
     },
     {
      "titre": "La pétasse",
      "uri": "spotify:track:2FGUvuu07YxBUcK4fQ0nom",
-     "ecoutes": 47022267
+     "ecoutes": 44644715
+    },
+    {
+     "titre": "Tchiki",
+     "uri": "spotify:track:4aWNY7a5Zi25pZ18Nm1R30",
+     "ecoutes": 10408690
     },
     {
      "titre": "Djadja",
      "uri": "spotify:track:7sKDftgGirHWTVFMtJoDoh",
-     "ecoutes": 594338694
+     "ecoutes": 592686402
     },
     {
      "titre": "Balek",
      "uri": "spotify:track:6FyIByL10DzsD0xMKsa4hL",
-     "ecoutes": 41821364
+     "ecoutes": 40522154
     },
     {
      "titre": "La machine",
      "uri": "spotify:track:4YcK0u6DgSg1jQqWYCXTBq",
-     "ecoutes": 43316790
-    },
-    {
-     "titre": "Kiffeuse",
-     "uri": "spotify:track:0QVfFkcxiojAtGqG7U2Lwg",
-     "ecoutes": 3611085
-    },
-    {
-     "titre": "Réponds",
-     "uri": "spotify:track:2ffsmzPmhSoBpSSRVVdZXM",
-     "ecoutes": 14971646
+     "ecoutes": 42066402
     },
     {
      "titre": "Pookie (feat. Capo Plaza) - Remix",
      "uri": "spotify:track:1MtmXPxXP4ntSjfF5xnOyM",
-     "ecoutes": 120144797
+     "ecoutes": 119227852
+    },
+    {
+     "titre": "Réponds",
+     "uri": "spotify:track:2ffsmzPmhSoBpSSRVVdZXM",
+     "ecoutes": 13878145
+    },
+    {
+     "titre": "Comportement",
+     "uri": "spotify:track:2nOZaGwMYt07nXtIeYbEiu",
+     "ecoutes": 129393807
+    }
+   ]
+  },
+  {
+   "nom": "Faouzia",
+   "uri": "spotify:artist:5NhgsV7qPWHZqYEMKzbYvo",
+   "auditeurs": 12192843,
+   "abonnes": 1454019,
+   "rang_mondial": null,
+   "villes": [
+    {
+     "ville": "Kuala Lumpur",
+     "pays": "MY",
+     "auditeurs": 262807
+    },
+    {
+     "ville": "Lagos",
+     "pays": "NG",
+     "auditeurs": 241366
+    },
+    {
+     "ville": "London",
+     "pays": "GB",
+     "auditeurs": 138200
+    }
+   ],
+   "top": [
+    {
+     "titre": "UNETHICAL",
+     "uri": "spotify:track:7G8EmDx7L5zRHb6rBJDqEG",
+     "ecoutes": 222230516
+    },
+    {
+     "titre": "Minefields",
+     "uri": "spotify:track:0vH52Icuf6LzOFrkHE8mZG",
+     "ecoutes": 269936836
+    },
+    {
+     "titre": "Tears of Gold",
+     "uri": "spotify:track:2YyLNljkMy2viVcXoFGTDY",
+     "ecoutes": 179166804
+    },
+    {
+     "titre": "PEACE & VIOLENCE",
+     "uri": "spotify:track:4RualhxyYN1fGMl8o2dBdC",
+     "ecoutes": 24330075
+    },
+    {
+     "titre": "Born Without a Heart",
+     "uri": "spotify:track:6i5jBmnB22alUpJ7hpznuj",
+     "ecoutes": 113440907
+    },
+    {
+     "titre": "DON'T EVER LEAVE ME",
+     "uri": "spotify:track:3DFMhkPf89BV5z0HhUYa6r",
+     "ecoutes": 17001660
+    },
+    {
+     "titre": "WEIRDO",
+     "uri": "spotify:track:78eruNrxZHn3keaIkcnaAQ",
+     "ecoutes": 9350905
+    },
+    {
+     "titre": "PORCELAIN",
+     "uri": "spotify:track:7Cqell2sab2UxIEpR60X0b",
+     "ecoutes": 18576116
+    },
+    {
+     "titre": "BIRTHDAY",
+     "uri": "spotify:track:1GYZnEFVXIxj9tmtN5T8oG",
+     "ecoutes": 9838963
+    },
+    {
+     "titre": "LOST MY MIND IN PARIS",
+     "uri": "spotify:track:1p7HFcNMWbxEndrxP5sU1d",
+     "ecoutes": 7652158
     }
    ]
   },
   {
    "nom": "Mauvais djo",
    "uri": "spotify:artist:51OKuyM4BiiYxFm8Mi6fa9",
-   "auditeurs": 12068039,
-   "abonnes": 440106,
+   "auditeurs": 11726872,
+   "abonnes": 396638,
    "rang_mondial": null,
    "villes": [
     {
      "ville": "Paris",
      "pays": "FR",
-     "auditeurs": 522075
+     "auditeurs": 442077
     },
     {
      "ville": "Lyon",
      "pays": "FR",
-     "auditeurs": 213357
+     "auditeurs": 197274
     },
     {
      "ville": "Marseille",
      "pays": "FR",
-     "auditeurs": 193901
+     "auditeurs": 179025
     }
    ],
    "top": [
     {
      "titre": "Maladie",
      "uri": "spotify:track:33Plu4Rq3ZmOfLLNQcAGva",
-     "ecoutes": 181708604
+     "ecoutes": 176178992
     },
     {
      "titre": "Pilé",
      "uri": "spotify:track:0PMhBcbq0a5EDngAlVQLAy",
-     "ecoutes": 201868646
+     "ecoutes": 196611154
     },
     {
      "titre": "12",
      "uri": "spotify:track:7C6qjGYDI7h28Nh4lQWYDo",
-     "ecoutes": 27738000
+     "ecoutes": 22456361
     },
     {
      "titre": "4",
      "uri": "spotify:track:2IEzETw6a4UmDVw0j0hjJt",
-     "ecoutes": 28628336
+     "ecoutes": 24313359
     },
     {
      "titre": "Wagyu",
      "uri": "spotify:track:1OwIgOyy1hJuQ6ZSMpg2MU",
-     "ecoutes": 37790984
-    },
-    {
-     "titre": "VIVE LA MONNAIE",
-     "uri": "spotify:track:1wNmBZcYBdIf3Dp6P96Vn8",
-     "ecoutes": 37690221
+     "ecoutes": 34931393
     },
     {
      "titre": "Pilé - Gospel",
      "uri": "spotify:track:1yOrvnfHb2t8CmMdfcBHTl",
-     "ecoutes": 91508181
+     "ecoutes": 89700091
+    },
+    {
+     "titre": "VIVE LA MONNAIE",
+     "uri": "spotify:track:1wNmBZcYBdIf3Dp6P96Vn8",
+     "ecoutes": 35314909
     },
     {
      "titre": "Uber",
      "uri": "spotify:track:2PPFDGYR4t96gLVsd52NmL",
-     "ecoutes": 25173505
+     "ecoutes": 23190804
     },
     {
      "titre": "À l'aise",
      "uri": "spotify:track:3XzwTdwcIz67nPOE6sitEo",
-     "ecoutes": 52855586
+     "ecoutes": 51097427
     },
     {
      "titre": "Balek",
      "uri": "spotify:track:6FyIByL10DzsD0xMKsa4hL",
-     "ecoutes": 41821364
+     "ecoutes": 40522154
     }
    ]
   },
@@ -5218,76 +5189,76 @@
   {
    "nom": "Tiakola",
    "uri": "spotify:artist:3vUMXQ9kPnZAQkMkZZ7Hfh",
-   "auditeurs": 10548704,
-   "abonnes": 5068860,
+   "auditeurs": 9876569,
+   "abonnes": 4970288,
    "rang_mondial": null,
    "villes": [
     {
      "ville": "Lagos",
      "pays": "NG",
-     "auditeurs": 799251
+     "auditeurs": 639104
     },
     {
      "ville": "Paris",
      "pays": "FR",
-     "auditeurs": 625700
+     "auditeurs": 547203
     },
     {
      "ville": "Port Harcourt",
      "pays": "NG",
-     "auditeurs": 341309
+     "auditeurs": 263090
     }
    ],
    "top": [
     {
-     "titre": "Jet Lag",
-     "uri": "spotify:track:5CYfZNnRoSRzMwaLyl4ey1",
-     "ecoutes": 33047444
-    },
-    {
      "titre": "Mélo Décalé",
      "uri": "spotify:track:7u9rlQE3TbZPjNCQFdoLvO",
-     "ecoutes": 71730951
+     "ecoutes": 67098697
+    },
+    {
+     "titre": "Jet Lag",
+     "uri": "spotify:track:5CYfZNnRoSRzMwaLyl4ey1",
+     "ecoutes": 27174979
     },
     {
      "titre": "La Nocturne",
      "uri": "spotify:track:2fsZNGcGb7KVfcp3PlXgcD",
-     "ecoutes": 28047157
-    },
-    {
-     "titre": "Hello",
-     "uri": "spotify:track:6QFXeM42zjNSjwodtLRndq",
-     "ecoutes": 5942582
+     "ecoutes": 24851935
     },
     {
      "titre": "Cœur De Pirate",
      "uri": "spotify:track:3KfdpLKJxBGrUnCw8KBOCR",
-     "ecoutes": 16373816
+     "ecoutes": 14399285
     },
     {
      "titre": "LES DIAMANTS DE BOKASSA",
      "uri": "spotify:track:1VBKQJ5AVNKROv0WJ2h4ZK",
-     "ecoutes": 69026246
+     "ecoutes": 67527419
     },
     {
      "titre": "Mode de vie",
      "uri": "spotify:track:7j6Gf8nRaGFP9AITp30nHn",
-     "ecoutes": 13666803
+     "ecoutes": 11948297
+    },
+    {
+     "titre": "Hello",
+     "uri": "spotify:track:6QFXeM42zjNSjwodtLRndq",
+     "ecoutes": 2499170
     },
     {
      "titre": "BADMAN GANGSTA",
      "uri": "spotify:track:13tBZxRsywcJPDo4w7DtEd",
-     "ecoutes": 82783887
+     "ecoutes": 81756338
     },
     {
      "titre": "Caméléon",
      "uri": "spotify:track:2zi3rXvURh2kGUBKC3TBN0",
-     "ecoutes": 11829643
+     "ecoutes": 10712163
     },
     {
      "titre": "Cléopâtre",
      "uri": "spotify:track:1qdDVd1EMBHirJUs6RuD1r",
-     "ecoutes": 10162332
+     "ecoutes": 9114852
     }
    ]
   },
@@ -5368,82 +5339,6 @@
    ]
   },
   {
-   "nom": "L2B",
-   "uri": "spotify:artist:4hYxvgmTzS29XAXlo5adgM",
-   "auditeurs": 6031711,
-   "abonnes": 1691638,
-   "rang_mondial": null,
-   "villes": [
-    {
-     "ville": "Paris",
-     "pays": "FR",
-     "auditeurs": 431455
-    },
-    {
-     "ville": "Lyon",
-     "pays": "FR",
-     "auditeurs": 173865
-    },
-    {
-     "ville": "Marseille",
-     "pays": "FR",
-     "auditeurs": 159335
-    }
-   ],
-   "top": [
-    {
-     "titre": "Dedans",
-     "uri": "spotify:track:76afFB8dlUYFhW1INRfi01",
-     "ecoutes": 19622142
-    },
-    {
-     "titre": "À l'aise",
-     "uri": "spotify:track:3XzwTdwcIz67nPOE6sitEo",
-     "ecoutes": 52855586
-    },
-    {
-     "titre": "CYBERTESLA",
-     "uri": "spotify:track:2rLDfXnO47C98ph5NdZLEV",
-     "ecoutes": 14127759
-    },
-    {
-     "titre": "Pélican",
-     "uri": "spotify:track:4liOLSxxEllQ61qaR4pFJL",
-     "ecoutes": 123148511
-    },
-    {
-     "titre": "Tour du monde",
-     "uri": "spotify:track:5dnM53F6iHQZbyu8k5HUSg",
-     "ecoutes": 96869417
-    },
-    {
-     "titre": "Flying Blue",
-     "uri": "spotify:track:6QQGjrXpBQjVTdSGaOUyRt",
-     "ecoutes": 62930802
-    },
-    {
-     "titre": "Movie",
-     "uri": "spotify:track:7hAUTQdzJTmpW5lN7mrbzE",
-     "ecoutes": 83380124
-    },
-    {
-     "titre": "Chanel",
-     "uri": "spotify:track:0jyGEBJvHMxZhoI8768SIz",
-     "ecoutes": 4879035
-    },
-    {
-     "titre": "BLOQUÉ",
-     "uri": "spotify:track:4eGoCBOGEAQty5nfWRC0VD",
-     "ecoutes": 66756959
-    },
-    {
-     "titre": "Overbooking",
-     "uri": "spotify:track:1jvQAjRx2FsAZ16ZFLQEt4",
-     "ecoutes": 53050094
-    }
-   ]
-  },
-  {
    "nom": "Vacra",
    "uri": "spotify:artist:5OLkn5GT6EcMuJzjwgvQnu",
    "auditeurs": 5937753,
@@ -5516,6 +5411,82 @@
      "titre": "Tiki Taka",
      "uri": "spotify:track:6pIciAIov7TP5Zj4PTN9rc",
      "ecoutes": 127463407
+    }
+   ]
+  },
+  {
+   "nom": "L2B",
+   "uri": "spotify:artist:4hYxvgmTzS29XAXlo5adgM",
+   "auditeurs": 5578400,
+   "abonnes": 1661305,
+   "rang_mondial": null,
+   "villes": [
+    {
+     "ville": "Paris",
+     "pays": "FR",
+     "auditeurs": 370090
+    },
+    {
+     "ville": "Lyon",
+     "pays": "FR",
+     "auditeurs": 159588
+    },
+    {
+     "ville": "Marseille",
+     "pays": "FR",
+     "auditeurs": 144775
+    }
+   ],
+   "top": [
+    {
+     "titre": "Dedans",
+     "uri": "spotify:track:76afFB8dlUYFhW1INRfi01",
+     "ecoutes": 12739244
+    },
+    {
+     "titre": "CYBERTESLA",
+     "uri": "spotify:track:2rLDfXnO47C98ph5NdZLEV",
+     "ecoutes": 12695415
+    },
+    {
+     "titre": "À l'aise",
+     "uri": "spotify:track:3XzwTdwcIz67nPOE6sitEo",
+     "ecoutes": 51097427
+    },
+    {
+     "titre": "Pélican",
+     "uri": "spotify:track:4liOLSxxEllQ61qaR4pFJL",
+     "ecoutes": 122034831
+    },
+    {
+     "titre": "Tour du monde",
+     "uri": "spotify:track:5dnM53F6iHQZbyu8k5HUSg",
+     "ecoutes": 95809220
+    },
+    {
+     "titre": "Flying Blue",
+     "uri": "spotify:track:6QQGjrXpBQjVTdSGaOUyRt",
+     "ecoutes": 62023766
+    },
+    {
+     "titre": "Chanel",
+     "uri": "spotify:track:0jyGEBJvHMxZhoI8768SIz",
+     "ecoutes": 4093438
+    },
+    {
+     "titre": "Movie",
+     "uri": "spotify:track:7hAUTQdzJTmpW5lN7mrbzE",
+     "ecoutes": 82547720
+    },
+    {
+     "titre": "BLOQUÉ",
+     "uri": "spotify:track:4eGoCBOGEAQty5nfWRC0VD",
+     "ecoutes": 66174586
+    },
+    {
+     "titre": "Overbooking",
+     "uri": "spotify:track:1jvQAjRx2FsAZ16ZFLQEt4",
+     "ecoutes": 52412354
     }
    ]
   },
@@ -6128,82 +6099,6 @@
    ]
   },
   {
-   "nom": "Cherry Pie",
-   "uri": "spotify:artist:6CLK013UumRbFXYJIYvRnz",
-   "auditeurs": 1714574,
-   "abonnes": 57233,
-   "rang_mondial": null,
-   "villes": [
-    {
-     "ville": "Paris",
-     "pays": "FR",
-     "auditeurs": 108710
-    },
-    {
-     "ville": "Lyon",
-     "pays": "FR",
-     "auditeurs": 47689
-    },
-    {
-     "ville": "Marseille",
-     "pays": "FR",
-     "auditeurs": 41074
-    }
-   ],
-   "top": [
-    {
-     "titre": "BIR HAKEIM",
-     "uri": "spotify:track:20AoADOeIlKHKTB9BmIwez",
-     "ecoutes": 21925632
-    },
-    {
-     "titre": "JETLAG",
-     "uri": "spotify:track:4nPGuH5Hqqq4CibFDOvxe2",
-     "ecoutes": 852149
-    },
-    {
-     "titre": "3H DU MATIN",
-     "uri": "spotify:track:5DO1DVYFJ4LmOmqtnQTP0D",
-     "ecoutes": 2239736
-    },
-    {
-     "titre": "TCHERNOBYL",
-     "uri": "spotify:track:2eZIwRsbcJA7WRNfQnyPPz",
-     "ecoutes": 2175448
-    },
-    {
-     "titre": "DERNIER ROI D'ÉCOSSE",
-     "uri": "spotify:track:2QTxf4q7YDuHjVObH7LQMn",
-     "ecoutes": 2226850
-    },
-    {
-     "titre": "EXODIA",
-     "uri": "spotify:track:7vKddDjbUr72rcTOB34J0x",
-     "ecoutes": 2924035
-    },
-    {
-     "titre": "SKYWALKER",
-     "uri": "spotify:track:3qtPWKenLygGzGAs0pYmij",
-     "ecoutes": 297591
-    },
-    {
-     "titre": "VENDETTA",
-     "uri": "spotify:track:16PImgqC1TH5wj0T9RepvQ",
-     "ecoutes": 1541090
-    },
-    {
-     "titre": "L'HÉRITIER",
-     "uri": "spotify:track:2kSh2MWpIqn087H59eFZCv",
-     "ecoutes": 1628178
-    },
-    {
-     "titre": "BLIZZARD",
-     "uri": "spotify:track:42ZBGg9zC4nhVDjj2Zidvn",
-     "ecoutes": 2113251
-    }
-   ]
-  },
-  {
    "nom": "IAM",
    "uri": "spotify:artist:56Q6weEROZ1RsVrTak8Bm7",
    "auditeurs": 1122692,
@@ -6356,6 +6251,6 @@
    ]
   }
  ],
- "duree_s": 2880.6,
+ "duree_s": 2880.4,
  "remarque": "Format v1 conservé pour le Labo ; la base complète est sur la branche « donnees » (voir robot/FORMAT.md)."
 }
